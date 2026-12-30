@@ -169,11 +169,11 @@ GetIndexedTableEntry::
 	push bc ; add bc * 256 for each unit of the high byte
 	ld b, c
 	ld c, 0
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 .low
 	pop af
-	jmp AddNTimes
+	jmp _AddNTimes
 
 .above
 	; hl = -n (n = 1 to 3): de - n * bc

@@ -95,7 +95,7 @@ ChooseAIMove:
 	ld a, [wTrainerClass]
 	dec a
 	ld bc, NUM_TRAINER_ATTRIBUTES
-	call AddNTimes
+	rst AddNTimes
 
 .battle_tower_skip
 	lb bc, CHECK_FLAG, 0

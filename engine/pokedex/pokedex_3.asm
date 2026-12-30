@@ -10,11 +10,11 @@ DrawPokedexSearchResultsWindow:
 	ld a, $34
 	hlcoord 0, 0
 	ld bc, 11
-	call ByteFill
+	rst ByteFill
 	ld a, $39
 	hlcoord 0, 10
 	ld bc, 11
-	call ByteFill
+	rst ByteFill
 	hlcoord 5, 0
 	ld [hl], $3f
 	hlcoord 5, 10
@@ -29,11 +29,11 @@ DrawPokedexSearchResultsWindow:
 	ld a, $34
 	hlcoord 0, 11
 	ld bc, 11
-	call ByteFill
+	rst ByteFill
 	ld a, $39
 	hlcoord 0, 17
 	ld bc, 11
-	call ByteFill
+	rst ByteFill
 	hlcoord 11, 11
 	ld [hl], $66
 	ld a, $67
@@ -46,10 +46,10 @@ DrawPokedexSearchResultsWindow:
 	call ClearBox
 	ld de, .ResultsSuffix
 	hlcoord 0, 12
-	call PlaceString
+	rst PlaceString
 	ld de, .FoundSuffix
 	hlcoord 0, 16
-	jmp PlaceString
+	jmp _PlaceString
 
 .ResultsSuffix
 	db "esults@"

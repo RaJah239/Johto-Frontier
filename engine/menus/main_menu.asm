@@ -35,7 +35,7 @@ MainMenu:
 	call ClearTilemap
 	ld a, [wMenuSelection]
 	ld hl, .Jumptable
-	rst JumpTable
+	call JumpTable
 	jr .loop
 
 .MenuHeader:
@@ -217,7 +217,7 @@ MainMenu_PrintCurrentTimeAndDay:
 .PrintSetTime:
 	hlcoord 1, 14
 	ld de, .SetTimeString
-	jmp PlaceString
+	jmp _PlaceString
 
 .SetTimeString:
 	db "Select Continue to"
@@ -231,11 +231,11 @@ MainMenu_PrintCurrentTimeAndDay:
 	ld d, h
 	ld e, l
 	pop hl
-	call PlaceString
+	rst PlaceString
 	ld h, b
 	ld l, c
 	ld de, .Day
-	jmp PlaceString
+	jmp _PlaceString
 
 .Days:
 	db "Sun@"

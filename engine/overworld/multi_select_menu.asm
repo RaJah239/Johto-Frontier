@@ -69,7 +69,7 @@ ChooseRegisteredItemSlot:
 	hlcoord 0, 12
 	ld bc, 3 * SCREEN_WIDTH
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 12
 	lb bc, 3, 5
 	ld a, $24 ; see ReInitBG_PackPocket
@@ -84,7 +84,7 @@ ChooseRegisteredItemSlot:
 	call FillBoxWithByte
 	hlcoord 1, 16
 	ld de, .PromptText
-	call PlaceString
+	rst PlaceString
 	call CopyTilemapAtOnce
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
@@ -224,7 +224,7 @@ SelectWheel_DimOverworld:
 	ld hl, .DimmedPal
 	ld de, wBGPals2 palette 0
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -272,7 +272,7 @@ SelectWheel_RestorePalettes:
 	ld hl, wBGPals1
 	ld de, wBGPals2
 	ld bc, 8 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ld a, TRUE
@@ -316,7 +316,7 @@ SelectWheel_DrawPokegearHint:
 	inc a ; SELECT_WHEEL_SELECT_3
 	call SelectWheel_DrawBoxFrame.put
 	ld de, .HintText
-	jmp PlaceString
+	jmp _PlaceString
 
 .HintText:
 	db "▶#Gear@"

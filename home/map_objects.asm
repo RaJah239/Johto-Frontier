@@ -313,7 +313,7 @@ CopyPlayerObjectTemplate::
 	inc de
 	pop hl
 	ld bc, MAPOBJECT_LENGTH - 1
-	jmp CopyBytes
+	jmp _CopyBytes
 
 LoadMovementDataPointer::
 ; Load the movement data pointer for object a.
@@ -505,7 +505,7 @@ UpdateSprites::
 GetObjectStruct::
 	ld bc, OBJECT_LENGTH
 	ld hl, wObjectStructs
-	call AddNTimes
+	rst AddNTimes
 	ld b, h
 	ld c, l
 	ret

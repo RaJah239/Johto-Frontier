@@ -31,11 +31,11 @@ FindForcedReplacementInOTParty:
 	ld hl, wEnemyMoveStruct
 	ld de, wSwitchInSavedEnemyMove
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wPlayerMoveStruct
 	ld de, wSwitchInSavedPlayerMove
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	call FindMonInOTPartyToSwitchIntoBattle
 
@@ -43,11 +43,11 @@ FindForcedReplacementInOTParty:
 	ld hl, wSwitchInSavedEnemyMove
 	ld de, wEnemyMoveStruct
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wSwitchInSavedPlayerMove
 	ld de, wPlayerMoveStruct
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	pop de
 	ld a, d

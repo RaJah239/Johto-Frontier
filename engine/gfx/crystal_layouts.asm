@@ -62,7 +62,7 @@ InitCableTradePalMap:
 	hlcoord 2, 17, wAttrmap
 	ld a, $3
 	ld bc, 6
-	jmp ByteFill
+	jmp _ByteFill
 
 _LoadTradeRoomBGPals:
 	ld hl, TradeRoomPalette

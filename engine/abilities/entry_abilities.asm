@@ -310,7 +310,7 @@ EntryAbilityMoveEffect:
 	pop hl
 	pop af
 	push bc
-	rst FarCall
+	call FarCall_hl
 	pop bc
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVarAddr

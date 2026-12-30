@@ -54,7 +54,7 @@ MoveDetailsMenu_ChooseMove:
 	ld a, [wCurPartyMon]
 	call GetNickname
 	hlcoord 3, 0
-	call PlaceString
+	rst PlaceString
 
 	farcall CopyMonToTempMon
 	hlcoord 14, 0
@@ -74,10 +74,10 @@ OpenAllMovesDetailsScreen::
 	hlcoord 2, 0
 	ld bc, 16
 	ld a, "─"
-	call ByteFill
+	rst ByteFill
 	hlcoord 3, 0
 	ld de, .ViewText
-	jmp PlaceString
+	jmp _PlaceString
 
 .ViewText: db "A Button: View@"
 
@@ -267,13 +267,13 @@ MoveDetailsMenu_PrintMoveName:
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 MoveDetailsMenu_PrintPP:
 	ld hl, wStringBuffer1
 	ld bc, wStringBuffer2 - wStringBuffer1
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld a, [wMenuSelection]
 	inc a
 	ret z
@@ -292,7 +292,7 @@ MoveDetailsMenu_PrintPP:
 
 	pop hl
 	ld de, wStringBuffer1
-	call PlaceString
+	rst PlaceString
 
 	ld bc, 6
 	add hl, bc
@@ -358,7 +358,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld de, MoveDetailsMenuNullValueString
 	ld bc, 3
 	hlcoord 14, 14
-	call PlaceString
+	rst PlaceString
 
 .print_accuracy
 	; Only the party-mon variants have a species; the Move Dex is generic.
@@ -419,7 +419,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	ld de, MoveDetailsMenuNullValueString
 	ld bc, 3
 	hlcoord 5, 14
-	call PlaceString
+	rst PlaceString
 
 .print_power
 	ld a, [wMenuSelection]
@@ -437,7 +437,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	hlcoord 5, 13
 	ld de, MoveDetailsMenuNullValueString
 	ld bc, 3
-	call PlaceString
+	rst PlaceString
 .commit
 	farjp MoveIcons_CommitPage
 
@@ -477,11 +477,11 @@ MoveDetailsMenu_PreviewMove:
 	hlcoord 0, 0
 	ld bc, wTilemapEnd - wTilemap
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0, wAttrmap
 	ld bc, wAttrmapEnd - wAttrmap
 	ld a, 7
-	call ByteFill
+	rst ByteFill
 	xor a
 	ldh [rVBK], a
 	ld [wPlayerSubStatus3], a
@@ -524,14 +524,14 @@ MoveDetailsMenu_PreviewMove:
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	hlcoord 1, 13
-	call PlaceString
+	rst PlaceString
 	ld a, [wMenuSelection]
 	ld [wCurSpecies], a
 	hlcoord 1, 15
 	predef PrintMoveDescription
 	hlcoord 9, 17
 	ld de, .CancelHint
-	call PlaceString
+	rst PlaceString
 	ldh a, [hCGB]
 	and a
 	jr z, .copy_preview

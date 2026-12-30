@@ -96,7 +96,7 @@ Mods_DrawSlotsScreen:
 	call Textbox
 	hlcoord 2, 0
 	ld de, .TitleString
-	call PlaceString
+	rst PlaceString
 	xor a
 .slot
 	push af
@@ -124,7 +124,7 @@ Mods_SlotRow:
 	add MODS_SLOT_TOP
 	ld hl, wTilemap
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	ld b, 0
 	add hl, bc
@@ -183,7 +183,7 @@ Mods_DrawSlot:
 	ld bc, SCREEN_WIDTH
 	add hl, bc
 	pop de
-	jmp PlaceString
+	jmp _PlaceString
 
 .EmptyString: db "Empty@"
 
@@ -224,7 +224,7 @@ Mods_SlotDescription:
 	ld e, l
 .print
 	hlcoord 1, 14
-	jmp PlaceString
+	jmp _PlaceString
 
 .EmptyText:
 	db   "A: equip a mod"
@@ -378,14 +378,14 @@ ModsList_InitGFX:
 	hlcoord 0, 1
 	ld bc, 11 * SCREEN_WIDTH
 	ld a, $24
-	call ByteFill
+	rst ByteFill
 	hlcoord 5, 1
 	lb bc, 11, 15
 	call ClearBox
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
 	ld a, MODS_BAR_TILE
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0
 	ld a, MODS_LABEL_TILE
 	ld c, MODS_LABEL_WIDTH
@@ -406,7 +406,7 @@ ModsList_InitGFX:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, PAL_MODS_LABEL
-	call ByteFill
+	rst ByteFill
 	farjp ApplyAttrmap
 
 ModsList_DrawPips:
@@ -437,7 +437,7 @@ ModsList_PlaceName:
 	ld d, h
 	ld e, l
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 ModsList_PlaceSlot:
 ; "Slot N" under an equipped mod's name (de = the name's position + the menu's 8 columns)
@@ -449,7 +449,7 @@ ModsList_PlaceSlot:
 	push af
 	push hl
 	ld de, .SlotString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, .SlotStringEnd - .SlotString - 1
 	add hl, bc
@@ -473,7 +473,7 @@ ModsList_UpdateDescription:
 	ld d, h
 	ld e, l
 	hlcoord 1, 14
-	call PlaceString
+	rst PlaceString
 	ld a, [wMenuSelection]
 .icon
 	farjp ShowModsListIcon
@@ -853,7 +853,7 @@ DexTracker_PrepareBox::
 	ld l, e
 	ld de, wStartMenuSavedTrackerPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 .same
 	pop af
@@ -898,7 +898,7 @@ DexTracker_RestorePalette::
 	push de
 	ld hl, wStartMenuSavedTrackerPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld de, wBGPals2 - wBGPals1
 	add hl, de
@@ -906,7 +906,7 @@ DexTracker_RestorePalette::
 	ld e, l
 	ld hl, wStartMenuSavedTrackerPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 .done
@@ -1071,7 +1071,7 @@ DexTracker_DrawBox::
 	cp DEX_TRACKER_MAX_CHAIN
 	jr c, .count
 	ld de, .MaxString
-	call PlaceString
+	rst PlaceString
 	jr .mini
 
 .count
@@ -1121,7 +1121,7 @@ DexTracker_DrawBox::
 	hlcoord DEX_TRACKER_BOX_X + 4, DEX_TRACKER_BOX_Y + 2, wAttrmap
 	call DexTracker_OffsetContestY
 	ld bc, DEX_TRACKER_BAR_WIDTH
-	jmp ByteFill
+	jmp _ByteFill
 
 .MaxString: db "Max@"
 

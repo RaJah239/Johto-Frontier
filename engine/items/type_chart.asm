@@ -41,7 +41,7 @@ _TypeChart:
 	ld hl, TypeChartOAMData
 	ld de, wShadowOAM
 	ld bc, 40 * 4
-	call CopyBytes
+	rst CopyBytes
 
 	ld a, 8
 	call SkipMusic

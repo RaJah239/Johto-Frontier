@@ -119,7 +119,7 @@ LoadMountainSideSnowPalette:
 	ld a, [wTimeOfDayPal]
 	maskbits NUM_DAYTIMES
 	ld bc, 8 palettes
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(wBGPals1)
 	ld de, wBGPals1
 	ld bc, 8 palettes

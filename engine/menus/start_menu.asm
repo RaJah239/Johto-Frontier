@@ -141,7 +141,7 @@ StartMenu::
 	ld h, [hl]
 	ld l, a
 	ld a, [wQueuedScriptBank]
-	rst FarCall
+	call FarCall_hl
 	jr .ReturnEnd2
 
 .GetInput:
@@ -365,11 +365,11 @@ StartMenu::
 	hlcoord 1, 1
 	call .OffsetContestY
 	ld de, .CarryingDesc
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 2
 	call .OffsetContestY
 	ld de, .CarryingOK
-	call PlaceString
+	rst PlaceString
 	jmp .CommitTilemap
 
 .CarryingDesc: db "▲▼", START_MENU_LEFT_ARROW_TILE, "▶Move@"
@@ -667,7 +667,7 @@ endc
 	ld [hli], a
 	ld a, -1
 	ld bc, wMenuItemsListEnd - (wMenuItemsList + 1)
-	call ByteFill
+	rst ByteFill
 	ld de, wMenuItemsList + 1
 	ld c, 0
 	ret
@@ -801,7 +801,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	push bc
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	ld c, SCREEN_WIDTH - 2
 	call Textbox
@@ -840,7 +840,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ld b, 0
 	add hl, bc
 	pop de
-	call PlaceString
+	rst PlaceString
 	pop bc
 	inc c
 	ld a, [wMenuItemsList]
@@ -858,7 +858,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	add b
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 .CursorCoord:
 ; Returns hl = tilemap address of the current cursor cell.
@@ -897,14 +897,14 @@ DEF START_MENU_ICON_WIDTH EQU 3
 ; In Hard Mode, its label goes centred on the top border.
 	hlcoord 1, SCREEN_HEIGHT - 1
 	ld de, .BottomBorder
-	call PlaceString
+	rst PlaceString
 	ld a, [wOptions2]
 	bit HARD_MODE, a
 	ret z
 	ld a, [wMenuBorderTopCoord]
 	hlcoord (SCREEN_WIDTH - 2 * START_MENU_HARD_MODE_HALF) / 2, 0
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, START_MENU_HARD_MODE_TILE
 	call .PlaceHalf
 	ld a, START_MENU_HARD_MODE_TILE2
@@ -1008,7 +1008,7 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ld hl, wBGPals1 palette PAL_BG_TEXT
 	ld de, wStartMenuSavedTextPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -1030,11 +1030,11 @@ DEF START_MENU_ICON_WIDTH EQU 3
 	ld hl, wStartMenuSavedTextPalette
 	ld de, wBGPals1 palette PAL_BG_TEXT
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wStartMenuSavedTextPalette
 	ld de, wBGPals2 palette PAL_BG_TEXT
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 .nothing_saved
@@ -1176,7 +1176,7 @@ StartMenu_ReloadBorrowed::
 .white
 	ld bc, 1 palettes
 	ld a, $ff
-	jmp ByteFill
+	jmp _ByteFill
 
 StartMenu_FadeToMenu:
 ; Submenus print with the font slots the menu borrowed (e.g. "<%>" behind the
@@ -1521,7 +1521,7 @@ Fast_Travel_Warp:
 	ld hl, Fast_Travel_Warp_Locations
 	ld bc, 2
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	pop hl
 
@@ -1619,7 +1619,7 @@ Fast_Travel_GetName:
 	ld hl, Fast_Travel_Warp_Strings
 	ld bc, 3
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]

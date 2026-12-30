@@ -75,13 +75,13 @@ ENDC ; done handling EVs/StatExp differences
 Pokedex_GBS_Stats:
 	hlcoord 1, 9
 	ld de, .String_abbrv_BS_text1
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 10
 	ld de, .String_abbrv_BS_text2
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 11
 	ld de, .String_abbrv_BS_text3
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 6, 9
 	ld de, wBaseHP
@@ -182,13 +182,13 @@ Pokedex_Get_Items:
 
 	hlcoord 2, 13
 	ld de, .BS_ITEM_text
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 14
 	ld de, .BS_ITEM1
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 15
 	ld de, .BS_ITEM2
-	call PlaceString
+	rst PlaceString
 
 .WildHeldItems1:
 	ld de, .ThreeDashes
@@ -199,7 +199,7 @@ Pokedex_Get_Items:
 	call GetItemName
 .Item1Done
 	hlcoord 7, 14
-	call PlaceString
+	rst PlaceString
 .WildHeldItems2:
 	ld de, .ThreeDashes
 	ld a, [wBaseItem2]
@@ -209,7 +209,7 @@ Pokedex_Get_Items:
 	call GetItemName
 .Item2Done
 	hlcoord 7, 15
-	call PlaceString
+	rst PlaceString
 	pop af
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a	
@@ -227,12 +227,12 @@ Pokedex_CatchRate:
 IF DEF(MON_STAT_EXP) ; vanilla
 	hlcoord 2, 9
 	ld de, .BS_Catchrate
-	call PlaceString
+	rst PlaceString
 	hlcoord 15, 9
 ELSE ; using EVs
  	hlcoord 2, 14
  	ld de, .BS_Catchrate
- 	call PlaceString
+ 	rst PlaceString
  	hlcoord 15, 14
  ENDC
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
@@ -247,12 +247,12 @@ Pokedex_PrintBaseExp:
 IF DEF(MON_STAT_EXP) ; vanilla
 	hlcoord 2, 11
 	ld de, .Exp_text
-	call PlaceString
+	rst PlaceString
 	hlcoord 14, 11
  ELSE
  	hlcoord 2, 9
  	ld de, .Exp_text
- 	call PlaceString
+ 	rst PlaceString
  	hlcoord 14, 9
  ENDC
 	ld de, wBaseExp
@@ -290,7 +290,7 @@ IF DEF(MON_STAT_EXP) ; vanilla
 ELSE ; using EVs
  	hlcoord 2, 11
  ENDC	
-	jmp PlaceString
+	jmp _PlaceString
 
 .growth_Medfast:
 	db "Med. Fast Growth@"
@@ -317,12 +317,12 @@ Pokedex_EggG_SetUp:
 	hlcoord 2, 11
 	ld de, .BS_Egg_text1
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	call Pokedex_Get_EggGroup
 	hlcoord 4, 12
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld a, b
 	cp c
@@ -331,12 +331,12 @@ Pokedex_EggG_SetUp:
 	hlcoord 2, 11
 	ld de, .BS_Egg_text2
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld b, c
 	call Pokedex_Get_EggGroup
 	hlcoord 4, 13
-	call PlaceString ;no longer need to preserve bc
+	rst PlaceString ;no longer need to preserve bc
 .EggGroups_DONE
 	ret
 .BS_Egg_text1:
@@ -439,7 +439,7 @@ Pokedex_Get_EggGroup:
 Pokedex_Get_GenderRatio::
 	hlcoord 2, 14
 	ld de, .GR_Text
-	call PlaceString
+	rst PlaceString
 	ld a, [wBaseGender]
 	ld de, .GR_always_fem
 	cp GENDER_F100
@@ -467,7 +467,7 @@ Pokedex_Get_GenderRatio::
 	ld de, DexEntry_NONE_text
 .GR_print
 	hlcoord 4, 15
-	jmp PlaceString
+	jmp _PlaceString
 
 .GR_Text
 	db "Gender Ratio: @"
@@ -488,7 +488,7 @@ Pokedex_PrintHatchSteps:
 ; wBaseEggSteps
 	hlcoord 2, 9
 	ld de, .HatchSteps_text
-	call PlaceString
+	rst PlaceString
 	hlcoord 13, 9
 	ld de, wBaseEggSteps
 	lb bc, 1, 3 ; 1 byte, 3 digits
@@ -505,7 +505,7 @@ Pokedex_PrintBaseEVs:
 ; +	db (\5 << 6) | (\6 << 4)
 	ld de, .EVyield_text
 	hlcoord 2, 9
-	call PlaceString
+	rst PlaceString
 	
 	ld a, $6
 	ld [wStatsScreenFlags], a
@@ -522,7 +522,7 @@ Pokedex_PrintBaseEVs:
 	ld [hl], a
 	pop hl
 	ld de, BS_HP_text
-	call PlaceString
+	rst PlaceString
 	call .dec_stack_count
 .ev_atk
 	ld a, [wBaseHPAtkDefSpdEVs]
@@ -534,7 +534,7 @@ Pokedex_PrintBaseEVs:
 	ld [hl], a
 	pop hl
 	ld de, BS_ATK_text
-	call PlaceString
+	rst PlaceString
 	call .dec_stack_count
 .ev_def
 	ld a, [wBaseHPAtkDefSpdEVs]
@@ -547,7 +547,7 @@ Pokedex_PrintBaseEVs:
 	ld [hl], a
 	pop hl
 	ld de, BS_DEF_text
-	call PlaceString
+	rst PlaceString
 	call .dec_stack_count
 .ev_speed
 	ld a, [wBaseHPAtkDefSpdEVs]
@@ -559,7 +559,7 @@ Pokedex_PrintBaseEVs:
 
 	pop hl
 	ld de, BS_SPEED_text
-	call PlaceString
+	rst PlaceString
 	call .dec_stack_count
 .ev_spatk
 	ld a, [wBaseSpAtkSpDefEVs]
@@ -573,7 +573,7 @@ Pokedex_PrintBaseEVs:
 	ld [hl], a
 	pop hl
 	ld de, BS_SPCL_text
-	call PlaceString
+	rst PlaceString
 	call .dec_stack_count
 .ev_spdef
 	ld a, [wBaseSpAtkSpDefEVs]
@@ -585,7 +585,7 @@ Pokedex_PrintBaseEVs:
 	ld [hl], a
 	pop hl
 	ld de, BS_SPCLDEF_text
-	call PlaceString
+	rst PlaceString
 	call .dec_stack_count
 .ev_done
 	ld a, [wStatsScreenFlags]
@@ -642,7 +642,7 @@ ELSE ; using EVs
  	hlcoord 2, 14
  ENDC
 	ld de, .String_HeightWeight_blank
-	call PlaceString
+	rst PlaceString
 
 ; get pokemon's dex entry ptr in b:de
 	ld a, [wTempSpecies]
@@ -716,7 +716,7 @@ ELSE ; using EVs
  	hlcoord 17, 14
 ENDC
 	ld de, .String_pounds
-	call PlaceString
+	rst PlaceString
 	jr .done
 ; 3 digit weight (actually 4, but we are cutting off decimal since it's always 0)
 .normal_weight	
@@ -734,7 +734,7 @@ ELSE ; using EVs
  	hlcoord 16, 14
 ENDC
 	ld de, .String_pounds
-	call PlaceString
+	rst PlaceString
 .done	
 	pop de
 	pop bc

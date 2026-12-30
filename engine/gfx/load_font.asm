@@ -30,7 +30,7 @@ _LoadStartMenuGlyphs::
 	ld hl, wScratchTilemap
 	ld bc, (START_MENU_VERSION_WIDTH + 2 * START_MENU_HARD_MODE_HALF) tiles
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld hl, wScratchTilemap
 	ld de, .VersionString
 	ld c, 0
@@ -112,7 +112,7 @@ LoadFrame:
 	maskbits NUM_FRAMES
 	ld bc, TEXTBOX_FRAME_TILES * LEN_1BPP_TILE
 	ld hl, Frames
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, vTiles0 tile "┌" ; $ba
@@ -204,7 +204,7 @@ SummaryScreen_LoadFont::
 	ld hl, Font + ("<PP>" - $80) * LEN_1BPP_TILE
 	ld de, SUMMARY_PP_DRAW + LEN_1BPP_TILE
 	ld bc, LEN_1BPP_TILE
-	call CopyBytes
+	rst CopyBytes
 	ld hl, SUMMARY_PP_DRAW + LEN_1BPP_TILE
 	ld c, LEN_1BPP_TILE
 .pp_row

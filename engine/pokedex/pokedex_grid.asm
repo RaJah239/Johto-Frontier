@@ -256,7 +256,7 @@ DexGrid_Leave:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	call ByteFill
+	rst ByteFill
 	jmp ClearSprites
 
 ; ---------------------------------------------------------------------------
@@ -699,7 +699,7 @@ DexGrid_SetMonPalettes:
 	ld hl, wBGPals1 palette PAL_DEXGRID_PIC
 	ld de, wOBPals1 palette DEXGRID_PIC_OBJ_PAL
 	ld bc, 1 palettes
-	jmp CopyBytes
+	jmp _CopyBytes
 
 ; ---------------------------------------------------------------------------
 ; Drawing
@@ -874,12 +874,12 @@ DexGrid_ShiftPic:
 	push hl
 	ld de, sDexGridPicSprite
 	ld bc, 7 tiles
-	call CopyBytes
+	rst CopyBytes
 	ld h, d
 	ld l, e
 	ld bc, 1 tiles
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop hl
 	; columns 0-5: (byte << shift) | (next column's byte >> (8 - shift))
 	ld bc, 6 * 7 tiles
@@ -1098,7 +1098,7 @@ DexGrid_StripTileIndex:
 	ld hl, 0
 	push bc
 	ld bc, DEXGRID_STRIP_W
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	add hl, bc
 	ret
@@ -1156,7 +1156,7 @@ DexGrid_DrawPatches:
 	swap a ; * 16
 	ld c, a
 	ld b, 0
-	jmp CopyBytes
+	jmp _CopyBytes
 
 DexGrid_BuildCellCache:
 ; wDexGridCellMon (16-bit indexes) / wDexGridCellFlags for the 15 visible
@@ -1808,11 +1808,11 @@ DexGrid_DrawTop:
 	ld hl, DexGridTopGFX
 	ld de, wDexGridHeader
 	ld bc, DEXGRID_TOP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	ld hl, DexGridTopGFX + 2 * DEXGRID_TOP_W tiles
 	ld de, wDexGridTopA
 	ld bc, 2 * DEXGRID_TOP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	ld a, 3 ; black
 	ld [wDexGridColor], a
 
@@ -1869,7 +1869,7 @@ DexGrid_DrawCounts:
 	ld hl, DexGridTopGFX + 6 * DEXGRID_TOP_W tiles
 	ld de, wDexGridTopB
 	ld bc, 2 * DEXGRID_TOP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	ld a, 3 ; black
 	ld [wDexGridColor], a
 	ld hl, wDexGridTopB
@@ -1928,7 +1928,7 @@ DexGrid_DrawTypeLabel:
 ; left out, so the label goes over the box without hiding its border.
 	push de
 	ld bc, 4 tiles
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld a, BANK(sDexGridLabel)
 	call OpenSRAM ; (WRAM has no room left that isn't the canvas)
@@ -2002,7 +2002,7 @@ DexGrid_RenderStrips:
 	ld hl, wDexGridCleanStrips + DEXGRID_STRIP_W tiles
 	ld de, wDexGridCleanStrips
 	ld bc, 2 * DEXGRID_STRIP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	ld a, 2
 	jr .row
 
@@ -2010,11 +2010,11 @@ DexGrid_RenderStrips:
 	ld hl, wDexGridCleanStrips + DEXGRID_STRIP_W tiles
 	ld de, wDexGridCleanStrips + 2 * DEXGRID_STRIP_W tiles
 	ld bc, DEXGRID_STRIP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wDexGridCleanStrips
 	ld de, wDexGridCleanStrips + DEXGRID_STRIP_W tiles
 	ld bc, DEXGRID_STRIP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	xor a
 	; fallthrough
 
@@ -2022,13 +2022,13 @@ DexGrid_RenderStrips:
 	ld [wDexGridStripRow], a
 	ld hl, wDexGridCleanStrips
 	ld bc, DEXGRID_STRIP_W tiles
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld d, h
 	ld e, l
 	ld hl, DexGridNumRowGFX
 	ld bc, DEXGRID_STRIP_W tiles
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld a, DEXGRID_STRIP_W
 	call DexGrid_SetCanvas
@@ -2126,7 +2126,7 @@ DexGrid_DrawScrollbar:
 	ld hl, DexGridScrollGFX
 	ld de, wDexGridScroll
 	ld bc, 9 tiles
-	call CopyBytes
+	rst CopyBytes
 	; thumb y = top + top row * range / max top row
 	call DexGrid_MaxTopRow
 	and a
@@ -2218,11 +2218,11 @@ DexGrid_BuildTilemap:
 	ld hl, DexGridStaticTilemap
 	decoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call CopyBytes
+	rst CopyBytes
 	ld hl, DexGridStaticAttrmap
 	decoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call CopyBytes
+	rst CopyBytes
 	call .no_push
 	jmp DexGrid_ApplyOverlay
 
@@ -2277,7 +2277,7 @@ DexGrid_RestoreOverlay:
 ; screen row a, columns old t0 to old t0 + old count - 1
 	ld hl, 0
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wDexGridOldT0]
 	ld c, a
 	ld b, 0
@@ -2339,7 +2339,7 @@ DexGrid_PushRow:
 	push af
 	ld hl, wTilemap
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	pop af
 	push hl
 	ld l, a
@@ -2421,7 +2421,7 @@ DexGrid_ApplyOverlay:
 	ld a, [wDexGridOverlayRow]
 	ld hl, wDexGridOverlay
 	ld bc, DEXGRID_OVERLAY_W tiles
-	call AddNTimes
+	rst AddNTimes
 	ld a, DEXGRID_OVERLAY_W
 	call DexGrid_SetCanvas
 	call DexGrid_OverlayLeft
@@ -2516,7 +2516,7 @@ DexGrid_CopyOverlayRow:
 ; row) become red-over-blue tiles (light gray moved to colour 3).
 	ld hl, 0
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wDexGridT0]
 	ld c, a
 	ld b, 0
@@ -2565,7 +2565,7 @@ DexGrid_CopyOverlayRow:
 	add hl, bc
 	ld bc, 1 tiles
 	push de
-	call CopyBytes
+	rst CopyBytes
 	pop de
 	; its palette
 	call .MapOffset
@@ -2826,7 +2826,7 @@ DexGrid_LoadIconPals:
 	xor a
 	ld hl, wOBPals1
 	ld bc, DEXGRID_COLS palettes
-	call ByteFill
+	rst ByteFill
 	xor a
 .loop
 	ld [wDexGridCell], a
@@ -2863,7 +2863,7 @@ DexGrid_LoadIconPals:
 	ld d, a
 	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 .colors
 	; colors 1-2 to wDexGridLCDPalsNext + cell * 4 (WRAM bank 6)
 	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL + PAL_COLOR_SIZE

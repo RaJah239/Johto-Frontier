@@ -41,7 +41,7 @@ PrintHoursMins:
 	ld de, String_PM
 .place_am_pm
 	inc hl
-	jmp PlaceString
+	jmp _PlaceString
 
 String_AM: db "am@"
 String_PM: db "pm@"

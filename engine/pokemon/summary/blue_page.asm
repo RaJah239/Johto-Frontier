@@ -21,7 +21,7 @@ SummaryScreen_BluePage:
 .hp
 	ld de, .HPString
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	hlbgcoord 4, 0, wSummaryScreenWindowBuffer
 	ld de, wTempMonHP
 	lb bc, 2, 3
@@ -52,7 +52,7 @@ SummaryScreen_BluePage:
 	hlbgcoord 16 + 3, 1, wSummaryScreenWindowBuffer
 	ld bc, 9 ; "HP:", 6 tiles and the end
 	ld a, SUMMARY_PAL_HP_BAR
-	call ByteFill
+	rst ByteFill
 
 .other_stats
 	; the other stats (or their EVs), a row each
@@ -100,17 +100,17 @@ SummaryScreen_BluePage:
 
 	ld de, .NatureString
 	hlcoord 1, 13
-	call PlaceString
+	rst PlaceString
 	call .GetNature
 	ld e, a
 	farcall CopyNatureName
 	ld de, wStringBuffer1
 	hlcoord 9, 13
-	call PlaceString
+	rst PlaceString
 
 	ld de, .MoodString
 	hlcoord 1, 15
-	call PlaceString
+	rst PlaceString
 	ld de, .MaxString
 	ld a, [wTempMonHappiness]
 	cp 255
@@ -129,16 +129,16 @@ SummaryScreen_BluePage:
 	ld e, a
 .got_mood_string
 	hlcoord 9, 15
-	call PlaceString
+	rst PlaceString
 
 	ld hl, SummaryScreenBluePals
 	call SummaryScreen_LoadPanelPals
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_NATURE_UP
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_NATURE_DOWN
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wCurHPPal]
 	add a
 	add a
@@ -149,7 +149,7 @@ SummaryScreen_BluePage:
 	add hl, de
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_HP_BAR
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 
 	; "A: EVs" sprites, or "B: Back" on the EVs
 	ld c, SUMMARY_TILE_OAM_A_EVS
@@ -211,7 +211,7 @@ SummaryScreen_BluePage:
 ; de = name, bc = stat (wTempMonMaxHP for HP), hl = row; its EV on the EVs
 	push bc
 	push hl
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, 9
 	add hl, bc
@@ -243,7 +243,7 @@ SummaryScreen_BluePage:
 
 .max_ev
 	ld de, .MaxEVString
-	jmp PlaceString
+	jmp _PlaceString
 
 .Moods:
 ; happiness below, mood (255 is .MaxString)

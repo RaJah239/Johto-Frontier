@@ -299,7 +299,7 @@ LoadMapNameSignGFX:
 	ld hl, Signs
 	ld bc, NUM_SIGN_TILES tiles
 	ld a, [wSign]
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, vTiles0 tile (MAP_NAME_SIGN_START + 1)
@@ -309,7 +309,7 @@ LoadMapNameSignGFX:
 	ld hl, SignPals
 	ld bc, 1 palettes
 	ld a, [wSign]
-	call AddNTimes
+	rst AddNTimes
 	ld de, wBGPals1 palette PAL_BG_TEXT
 	call FarCopyColorWRAM
 	; A weather fade lerps the BG palettes over several frames; don't
@@ -353,7 +353,7 @@ LoadQuestNotifyGFX:
 	maskbits NUM_FRAMES
 	ld bc, TEXTBOX_FRAME_TILES * LEN_1BPP_TILE
 	ld hl, Frames
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, vTiles0 tile (MAP_NAME_SIGN_START + 1)
@@ -485,7 +485,7 @@ DrawQuestNotifyBar:
 	hlcoord 4, 0
 	ld de, .NewHeaderString
 .place_header
-	call PlaceString
+	rst PlaceString
 	ld a, [wQuestNotifyID]
 	dec a
 	ld e, a
@@ -496,7 +496,7 @@ DrawQuestNotifyBar:
 	push af
 	hlcoord 3, 0
 	ld de, .MeritHeaderString
-	call PlaceString
+	rst PlaceString
 	pop af
 	ld e, a
 	farcall Merits_CopyNameToBuffer
@@ -511,7 +511,7 @@ DrawQuestNotifyBar:
 	hlcoord 0, 1
 	add hl, bc
 	ld de, wStringBuffer1
-	jmp PlaceString
+	jmp _PlaceString
 
 .ClearHeaderString:
 	db " QUEST CLEAR! @"
@@ -573,7 +573,7 @@ PlaceMapNameCenterAlign:
 	hlcoord 0, 1
 	add hl, bc
 	ld de, wStringBuffer1
-	jmp PlaceString
+	jmp _PlaceString
 
 .GetNameLength:
 	ld c, 0

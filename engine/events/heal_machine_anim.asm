@@ -86,7 +86,7 @@ DoJumptableFunctions:
 	cp HEALMACHINESTATE_FINISH
 	ret z
 	ld hl, .Jumptable
-	rst JumpTable
+	call JumpTable
 	jr .jumptable_loop
 
 .Pointers:

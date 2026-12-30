@@ -9,7 +9,7 @@ ClearSavedObjPals::
 	ld hl, wUsedObjectPals
 	ld bc, wNeededPalIndex - wUsedObjectPals
 	ld a, -1
-	call ByteFill
+	rst ByteFill
 
 	pop af
 	ldh [rSVBK], a
@@ -200,7 +200,7 @@ RefreshFollowerPal::
 	ld a, c
 	ld hl, wOBPals1
 	ld bc, 1 palettes
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	jmp CopySpritePal
@@ -335,7 +335,7 @@ MarkUsedPal:
 	ld a, c
 	ld bc, 1 palettes
 	ld hl, wOBPals1
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	jmp CopySpritePal

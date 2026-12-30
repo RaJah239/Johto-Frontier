@@ -247,7 +247,7 @@ endr
 	add hl, bc
 	ld de, wBillsPC_CurPals
 	ld c, 24
-	call CopyBytes
+	rst CopyBytes
 	ld a, LOW(LCDBillsPC3)
 	ldh [hFunctionTargetLo], a
 	ld a, HIGH(LCDBillsPC3)

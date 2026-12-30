@@ -134,12 +134,12 @@ OptionsMenu_DrawLabels:
 	ld a, b
 	ld hl, .Labels
 	ld bc, 2
-	call AddNTimes
+	rst AddNTimes
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
 	pop hl
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld de, 2 * SCREEN_WIDTH
 	add hl, de
@@ -354,7 +354,7 @@ Options_TextSpeed:
 	inc hl
 	ld d, [hl]
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -415,7 +415,7 @@ Options_BattleScene:
 
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -461,7 +461,7 @@ Options_ExpShare:
 	call OptionsMenu_PlaceValue
 	ld bc, -4 ; Both values fit on the second row starting at column 6.
 	add hl, bc
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -498,7 +498,7 @@ Options_RunningShoes:
 	ld de, .On
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -536,7 +536,7 @@ Options_RecoilText:
 
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -586,7 +586,7 @@ Options_SurfMusic:
 
 .display_value
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -626,7 +626,7 @@ Options_HardMode:
 	ld de, .On
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -663,7 +663,7 @@ Options_StatusText:
  
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -748,7 +748,7 @@ Options_Sound:
 
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -786,7 +786,7 @@ Options_RealTimeClock:
 	ld de, .Off
 .Place:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -824,7 +824,7 @@ Options_MinimalDialogue:
 
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -866,7 +866,7 @@ Options_StatSkipMessages:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -903,7 +903,7 @@ Options_Nicknaming:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -940,7 +940,7 @@ Options_FieldHazardsText:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -976,7 +976,7 @@ Options_KnockoutFlair:
 	ld de, .On
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1014,7 +1014,7 @@ Options_DamageInfo:
 	ld de, .On
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1048,7 +1048,7 @@ Options_TextboxFrameToggle:
 	ld de, .On
 .Place:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1097,7 +1097,7 @@ Options_WildEncounters:
 	ld de, .Run
 .Place:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1136,7 +1136,7 @@ Options_TimeOfDayTint:
 	ld de, .Off
 .Place:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1160,7 +1160,7 @@ Options_BattleTint:
 	ld de, .Off
 .Place:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1183,7 +1183,7 @@ Options_MonColors:
 	ld de, Options_BattleTint.Off
 .Place:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1218,7 +1218,7 @@ Options_WeatherEffects:
 	ld de, .Off
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1255,7 +1255,7 @@ Options_WeatherText:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1292,7 +1292,7 @@ Options_EffectiveText:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1329,7 +1329,7 @@ Options_ExpNLvUp:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1366,7 +1366,7 @@ Options_IntrosOutros:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1403,7 +1403,7 @@ Options_Pokepics:
 	ld de, .Off
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1522,7 +1522,7 @@ Options_Scaled_Exp:
 	inc hl
 	ld d, [hl]
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1583,7 +1583,7 @@ Options_QuickNurse:
 	ld de, .On
  .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1664,7 +1664,7 @@ Options_FastBoot:
 ; characters and column 11 only leaves room for eight before the
 ; textbox border.
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1724,7 +1724,7 @@ Options_TurboAButton:
  	ld de, .On
   .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
  	and a
  	ret
 
@@ -1762,7 +1762,7 @@ Options_AbilityBanners:
 
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1799,7 +1799,7 @@ Options_TurboBButton:
  	ld de, .On
   .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
  	and a
  	ret
 
@@ -1836,7 +1836,7 @@ Options_QuickSave:
  	ld de, .On
   .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
  	and a
  	ret
 
@@ -1873,7 +1873,7 @@ Options_FieldActions:
  	ld de, .Quick
   .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
  	and a
  	ret
 
@@ -1909,7 +1909,7 @@ Options_AutoBicycle:
  	ld de, .On
   .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
  	and a
  	ret
 
@@ -1946,7 +1946,7 @@ Options_BikeTurning:
 	ld de, .Slow
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -1992,7 +1992,7 @@ Options_BicycleMusic:
 
 .display_value
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -2070,7 +2070,7 @@ Options_RematchPrompt:
 	ld de, .NoOrYes
 .Display:
 	call OptionsMenu_PlaceValue
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -2085,7 +2085,7 @@ Options_Done:
 ; from the previous screen doesn't linger
 	call OptionsMenu_PlaceValue
 	ld de, .Blank
-	call PlaceString
+	rst PlaceString
 	and a
 	ret
 
@@ -2162,7 +2162,7 @@ OptionsMenu_PlaceValue:
 	sub c
 	hlcoord 10, 1
 	ld bc, 2 * SCREEN_WIDTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 OptionsMenu_DescriptionPageCount:
 	ld a, [wJumptableIndex]
@@ -2194,7 +2194,7 @@ Options_UpdateCursorPosition:
 	sub c
 	hlcoord 1, 0
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▶"
 	; fallthrough
 
@@ -2207,7 +2207,7 @@ OptionsMenu_DrawDescription:
 	jr z, .lookup
 	hlcoord 13, SCREEN_HEIGHT - 1
 	ld de, .PageIndicator
-	call PlaceString
+	rst PlaceString
 	call OptionsMenu_DescriptionPageCount
 	add "0"
 	hlcoord 17, SCREEN_HEIGHT - 1
@@ -2220,7 +2220,7 @@ OptionsMenu_DrawDescription:
 	ld a, [wJumptableIndex]
 	ld hl, .Descriptions
 	ld bc, 2
-	call AddNTimes
+	rst AddNTimes
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -2238,7 +2238,7 @@ OptionsMenu_DrawDescription:
 	jr nz, .next_page
 .place
 	hlcoord TEXTBOX_INNERX, DESCRIPTION_TEXT_Y
-	jmp PlaceString
+	jmp _PlaceString
 
 .PageIndicator: db "A:1/2@"
 

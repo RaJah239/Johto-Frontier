@@ -85,7 +85,7 @@ WonderTrade::
 	call SkipNames
 	ld de, wStringBuffer1
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, WonderTradeSentByText
 	call PrintText
 	ld a, TRUE
@@ -105,12 +105,12 @@ DoWonderTrade:
 	call SkipNames
 	ld de, wPlayerTrademonOTName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPlayerName
 	ld de, wPlayerTrademonSenderName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMon1ID
 	ld a, [wCurPartyMon]
@@ -183,15 +183,15 @@ DoWonderTrade:
 	push af
 	ld hl, WonderTradeOTNames
 	ld bc, PLAYER_NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld de, wOTTrademonOTName
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	push hl
 	ld de, wOTTrademonSenderName
 	ld bc, PLAYER_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wPartyCount]
 	dec a
 	ld hl, wPartyMonOTs
@@ -200,7 +200,7 @@ DoWonderTrade:
 	ld e, l
 	pop hl
 	ld bc, PLAYER_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	cp NUM_WONDER_TRADE_OTS / 2
 	lb bc, CAUGHT_BY_UNKNOWN, CAUGHT_BY_BOY
@@ -300,7 +300,7 @@ WonderTrade_GetMonName:
 	ld hl, wStringBuffer1
 	pop de
 	ld bc, MON_NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 WonderTradeBalls:
 	db CAUGHT_POKE_BALL

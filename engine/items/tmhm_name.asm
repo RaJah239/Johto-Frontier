@@ -22,7 +22,7 @@ _GetTMHMName::
 
 .copy
 	ld de, wStringBuffer1
-	call CopyBytes
+	rst CopyBytes
 
 ; TM/HM number
 	push de

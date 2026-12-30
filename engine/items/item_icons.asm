@@ -422,7 +422,7 @@ SetReceivedEggName::
 .got_name
 	ld de, wStringBuffer4
 	ld bc, STRING_BUFFER_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .Egg:
 	db "Egg@"
@@ -473,7 +473,7 @@ CheckLastPartyMonShiny:
 	dec a
 	ld hl, wPartyMon1DVs
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld b, h
 	ld c, l
 	farjp CheckShininess
@@ -558,7 +558,7 @@ LoadSelectWheelItemIcon::
 	ld hl, vTiles4
 	ld bc, 9 tiles
 	ld a, e
-	call AddNTimes
+	rst AddNTimes
 	ldh a, [rVBK]
 	push af
 	ld a, BANK(vTiles4)
@@ -636,10 +636,10 @@ SetTextboxIconColors:
 	ld hl, wBGPals1 palette PAL_BG_TEXT color 1
 	ld de, wTextboxIconSavedPals
 	ld bc, 2 * 2
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBGPals2 palette PAL_BG_TEXT color 1
 	ld bc, 2 * 2
-	call CopyBytes
+	rst CopyBytes
 	ld a, TRUE
 	ld [wTextboxIconPalsSaved], a
 	pop hl
@@ -647,11 +647,11 @@ SetTextboxIconColors:
 	push hl
 	ld de, wBGPals1 palette PAL_BG_TEXT color 1
 	ld bc, 2 * 2
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld de, wBGPals2 palette PAL_BG_TEXT color 1
 	ld bc, 2 * 2
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ld a, TRUE
@@ -673,10 +673,10 @@ RestoreTextboxItemIconPal::
 	ld hl, wTextboxIconSavedPals
 	ld de, wBGPals1 palette PAL_BG_TEXT color 1
 	ld bc, 2 * 2
-	call CopyBytes
+	rst CopyBytes
 	ld de, wBGPals2 palette PAL_BG_TEXT color 1
 	ld bc, 2 * 2
-	call CopyBytes
+	rst CopyBytes
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 .done

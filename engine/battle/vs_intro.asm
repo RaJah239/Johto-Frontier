@@ -138,7 +138,7 @@ endr
 	ld a, [wOtherTrainerClass]
 	ld hl, TrainerPalettes
 	ld bc, 4
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 	ld de, wBGPals1 palette 6
@@ -158,7 +158,7 @@ endr
 	ld hl, .Palette
 	ld de, wOBPals1
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	farcall ApplyPals
 	pop af
 	ldh [rSVBK], a
@@ -338,7 +338,7 @@ endr
 	ld c, a
 	ld a, [wBattleTransitionSineWaveOffset]
 	ld hl, 0
-	call AddNTimes
+	rst AddNTimes
 	ld a, VS_INTRO_LOGO_Y
 	add h
 	ld d, a
@@ -353,7 +353,7 @@ endr
 	ld c, a
 	ld a, [wBattleTransitionSineWaveOffset]
 	ld hl, 0
-	call AddNTimes
+	rst AddNTimes
 	ld a, VS_INTRO_LOGO_X
 	add h
 	ld e, a
@@ -456,16 +456,16 @@ endr
 	ld hl, wLYOverrides
 	ld bc, 39
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, [wBattleVSPortraitScroll]
 	ld bc, 56
-	call ByteFill
+	rst ByteFill
 	ld a, [wBattleVSNameScroll]
 	ld bc, 8
-	call ByteFill
+	rst ByteFill
 	xor a
 	ld bc, SCREEN_HEIGHT_PX - 103
-	jmp ByteFill
+	jmp _ByteFill
 
 ; Prism's polar-position VS implode, adapted to the local scratch/OAM names.
 .UpdateLogo

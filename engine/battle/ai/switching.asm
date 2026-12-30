@@ -466,7 +466,7 @@ AI_IsBossTrainer::
 	ld a, [wTrainerClass]
 	dec a
 	ld bc, NUM_TRAINER_ATTRIBUTES
-	call AddNTimes
+	rst AddNTimes
 .got_attributes
 	ld a, BANK(TrainerClassAttributes)
 	call GetFarByte
@@ -588,12 +588,12 @@ AI_Switch:
 	ld a, [wCurOTMon]
 	ld hl, wOTPartyMon1Status
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, wEnemyMonStatus
 	ld bc, MON_MAXHP - MON_STATUS
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wCurOTMon]
 	ld [wAISwitchedFrom], a
 	pop af

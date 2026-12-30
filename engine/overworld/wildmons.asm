@@ -14,7 +14,7 @@ LoadWildMonData:
 	inc hl
 	ld de, wMornEncounterRate
 	ld bc, 3
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wNiteEncounterRate]
 	ld [wEveEncounterRate], a
 .done_copy
@@ -47,7 +47,7 @@ FindNest:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	call ByteFill
+	rst ByteFill
 	decoord 0, 0
 	ld hl, JohtoGrassWildMons
 	call .FindGrass
@@ -270,7 +270,7 @@ ChooseWildEncounter:
 	inc hl
 	call GetTimeOfDayNotEve
 	ld bc, NUM_GRASSMON * WILDMON_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld de, GrassMonProbTable
 
 .watermon

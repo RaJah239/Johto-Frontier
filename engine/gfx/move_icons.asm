@@ -262,7 +262,7 @@ MoveIcons_PrepareBG:
 	ldh a, [hMoveIconPalette]
 	and PALETTE_MASK
 	ld bc, MOVE_ICON_TILES
-	call ByteFill
+	rst ByteFill
 
 
 ; the palette: in wBGPals1 and wBGPals2, and straight to the hardware
@@ -298,7 +298,7 @@ MoveIcons_PrepareBG:
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	pop hl
@@ -435,7 +435,7 @@ MoveStatBadges_AllocateTiles:
 	xor a
 	ld hl, wMoveStatTileBackup
 	ld bc, $80
-	call ByteFill
+	rst ByteFill
 	ld hl, wTilemap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 .scan
@@ -599,7 +599,7 @@ MoveStatBadges_SavePalette:
 	add hl, bc
 	ld de, wMoveStatSavedPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -623,7 +623,7 @@ MoveStatBadges_LoadPalette:
 	ld e, l
 	ld hl, MoveStatBadgePals
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 
 	ldh a, [hMoveIconPalette]
 	add a
@@ -640,7 +640,7 @@ MoveStatBadges_LoadPalette:
 	ld e, l
 	pop hl
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ldh a, [hMoveIconPalette]
 	add a
 	add a
@@ -780,7 +780,7 @@ MoveStatBadges_ContactPalette::
 	ldh [rSVBK], a
 	push de
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	pop bc
 	ld c, LOW(rBGPI)
@@ -927,13 +927,13 @@ MoveStatBadges_Hide::
 	push hl
 	ld a, " "
 	ld bc, MOVE_STAT_BADGE_WIDTH
-	call ByteFill
+	rst ByteFill
 	pop hl
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	ld a, PAL_BG_TEXT
 	ld bc, MOVE_STAT_BADGE_WIDTH
-	call ByteFill
+	rst ByteFill
 	ld a, [wMoveStatRowsLeft]
 	dec a
 	ld [wMoveStatRowsLeft], a
@@ -970,7 +970,7 @@ MoveStatBadges_RestorePalette:
 	ld e, l
 	ld hl, wMoveStatSavedPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 
 	ldh a, [hMoveIconPalette]
 	add a
@@ -986,7 +986,7 @@ MoveStatBadges_RestorePalette:
 	ld e, l
 	ld hl, wMoveStatSavedPalette
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ldh a, [hMoveIconPalette]
 	add a
 	add a
@@ -1019,7 +1019,7 @@ PlazaMoveIcons_PrepareMenu::
 	hlcoord 0, 0, wAttrmap
 	ld a, PAL_BG_TEXT
 	ld bc, 3 * SCREEN_WIDTH
-	jmp ByteFill
+	jmp _ByteFill
 
 PlazaMoveIcons_Stage::
 ; Show the icons of move [wCurSpecies] in the Battle Plaza TM counter's
@@ -1033,7 +1033,7 @@ PlazaMoveIcons_Stage::
 	hlcoord PLAZA_MOVE_ICON_X, PLAZA_MOVE_ICON_Y, wAttrmap
 	ld a, PAL_BG_TEXT
 	ld bc, MOVE_ICON_TILES
-	call ByteFill
+	rst ByteFill
 
 ; Mark the palettes the cells on screen use...
 	hlcoord 0, 0, wAttrmap
@@ -1075,7 +1075,7 @@ PlazaMoveIcons_Stage::
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 
@@ -1135,11 +1135,11 @@ PlazaMoveIcons_Hide::
 	hlcoord PLAZA_MOVE_ICON_X, PLAZA_MOVE_ICON_Y
 	ld a, " "
 	ld bc, MOVE_ICON_TILES
-	call ByteFill
+	rst ByteFill
 	hlcoord PLAZA_MOVE_ICON_X, PLAZA_MOVE_ICON_Y, wAttrmap
 	ld a, PAL_BG_TEXT
 	ld bc, MOVE_ICON_TILES
-	call ByteFill
+	rst ByteFill
 
 	ld a, [wMoveIconBorrowedPalette]
 	and a
@@ -1154,7 +1154,7 @@ PlazaMoveIcons_Hide::
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 	push de
-	call CopyBytes ; wBGPals1
+	rst CopyBytes ; wBGPals1
 	pop hl
 	ld de, wBGPals2 - wBGPals1
 	add hl, de
@@ -1162,7 +1162,7 @@ PlazaMoveIcons_Hide::
 	ld e, l
 	ld hl, wMoveIconSavedPalette
 	ld bc, 1 palettes
-	call CopyBytes ; wBGPals2
+	rst CopyBytes ; wBGPals2
 	pop af
 	ldh [rSVBK], a
 	xor a
@@ -1377,11 +1377,11 @@ TMHM_MoveIcons_Init::
 	ld hl, MoveStatBadgePals
 	ld de, wOBPals1 palette MOVE_STAT_OBJ_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld hl, MoveStatBadgePals
 	ld de, wOBPals2 palette MOVE_STAT_OBJ_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld a, BANK(wTMHMDisplayedMove)
 	ldh [rSVBK], a
 	xor a
@@ -1413,7 +1413,7 @@ TMHMMoveIcons_Close::
 	ldh [hBGMapMode], a
 	ld hl, wShadowOAMSprite00 + CONTACT_ICON_OAM * OBJ_SIZE
 	ld bc, (1 + MOVE_STAT_BADGE_TILES + MOVE_ICON_TILES) * OBJ_SIZE
-	call ByteFill
+	rst ByteFill
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wTMHMDisplayedMove)
@@ -1431,7 +1431,7 @@ BattleMoveStatEffBadge_Close::
 	ldh [hBGMapMode], a
 	ld hl, wShadowOAMSprite00 + MOVE_STAT_FIRST_OAM * OBJ_SIZE
 	ld bc, MOVE_STAT_BADGE_TILES * OBJ_SIZE
-	call ByteFill
+	rst ByteFill
 	call MoveIcons_FlushOAM
 	jr TMHM_MoveStatBadges_Hide
 
@@ -1472,7 +1472,7 @@ TMHM_MoveStatBadges_Hide::
 	ld hl, wShadowOAMSprite00 + MOVE_STAT_FIRST_OAM * OBJ_SIZE
 	ld bc, MOVE_STAT_BADGE_TILES * OBJ_SIZE
 	xor a
-	call ByteFill
+	rst ByteFill
 	call TMHM_MoveStatBadges_RestoreTiles
 	call TMHM_MoveStatBadges_RestorePalette
 	xor a
@@ -1485,7 +1485,7 @@ TMHM_MoveStatBadges_DrawSprites:
 	ld hl, .oam
 	ld de, wShadowOAMSprite00 + MOVE_STAT_FIRST_OAM * OBJ_SIZE
 	ld bc, MOVE_STAT_BADGE_TILES * OBJ_SIZE
-	jmp CopyBytes
+	jmp _CopyBytes
 .oam
 for badge, 3
 for piece, MOVE_STAT_BADGE_WIDTH
@@ -1551,7 +1551,7 @@ TMHM_MoveStatBadges_LoadPalette:
 	ld hl, MoveStatBadgePals
 	ld de, wOBPals2 palette MOVE_STAT_OBJ_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wOBPals2 palette MOVE_STAT_OBJ_PAL
 	ld b, MOVE_STAT_OBJ_PAL * 1 palettes
 	ld c, LOW(rOBPI)
@@ -1568,7 +1568,7 @@ TMHM_MoveStatBadges_RestorePalette:
 	ld hl, wOBPals1 palette MOVE_STAT_OBJ_PAL
 	ld de, wOBPals2 palette MOVE_STAT_OBJ_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wOBPals2 palette MOVE_STAT_OBJ_PAL
 	ld b, MOVE_STAT_OBJ_PAL * 1 palettes
 	ld c, LOW(rOBPI)
@@ -1589,7 +1589,7 @@ MoveIcons_HideSprites:
 	push bc
 	ld bc, MOVE_ICON_TILES * OBJ_SIZE
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop bc
 	ld l, c
 	ld h, 0
@@ -1611,7 +1611,7 @@ MoveIcons_HideSprites:
 	ld a, BANK(wOBPals1)
 	ldh [rSVBK], a
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ld a, TRUE
@@ -1627,7 +1627,7 @@ MoveIcons_TilemapAddress:
 	add hl, bc
 	ld bc, SCREEN_WIDTH
 	ldh a, [hMoveIconRow]
-	jmp AddNTimes
+	jmp _AddNTimes
 
 MoveIcons_WaitBelowRow:
 ; Wait for the first scanline below row hMoveIconRow.
@@ -1841,10 +1841,10 @@ SummaryScreen_LoadMoveInfoGFX::
 	ld hl, SummaryMoveStatBadgePals
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_BADGES
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_EFF_BADGE
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_BADGES
 	call SummaryScreen_SetPanelColor0
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_EFF_BADGE
@@ -1901,7 +1901,7 @@ SummaryScreen_LoadMoveInfoGFX::
 	push af
 	ld a, BANK(wScratchTilemap)
 	ldh [rSVBK], a
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	pop af
@@ -1985,7 +1985,7 @@ SummaryScreen_SetMoveInfoPal:
 	add a
 	ld c, a
 	ld b, 0
-	jmp CopyBytes
+	jmp _CopyBytes
 
 
 MoveTypeIconIndices:

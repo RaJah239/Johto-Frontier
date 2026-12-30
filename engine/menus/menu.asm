@@ -1,7 +1,7 @@
 _2DMenu_::
 	ld hl, CopyMenuData
 	ld a, [wMenuData_2DMenuItemStringsBank]
-	rst FarCall
+	call FarCall_hl
 
 	call Draw2DMenu
 	call UpdateSprites
@@ -11,7 +11,7 @@ _2DMenu_::
 CopyBattleMenuData:
 	ld hl, CopyMenuData
 	ld a, [wMenuData_2DMenuItemStringsBank]
-	rst FarCall
+	call FarCall_hl
 
 	ld a, [wMenuDataFlags]
 	res 0, a ; Allows quitting the 2DMenu by pressing B.
@@ -227,7 +227,7 @@ Place2DMenuItemStrings:
 	or h
 	ret z
 	ld a, [wMenuData_2DMenuFunctionBank]
-	rst FarCall
+	call FarCall_hl
 	ret
 
 Init2DMenuCursorPosition:
@@ -700,7 +700,7 @@ Place2DMenuCursor::
 
 .got_row
 	ld c, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [w2DMenuCursorOffsets]
 	and $f
 	ld c, a

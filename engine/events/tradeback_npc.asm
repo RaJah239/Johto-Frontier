@@ -38,12 +38,12 @@ TradeWithTradebackKid:
 	ld hl, wPlayerName
 	ld de, wPlayerTrademonSenderName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, .tradeback_kid_name
 	ld de, wOTTrademonSenderName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 .tradeback_kid_name:
 	db "TRADE KID@"
 
@@ -96,12 +96,12 @@ TradeWithTradebackKid:
 	call SkipNames
 	ld de, wPlayerTrademonOTName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMonOTs
 	ld de, wOTTrademonOTName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 ; Makes it so that pressing B will not cancel the evolution.
 	; This is standard for trade based evolution.

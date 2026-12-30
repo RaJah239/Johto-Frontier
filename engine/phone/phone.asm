@@ -193,7 +193,7 @@ GetAvailableCallers:
 	ld hl, wNumAvailableCallers
 	ld bc, CONTACT_LIST_SIZE + 1
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld de, wPhoneList
 	ld a, CONTACT_LIST_SIZE
 
@@ -204,7 +204,7 @@ GetAvailableCallers:
 	jr z, .not_good_for_call
 	ld hl, PhoneContacts + PHONE_CONTACT_SCRIPT2_TIME
 	ld bc, PHONE_CONTACT_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wCheckedTime]
 	and [hl]
 	jr z, .not_good_for_call
@@ -244,7 +244,7 @@ CheckSpecialPhoneCall::
 	ld b, 0
 	ld hl, SpecialPhoneCallList
 	ld a, SPECIALCALL_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -289,7 +289,7 @@ CheckSpecialPhoneCall::
 	ld b, 0
 	ld hl, SpecialPhoneCallList
 	ld a, SPECIALCALL_SIZE
-	jmp AddNTimes
+	jmp _AddNTimes
 
 SpecialCallOnlyWhenOutside:
 	ld a, [wEnvironment]
@@ -322,7 +322,7 @@ MakePhoneCallFromPokegear:
 	ld [wCurCaller], a
 	ld hl, PhoneContacts
 	ld bc, PHONE_CONTACT_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, PHONE_CONTACT_SCRIPT1_TIME
@@ -394,7 +394,7 @@ LoadCallerScript:
 	ld hl, PhoneContacts
 	ld bc, PHONE_CONTACT_SIZE
 	ld a, e
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(PhoneContacts)
 .proceed
 	ld de, wCallerContact
@@ -570,7 +570,7 @@ GetCallerName:
 	call Phone_GetTrainerName
 	push hl
 	push bc
-	call PlaceString
+	rst PlaceString
 	ld a, ":"
 	ld [bc], a
 	pop bc
@@ -578,7 +578,7 @@ GetCallerName:
 	ld de, SCREEN_WIDTH + 3
 	add hl, de
 	call Phone_GetTrainerClassName
-	jmp PlaceString
+	jmp _PlaceString
 
 .NotTrainer:
 	push hl
@@ -591,7 +591,7 @@ GetCallerName:
 	ld e, a
 	ld d, [hl]
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 CheckCanDeletePhoneNumber:
 	ld a, c
@@ -611,7 +611,7 @@ GetCallerTrainerClass:
 	push hl
 	ld hl, PhoneContacts + PHONE_CONTACT_TRAINER_CLASS
 	ld bc, PHONE_CONTACT_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a

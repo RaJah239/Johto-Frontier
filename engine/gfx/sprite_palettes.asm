@@ -186,12 +186,12 @@ GetSpritePalSource:
 	call GetSpritePalDaytime
 	ld hl, MapObjectPals
 	ld bc, NUM_OW_TIME_OF_DAY_PALS palettes
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	ld a, c
 .add
 	ld bc, 1 palettes
-	call AddNTimes
+	rst AddNTimes
 	and a
 	ret
 

@@ -385,7 +385,7 @@ ClearPCItemScreen:
 	hlcoord 0, 0
 	ld a, $30
 	ld bc, SCREEN_WIDTH
-	call ByteFill
+	rst ByteFill
 
 	; the 5-wide left column (11 rows) from (0, 1)
 	hlcoord 0, 1
@@ -599,7 +599,7 @@ PlayerDepositItemMenu:
 	farcall CheckItemMenu
 	ld a, [wItemAttributeValue]
 	ld hl, .dw
-	rst JumpTable
+	call JumpTable
 	pop af
 	ld [wSpriteUpdatesEnabled], a
 	ret

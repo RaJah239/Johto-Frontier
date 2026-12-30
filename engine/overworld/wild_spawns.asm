@@ -1264,7 +1264,7 @@ DeleteSpawnEmote:
 	push de
 	xor a
 	ld bc, OBJECT_LENGTH
-	call ByteFill
+	rst ByteFill
 	pop de
 .next
 	ld hl, OBJECT_LENGTH
@@ -1620,7 +1620,7 @@ endr
 	push af
 	push hl
 	ld bc, 4 tiles
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld bc, 8 tiles
 	add hl, bc

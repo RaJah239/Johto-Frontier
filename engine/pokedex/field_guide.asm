@@ -127,7 +127,7 @@ Guide_Close:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld de, SFX_READ_TEXT_2
 	jmp PlaySFX
 
@@ -153,7 +153,7 @@ Guide_BuildLists:
 	ld hl, wGuideCounts
 	ld bc, NUM_GUIDE_METHODS
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	call Guide_FindSafariArea
 	jmp c, Guide_AddSafariMons
@@ -243,7 +243,7 @@ Guide_AddFish:
 	dec a
 	ld hl, FishGroups + 1 ; past the chance of a bite
 	ld bc, FISHGROUP_DATA_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld c, 3 ; old, good and super
 .rod
 	push bc
@@ -273,7 +273,7 @@ Guide_AddFish:
 	call GetFarByte
 	ld hl, TimeFishGroups
 	ld bc, 2 * 3 ; day species, level, night species, level
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld a, BANK(TimeFishGroups)
 	call GetFarWord
@@ -490,7 +490,7 @@ Guide_HasWater:
 	ld hl, wGuideBlocks
 	ld bc, 256 / 8
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, [wMapWidth]
 	add 2 * MAP_CONNECTION_PADDING_WIDTH
 	ld e, a
@@ -903,7 +903,7 @@ Guide_InitScreen:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0
 	lb bc, GUIDE_TAB_Y, SCREEN_WIDTH - 2
 	call Textbox
@@ -913,7 +913,7 @@ Guide_InitScreen:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	; the info box shows its own tiles (VRAM bank 1), drawn in the VWF font
 	hlcoord 1, GUIDE_INFO_Y
@@ -946,7 +946,7 @@ Guide_InitScreen:
 	farcall GetLandmarkName
 	hlcoord 1, 1
 	ld de, wStringBuffer1
-	call PlaceString
+	rst PlaceString
 
 	ld hl, .Palettes
 	ld de, wBGPals1
@@ -964,10 +964,10 @@ Guide_InitScreen:
 	ld [wGuideMethod], a
 	hlcoord 2, GUIDE_EMPTY_Y
 	ld de, .NoneText
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, GUIDE_EMPTY_Y + 2
 	ld de, .NoneText2
-	call PlaceString
+	rst PlaceString
 .got_method
 	xor a
 	ld [wGuideCursor], a
@@ -1110,7 +1110,7 @@ Guide_DrawTab:
 	hlcoord 1, GUIDE_TAB_Y
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld a, "←"
 	ldcoord_a 1, GUIDE_TAB_Y
 	ld a, "→"
@@ -1125,7 +1125,7 @@ Guide_DrawTab:
 	ld d, [hl]
 	ld e, a
 	hlcoord 3, GUIDE_TAB_Y
-	jmp PlaceString
+	jmp _PlaceString
 
 .Names:
 ; entries correspond to GUIDE_* constants
@@ -1349,7 +1349,7 @@ Guide_Text:
 	ld a, b
 	push bc
 	ld bc, GUIDE_INFO_W tiles
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	ld de, wGuideLine
 	ld a, BANK(wDexGridIcons)
@@ -1391,7 +1391,7 @@ Guide_ClearCanvas:
 	ld hl, GUIDE_INFO_CANVAS
 	ld bc, GUIDE_INFO_TILES tiles
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
 	ret
@@ -1614,7 +1614,7 @@ Guide_FishChances:
 	dec a
 	ld hl, FishGroups + 1 ; past the chance of a bite
 	ld bc, FISHGROUP_DATA_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld de, wGuideChance
 .rod
 	push hl
@@ -1734,7 +1734,7 @@ Guide_TimeFish:
 	call GetFarByte
 	ld hl, TimeFishGroups
 	ld bc, 2 * 3 ; day species, level, night species, level
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wTimeOfDay]
 	maskbits NUM_DAYTIMES
 	cp NITE_F
@@ -1958,7 +1958,7 @@ Guide_LoadMiniPals:
 	ld hl, wOBPals1
 	ld bc, GUIDE_COLS palettes
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
 	xor a
@@ -2007,7 +2007,7 @@ Guide_LoadMiniPals:
 	ld d, a
 	ld hl, wOBPals1 palette GUIDE_SCRATCH_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 .lcd
 	; colours 1-2 to wDexGridLCDPals + cell * 4
 	ld hl, wOBPals1 palette GUIDE_SCRATCH_PAL + PAL_COLOR_SIZE

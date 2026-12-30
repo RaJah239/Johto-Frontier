@@ -41,15 +41,15 @@ _ViewUnown:
 
 	hlcoord 1, 2
 	ld de, AlphRuinsStampString
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 1, 16
 	ld de, UnownDexDoWhatString
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 10, 6
 	ld de, UnownDexMenuString
-	call PlaceString
+	rst PlaceString
 
 	xor a
 	ld [wJumptableIndex], a
@@ -144,7 +144,7 @@ _ViewUnown:
 	call ClearBox
 	hlcoord 1, 9
 	ld de, UnownDexVacantString
-	call PlaceString
+	rst PlaceString
 	ld c, 20
 	jmp DelayFrames
 

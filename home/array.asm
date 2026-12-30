@@ -172,7 +172,7 @@ SkipNames::
 	ld bc, NAME_LENGTH
 	; fallthrough
 
-AddNTimes::
+_AddNTimes::
 ; Add bc * a to hl. Preserves bc and de; a = 0 afterwards.
 	cp 16
 	jr nc, .shift_add

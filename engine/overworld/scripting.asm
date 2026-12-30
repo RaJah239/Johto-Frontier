@@ -38,7 +38,7 @@ ScriptEvents::
 .loop
 	ld a, [wScriptMode]
 	ld hl, .modes
-	rst JumpTable
+	call JumpTable
 	call CheckScript
 	jr nz, .loop
 	ret
@@ -81,7 +81,7 @@ WaitScriptMovement:
 RunScriptCommand:
 	call GetScriptByte
 	ld hl, ScriptCommandTable
-	rst JumpTable
+	call JumpTable
 	ret
 
 ScriptCommandTable:
@@ -405,7 +405,7 @@ Script_callasm:
 	call GetScriptByte
 	ld h, a
 	ld a, b
-	rst FarCall
+	call FarCall_hl
 	ret
 
 Script_special:
@@ -426,7 +426,7 @@ Script_memcallasm:
 	ld h, [hl]
 	ld l, a
 	ld a, b
-	rst FarCall
+	call FarCall_hl
 	ret
 
 Script_iftrue_jumptextfaceplayer:
@@ -664,7 +664,7 @@ Script_closepokepic:
 Script_verticalmenu:
 	ld a, [wScriptBank]
 	ld hl, VerticalMenu
-	rst FarCall
+	call FarCall_hl
 	ld a, [wMenuCursorY]
 	jr nc, .ok
 	xor a
@@ -675,7 +675,7 @@ Script_verticalmenu:
 Script__2dmenu:
 	ld a, [wScriptBank]
 	ld hl, _2DMenu
-	rst FarCall
+	call FarCall_hl
 	ld a, [wMenuCursorPosition]
 	jr nc, .ok
 	xor a
@@ -1369,7 +1369,7 @@ Script_earthquake:
 	ld hl, EarthquakeMovement
 	ld de, wEarthquakeMovementDataBuffer
 	ld bc, EarthquakeMovement.End - EarthquakeMovement
-	call CopyBytes
+	rst CopyBytes
 	call GetScriptByte
 	ld [wEarthquakeMovementDataBuffer + 1], a
 	and %00111111
@@ -1866,7 +1866,7 @@ GetStringBuffer:
 CopyConvertedText:
 	ld hl, wStringBuffer3
 	ld bc, STRING_BUFFER_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	jmp CopyName2
 
 Script_getitemname:
@@ -1954,7 +1954,7 @@ ResetStringBuffer1:
 	ld hl, wStringBuffer1
 	ld bc, NAME_LENGTH
 	ld a, "@"
-	jmp ByteFill
+	jmp _ByteFill
 
 Script_getstring:
 	call GetScriptByte
@@ -1963,7 +1963,7 @@ Script_getstring:
 	ld d, a
 	ld a, [wScriptBank]
 	ld hl, CopyName1
-	rst FarCall
+	call FarCall_hl
 	ld de, wStringBuffer2
 	jmp GetStringBuffer
 

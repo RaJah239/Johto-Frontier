@@ -38,7 +38,7 @@ CheckMBC30::
 	call ClearTilemap
 	pop de
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 	call WaitBGMap
 	ld b, SCGB_DIPLOMA
 	call GetSGBLayout

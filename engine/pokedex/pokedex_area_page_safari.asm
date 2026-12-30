@@ -124,7 +124,7 @@ Dex_PrintSafariRow:
 	push de
 	push hl
 	ld de, .surfing_text
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, 7
 	add hl, bc ; under the day's chance

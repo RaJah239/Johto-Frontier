@@ -17,7 +17,7 @@ SetWhitePals::
 DoSetPals:
 	ld hl, wBGPals1
 	ld bc, 16 palettes
-	jmp ByteFill
+	jmp _ByteFill
 
 FadeToWhite::
 	push bc

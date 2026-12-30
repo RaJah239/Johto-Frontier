@@ -177,7 +177,7 @@ endr
 	jr z, .loop2
 
 	ld bc, WILDMON_SIZE * NUM_GRASSMON
-	call AddNTimes
+	rst AddNTimes
 .loop3
 	; Choose one of the middle three Pokemon.
 	call Random
@@ -200,7 +200,7 @@ endr
 	ld hl, wStringBuffer1
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	; Now that we've chosen our wild Pokemon,
 	; let's recover the map index info and get its name.
@@ -557,23 +557,23 @@ PlaceRadioString:
 	ld [wCurRadioLine], a
 	ld a, 100
 	ld [wRadioTextDelay], a
-	jmp PlaceString
+	jmp _PlaceString
 
 CopyBottomLineToTopLine:
 	hlcoord 0, 15
 	decoord 0, 13
 	ld bc, SCREEN_WIDTH * 2
-	jmp CopyBytes
+	jmp _CopyBytes
 
 ClearBottomLine:
 	hlcoord 1, 15
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	jmp ByteFill
+	jmp _ByteFill
 
 .PokedexEntryBanks:
 	db BANK("Pokedex Entries 001-064")
@@ -869,7 +869,7 @@ BuenasPassword1:
 	ldh [hBGMapMode], a
 	ld de, BuenasPasswordChannelName
 	hlcoord 2, 9
-	call PlaceString
+	rst PlaceString
 	pop af
 	ldh [hBGMapMode], a
 	ld hl, BuenaRadioText1
@@ -1224,7 +1224,7 @@ CopyRadioTextToRAM:
 	jmp z, FarCopyRadioText
 	ld de, wRadioText
 	ld bc, 2 * SCREEN_WIDTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 StartRadioStation:
 	ld a, [wNumRadioLinesPrinted]

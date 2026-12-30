@@ -93,7 +93,7 @@ InitTradeSpeciesList:
 	farcall PlaceTradePartnerNamesAndParty
 	hlcoord 10, 17
 	ld de, .CancelString
-	jmp PlaceString
+	jmp _PlaceString
 
 .CancelString:
 	db "Cancel@"
@@ -114,15 +114,15 @@ LoadCableTradeBorderTilemap:
 	ld hl, CableTradeBorderTopTilemap
 	decoord 0, 0
 	ld bc, 2 * SCREEN_WIDTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, CableTradeBorderMiddleTilemap
 	decoord 0, 2
 	ld bc, 14 * SCREEN_WIDTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, CableTradeBorderBottomTilemap
 	decoord 0, 16
 	ld bc, 2 * SCREEN_WIDTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 LinkTextbox:
 	jmp _LinkTextbox
@@ -140,7 +140,7 @@ PlaceWaitingTextAndSyncAndExchangeNybble:
 	predef LinkTextboxAtHL
 	hlcoord 5, 11
 	ld de, .Waiting
-	call PlaceString
+	rst PlaceString
 	call WaitBGMap
 	call WaitBGMap2
 	ld c, 50
@@ -260,7 +260,7 @@ LinkTradeMenu:
 
 .skip
 	ld c, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [w2DMenuCursorOffsets]
 	and $f
 	ld c, a

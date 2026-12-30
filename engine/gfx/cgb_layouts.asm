@@ -114,7 +114,7 @@ SetDefaultBattlePalette:
 	; At this point, a is 1-6. Load a battle object pal.
 	ld hl, BattleObjectPals - 1 palettes
 	ld bc, 1 palettes
-	call AddNTimes
+	rst AddNTimes
 	; FarCopyColorWRAM selects the correct WRAM bank and keeps the stack
 	; balanced with SetDefaultBattlePalette's wrapper
 	jmp FarCopyColorWRAM
@@ -254,7 +254,7 @@ PrepareBattleScreenLayout:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, PAL_BATTLE_BG_ENEMY_HP
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 4, wAttrmap
 	lb bc, 8, 10
 	ld a, PAL_BATTLE_BG_PLAYER
@@ -304,7 +304,7 @@ PrepareBattleScreenLayout:
 	hlcoord 0, 12, wAttrmap
 	ld bc, 6 * SCREEN_WIDTH
 	ld a, PAL_BATTLE_BG_TEXT
-	call ByteFill
+	rst ByteFill
 ; the status icons
 	ld a, PAL_BATTLE_BG_STATUS
 	hlcoord 11, 8, wAttrmap
@@ -397,7 +397,7 @@ SummaryScreen_InitAttrmap::
 	hlcoord 0, 12, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, SUMMARY_PAL_SIDE_WINDOW
-	call ByteFill
+	rst ByteFill
 	hlcoord 2, 12, wAttrmap
 	xor a ; SUMMARY_PAL_LOWER_WINDOW
 	assert SUMMARY_PAL_LOWER_WINDOW == 0
@@ -619,11 +619,11 @@ ENDC
 	hlcoord 18, 5, wAttrmap
  	ld bc, 2
  	ld a, 0 | VRAM_BANK_1 ; dex pal PREDEFPAL_POKEDEX
- 	call ByteFill
+ 	rst ByteFill
  	hlcoord 18, 7, wAttrmap
  	ld bc, 2
  	ld a, 0 | VRAM_BANK_1 ; dex pal PREDEFPAL_POKEDEX
- 	call ByteFill
+ 	rst ByteFill
  
  	call ApplyAttrmap
  	call ApplyPals
@@ -696,16 +696,16 @@ ENDC
  	hlcoord 1, 4, wAttrmap
  	ld bc, 4
  	ld a, 5 | Y_FLIP | VRAM_BANK_1 ; VRAM 1
- 	call ByteFill
+ 	rst ByteFill
  	hlcoord 1, 8, wAttrmap
  	ld bc, 4
- 	call ByteFill	
+ 	rst ByteFill	
  	hlcoord 1, 12, wAttrmap
  	ld bc, 4
- 	call ByteFill	
+ 	rst ByteFill	
  	hlcoord 1, 16, wAttrmap
  	ld bc, 4
- 	call ByteFill				
+ 	rst ByteFill				
 
 ; caught balls left of each stage (see Pokedex_SetCaughtBallPalette)
 	ld de, wBGPals1 palette PAL_DEXEVO_BALL
@@ -819,7 +819,7 @@ _CGB_Pokedex_PicsPage:
  	hlcoord 2, 16, wAttrmap
  	ld bc, 2
  	ld a, 5 | Y_FLIP | VRAM_BANK_1
- 	call ByteFill
+ 	rst ByteFill
 
 IF USING_INCREASED_SPRITE_ANIMATION == FALSE
 ; > CRY, set VRAM	
@@ -1021,7 +1021,7 @@ _CGB_SlotMachine:
 	hlcoord 0, 12, wAttrmap
 	ld bc, 6 * SCREEN_WIDTH
 	ld a, 7
-	call ByteFill
+	rst ByteFill
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE
@@ -1132,7 +1132,7 @@ _CGB_Evolution:
 	ld hl, wPartyMon1DVs
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	ld c, l
 	ld b, h
 	ld a, [wPlayerHPPal]
@@ -1255,7 +1255,7 @@ _CGB_TrainerCard:
 	jr z, .got_gender
 	ld a, $0 ; chris
 .got_gender
-	call ByteFill
+	rst ByteFill
 	; fill trainer sprite area with same-gender palette
 	hlcoord 14, 1, wAttrmap
 	lb bc, 7, 5
@@ -1557,7 +1557,7 @@ _CGB_MusicPlayer:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, $0
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 0, wAttrmap
 	lb bc, 3, 2

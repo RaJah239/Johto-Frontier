@@ -8,6 +8,6 @@ PrintMoveDescription:
 	ld e, a
 	ld d, [hl]
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 INCLUDE "data/moves/descriptions.asm"

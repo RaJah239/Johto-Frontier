@@ -243,20 +243,20 @@ ChangeMonNature::
 	call Textbox
 	hlcoord 1, 1
 	ld de, .CostText
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 10, 0
 	lb bc, 1, 8
 	call Textbox
 	hlcoord 11, 0
 	ld de, .NowText
-	call PlaceString
+	rst PlaceString
 	call .GetSelectedMonNature
 	ld e, a
 	farcall CopyNatureName
 	hlcoord 11, 1
 	ld de, wStringBuffer1
-	jmp PlaceString
+	jmp _PlaceString
 
 .NatureMenuHeader:
 	db MENU_BACKUP_TILES
@@ -318,7 +318,7 @@ ChangeMonNature::
 	push hl
 	push af
 	ld de, wStringBuffer1
-	call PlaceString
+	rst PlaceString
 	pop af
 	pop hl
 	ld bc, 8
@@ -340,7 +340,7 @@ ChangeMonNature::
 	push hl
 	ld a, b
 	call .GetStatShortName
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, 4
 	add hl, bc
@@ -348,11 +348,11 @@ ChangeMonNature::
 	inc hl
 	pop af ; restore lowered stat
 	call .GetStatShortName
-	jmp PlaceString
+	jmp _PlaceString
 
 .neutral
 	ld de, .NeutralText
-	jmp PlaceString
+	jmp _PlaceString
 
 .GetStatShortName:
 ; Input: a = stat index (0..4). Returns de = pointer to 3-char stat string.

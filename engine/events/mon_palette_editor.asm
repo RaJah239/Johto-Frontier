@@ -72,32 +72,32 @@ DebugColor_InitVRAM:
 	ld hl, STARTOF(VRAM)
 	ld bc, SIZEOF(VRAM)
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld a, $0
 	ldh [rVBK], a
 	ld hl, STARTOF(VRAM)
 	ld bc, SIZEOF(VRAM)
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 
 	xor a
-	call ByteFill
+	rst ByteFill
 	jmp ClearSprites
 
 DebugColor_LoadGFX:
 	ld hl, DebugColor_GFX
 	ld de, vTiles2 tile PALEDIT_BAR_CAP_L
 	ld bc, PALEDIT_NUM_TILES tiles
-	call CopyBytes
+	rst CopyBytes
 	jmp LoadStandardFont
 
 DebugColor_InitPalettes:
@@ -113,7 +113,7 @@ DebugColor_InitPalettes:
 	ld hl, Palette_DebugBG
 	ld de, wBGPals2
 	ld bc, 16 palettes
-	call CopyBytes
+	rst CopyBytes
 
 	ld a, 1 << rBGPI_AUTO_INCREMENT
 	ldh [rBGPI], a
@@ -162,21 +162,21 @@ DebugColor_InitScreen:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, PALEDIT_PAL_PAGE
-	call ByteFill
+	rst ByteFill
 
 	; Header (row 0) and footer (row 17) slate-blue bars (BG5)
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, PALEDIT_PAL_BAR
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 17, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, PALEDIT_PAL_BAR
-	call ByteFill
+	rst ByteFill
 
 	; Sprite stage (rows 2..8, cols 1..18) in BG0 (white/light/dark/black)
 	hlcoord 1, 2, wAttrmap
@@ -190,7 +190,7 @@ DebugColor_InitScreen:
 	ld [hli], a
 	ld bc, 18
 	ld a, PALEDIT_HDR_DIV_T
-	call ByteFill
+	rst ByteFill
 	ld [hl], PALEDIT_HDR_DIV_TR
 
 	hlcoord 0, 2
@@ -209,7 +209,7 @@ DebugColor_InitScreen:
 	ld [hli], a
 	ld bc, 18
 	ld a, PALEDIT_FRAME_B
-	call ByteFill
+	rst ByteFill
 	ld [hl], PALEDIT_FRAME_BR
 
 	; Swatch tabs (row 10): Light (cols 1..9) and Dark (cols 10..18)
@@ -220,7 +220,7 @@ DebugColor_InitScreen:
 	ld [hli], a
 	inc hl
 	ld de, .LightText
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 11, 10
 	ld a, PALEDIT_SWATCH_DARK_L
@@ -229,7 +229,7 @@ DebugColor_InitScreen:
 	ld [hli], a
 	inc hl
 	ld de, .DarkText
-	call PlaceString
+	rst PlaceString
 
 	call DebugColor_LoadRGBMeter
 	call DebugColor_SetRGBMeter
@@ -254,7 +254,7 @@ DebugColor_InitScreen:
 	ld [wUnownLetter], a
 	call GetPokemonName
 	hlcoord 4, 0
-	call PlaceString
+	rst PlaceString
 	xor a
 	ld [wBoxAlignment], a
 	hlcoord 12, 2
@@ -273,20 +273,20 @@ DebugColor_InitScreen:
 ; shiny
 	ld de, .ShinyBadgeText
 	hlcoord 14, 0
-	call PlaceString
+	rst PlaceString
 	ld de, .SwapNormalText
 	jr .place_footer
 .normal
 	ld de, .NormalBadgeText
 	hlcoord 14, 0
-	call PlaceString
+	rst PlaceString
 	ld de, .SwapShinyText
 .place_footer
 	hlcoord 1, 17
-	call PlaceString
+	rst PlaceString
 	hlcoord 13, 17
 	ld de, .DoneText
-	call PlaceString
+	rst PlaceString
 	jr .done
 
 .trainer
@@ -295,7 +295,7 @@ DebugColor_InitScreen:
 	farcall GetTrainerAttributes
 	ld de, wStringBuffer1
 	hlcoord 4, 0
-	call PlaceString
+	rst PlaceString
 	ld de, vTiles2
 	farcall GetTrainerPic
 	xor a
@@ -343,11 +343,11 @@ DebugColor_SetSwatchTabAttrs:
 	hlcoord 1, 10, wAttrmap
 	ld bc, 9
 	ld a, d
-	call ByteFill
+	rst ByteFill
 	hlcoord 10, 10, wAttrmap
 	ld bc, 9
 	ld a, e
-	call ByteFill
+	rst ByteFill
 	; Keep both 2-tile swatch interiors in BG0
 	ld a, PALEDIT_PAL_MON
 	hlcoord 2, 10, wAttrmap
@@ -378,14 +378,14 @@ DebugColor_LoadRGBMeter:
 	ld a, PALEDIT_BAR_0
 	push bc
 	ld bc, 12
-	call ByteFill
+	rst ByteFill
 	ld [hl], PALEDIT_BAR_CAP_R
 	pop bc
 	ld l, e
 	ld h, d
 	ld a, c
 	ld bc, 15 ; label + left cap + 12 bar tiles + right cap
-	jmp ByteFill
+	jmp _ByteFill
 
 DebugColor_SetRGBMeter:
 	ld a, [wDebugColorCurMon]
@@ -398,7 +398,7 @@ DebugColor_SetRGBMeter:
 	add hl, de
 	ld de, wDebugMiddleColors
 	ld bc, 4
-	call CopyBytes
+	rst CopyBytes
 	xor a
 	ld [wDebugColorRGBJumptableIndex], a
 	ld [wDebugColorCurColor], a
@@ -711,7 +711,7 @@ DebugColor_PlaceCursor:
 	dec a
 	hlcoord 1, 12
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▶"
 
 .place_cursor
@@ -762,7 +762,7 @@ _SaveMonPalOverrides:
 	inc de
 	ld hl, wMonPalOverrideEntries
 	ld bc, MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -806,7 +806,7 @@ _LoadMonPalOverrides:
 	ld l, e
 	ld de, wMonPalOverrideEntries
 	ld bc, MAX_MON_PAL_OVERRIDES * MON_PAL_OVERRIDE_SIZE
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret

@@ -22,7 +22,7 @@ SummaryScreen_InstallLCDCode:
 	ld hl, SummaryScreen_LCDCode
 	ld de, wSummaryScreenLCDCode
 	ld bc, SummaryScreen_LCDCode.End - SummaryScreen_LCDCode
-	call CopyBytes
+	rst CopyBytes
 	ld a, LOW(SUMMARY_LCD SummaryScreen_LCDCode.HideWindow)
 	ldh [hFunctionTargetLo], a
 	ld a, HIGH(SUMMARY_LCD SummaryScreen_LCDCode.HideWindow)

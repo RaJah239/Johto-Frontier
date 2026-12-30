@@ -1027,7 +1027,7 @@ WorldNotebook:
 	jr nz, .placeholder
 	ld de, .ClassicRouteEntryName
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 .placeholder:
 	dec a ; selection 1..13 -> 0..12
@@ -1040,7 +1040,7 @@ WorldNotebook:
 	ld d, [hl]
 	ld e, a
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 .ClassicRouteEntryName:
 	db "Classic Route@"

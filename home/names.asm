@@ -54,7 +54,7 @@ GetName::
 
 	ld de, wStringBuffer1
 	ld bc, ITEM_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 .done
 	pop de
@@ -125,7 +125,7 @@ GetPokemonName::
 ; Terminator
 	ld de, wStringBuffer1
 	push de
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wStringBuffer1 + MON_NAME_LENGTH - 1
 	ld [hl], "@"
 	pop de

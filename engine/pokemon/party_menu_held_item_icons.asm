@@ -40,7 +40,7 @@ PlacePartyMenuHeldItemIcons:
 	ld a, b
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1Item
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hl]
 	and a
 	jr z, .next

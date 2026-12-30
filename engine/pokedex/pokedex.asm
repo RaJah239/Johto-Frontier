@@ -139,13 +139,13 @@ InitPokedex:
 	hlcoord 0, 0
 	ld a, " "
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call ByteFill
+	rst ByteFill
 	call Pokedex_LoadAllGFX
 
 	ld hl, wPokedexDataStart
 	ld bc, wPokedexDataEnd - wPokedexDataStart
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	xor a
 	ld [wJumptableIndex], a
@@ -1050,7 +1050,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
  
  	hlcoord 6, 11 ; 2, 11 ; 1, 9
  	call GetPokemonName
-	call PlaceString
+	rst PlaceString
  	xor a
  	ld [wStatsScreenFlags], a
  	farcall Pokedex_PlaceAnimatedFrontpic
@@ -1450,7 +1450,7 @@ Pokedex_InitSearchResultsScreen:
 	xor a
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call ByteFill
+	rst ByteFill
 	call Pokedex_SetBGMapMode4
 	call Pokedex_ResetBGMapMode
 	farcall DrawPokedexSearchResultsWindow
@@ -1874,7 +1874,7 @@ Pokedex_DrawDexEntryScreenBG:
 	hlcoord 1, 17
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld c, 4
  	call DelayFrames
 ; erase the bottom half of screen where info will go
@@ -1885,19 +1885,19 @@ Pokedex_DrawDexEntryScreenBG:
  	hlcoord 1, 8
  	ld bc, 19
  	ld a, $55
- 	call ByteFill
+ 	rst ByteFill
 ; plain horizontal line
  	hlcoord 8, 5
  	ld a, $4e ; VRAM 1
  	ld bc, 12
- 	call ByteFill
+ 	rst ByteFill
 ; place species name
  	ld a, [wTempSpecies]
  	ld [wCurSpecies], a
  	farcall DisplayDexMonType_CustomGFX
  	call GetPokemonName
 	hlcoord 9, 2 ; (where the grid shows it)
- 	call PlaceString ; mon species	
+ 	rst PlaceString ; mon species	
  ; .print_dex_num ; Print dex number: the 16-bit index, not the 8-bit ID
  	ld a, [wTempSpecies]
  	call GetPokemonIndexFromID
@@ -1979,19 +1979,19 @@ Pokedex_DrawOptionScreenBG:
 	call Pokedex_PlaceString
 	hlcoord 3, 3
 	ld de, .AtoZMode
- 	call PlaceString
+ 	rst PlaceString
  	hlcoord 3, 5
 	ld de, .NewMode
- 	call PlaceString
+ 	rst PlaceString
  	hlcoord 3, 7
 	ld de, .OldMode
-	call PlaceString
+	rst PlaceString
 	ld a, [wUnlockedUnownMode]
 	and a
 	hlcoord 3, 9
 	jr z, .move_dex
 	ld de, .UnownMode
-	call PlaceString
+	rst PlaceString
 	hlcoord 3, 11
 .move_dex
 	push hl
@@ -1999,7 +1999,7 @@ Pokedex_DrawOptionScreenBG:
 	pop hl
 	ret z
 	ld de, .MoveDex
-	jmp PlaceString
+	jmp _PlaceString
 
 .Title:
 	db $3b, " Option ", $3c, -1
@@ -2034,13 +2034,13 @@ Pokedex_DrawSearchScreenBG:
 	call Pokedex_PlaceString
 	hlcoord 3, 6
 	ld de, .Types
-	call PlaceString
+	rst PlaceString
 	hlcoord 3, 11
 	ld de, .TypeSearch
-	call PlaceString
+	rst PlaceString
 	hlcoord 3, 13
 	ld de, .Cancel
-	jmp PlaceString
+	jmp _PlaceString
 
 .Title:
 	db $3b, " Search ", $3c, -1
@@ -2069,7 +2069,7 @@ Pokedex_DrawSearchResultsScreenBG:
 	call Pokedex_PlaceBorder
 	hlcoord 1, 12
 	ld de, .BottomWindowText
-	call PlaceString
+	rst PlaceString
 	ld a, [wDexSearchResultCount + 1]
 	ld [wDexListingNumber], a
 	ld a, [wDexSearchResultCount]
@@ -2268,7 +2268,7 @@ Pokedex_FillBackgroundColor2:
 	hlcoord 0, 0
 	ld a, $32
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	jmp ByteFill
+	jmp _ByteFill
 
 Pokedex_PlaceFrontpicTopLeftCorner:
 	hlcoord 1, 1
@@ -2397,7 +2397,7 @@ Pokedex_PrintListing:
 	push hl
 	call Pokedex_GetIndexName
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 Pokedex_GetIndexName:
 ; de = wStringBuffer1 = the name of species index bc. Preserves bc.
@@ -2454,7 +2454,7 @@ Pokedex_PlaceDefaultStringIfNotSeen:
 	ret nz
 	inc hl
 	ld de, .NameNotSeen
-	call PlaceString
+	rst PlaceString
 	scf
 	ret
 
@@ -2571,7 +2571,7 @@ Pokedex_ClearOrder:
 	ld hl, wPokedexOrder
 	ld bc, wPokedexOrderEnd - wPokedexOrder
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -2618,7 +2618,7 @@ Pokedex_OrderMonsByMode:
 	ld hl, NewPokedexOrder
 	ld de, wPokedexOrder
 	ld bc, 2 * NUM_POKEMON
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	jr .FindLastSeen
@@ -2718,7 +2718,7 @@ Pokedex_DisplayModeDescription:
 	ld e, l
 	ld d, h
 	hlcoord 1, 14
-	call PlaceString
+	rst PlaceString
 	ld a, $1
 	ldh [hBGMapMode], a
 	ret
@@ -2756,7 +2756,7 @@ Pokedex_DisplayChangingModesMessage:
 	call Pokedex_PlaceOptionDescriptionBorder
 	ld de, String_ChangingModesPleaseWait
 	hlcoord 1, 14
-	call PlaceString
+	rst PlaceString
 	ld a, $1
 	ldh [hBGMapMode], a
 	ld c, 64
@@ -2869,7 +2869,7 @@ endr
 	ld e, l
 	ld d, h
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 INCLUDE "data/types/search_strings.asm"
 
@@ -2990,7 +2990,7 @@ Pokedex_DisplayTypeNotFoundMessage:
 	call Pokedex_PlaceBorder
 	ld de, .TypeNotFound
 	hlcoord 1, 14
-	call PlaceString
+	rst PlaceString
 	ld a, $1
 	ldh [hBGMapMode], a
 	ld c, $80
@@ -3412,7 +3412,7 @@ Pokedex_ScreenOn:
 	ld hl, wShadowOAM
 	ld de, $fe00 ; OAM (writable while the LCD is off)
 	ld bc, 40 * 4
-	call CopyBytes
+	rst CopyBytes
 	ldh a, [hSCX]
 	ldh [rSCX], a
 	ldh a, [hSCY]
@@ -3437,7 +3437,7 @@ Pokedex_BlackOutBG:
 	ld hl, wBGPals1
 	ld bc, 8 palettes
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [rSVBK], a
 	; fallthrough to apply the black palette
@@ -3512,18 +3512,18 @@ Pokedex_ClearVRAMForMoveDex:
 	ld hl, vBGMap0
 	ld bc, vBGMap1 + BG_MAP_WIDTH * BG_MAP_HEIGHT - vBGMap0
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld a, 1
 	ldh [rVBK], a
 	ld hl, vBGMap0
 	ld bc, vBGMap1 + BG_MAP_WIDTH * BG_MAP_HEIGHT - vBGMap0
 	ld a, PAL_BG_TEXT
-	call ByteFill
+	rst ByteFill
 	xor a
 	ldh [rVBK], a
 	ld hl, vTiles2
 	ld bc, $31 tiles
-	call ByteFill
+	rst ByteFill
 	jmp EnableLCD
 
 Pokedex_LoadAllGFX:
@@ -3531,7 +3531,7 @@ Pokedex_LoadAllGFX:
 	ld hl, vTiles2
 	ld bc, $31 tiles
 	ld a, $7f
-	call ByteFill
+	rst ByteFill
 
 	call Pokedex_LoadPageNums
 	call Pokedex_LoadInvertedFont
@@ -3758,7 +3758,7 @@ _NewPokedexEntry:
 	inc hl
 	ld bc, 19
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	farcall DisplayDexEntry
 	call Pokedex_ColorGenderSymbols
 	call EnableLCD

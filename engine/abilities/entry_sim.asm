@@ -336,7 +336,7 @@ MSim_EntryAbilities:
 	ld hl, wPlayerStatLevels
 	ld a, BASE_STAT_LEVEL
 	ld bc, wPlayerEvaLevel - wPlayerAtkLevel + 1
-	call ByteFill
+	rst ByteFill
 	ld a, 1
 	ld [wMSimEntryPlayerStats], a
 .no_fog
@@ -438,11 +438,11 @@ MSim_EntryAbilities:
 	ld hl, wBattleMonMoves
 	ld de, wEnemyMonMoves
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wEnemyMonPP
 	ld a, 5
 	ld bc, NUM_MOVES
-	call ByteFill
+	rst ByteFill
 	ld a, [wBattleMonDVs]
 	ld [wEnemyMonDVs], a
 	ld a, [wBattleMonDVs + 1]
@@ -454,11 +454,11 @@ MSim_EntryAbilities:
 	ld hl, wPlayerStats
 	ld de, wEnemyStats
 	ld bc, NUM_BATTLE_STATS * 2
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wPlayerStatLevels
 	ld de, wEnemyStatLevels
 	ld bc, wPlayerEvaLevel - wPlayerAtkLevel + 1
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wEnemySubStatus5
 	set SUBSTATUS_TRANSFORMED, [hl]
 	ret
@@ -717,7 +717,7 @@ MSim_PlayerEntryAbilities::
 	ld hl, wEnemyStatLevels
 	ld a, BASE_STAT_LEVEL
 	ld bc, wEnemyEvaLevel - wEnemyAtkLevel + 1
-	call ByteFill
+	rst ByteFill
 	ld a, [wMSimEntryPlayerStats]
 	or %10
 	ld [wMSimEntryPlayerStats], a

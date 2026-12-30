@@ -8,7 +8,7 @@ _DoItemEffect::
 	ld a, [wCurItem]
 	dec a
 	ld hl, ItemEffects
-	rst JumpTable
+	call JumpTable
 	ret
 
 ItemEffects:
@@ -539,7 +539,7 @@ ENDC
 	ld hl, wEnemyMonAway
 	ld de, wEnemyBackupAway
 	ld bc, 5 ; Nature, Hidden Power type, Unown form, and DVs
-	call CopyBytes
+	rst CopyBytes
 
 .load_data
 	ld a, [wTempEnemyMonSpecies]
@@ -569,12 +569,12 @@ ENDC
 	ld hl, wWildMonMoves
 	ld de, wEnemyMonMoves
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wWildMonPP
 	ld de, wEnemyMonPP
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 
 .Transformed:
 	ld a, [wEnemyMonSpecies]
@@ -679,7 +679,7 @@ ENDC
 	dec a
 	ld hl, wPartyMon1Happiness
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 
 	ld a, FRIEND_BALL_HAPPINESS
 	ld [hl], a
@@ -704,7 +704,7 @@ ENDC
 	ld [wCurPartyMon], a
 	ld hl, wPartyMonNicknames
 	ld bc, MON_NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 
 	ld d, h
 	ld e, l
@@ -773,7 +773,7 @@ ENDC
 	ld hl, wMonOrItemNameBuffer
 	ld de, wBufferMonNickname
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wBufferMonNickname
 	ld de, wStringBuffer1
@@ -783,7 +783,7 @@ ENDC
 	ld hl, wBufferMonNickname
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	farcall UpdateStorageBoxMonFromTemp
 
@@ -1369,7 +1369,7 @@ VitaminEffect:
 	ld l, a
 	ld de, wStringBuffer2
 	ld bc, ITEM_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	call Play_SFX_FULL_HEAL
 
@@ -1853,7 +1853,7 @@ INCLUDE "data/items/heal_status.asm"
 
 StatusHealer_Jumptable:
 	ld hl, .dw
-	rst JumpTable
+	call JumpTable
 	ret
 
 .dw
@@ -2107,7 +2107,7 @@ HealHP_SFX_GFX:
 	ld a, [wCurPartyMon]
 	hlcoord 11, 0
 	ld bc, SCREEN_WIDTH * 2
-	call AddNTimes
+	rst AddNTimes
 	ld a, $2
 	ld [wWhichHPBar], a
 	predef_jump AnimateHPBar
@@ -2182,7 +2182,7 @@ ItemActionTextWaitButton:
 	hlcoord 0, 0
 	ld bc, wTilemapEnd - wTilemap
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld a, [wPartyMenuActionText]
 	call ItemActionText
 	ld a, $1
@@ -2710,7 +2710,7 @@ BattleRestorePP:
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1Moves
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld de, wBattleMonMoves
 	ld b, NUM_MOVES
 .loop
@@ -3179,7 +3179,7 @@ GetMaxPPOfMove:
 
 GetMthMoveOfNthPartymon:
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	; fallthrough
 
 GetMthMoveOfCurrentMon:

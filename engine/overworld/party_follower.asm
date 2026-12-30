@@ -23,7 +23,7 @@ InitPartyFollower::
 	xor a
 	ld hl, wPartyFollower
 	ld bc, wPartyFollowerEnd - wPartyFollower
-	call ByteFill
+	rst ByteFill
 	ldh a, [hMapEntryMethod]
 	cp MAPSETUP_FLY
 	jr z, .in_ball
@@ -57,7 +57,7 @@ FindPartyFollower::
 	ld a, c
 	ld hl, wPartyMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld bc, MON_HP
@@ -212,7 +212,7 @@ HidePartyFollower::
 	xor a
 	ld hl, wFollowerBallTimer
 	ld bc, wPartyFollowerEnd - wFollowerBallTimer
-	call ByteFill
+	rst ByteFill
 	pop af
 	and a
 	ret z
@@ -658,7 +658,7 @@ StepFollowerTrail:
 	xor a
 	ld hl, wFollowerTrailActive
 	ld bc, wPartyFollowerEnd - wFollowerTrailActive
-	call ByteFill
+	rst ByteFill
 	jmp StepPartyFollower.check_npc
 
 ; Keep the follower on its map position while the player steps.

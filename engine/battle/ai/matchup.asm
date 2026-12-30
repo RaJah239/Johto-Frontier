@@ -1429,14 +1429,14 @@ MSim_LoadCandidate:
 	push hl
 	ld de, wEnemyMonSpecies
 	ld bc, MON_MOVES + NUM_MOVES ; species, item, moves
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	push hl
 	ld bc, MON_DVS
 	add hl, bc
 	ld de, wEnemyMonDVs
 	ld bc, 2 + NUM_MOVES ; DVs, PP
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	push hl
 	ld bc, MON_HIDDEN_POWER
@@ -1460,13 +1460,13 @@ MSim_LoadCandidate:
 	add hl, bc
 	ld de, wEnemyMonStatus
 	ld bc, 2 + 2 + 2 + NUM_BATTLE_STATS * 2 ; status, HP, max HP, stats
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld bc, MON_ATK
 	add hl, bc
 	ld de, wEnemyStats
 	ld bc, NUM_BATTLE_STATS * 2
-	call CopyBytes
+	rst CopyBytes
 
 	; types
 	ld a, [wEnemyMonSpecies]
@@ -1484,7 +1484,7 @@ MSim_LoadCandidate:
 	ld hl, wEnemyStatLevels
 	ld a, BASE_STAT_LEVEL
 	ld bc, MSIM_SAVED_LEVELS_LENGTH
-	call ByteFill
+	rst ByteFill
 	ld a, [wAIBatonPass]
 	and a
 	jr z, .no_pass
@@ -1513,7 +1513,7 @@ MSim_LoadCandidate:
 	xor a
 	ld [wEnemyTauntCount], a
 	ld bc, MSIM_SAVED_SUBSTATUS_LENGTH
-	call ByteFill
+	rst ByteFill
 .got_substatus
 	; (a switch ends both sides' traps)
 	xor a
@@ -1891,7 +1891,7 @@ MSim_HitsCacheEntry:
 ; wMSimHitsCache entry.
 	ld hl, wMSimHitsCache
 	ld bc, MSIM_HITS_CACHE_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ret
@@ -1925,7 +1925,7 @@ MSim_WorkOutEnemyHits::
 	xor a
 	ld hl, wMSimEnemyDmg
 	ld bc, 4 ; and wMSimEnemyPrioDmg
-	call ByteFill
+	rst ByteFill
 	xor a
 	ld [wMSimEnemyGWDmg], a
 	ld [wMSimEnemyGWDmg + 1], a
@@ -2016,7 +2016,7 @@ MSim_WorkOutPlayerHits::
 	xor a
 	ld hl, wMSimPlayerDmg
 	ld bc, 4 ; and wMSimPlayerPrioDmg
-	call ByteFill
+	rst ByteFill
 	xor a
 	ld [wMSimPlayerGWDmg], a
 	ld [wMSimPlayerGWDmg + 1], a
@@ -5747,7 +5747,7 @@ MSim_SaveStart:
 	ld hl, wMSimEnemyHP
 	ld de, wMSimStartHP
 	ld bc, 4
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wMSimRecharge]
 	ld [wMSimStartRecharge], a
 	jr MSim_NoOwnCost
@@ -5757,7 +5757,7 @@ MSim_RestartHP:
 	ld hl, wMSimStartHP
 	ld de, wMSimEnemyHP
 	ld bc, 4
-	call CopyBytes
+	rst CopyBytes
 MSim_NoOwnCost:
 	xor a
 	ld [wMSimEnemyOwnCost], a
@@ -7085,7 +7085,7 @@ MSim_EvalSlotFree:
 	ld hl, wMSimEnemyHP
 	ld de, wMSimStartHP
 	ld bc, 4
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	call MSim_RunReset
 	jr c, .reset_won
@@ -7363,11 +7363,11 @@ MSim_Begin:
 	ld hl, wEnemyMoveStruct
 	ld de, wSwitchInSavedEnemyMove
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wPlayerMoveStruct
 	ld de, wSwitchInSavedPlayerMove
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wEnemyMonSpecies
 	ld de, wMSimSavedStruct
 	ld c, MSIM_SAVED_STRUCT_LENGTH
@@ -7490,11 +7490,11 @@ MSim_EndRest:
 	ld hl, wSwitchInSavedEnemyMove
 	ld de, wEnemyMoveStruct
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wSwitchInSavedPlayerMove
 	ld de, wPlayerMoveStruct
 	ld bc, MOVE_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop hl ; return address
 	pop af
 	ld [wAttackMissed], a

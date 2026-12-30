@@ -677,7 +677,7 @@ StatChangesInfoBoxLoop:
 	cp 15
 	jr nc, .finish
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld a, b
 	add 6				; b = 7 or 17
@@ -756,10 +756,10 @@ TrainerStatsPagesLayout:
 	call Textbox
 	hlcoord 1, 0
 	ld de, MainText.player
-	call PlaceString
+	rst PlaceString
 	hlcoord 11, 0
 	ld de, MainText.enemy
-	jmp PlaceString
+	jmp _PlaceString
 
 StatsInfoBox:
 	call TrainerStatsPagesLayout
@@ -779,7 +779,7 @@ StatsInfoBox:
 
 	hlcoord 11, 0
 	ld de, MainText.enemy
-	call PlaceString
+	rst PlaceString
 	ld hl, wEnemyMonMaxHP
 	ld a, [wEnemyMonSpecies]
 	ld d, a
@@ -827,7 +827,7 @@ StatsInfoBox:
 	ld c, 13
 	call CoordsBCtoHL
 	ld de, .NeutralText
-	jmp PlaceString
+	jmp _PlaceString
 
 .DrawNatureLine:
 ; Draw arrow d + stat name for stat index a at (b, c). Preserves b.
@@ -840,7 +840,7 @@ StatsInfoBox:
 	inc hl
 	pop af
 	call .GetNatureStatName
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ret
 
@@ -889,7 +889,7 @@ StatsInfoBox:
 	push de
 	ld de, wStringBuffer1
 	ld bc, 2 * (1 + NUM_BATTLE_STATS)
-	call CopyBytes
+	rst CopyBytes
 	pop de
 
 	ld a, d
@@ -1049,7 +1049,7 @@ PlayerInfoBox:
 	call .DrawView
 	ld de, .title
 	hlcoord 3, 0
-	jmp PlaceString
+	jmp _PlaceString
 
 .title db " Player Info @"
 
@@ -1075,7 +1075,7 @@ PlayerInfoPageInfoBox:
 
 	ld de, .PlayerCountString
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 	call CountPlayerMonsRemaining ; A = 0-6
 	add "0"
 	hlcoord 15, 1
@@ -1083,16 +1083,16 @@ PlayerInfoPageInfoBox:
 
 	ld de, .PlayerString
 	hlcoord 1, 2
-	call PlaceString
+	rst PlaceString
 	ld a, [wBattleMonSpecies]
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	hlcoord 9, 2
-	call PlaceString
+	rst PlaceString
 
 	ld de, .PlayerAbilityString
 	hlcoord 1, 5
-	jmp PlaceString
+	jmp _PlaceString
 
 .PlayerCountString db "Player Count:@"
 .PlayerString db "Player:@"
@@ -1102,7 +1102,7 @@ FoeInfoBox:
 	call .DrawView
 	ld de, .title
 	hlcoord 4, 0
-	jmp PlaceString
+	jmp _PlaceString
 
 .title db " Enemy Info @"
 
@@ -1131,7 +1131,7 @@ BattlerDetailsInfoBox:
 	ld de, .PlayerItemString
 .item_heading
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 
 	xor a
 	ldh [hBGMapMode], a
@@ -1154,7 +1154,7 @@ BattlerDetailsInfoBox:
 
 .printItemName
 	hlcoord 2, 2
-	call PlaceString
+	rst PlaceString
 
 	ld de, .FoeMovesString
 	ld a, [wTrainerInfoPage]
@@ -1163,10 +1163,10 @@ BattlerDetailsInfoBox:
 	ld de, .PlayerMovesString
 .moves_heading
 	hlcoord 1, 5
-	call PlaceString
+	rst PlaceString
 	hlcoord 15, 5
 	ld de, .PPString
-	call PlaceString
+	rst PlaceString
 
 	; Both sides use their live battle moves, including transformed moves.
 	ld hl, wEnemyMonMoves
@@ -1177,7 +1177,7 @@ BattlerDetailsInfoBox:
 .moves
 	ld de, wListMoves_MoveIndicesBuffer
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld a, SCREEN_WIDTH
 	ld [wListMovesLineSpacing], a
 	hlcoord 2, 7
@@ -1187,7 +1187,7 @@ BattlerDetailsInfoBox:
 
 	ld de, .LastMoveString
 	hlcoord 1, 12
-	call PlaceString
+	rst PlaceString
 	ld a, [wTrainerInfoPage]
 	cp 2
 	ld a, [wBattleLastEnemyMove]
@@ -1199,13 +1199,13 @@ BattlerDetailsInfoBox:
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	hlcoord 2, 13
-	call PlaceString
+	rst PlaceString
 	jr .doneLastMove
 
 .noLastMove
 	ld de, .NoItem
 	hlcoord 2, 13
-	call PlaceString
+	rst PlaceString
 
 .doneLastMove
 	ret
@@ -1261,7 +1261,7 @@ PartyInfoBox:
 	call Textbox
 	hlcoord 3, 1
 	ld de, .columns
-	call PlaceString
+	rst PlaceString
 	call .CheckPlayerSide
 	ld a, [wOTPartyCount]
 	ld hl, wOTPartyMon1
@@ -1292,7 +1292,7 @@ PartyInfoBox:
 	push bc
 	ld b, 2
 	call CoordsBCtoHL
-	call PlaceString
+	rst PlaceString
 	pop bc
 	pop hl
 	push hl
@@ -1423,7 +1423,7 @@ PartyInfoBox:
 .nickname
 	ld a, b
 	ld bc, MON_NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld e, l
 	ld d, h
 	ret
@@ -1448,15 +1448,15 @@ FoeAbilityPageInfoBox:
 
 	ld de, .FoeString
 	hlcoord 1, 2
-	call PlaceString
+	rst PlaceString
 
 	ld de, .AbilitiesString
 	hlcoord 1, 4
-	call PlaceString
+	rst PlaceString
 
 	ld de, .TurnCountString
 	hlcoord 1, 13
-	call PlaceString
+	rst PlaceString
 	ld a, [wBattleTurnCountOver9999]
 	and a
 	jr nz, .print_max_turn_count
@@ -1469,11 +1469,11 @@ FoeAbilityPageInfoBox:
 .print_max_turn_count
 	ld de, .MaxTurnCountString
 	hlcoord 13, 13
-	call PlaceString
+	rst PlaceString
 .turn_count_printed
 	ld de, .RemainingString
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 
 	call CountFoeMonsRemaining   ; A = 1–6
 
@@ -1490,7 +1490,7 @@ FoeAbilityPageInfoBox:
 	ld d, a
 
 	hlcoord 12, 1                ; SAFE here
-	jmp PlaceString
+	jmp _PlaceString
 
 .RemainingStringTable:
 	dw .1RemainsString
@@ -1569,7 +1569,7 @@ StatsInfoBoxLoop:
 	cp 12
 	jr nc, .finish
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld a, b
 	add 4				; b = 6 or 16
@@ -1595,7 +1595,7 @@ StatsInfoBoxLoop:
 	jr nz, .print_stat_value
 	ld de, EVMaxThreeStars
 	inc hl ; shift the stars one tile right without changing the string
-	call PlaceString
+	rst PlaceString
 	pop bc
 	pop hl
 	pop de
@@ -1672,7 +1672,7 @@ FieldStatusInfoBox:
 	jr nz, .scan
 	pop hl
 	ld de, FieldTexts.empty
-	jmp PlaceString
+	jmp _PlaceString
 .pop_return
 	pop hl
 	ret
@@ -1709,7 +1709,7 @@ BattleInfoEffectColumn:
 	push hl
 	push bc
 	call CoordsBCtoHL
-	call PlaceString
+	rst PlaceString
 	pop bc
 	pop hl
 	ld a, [hli]
@@ -1765,7 +1765,7 @@ FieldStatusPagesLayout:
 	call Textbox
 	hlcoord 6, 0
 	ld de, FieldTexts.weather
-	call PlaceString
+	rst PlaceString
 	ld a, [wBattleWeather]
 	cp WEATHER_SNOW
 	ld de, FieldTexts.snow
@@ -1782,7 +1782,7 @@ FieldStatusPagesLayout:
 	ld de, FieldTexts.none
 .weather_name
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 	ld a, [wBattleWeather]
 	and a
 	jr z, .trick_room
@@ -1798,7 +1798,7 @@ FieldStatusPagesLayout:
 	jr z, .headings
 	ld de, FieldTexts.trickroom
 	hlcoord 11, 1
-	call PlaceString
+	rst PlaceString
 	ld de, wTrickRoomCount
 	ld a, [de]
 	inc a ; TRICK_ROOM_PERMANENT: no countdown
@@ -1808,10 +1808,10 @@ FieldStatusPagesLayout:
 .headings
 	hlcoord 1, 4
 	ld de, MainText.player
-	call PlaceString
+	rst PlaceString
 	hlcoord 11, 4
 	ld de, MainText.enemy
-	jmp PlaceString
+	jmp _PlaceString
 
 .turns
 	ld a, [de]
@@ -1823,7 +1823,7 @@ FieldStatusPagesLayout:
 	jr nz, .place_turns
 	ld de, FieldTexts.turn
 .place_turns
-	jmp PlaceString
+	jmp _PlaceString
 
 ; Fixed rows are ordered by battle impact, then persistence: knockout threats,
 ; lasting damage/control, and shorter effects. Hazards persist until removed.
@@ -2140,7 +2140,7 @@ UpdatePageText:
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 4, 17
 	ld a, [wTrainerInfoPage]
 	and a
@@ -2152,7 +2152,7 @@ UpdatePageText:
 	jr .enemy
 .player
 	ld de, MainText.page3
-	call PlaceString
+	rst PlaceString
 	ld de, MainText.page3_content
 	ld a, [wTrainerInfoShowPlayerMoves]
 	and a
@@ -2164,7 +2164,7 @@ UpdatePageText:
 	jr .view_prompt
 .enemy
 	ld de, MainText.page4
-	call PlaceString
+	rst PlaceString
 	ld de, MainText.page4_content
 	ld a, [wTrainerInfoEnemyView]
 	and a
@@ -2176,7 +2176,7 @@ UpdatePageText:
 	jr .view_prompt
 .stats
 	ld de, MainText.page1
-	call PlaceString
+	rst PlaceString
 	ld de, MainText.page1_content
 	ld a, [wTrainerInfoStatsView]
 	and a
@@ -2188,7 +2188,7 @@ UpdatePageText:
 	jr .view_prompt
 .effects
 	ld de, MainText.page2
-	call PlaceString
+	rst PlaceString
 	ld de, MainText.page2_content
 	ld a, [wTrainerInfoEffectView]
 	and a
@@ -2199,7 +2199,7 @@ UpdatePageText:
 	ld de, MainText.page2_other
 .view_prompt
 	hlcoord 2, 16
-	jmp PlaceString
+	jmp _PlaceString
 
 CoordsBCtoHL:
 	ld hl, wTilemap

@@ -51,7 +51,7 @@ SummaryScreen_PinkPage:
 	call SummaryScreen_GetNicknamePointer
 	call SummaryScreen_CopyNickname
 	hlbgcoord 0, 1, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	ld a, [wCurPartySpecies]
 	ld hl, LevitatePokemon
 	call IsInSpeciesList
@@ -65,7 +65,7 @@ SummaryScreen_PinkPage:
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	hlbgcoord 2, 2, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 
 	; types: their icons are sprites over a BG tab each
 	ld a, [wSummaryScreenTypes]
@@ -93,21 +93,21 @@ SummaryScreen_PinkPage:
 	ld hl, .BallSprites
 	ld de, wSummaryScreenOAMSprite13
 	ld bc, 4 * OBJ_SIZE
-	call CopyBytes
+	rst CopyBytes
 
 	; OT and ID
 	hlbgcoord 0, 4, wSummaryScreenWindowBuffer
 	ld de, .OTString
-	call PlaceString
+	rst PlaceString
 	ld hl, .OTNamePointers
 	call SummaryScreen_GetNicknamePointer
 	call SummaryScreen_CopyNickname
 	farcall CorrectNickErrors
 	hlbgcoord 3, 4, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	hlbgcoord 2, 5, wSummaryScreenWindowBuffer
 	ld de, .IDString
-	call PlaceString
+	rst PlaceString
 	hlbgcoord 5, 5, wSummaryScreenWindowBuffer
 	lb bc, PRINTNUM_LEADINGZEROS | 2, 5
 	ld de, wTempMonID
@@ -116,7 +116,7 @@ SummaryScreen_PinkPage:
 	; exp
 	ld de, .ExpPointString
 	hlcoord 1, 13
-	call PlaceString
+	rst PlaceString
 	hlcoord 12, 13
 	lb bc, 3, 7
 	ld de, wTempMonExp
@@ -124,14 +124,14 @@ SummaryScreen_PinkPage:
 	call .CalcExpToNextLevel
 	ld de, .LevelUpString
 	hlcoord 1, 15
-	call PlaceString
+	rst PlaceString
 	hlcoord 12, 15
 	lb bc, 3, 7
 	ld de, wExpToNextLevel
 	call PrintNum
 	ld de, .ToString
 	hlcoord 13, 17
-	call PlaceString
+	rst PlaceString
 	hlcoord 16, 17
 	call .PrintNextLevel
 	hlcoord 3, 17
@@ -148,7 +148,7 @@ SummaryScreen_PinkPage:
 	call SummaryScreen_LoadPanelPals
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_SHINY_POKERUS
 	ld bc, 1 palettes
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .PrintNextLevel:
 	push hl

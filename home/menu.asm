@@ -143,7 +143,7 @@ CopyMenuData::
 	ld l, a
 	ld de, wMenuData
 	ld bc, wMenuDataEnd - wMenuData
-	call CopyBytes
+	rst CopyBytes
 	jmp PopAFBCDEHL
 
 GetWindowStackTop::
@@ -173,7 +173,7 @@ PlaceVerticalMenuItems::
 	ld b, a
 .loop
 	push bc
-	call PlaceString
+	rst PlaceString
 	inc de
 	ld bc, 2 * SCREEN_WIDTH
 	add hl, bc
@@ -190,7 +190,7 @@ PlaceVerticalMenuItems::
 	inc de
 	ld b, 0
 	add hl, bc
-	jmp PlaceString
+	jmp _PlaceString
 
 MenuBox::
 	call MenuBoxCoord2Tile
@@ -297,7 +297,7 @@ LoadMenuHeader::
 CopyMenuHeader::
 	ld de, wMenuHeader
 	ld bc, wMenuHeaderEnd - wMenuHeader
-	call CopyBytes
+	rst CopyBytes
 	ldh a, [hROMBank]
 	ld [wMenuDataBank], a
 	ret
@@ -673,7 +673,7 @@ PlaceMenuStrings::
 	ld d, h
 	ld e, l
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 PlaceNthMenuStrings::
 	push de
@@ -685,7 +685,7 @@ PlaceNthMenuStrings::
 	ld d, [hl]
 	ld e, a
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 MenuJumptable::
 	ld a, [wMenuSelection]
@@ -742,7 +742,7 @@ ClearWindowData::
 	assert wMenuMetadataEnd - wMenuMetadata == wMenuDataEnd - wMenuData
 	assert wMenuMetadataEnd - wMenuMetadata == wMoreMenuDataEnd - wMoreMenuData
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 MenuClickSound::
 	push af
@@ -774,7 +774,7 @@ Place2DMenuItemName::
 	ldh a, [hTempBank]
 	rst Bankswitch
 
-	call PlaceString
+	rst PlaceString
 	pop af
 	rst Bankswitch
 	ret

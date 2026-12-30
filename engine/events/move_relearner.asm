@@ -149,7 +149,7 @@ MoveRelearner:
 	ld hl, MoveCost
 	ld de, hMoneyTemp
 	ld bc, 3
-	call CopyBytes
+	rst CopyBytes
 	call ApplyTilemap
 	call PromptButton
 	call WaitSFX
@@ -177,7 +177,7 @@ CheckCostAgainstPlayerMoney:
 	ld hl, MoveCost
 	ld de, hMoneyTemp
 	ld bc, 3
-	call CopyBytes
+	rst CopyBytes
 	ld bc, hMoneyTemp
 	ld de, wMoney
 	farjp CompareMoney

@@ -352,12 +352,12 @@ BattlePlazaMartTutorScript:
     jr nz, .display_needed_amount
 
     ld de, .ExitString
-    call PlaceString
+    rst PlaceString
     jr .show_move_info
 
 .display_needed_amount
     ld de, .CrystalText
-    call PlaceString
+    rst PlaceString
     hlcoord 6, 1
     ld de, wMenuSelectionQuantity
     lb bc, PRINTNUM_LEADINGZEROS | 1, 2
@@ -432,7 +432,7 @@ BattlePlazaMartTutorScript:
     ld hl, .UnavailablePrefix
     ld de, wStringBuffer4
     ld bc, 12
-    call CopyBytes
+    rst CopyBytes
     ; de now points to position 12
     pop bc  ; restore tens digit (b)
     pop af  ; restore ones digit (a)
@@ -453,7 +453,7 @@ BattlePlazaMartTutorScript:
     ; Set de to point to the string
     ld de, wStringBuffer4
     pop hl  ; hl = destination (from initial push de)
-    jmp PlaceString
+    jmp _PlaceString
 
 .show_name:
     ld a, [wMenuSelection]
@@ -461,7 +461,7 @@ BattlePlazaMartTutorScript:
     ld [wNamedObjectIndex], a
     call GetMoveName
     pop hl
-    jmp PlaceString
+    jmp _PlaceString
 
 .UnavailablePrefix: db "Unavailable @"
 

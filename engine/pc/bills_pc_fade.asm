@@ -24,7 +24,7 @@ BillsPC_FadeIn:
 	ld hl, wBillsPC_FadeBackup + 16 palettes
 	ld de, wBillsPC_PalList
 	ld bc, wBillsPC_PartyList - wBillsPC_PalList
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ld a, TRUE
@@ -47,7 +47,7 @@ BillsPC_FadeBackupPals:
 	call CopyBytesInBlocksOfEight
 	ld hl, wBillsPC_PalList
 	ld bc, wBillsPC_PartyList - wBillsPC_PalList
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret

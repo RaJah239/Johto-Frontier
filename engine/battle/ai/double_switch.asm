@@ -125,18 +125,18 @@ MSim_LoadPlayerMon:
 	call GetPartyLocation
 	ld de, wBattleMonSpecies
 	ld bc, MON_ID
-	call CopyBytes
+	rst CopyBytes
 	ld bc, MON_HIDDEN_POWER - MON_ID
 	add hl, bc
 	ld de, wBattleMonHiddenPowerType
 	ld bc, MON_POKERUS - MON_HIDDEN_POWER
-	call CopyBytes
+	rst CopyBytes
 	inc hl
 	inc hl
 	inc hl
 	ld de, wBattleMonLevel
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_LEVEL
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wBattleMonSpecies]
 	ld de, BaseData + BASE_TYPES
 	ld bc, BASE_DATA_SIZE
@@ -148,7 +148,7 @@ MSim_LoadPlayerMon:
 	ld hl, wBattleMonAttack
 	ld de, wPlayerStats
 	ld bc, NUM_BATTLE_STATS * 2
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wPlayerStatLevels
 	ld a, BASE_STAT_LEVEL
 	ld c, MSIM_SAVED_LEVELS_LENGTH

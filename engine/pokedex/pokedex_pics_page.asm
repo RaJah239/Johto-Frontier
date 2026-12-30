@@ -130,7 +130,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
 	inc hl
 	ld bc, 2
 	ld a, $72
-	call ByteFill
+	rst ByteFill
 	ld [hl], $70
 ENDC
 
@@ -142,7 +142,7 @@ ENDC
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_UNUSED
-	rst FarCall
+	call FarCall_hl
 	farcall SetDexMonMiniColor_SpritePage
 	pop hl
 	pop de
@@ -154,7 +154,7 @@ Dex_Pics_DrawBorder:
 	hlcoord 0, 0
 	ld a, $34 ; $39 ; $32 ; color block, bottom left corner
  	ld bc, SCREEN_WIDTH
-	call ByteFill
+	rst ByteFill
 	hlcoord 1, 0
  	ld a, $57 ; $3b ; text border, left side of SELECT > SHINY
 	ld [hli], a
@@ -200,7 +200,7 @@ ELSE
  	ld a, $56 ; arrow cap
  	ld [hli], a
  	ld de, cry_text
- 	call PlaceString
+ 	rst PlaceString
  	inc hl
  	inc hl
  	inc hl	
@@ -230,7 +230,7 @@ ELSE
  	hlcoord 0, 17
  	ld a, $39
  	ld bc, SCREEN_WIDTH - 1
-	call ByteFill
+	rst ByteFill
 	
 ; up/down arrows (none when opened from the party menu)
 	ldh a, [hDexDirectEntry]
@@ -249,7 +249,7 @@ ELSE
 	hlcoord 0, 10
 	ld bc, SCREEN_WIDTH
 	ld a, $39
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 11
 	ld [hl], $32 ; color block
 	inc hl
@@ -264,7 +264,7 @@ ELSE
 	hlcoord 0, 12
 	ld bc, SCREEN_WIDTH
 	ld a, $34
-	jmp ByteFill
+	jmp _ByteFill
 
 IF USING_INCREASED_SPRITE_ANIMATION == TRUE
  cry_text:

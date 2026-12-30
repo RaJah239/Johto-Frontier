@@ -13,19 +13,19 @@ PlaceDiplomaOnScreen:
 	ld hl, DiplomaPage1Tilemap
 	decoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call CopyBytes
+	rst CopyBytes
 	ld de, .Player
 	hlcoord 2, 5
-	call PlaceString
+	rst PlaceString
 	ld de, .EmptyString
 	hlcoord 15, 5
-	call PlaceString
+	rst PlaceString
 	ld de, wPlayerName
 	hlcoord 9, 5
-	call PlaceString
+	rst PlaceString
 	ld de, .Certification
 	hlcoord 2, 8
-	call PlaceString
+	rst PlaceString
 	call EnableLCD
 	call WaitBGMap
 	ld b, SCGB_DIPLOMA

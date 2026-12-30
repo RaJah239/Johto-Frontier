@@ -78,7 +78,7 @@ EggMaster:
     ld hl, EggMoveCost
     ld de, hMoneyTemp
     ld bc, 3
-    call CopyBytes
+    rst CopyBytes
     call ApplyTilemap
     call PromptButton
     call WaitSFX
@@ -103,7 +103,7 @@ CalculateCostAgainstPlayerMoney:
     ld hl, EggMoveCost
     ld de, hMoneyTemp
     ld bc, 3
-    call CopyBytes
+    rst CopyBytes
     ld bc, hMoneyTemp
     ld de, wMoney
     farjp CompareMoney

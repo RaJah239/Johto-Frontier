@@ -256,7 +256,7 @@ FactoryLoadOfferMini::
 	ld a, e
 	ld hl, wOTPartyMon1DVs
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld b, h
 	ld c, l

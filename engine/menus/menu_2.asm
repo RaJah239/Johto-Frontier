@@ -4,7 +4,7 @@ PlaceMenuItemName:
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 PlaceMartMenuItemName:
 	push de
@@ -16,7 +16,7 @@ PlaceMartMenuItemName:
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer4
 	ld bc, STRING_BUFFER_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld de, wStringBuffer4 + STRLEN("TM##")
 	farcall AppendTMHMMoveName
 	ld de, wStringBuffer4
@@ -24,7 +24,7 @@ PlaceMartMenuItemName:
 
 .place_string:
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 PlaceMenuItemQuantity:
 	push de
@@ -50,7 +50,7 @@ PlaceItemInBagQuantity:
 	call Textbox
 	hlcoord 1, 1
 	ld de, .InBagString
-	call PlaceString
+	rst PlaceString
 
 	ld a, [wMenuSelection]
 	cp -1
@@ -71,7 +71,7 @@ ClearItemInBagQuantitysBox:
 	call ClearBox
 	hlcoord 1, 1
 	ld de, .BlankString
-	jmp PlaceString
+	jmp _PlaceString
 
 .BlankString: db "@"
 
@@ -129,7 +129,7 @@ PlaceBPTopRight::
 	lb bc, 3, 7
 	call PrintNum
 	ld de, BPString
-	jmp PlaceString
+	jmp _PlaceString
 
 BPTopRightMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -146,10 +146,10 @@ DisplayCoinCaseBalance:
 	call Textbox
 	hlcoord 12, 0
 	ld de, CoinString
-	call PlaceString
+	rst PlaceString
 	hlcoord 17, 1
 	ld de, ShowMoney_TerminatorString
-	call PlaceString
+	rst PlaceString
 	ld de, wCoins
 	lb bc, 2, 4
 	hlcoord 13, 1
@@ -161,14 +161,14 @@ DisplayMoneyAndCoinBalance:
 	call Textbox
 	hlcoord 6, 1
 	ld de, MoneyString
-	call PlaceString
+	rst PlaceString
 	hlcoord 12, 1
 	ld de, wMoney
 	lb bc, PRINTNUM_MONEY | 3, 6
 	call PrintNum
 	hlcoord 6, 3
 	ld de, CoinString
-	call PlaceString
+	rst PlaceString
 	hlcoord 15, 3
 	ld de, wCoins
 	lb bc, 2, 4
@@ -191,7 +191,7 @@ StartMenu_PrintBugContestStatus:
 	call StartMenu_DrawBugContestStatusBox
 	hlcoord 1, 1
 	ld de, .CaughtString
-	call PlaceString
+	rst PlaceString
 	ld a, [wContestMon]
 	and a
 	ld de, .NoneString
@@ -201,10 +201,10 @@ StartMenu_PrintBugContestStatus:
 
 .no_contest_mon
 	hlcoord 8, 1
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 2
 	ld de, .BallsString
-	call PlaceString
+	rst PlaceString
 	hlcoord 7, 2
 	ld de, wParkBallsRemaining
 	lb bc, PRINTNUM_LEFTALIGN | 1, 2
@@ -214,7 +214,7 @@ StartMenu_PrintBugContestStatus:
 	jr z, .skip_level
 	hlcoord 10, 2
 	ld de, .LevelString
-	call PlaceString
+	rst PlaceString
 	ld a, [wContestMonLevel]
 	ld h, b
 	ld l, c
@@ -240,17 +240,17 @@ StartMenu_PrintSafariZoneStatus:
 	call StartMenu_DrawBugContestStatusBox
 	hlcoord 1, 1
 	ld de, .StepsString
-	call PlaceString
+	rst PlaceString
 	hlcoord 8, 1
 	ld de, wSafariStepsRemaining
 	lb bc, 2, 3
 	call PrintNum
 	hlcoord 11, 1
 	ld de, .MaxStepsString
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 2
 	ld de, StartMenu_PrintBugContestStatus.BallsString
-	call PlaceString
+	rst PlaceString
 	hlcoord 8, 2
 	ld de, wSafariBallsRemaining
 	lb bc, PRINTNUM_LEFTALIGN | 1, 2
@@ -270,7 +270,7 @@ FindApricornsInBag:
 	assert wKurtApricornCount + 1 == wKurtApricornItems
 	dec a
 	ld bc, 10
-	call ByteFill
+	rst ByteFill
 
 	ld hl, ApricornBalls
 .loop

@@ -50,7 +50,7 @@ GGDungeonBag_Enter::
 	ld hl, wTMsHMs
 	ld bc, GG_BAG_LENGTH
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, -1
 	ld [wItems], a
 	ld [wKeyItems], a
@@ -61,18 +61,18 @@ GGDungeonBag_Enter::
 	ld [wLastPocket], a
 	ld hl, wItemsPocketCursor
 	ld bc, NUM_POCKETS
-	call ByteFill
+	rst ByteFill
 	ld hl, wItemsPocketScrollPosition
 	ld bc, NUM_POCKETS
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	; the dungeon bag always comes with these Key Items, whether or not
 	; the player owns them (they go when the player's own bag comes back)
 	ld hl, GGDungeonBagKeyItems
 	ld de, wKeyItems
 	ld bc, GGDungeonBagKeyItemsEnd - GGDungeonBagKeyItems
-	call CopyBytes
+	rst CopyBytes
 	ld a, GGDungeonBagKeyItemsEnd - GGDungeonBagKeyItems - 1
 	ld [wNumKeyItems], a
 
@@ -186,7 +186,7 @@ GGBagStash_CopyBank2:
 	ld a, BANK(wGGBagStash)
 	ldh [rSVBK], a
 	ld bc, GG_BAG_STASH_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret

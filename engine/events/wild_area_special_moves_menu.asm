@@ -102,7 +102,7 @@ WildAreaSpecialMovesMenu::
 	call Textbox
 	hlcoord 1, 1
 	ld de, .TitleText
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 0, 2
 	lb bc, 11, 18
@@ -135,7 +135,7 @@ WildAreaSpecialMovesMenu::
 	farcall GetLandmarkName
 	pop hl
 	ld de, wStringBuffer1
-	jmp PlaceString
+	jmp _PlaceString
 
 .DisplayEntryDetails:
 	hlcoord 1, 15
@@ -158,17 +158,17 @@ WildAreaSpecialMovesMenu::
 	call GetPokemonName
 	hlcoord 1, 15
 	ld de, wStringBuffer1
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 16
 	ld de, .MoveLabel
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld a, b
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	hlcoord 7, 16
 	ld de, wStringBuffer1
-	jmp PlaceString
+	jmp _PlaceString
 
 .MenuHeader:
 	db MENU_BACKUP_TILES

@@ -142,7 +142,7 @@ ChangeHiddenPowerType::
 
 .print_cancel
 	ld de, .CancelOptionString
-	call PlaceString
+	rst PlaceString
 	pop de
 	ret
 
@@ -165,7 +165,7 @@ ChangeHiddenPowerType::
 	hlcoord 9, 16
 	ld bc, 10
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	call .GetSelectedGridEntry
 	hlcoord 9, 16
 	cp -1
@@ -175,7 +175,7 @@ ChangeHiddenPowerType::
 
 .preview_cancel
 	ld de, .CancelOptionString
-	jmp PlaceString
+	jmp _PlaceString
 
 .TypeGridMenuHeader:
 	db MENU_BACKUP_TILES ; flags

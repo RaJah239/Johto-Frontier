@@ -12,7 +12,7 @@ LoadOpponentTrainerAndPokemon:
 	xor a
 	ld hl, wBT_OTTrainer
 	ld bc, BATTLE_TOWER_STRUCT_LENGTH
-	call ByteFill
+	rst ByteFill
 
 	; Write $ff into the Item-Slots
 	ld a, $ff
@@ -61,16 +61,16 @@ LoadOpponentTrainerAndPokemon:
 ; Copy name (10 bytes) and class (1 byte) of trainer
 	ld hl, BattleTowerTrainers
 	ld bc, NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	call LoadRandomBattleTowerMon
 	pop af
 
 	ld hl, BattleTowerTrainerData
 	ld bc, BATTLETOWER_TRAINERDATALENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld bc, BATTLETOWER_TRAINERDATALENGTH
 .copy_bt_trainer_data_loop
 	ld a, BANK(BattleTowerTrainerData)
@@ -170,7 +170,7 @@ LoadRandomBattleTowerMon:
 	ld hl, sBTMonPrevTrainer1
 	ld de, sBTMonPrevPrevTrainer1
 	ld bc, 2 * BATTLETOWER_PARTY_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBT_OTMon1
 	ld de, sBTMonPrevTrainer1
 	ld c, BATTLETOWER_PARTY_LENGTH
@@ -234,13 +234,13 @@ MaybeForceChampFinalMewtwo:
 	call RandomRange
 	ld hl, BattleTowerMon_Mewtwo
 	ld bc, BATTLETOWER_MON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld a, BATTLETOWER_ENEMY_PARTY_LENGTH
 	call RandomRange
 	ld hl, wBT_OTMon1
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	pop hl
@@ -450,7 +450,7 @@ ExpandBattleTowerCompactMon:
 	pop de
 	ld hl, wBT_OTTempMon1
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 ExpandBattleTowerCompactMonToTemp:
 ; Materialize compact species/item/moves/hp-type from b:hl in wBT_OTTempMon1.
@@ -494,7 +494,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld l, e
 	xor a
 	ld bc, PARTYMON_STRUCT_LENGTH - (1 + 1 + NUM_MOVES)
-	call ByteFill
+	rst ByteFill
 
 	pop af
 	ld [wBT_OTTempMon1HiddenPowerType], a
@@ -597,7 +597,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld l, e
 	ld de, wBT_OTTempMon1Name
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ld [wNamedObjectIndex], a
 
@@ -626,7 +626,7 @@ BattleTower_GenerateRandomPlayerParty:
 	ld a, $ff
 	ld hl, wPartySpecies
 	ld bc, PARTY_LENGTH + 1
-	call ByteFill
+	rst ByteFill
 
 	xor a
 	ld [wCurPartyMon], a
@@ -657,7 +657,7 @@ BattleTower_GenerateRandomPlayerParty:
 	ld e, l
 	ld hl, wBT_OTTempMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMonNicknames
 	ld a, [wCurPartyMon]
@@ -666,7 +666,7 @@ BattleTower_GenerateRandomPlayerParty:
 	ld e, l
 	ld hl, wBT_OTTempMon1Name
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMonOTs
 	ld a, [wCurPartyMon]
@@ -675,7 +675,7 @@ BattleTower_GenerateRandomPlayerParty:
 	ld e, l
 	ld hl, wPlayerName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld a, [wCurPartyMon]
 	inc a

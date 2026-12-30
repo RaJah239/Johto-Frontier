@@ -105,7 +105,7 @@ Pokedex_DetailedArea:
 	ld [wPokedexEntryType], a
 	ld de, .none_found_text ; _wild_text
 	hlcoord 2, 9
-	call PlaceString
+	rst PlaceString
 	xor a
 	ld [wPokedexStatus], a ; wildmon entry index
 	ld [wPokedexEntryPageNum], a ; page num
@@ -118,7 +118,7 @@ Pokedex_DetailedArea:
  	hlcoord 18, 5
  	ld bc, 2
 	ld a, $4e ; category box border
-	jmp ByteFill
+	jmp _ByteFill
 ; ; corners, lateral sides
  ; 	hlcoord 19, 5
  ; 	ld [hl], $6f
@@ -998,16 +998,16 @@ Pokedex_DetailedArea_bugcontest:
 
 	hlcoord 1, 9
 	ld de, .park_text
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 10
 	ld de, .String_Tuesday
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 11
 	ld de, .String_Thursday
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 12
 	ld de, .String_Saturday
-	call PlaceString		
+	rst PlaceString		
 
 	ld hl, ContestMons
 	ld e, 0
@@ -1222,7 +1222,7 @@ Dex_Print_Roamer_Info:
 	hlcoord 8, 10
 	call DexEntry_adjusthlcoord ; current print line needs to be in c
 	ld de, .hp_text
-	call PlaceString
+	rst PlaceString
 	pop bc ; current print line in c
 	; current HP
 	
@@ -1382,7 +1382,7 @@ Print_casinomon:
 	ld de, $7 ; spaces to inc print line over
 	add hl, de
 	ld de, .coins_text
-	call PlaceString
+	rst PlaceString
 
 	pop hl ; current casinomon species ptr
 	ret
@@ -1456,7 +1456,7 @@ Pokedex_DetailedArea_npctrades:
 	ld hl, NPCTrades ; see data\events\npc_trades.asm
 	ld bc, NPCTRADE_STRUCT_LENGTH
 	ld a, [wPokedexStatus] ; wildmon index
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wPokedexStatus] ; wildmon index
 	ld b, a ; count in b, corresponding to NUM_NPC_TRADES
 	ld de, NPCTRADE_GETMON
@@ -1532,16 +1532,16 @@ Dex_Print_TradeMon_Info:
 
 	hlcoord 2, 11
 	ld de, .OT_Name_Text ; "OT/@"
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 12
 	ld de, .Nickname_Text ; "NAME/@"
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 13
 	ld de, .GivenItem_Text ; "HOLDING/@"
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 14
 	ld de, .WantedMon_Text ; "FOR/@"
-	call PlaceString
+	rst PlaceString
 
 ; requested mon species, hlcoord 8, 15
 	pop hl ; pointing to base of NPCTrades entry, Requested Species
@@ -1556,7 +1556,7 @@ Dex_Print_TradeMon_Info:
 	ld [wTempSpecies], a
 	call GetPokemonName
 	hlcoord 8, 14
-	call PlaceString
+	rst PlaceString
 	pop af ; real species
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
@@ -1601,7 +1601,7 @@ Dex_Print_TradeMon_Info:
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	hlcoord 8, 13
-	call PlaceString
+	rst PlaceString
 	pop af ; real species
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
@@ -1676,7 +1676,7 @@ Pokedex_DetailedArea_eventmons:
 	; 'hl' is EventWildMons/GiftMons
 	ld bc, 8 ; specialencounter is 8 bytes, need to check for -1
 	ld a, [wPokedexStatus] ; wildmon index
-	call AddNTimes
+	rst AddNTimes
 .loop
 	call DexArea_IsSpeciesListEnd
 	jr z, .donedone

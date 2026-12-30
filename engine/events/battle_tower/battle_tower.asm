@@ -108,7 +108,7 @@ ReadBTTrainerPartyFromTemp::
 	ld h, d
 	ld de, wBT_OTTempMon1Name
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 .skip_mon_1
 	ld de, wBT_OTTempMon2Name
@@ -122,7 +122,7 @@ ReadBTTrainerPartyFromTemp::
 	ld h, d
 	ld de, wBT_OTTempMon2Name
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 .skip_mon_2
 	ld de, wBT_OTTempMon3Name
@@ -136,7 +136,7 @@ ReadBTTrainerPartyFromTemp::
 	ld h, d
 	ld de, wBT_OTTempMon3Name
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 .skip_mon_3
 ; Add the terminator character to each of these names
@@ -160,7 +160,7 @@ ReadBTTrainerPartyFromTemp::
 .done_trainer_name
 	ld de, wOTPlayerName
 	ld bc, NAME_LENGTH - 1
-	call CopyBytes
+	rst CopyBytes
 	ld a, "@"
 	ld [de], a
 
@@ -185,14 +185,14 @@ ReadBTTrainerPartyFromTemp::
 	inc bc
 	push bc
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	push de
 	ld a, [wBGMapBuffer]
 	ld e, a
 	ld a, [wBGMapBuffer + 1]
 	ld d, a
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld a, e
 	ld [wBGMapBuffer], a
 	ld a, d
@@ -233,7 +233,7 @@ CopyBTTrainer_ToTemp::
 	ld hl, wBT_OTTrainer
 	ld de, wBT_OTTemp
 	ld bc, BATTLE_TOWER_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	pop af
 	ldh [rSVBK], a
@@ -272,7 +272,7 @@ ResetBattleTowerTrainersSRAM:
 	ld a, $ff
 	ld hl, sBTTrainers
 	ld bc, BATTLETOWER_STREAK_LENGTH
-	call ByteFill
+	rst ByteFill
 
 	xor a
 	ld [sNrOfBeatenBattleTowerTrainers], a

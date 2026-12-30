@@ -27,6 +27,6 @@ PrintItemDescription:
 	inc hl
 	ld d, [hl]
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 INCLUDE "data/items/descriptions.asm"

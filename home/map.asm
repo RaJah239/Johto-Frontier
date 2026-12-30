@@ -203,7 +203,7 @@ CopyWarpData::
 	ld a, c
 	dec a
 	ld bc, WARP_EVENT_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld bc, 2 ; warp number
 	add hl, bc
 	ld a, [hli]
@@ -361,7 +361,7 @@ ReadMapSceneScripts::
 	ret z
 
 	ld bc, SCENE_SCRIPT_SIZE
-	jmp AddNTimes
+	jmp _AddNTimes
 
 ReadMapCallbacks::
 	ld a, [hli]
@@ -376,7 +376,7 @@ ReadMapCallbacks::
 	ret z
 
 	ld bc, CALLBACK_SIZE
-	jmp AddNTimes
+	jmp _AddNTimes
 
 ReadWarpEvents::
 	ld a, [hli]
@@ -390,7 +390,7 @@ ReadWarpEvents::
 	and a
 	ret z
 	ld bc, WARP_EVENT_SIZE
-	jmp AddNTimes
+	jmp _AddNTimes
 
 ReadCoordEvents::
 	ld a, [hli]
@@ -406,7 +406,7 @@ ReadCoordEvents::
 	ret z
 
 	ld bc, COORD_EVENT_SIZE
-	jmp AddNTimes
+	jmp _AddNTimes
 
 ReadBGEvents::
 	ld a, [hli]
@@ -422,7 +422,7 @@ ReadBGEvents::
 	ret z
 
 	ld bc, BG_EVENT_SIZE
-	jmp AddNTimes
+	jmp _AddNTimes
 
 ReadObjectEvents::
 	push hl
@@ -496,7 +496,7 @@ ClearObjectStructs::
 	ld hl, wObject1Struct
 	ld bc, OBJECT_LENGTH * (NUM_OBJECT_STRUCTS - 1)
 	xor a
-	call ByteFill
+	rst ByteFill
 
 ; Just to make sure (this is rather pointless)
 	ld hl, wObject1Struct
@@ -521,7 +521,7 @@ GetWarpDestCoords::
 	ld a, [wWarpNumber]
 	dec a
 	ld bc, WARP_EVENT_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	ld [wYCoord], a
 	ld a, [hli]
@@ -565,7 +565,7 @@ LoadBlockData::
 	ld c, l
 	ld hl, wOverworldMapBlocks
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ldh a, [hROMBank]
 	push af
@@ -630,7 +630,7 @@ endr
 	ld c, l
 	pop hl
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	call FillMapConnections
 	ld a, MAPCALLBACK_TILES
@@ -1541,7 +1541,7 @@ CheckIfFacingTileCoordIsBGEvent::
 	pop hl
 	ld de, wCurBGEvent
 	ld bc, BG_EVENT_SIZE
-	call CopyBytes
+	rst CopyBytes
 	scf
 	ret
 
@@ -1612,7 +1612,7 @@ CheckCurrentMapCoordEvents::
 	pop hl
 	ld de, wCurCoordEvent
 	ld bc, COORD_EVENT_SIZE
-	call CopyBytes
+	rst CopyBytes
 	scf
 	ret
 
@@ -1750,7 +1750,7 @@ GetAnyMapPointer::
 	dec c
 	ld b, 0
 	ld a, MAP_LENGTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 GetMapField::
 ; Extract data from the current map's group entry.
@@ -1815,7 +1815,7 @@ CopyMapPartial::
 	call GetMapPointer
 	ld de, wMapPartial
 	ld bc, wMapPartialEnd - wMapPartial
-	call CopyBytes
+	rst CopyBytes
 
 	; wEnvironment is packed: high nibble = location sign,
 	; low nibble = environment. Unpack them.
@@ -1999,7 +1999,7 @@ LoadMapTileset::
 	ld hl, Tilesets
 	ld bc, TILESET_LENGTH
 	ld a, [wMapTileset]
-	call AddNTimes
+	rst AddNTimes
 
 	ld de, wTilesetBank
 	ld bc, TILESET_LENGTH

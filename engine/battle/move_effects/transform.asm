@@ -48,7 +48,7 @@ BattleCommand_Transform:
 	inc de
 	inc de
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .mimic_enemy_backup
@@ -58,7 +58,7 @@ BattleCommand_Transform:
 	ld l, e
 	ld de, wEnemyBackupAway
 	ld bc, 5 ; nature, Hidden Power type, Unown form, and DVs
-	call CopyBytes
+	rst CopyBytes
 	pop de
 	pop hl
 .mimic_enemy_backup
@@ -83,7 +83,7 @@ endr
 	ld e, l
 	pop hl
 	ld bc, wBattleMonStructEnd - wBattleMonStats
-	call CopyBytes
+	rst CopyBytes
 ; init the power points
 	ld bc, wBattleMonMoves - wBattleMonStructEnd
 	add hl, bc
@@ -173,4 +173,4 @@ BattleSideCopy:
 	ld l, e
 	pop de
 .copy
-	jmp CopyBytes
+	jmp _CopyBytes

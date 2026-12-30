@@ -533,21 +533,21 @@ ResetPartyToEmpty:
 	ld hl, wPartySpecies
 	ld bc, wPartyEnd - wPartySpecies
 	ld a, -1
-	call ByteFill
+	rst ByteFill
 	ld a, -1
 	ld [wPartyEnd], a
 	xor a
 	ld hl, wPartyMons
 	ld bc, wPartyMonOTs - wPartyMons
-	call ByteFill
+	rst ByteFill
 	xor a
 	ld hl, wPartyMonOTs
 	ld bc, wPartyMonNicknames - wPartyMonOTs
-	call ByteFill
+	rst ByteFill
 	xor a
 	ld hl, wPartyMonNicknames
 	ld bc, wPartyMonNicknamesEnd - wPartyMonNicknames
-	jmp ByteFill
+	jmp _ByteFill
 
 PickPartyKeeperSpecies:
 ; -> a: an entry from PartyKeeperSpeciesList that is not already in the

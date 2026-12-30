@@ -7,7 +7,7 @@ _ReceiveItem::
 	ld a, [wItemAttributeValue]
 	dec a
 	ld hl, .Pockets
-	rst JumpTable
+	call JumpTable
 	ret
 
 .Pockets:
@@ -58,7 +58,7 @@ _TossItem::
 	ld a, [wItemAttributeValue]
 	dec a
 	ld hl, .Pockets
-	rst JumpTable
+	call JumpTable
 	ret
 
 .Pockets:
@@ -111,7 +111,7 @@ _CheckItem::
 	ld a, [wItemAttributeValue]
 	dec a
 	ld hl, .Pockets
-	rst JumpTable
+	call JumpTable
 	ret
 
 .Pockets:
@@ -588,7 +588,7 @@ GetItemAttr:
 	dec a
 	ld c, a
 	ld a, ITEMATTR_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(ItemAttributes)
 	call GetFarByte
 

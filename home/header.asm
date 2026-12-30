@@ -4,9 +4,14 @@ SECTION "rst0", ROM0[$0000]
 	di
 	jmp Start
 
+; The most-called home routines sit on rst vectors (as in Polished Crystal):
+; `rst X` is 1 byte where `call X` is 3. Each vector jumps to its body, _X;
+; tail calls and conditional calls use _X directly. Call a:hl with
+; `call FarCall_hl` and jump tables with `call JumpTable`.
+
 SECTION "rst8", ROM0[$0008]
-FarCall::
-	jmp FarCall_hl
+PlaceString::
+	jmp _PlaceString
 
 SwapHLDE::
 	push de
@@ -30,21 +35,16 @@ BetterFarCall::
 	jmp _ReturnFarCall
 
 SECTION "rst20", ROM0[$0020]
-	rst $38
+CopyBytes::
+	jmp _CopyBytes
 
 SECTION "rst28", ROM0[$0028]
-JumpTable::
-	push de
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld h, [hl]
-; SECTION "rst30", ROM0[$0030]
-	ld l, a
-	pop de
-	jp hl
+ByteFill::
+	jmp _ByteFill
+
+SECTION "rst30", ROM0[$0030]
+AddNTimes::
+	jmp _AddNTimes
 
 SECTION "rst38", ROM0[$0038]
 	rst $38
@@ -87,6 +87,19 @@ TimerMusic:
 SECTION "joypad", ROM0[$0060]
 	jmp Joypad
 
+SECTION "JumpTable", ROM0
+JumpTable::
+; Jump to the a-th pointer of the table at hl. Preserves bc, de.
+	push de
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop de
+	jp hl
 
 SECTION "Header", ROM0[$0100]
 

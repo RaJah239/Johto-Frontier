@@ -622,7 +622,7 @@ VFInitRAM:
 	ld hl,$c400
 	ld bc, $00a0
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld hl, $c419
 	ldi [hl], a ;state
 	ld a, 1
@@ -636,11 +636,11 @@ VFInitMap:
 	ld hl,wTilemap ;blank the screen
 	ld bc, $0168
 	ld a, 17
-	call ByteFill
+	rst ByteFill
 	ld hl,wAttrmap ;blank the screen
 	ld bc, $0168
 	ld a, 0
-	call ByteFill
+	rst ByteFill
 	ld b, 10
 	di
 	xor a
@@ -675,13 +675,13 @@ VFInitMap:
 	call .drawcounter
 	hlcoord 15, 15
 	ld de, .coinstring
-	call PlaceString
+	rst PlaceString
 	hlcoord 15, 16
 	ld de, .blank
-	call PlaceString
+	rst PlaceString
 	hlcoord 15, 17
 	ld de, .blank
-	call PlaceString
+	rst PlaceString
 	ei
 	call VFRefreshMap
 	di
@@ -1002,14 +1002,14 @@ VFRefreshMap:
 .done
 	hlcoord 15, 16
 	ld de, .blank
-	call PlaceString
+	rst PlaceString
 	inc hl
 	ld de, $c498 ;coins this game
 	ld bc, $0204
 	call PrintNum
 	hlcoord 15, 17
 	ld de, .blank
-	call PlaceString
+	rst PlaceString
 	inc hl
 	ld de, wCoins
 	ld bc, $0204
@@ -1654,13 +1654,13 @@ VFAskYesNo:
 	call FillBoxWithByte
 	pop de
 	hlcoord 1, 14
-	call PlaceString
+	rst PlaceString
 	hlcoord 16, VF_BOX_TOP + 1
 	ld de, .yes
-	call PlaceString
+	rst PlaceString
 	hlcoord 16, VF_BOX_TOP + 3
 	ld de, .no
-	call PlaceString
+	rst PlaceString
 	ld a, 1 ; start on NO, so a stray press doesn't end the game
 	ld [VF_YES_NO_CURSOR], a
 	call .cursor
@@ -1781,7 +1781,7 @@ VFSetBoxPalette:
 	ldh [rSVBK], a
 	ld de, wBGPals2 palette VF_BOX_PAL
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	jr VFRestoreWRAMBank
 
 VFBoxPalette:
@@ -1795,11 +1795,11 @@ VFBackupBoxArea:
 	hlcoord 0, VF_BOX_TOP
 	ld de, wScratchTilemap
 	ld bc, VF_BOX_BYTES
-	call CopyBytes
+	rst CopyBytes
 	hlcoord 0, VF_BOX_TOP, wAttrmap
 	ld de, wScratchAttrmap
 	ld bc, VF_BOX_BYTES
-	call CopyBytes
+	rst CopyBytes
 	jr VFRestoreWRAMBank
 
 VFRestoreBoxArea:
@@ -1810,11 +1810,11 @@ VFRestoreBoxArea:
 	ld hl, wScratchTilemap
 	decoord 0, VF_BOX_TOP
 	ld bc, VF_BOX_BYTES
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wScratchAttrmap
 	decoord 0, VF_BOX_TOP, wAttrmap
 	ld bc, VF_BOX_BYTES
-	call CopyBytes
+	rst CopyBytes
 VFRestoreWRAMBank:
 	pop af
 	ldh [rSVBK], a

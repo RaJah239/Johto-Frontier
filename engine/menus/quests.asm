@@ -173,7 +173,7 @@ Quests_InitScreen:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, PAL_BG_TEXT
-	call ByteFill
+	rst ByteFill
 	; Draw bottom description box
 	hlcoord 0, TEXTBOX_Y
 	lb bc, 4, SCREEN_WIDTH - 2
@@ -215,15 +215,15 @@ Quests_DrawTopBar:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, PAL_QUEST_BAR
-	call ByteFill
+	rst ByteFill
 	; Title
 	hlcoord 1, 0
 	ld de, .TitleString
-	call PlaceString
+	rst PlaceString
 	; Sort tag
 	ld a, [wQuestsSortMode]
 	ld e, a
@@ -235,7 +235,7 @@ Quests_DrawTopBar:
 	inc hl
 	ld d, [hl]
 	hlcoord 8, 0
-	call PlaceString
+	rst PlaceString
 	; Cleared / Unlocked counter (supports 0..254)
 	hlcoord 13, 0
 	ld a, [wQuestsClearedCount]
@@ -301,10 +301,10 @@ Quests_PlaceDecimal:
 Quests_DrawEmptyState:
 	hlcoord 3, 6
 	ld de, .EmptyString
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, TEXTBOX_Y + 1
 	ld de, .EmptyHint
-	jmp PlaceString
+	jmp _PlaceString
 
 .EmptyString:
 	db "No quests yet.@"
@@ -336,7 +336,7 @@ Quests_PlaceName:
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	ld bc, 16
-	jmp ByteFill
+	jmp _ByteFill
 
 Quests_PlaceClearBadge:
 ; ScrollingMenu Function2: de = tilemap position + 10 cols (col 12, row 2 + 2*i)
@@ -350,20 +350,20 @@ Quests_PlaceClearBadge:
 	jr z, .not_cleared
 	push hl
 	ld de, .ClearString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	ld bc, 5
 	ld a, PAL_QUEST_CLEAR
-	jmp ByteFill
+	jmp _ByteFill
 
 .not_cleared
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	ld bc, 5
 	ld a, PAL_BG_TEXT
-	jmp ByteFill
+	jmp _ByteFill
 
 .ClearString:
 	db "CLEAR@"
@@ -388,7 +388,7 @@ Quests_UpdateDescription:
 .cancel
 	hlcoord 1, TEXTBOX_Y + 1
 	ld de, .CancelDesc
-	call PlaceString
+	rst PlaceString
 	jmp WaitBGMap2
 
 .CancelDesc:

@@ -4873,7 +4873,7 @@ GetStatName:
 .Copy:
 	ld de, wStringBuffer2
 	ld bc, STRING_BUFFER_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 INCLUDE "data/battle/stat_names.asm"
 
@@ -5073,7 +5073,7 @@ BattleCommand_TriStatusChance:
 	jr z, .loop
 	dec a
 	ld hl, .StatusCommands
-	rst JumpTable
+	call JumpTable
 	ret
 
 .StatusCommands:
@@ -5604,7 +5604,7 @@ CheckPlayerHasMonToSwitchTo:
 
 	ld a, e
 	ld hl, wPartyMon1HP
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	or [hl]
 	jr nz, .not_fainted
@@ -6794,7 +6794,7 @@ BattleCommand_WeatherBasedHeal:
 	ld h, [hl]
 	ld l, a
 	ld a, BANK(GetMaxHP)
-	rst FarCall
+	call FarCall_hl
 
 	call BattleCommand_SwitchTurn
 
@@ -6896,7 +6896,7 @@ GetItemHeldEffect:
 	ld c, a
 	ld b, 0
 	ld a, ITEMATTR_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(ItemAttributes)
 	call GetFarWord
 	ld b, l
@@ -6967,7 +6967,7 @@ PlayOpponentBattleAnim:
 
 CallBattleCore:
 	ld a, BANK("Battle Core")
-	rst FarCall
+	call FarCall_hl
 	ret
 
 AnimateFailedMove:

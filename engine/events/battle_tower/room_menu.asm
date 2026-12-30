@@ -123,10 +123,10 @@ BattleTowerRoomMenu_PlacePickLevelMenu:
 BattleTowerRoomMenu_UpdatePickLevelMenu:
 	hlcoord 13, 8
 	ld de, String_119d07
-	call PlaceString
+	rst PlaceString
 	hlcoord 13, 10
 	ld de, String_119d07
-	call PlaceString
+	rst PlaceString
 	ld a, [wcd4b]
 	ld l, a
 	ld a, [wcd4c]
@@ -165,7 +165,7 @@ BattleTowerRoomMenu_UpdatePickLevelMenu:
 	pop af
 	ldh [rSVBK], a
 	hlcoord 13, 9
-	call PlaceString
+	rst PlaceString
 	ld hl, hJoyPressed
 	ld a, [hl]
 	and B_BUTTON
@@ -336,10 +336,10 @@ BattleTowerRoomMenu2_PlaceYesNoMenu:
 	call ApplyTilemap
 	hlcoord 16, 8
 	ld de, String_11a2cf
-	call PlaceString
+	rst PlaceString
 	hlcoord 16, 10
 	ld de, String_11a2d3
-	call PlaceString
+	rst PlaceString
 	hlcoord 15, 8
 	ld a, $ed
 	ld [hl], a
@@ -447,7 +447,7 @@ Function11a90f:
 	ld a, $50
 	ld hl, wc320
 	ld bc, $008c
-	call ByteFill
+	rst ByteFill
 	ld a, [wc31b]
 	ld l, a
 	ld a, [wc31c]
@@ -534,7 +534,7 @@ Function11a971:
 	ld a, [wc31e]
 	ld h, a
 	ld de, wcd8d
-	call PlaceString
+	rst PlaceString
 	ld a, c
 	ld [wc31d], a
 	ld a, b

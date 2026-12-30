@@ -384,7 +384,7 @@ WipeAttrmap:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 ApplyPals:
 	ld hl, wBGPals1
@@ -1086,7 +1086,7 @@ LoadMapPals:
 	ld hl, wOBPals1
 	ld bc, 8 palettes
 	ld a, $ff
-	call ByteFill
+	rst ByteFill
 	; Keep the displayed palettes intact until the whole set is ready.
 	pop af
 	ldh [rSVBK], a

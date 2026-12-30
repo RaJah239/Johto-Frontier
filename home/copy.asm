@@ -1,4 +1,4 @@
-CopyBytes::
+_CopyBytes::
 ; copy bc bytes from hl to de
 ; Copies 4 bytes per loop pass (Polished Crystal): about 7 cycles per byte
 ; instead of 10. Returns bc = 0 and z, a = the last byte copied (unchanged
@@ -62,7 +62,7 @@ endr
 	jr nz, .CopyBlock
 	ret
 
-ByteFill::
+_ByteFill::
 ; fill bc bytes with the value of a, starting at hl
 ; Writes 8 bytes per loop pass (about twice as fast as one byte per pass:
 ; map changes clear ~1800 bytes with this). Preserves de; returns a = value
@@ -152,7 +152,7 @@ FarCopyWRAM::
 	ldh a, [hTempBank]
 	ldh [rSVBK], a
 
-	call CopyBytes
+	rst CopyBytes
 
 	pop af
 	ldh [rSVBK], a

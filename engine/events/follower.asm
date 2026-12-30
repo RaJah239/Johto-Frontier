@@ -649,7 +649,7 @@ FollowerPickGenericText:
 	dec a
 	ld hl, FollowerWeatherLines
 	ld bc, FOLLOWER_WEATHER_ENTRY_SIZE
-	call AddNTimes
+	rst AddNTimes
 	; A follower with both a liked and a disliked type gets a generic line.
 	ld d, h
 	ld e, l

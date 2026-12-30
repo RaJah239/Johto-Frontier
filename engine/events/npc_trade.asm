@@ -309,19 +309,19 @@ GetTradeAttr:
 	and $f
 	ld hl, NPCTrades
 	ld bc, NPCTRADE_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	pop de
 	add hl, de
 	ret
 
 Trade_GetAttributeOfCurrentPartymon:
 	ld a, [wCurPartyMon]
-	jmp AddNTimes
+	jmp _AddNTimes
 
 Trade_GetAttributeOfLastPartymon:
 	ld a, [wPartyCount]
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	ld e, l
 	ld d, h
 	ret
@@ -336,7 +336,7 @@ GetTradeMonName:
 
 CopyTradeName:
 	ld bc, NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 Trade_CopyTwoBytes:
 	ld a, [hli]
@@ -403,7 +403,7 @@ PrintTradeText:
 	pop af
 	ld bc, 2 * 4
 	ld hl, TradeTexts
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wTradeDialog]
 	ld c, a
 	add hl, bc

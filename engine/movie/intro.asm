@@ -428,15 +428,15 @@ IntroScene9:
 	; first 12 rows have palette 1
 	ld bc, 12 * SCREEN_WIDTH
 	ld a, $1
-	call ByteFill
+	rst ByteFill
 	; middle 3 rows have palette 2
 	ld bc, 3 * SCREEN_WIDTH
 	ld a, $2
-	call ByteFill
+	rst ByteFill
 	; last three rows have palette 3
 	ld bc, 3 * SCREEN_WIDTH
 	ld a, $3
-	call ByteFill
+	rst ByteFill
 	ld a, $2
 	ldh [hBGMapMode], a
 	call DelayFrame
@@ -1211,7 +1211,7 @@ CrystalIntro_UnownFade:
 	ld hl, wBGPals2
 	ld bc, 8 palettes
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop bc
 	pop hl
 
@@ -1312,7 +1312,7 @@ Intro_Scene20_AppearUnown:
 	ld d, a
 
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 
 	ld de, wBGPals1
@@ -1324,7 +1324,7 @@ Intro_Scene20_AppearUnown:
 	ld d, a
 
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 
 	pop af
 	ldh [rSVBK], a
@@ -1510,7 +1510,7 @@ Intro_ClearBGPals:
 	ld hl, wBGPals2
 	ld bc, 16 palettes
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	pop af
 	ldh [rSVBK], a
@@ -1585,7 +1585,7 @@ Intro_ResetLYOverrides:
 	ld hl, wLYOverrides
 	ld bc, wLYOverridesEnd - wLYOverrides
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	pop af
 	ldh [rSVBK], a
@@ -1611,7 +1611,7 @@ Intro_PerspectiveScrollBG:
 	ld a, [hl]
 	inc a
 	ld bc, $5f
-	call ByteFill
+	rst ByteFill
 .skip
 	; grass in the front
 	ld hl, wLYOverrides + $5f
@@ -1619,7 +1619,7 @@ Intro_PerspectiveScrollBG:
 	inc a
 	inc a
 	ld bc, $31
-	call ByteFill
+	rst ByteFill
 	ld a, [wLYOverrides + 0]
 	ldh [hSCX], a
 	pop af
@@ -1738,7 +1738,7 @@ Intro_ClearTilemap:
 	hlcoord 0, 0
 	ld a, " "
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call ByteFill
+	rst ByteFill
 	ldh a, [rLCDC]
 	bit rLCDC_ENABLE, a
 	ret z

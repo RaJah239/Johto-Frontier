@@ -259,13 +259,13 @@ endr
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer4
 	ld bc, STRING_BUFFER_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld de, wStringBuffer4 + STRLEN("TM##")
 	farcall AppendTMHMMoveName
 	ld de, wStringBuffer4
 .place_string:
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 .locked:
 	; Build "Unavailable XX" in wStringBuffer4
@@ -289,7 +289,7 @@ endr
 	ld hl, .UnavailablePrefix
 	ld de, wStringBuffer4
 	ld bc, 12
-	call CopyBytes
+	rst CopyBytes
 	; de now points to position 12
 	pop bc  ; restore tens digit (b)
 	pop af  ; restore ones digit (a)
@@ -310,7 +310,7 @@ endr
 	; Set de to point to the string
 	ld de, wStringBuffer4
 	pop hl  ; hl = destination
-	jmp PlaceString
+	jmp _PlaceString
 
 .UnavailablePrefix: db "Unavailable @"
 
@@ -381,7 +381,7 @@ endr
 	call Textbox
 	hlcoord 1, 1
 	ld de, .BagString
-	call PlaceString
+	rst PlaceString
 	farjp MoveIcons_CommitPage
 
 .BagString: db "Bag@"
@@ -417,7 +417,7 @@ DrawMoveInfoBox::
 	ld de, .BlankString
 	ld bc, 3
 	hlcoord 14, 14
-	call PlaceString
+	rst PlaceString
 .printed_chance
 
 ; ...its accuracy, or --- for the perfect-accuracy effects...
@@ -429,7 +429,7 @@ DrawMoveInfoBox::
 	ld de, .BlankString
 	ld bc, 3
 	hlcoord 5, 14
-	call PlaceString
+	rst PlaceString
 	jr .printed_accuracy
 
 .imperfect
@@ -457,7 +457,7 @@ DrawMoveInfoBox::
 	jr .printed_power
 .no_power
 	ld de, .BlankString
-	call PlaceString
+	rst PlaceString
 
 .printed_power
 ; ...and its description in the pocket's rows 15-16, flush against

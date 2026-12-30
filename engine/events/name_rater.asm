@@ -45,12 +45,12 @@ _NameRater:
 	ld hl, wPartyMonNicknames
 	ld bc, MON_NAME_LENGTH
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	ld e, l
 	ld d, h
 	ld hl, wStringBuffer2
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, NameRaterFinishedText
 	call PrintText
 	jr .loop_party_menu
@@ -101,7 +101,7 @@ CompareNewToOld:
 	ld hl, wPartyMonNicknames
 	ld bc, MON_NAME_LENGTH
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	call GetNicknamenameLength
 	ld b, c

@@ -294,7 +294,7 @@ MoveListPrepareMove:
 	ld a, c
 	ld hl, wMoveListInfo
 	ld bc, MOVE_LIST_INFO_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	hlcoord 1, 8
@@ -365,8 +365,8 @@ MoveListPrepareMove:
 	ld a, c
 	hlcoord 6, 13
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
-	call PlaceString
+	rst AddNTimes
+	rst PlaceString
 	pop bc
 	ret
 
@@ -416,7 +416,7 @@ MoveListPrepareMove:
 	ld a, e
 	ld hl, wMoveListIconTiles
 	ld bc, MOVE_ICON_TILES tiles
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	push hl
 	push bc
@@ -562,7 +562,7 @@ MoveListCursorTile:
 	ld a, [wMoveListCursor]
 	hlcoord 5, 13
 	ld bc, SCREEN_WIDTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 MoveListOpen:
 	xor a
@@ -633,7 +633,7 @@ MoveListDrawMove:
 	ld a, [wMoveListCursor]
 	ld hl, wMoveListInfo
 	ld bc, MOVE_LIST_INFO_SIZE
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	hlcoord 1, 8
@@ -777,7 +777,7 @@ MoveListSend:
 	ld a, [wMoveListCursor]
 	ld hl, wMoveListIconTiles
 	ld bc, MOVE_ICON_TILES tiles
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(vTiles3)
 	ldh [rVBK], a
 	ld c, LOW(rHDMA1)

@@ -14,16 +14,16 @@ endr
 
 	ld de, .NoString
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	ld de, .EggString
 	hlbgcoord 0, 1, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	ld de, .OTString
 	hlbgcoord 0, 4, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	ld de, .IDString
 	hlbgcoord 2, 5, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 
 	ld a, [wTempMonHappiness]
 	ld de, .SoonString
@@ -38,13 +38,13 @@ endr
 	ld de, .ALotMoreTimeString
 .picked
 	hlcoord 1, 13
-	call PlaceString
+	rst PlaceString
 
 	ld hl, SummaryScreenEggPals
 	call SummaryScreen_LoadPanelPals
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_SHINY_POKERUS
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wStatsScreenFlags
 	bit SUMMARY_FLAGS_PLACE_FRONTPIC_F, [hl]

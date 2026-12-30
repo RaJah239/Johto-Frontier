@@ -61,7 +61,7 @@ _MoveInfoBox:
 	farcall BattleMoveIcons_Hide
 	hlcoord 1, 10
 	ld de, .Disabled
-	jmp PlaceString
+	jmp _PlaceString
 
 .not_disabled
 	ld hl, wMenuCursorY
@@ -102,7 +102,7 @@ _MoveInfoBox:
 ; print "PP:"
 	ld de, .pp_string ; "PP"
 	hlcoord 2, 11
-	call PlaceString
+	rst PlaceString
 
 ; display type effectiveness in battle menu
 	; check if move has no power
@@ -169,13 +169,13 @@ _MoveInfoBox:
 
 .print_effectiveness
 	hlcoord 8, 9
-	call PlaceString
+	rst PlaceString
 
 .skip_type_effectiveness
 ; print move BP (Base Power)
 	ld de, .power_string ; "p/"
 	hlcoord 4, 10
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 1, 10
 	ld a, BATTLE_VARS_MOVE_EFFECT
@@ -197,12 +197,12 @@ _MoveInfoBox:
 
 .has_variable_power:
 	ld de, .place_var_string
-	call PlaceString
+	rst PlaceString
 	jr .place_accuracy
 
 .nopower:
 	ld de, .nopower_string
-	call PlaceString
+	rst PlaceString
 	jr .place_accuracy
 
 .haspower:
@@ -246,7 +246,7 @@ _MoveInfoBox:
 	ld de, .nopower_string
 	ld bc, 3
 	hlcoord 6, 10
-	jmp PlaceString
+	jmp _PlaceString
 
 .imperfect
 	ld a, [wCurSpecies]

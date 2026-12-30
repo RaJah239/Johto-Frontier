@@ -552,7 +552,7 @@ LoadWeatherObjectPalette::
 	ld a, BANK(wOBPals1)
 	ldh [rSVBK], a
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 .done
@@ -612,7 +612,7 @@ EnsureWeatherObjectPalette:
 	pop de
 	pop hl
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 .restore_bank
@@ -1478,11 +1478,11 @@ RainLightning:
 	ld a, $ff
 	ld hl, wBGPals2
 	ld bc, WEATHER_FADE_BUFFER_SIZE
-	call ByteFill
+	rst ByteFill
 	ld a, $ff
 	ld hl, wWeatherFadeStartPalettes
 	ld bc, WEATHER_FADE_BUFFER_SIZE
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [rSVBK], a
 	ld a, WEATHER_FADE_STEPS
@@ -1719,7 +1719,7 @@ SunShimmerPart:
 	ld c, a
 	ld b, 0
 	push de
-	call CopyBytes
+	rst CopyBytes
 	pop hl ; first rebuilt color in wBGPals2
 	pop bc
 	pop de
@@ -1741,7 +1741,7 @@ SunShimmerPart:
 	ld de, wSunShimmerWaterColors
 	push bc
 	ld bc, 3 * PAL_COLOR_SIZE
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	pop de
 	ld hl, wSunShimmerWaterColors
@@ -1861,7 +1861,7 @@ SaveWeatherFadeSource::
 	ld hl, wBGPals2
 	ld de, wWeatherFadeStartPalettes
 	ld bc, WEATHER_FADE_BUFFER_SIZE
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	pop hl

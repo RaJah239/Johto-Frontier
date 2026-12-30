@@ -184,7 +184,7 @@ SwitchPartyMons:
 	ld bc, SCREEN_WIDTH * 2
 	ld a, [wSwitchMon]
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▷"
 	call WaitBGMap
 	call SetDefaultBGPAndOBP
@@ -239,7 +239,7 @@ GiveTakePartyMonItem:
 	ld de, wStringBuffer1
 .not_holding_anything
 	hlcoord 1, 16
-	call PlaceString
+	rst PlaceString
 	ld hl, GiveTakeItemMenuData
 	call LoadMenuHeader
 	call VerticalMenu
@@ -250,7 +250,7 @@ GiveTakePartyMonItem:
 	ld hl, wStringBuffer1
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wMenuCursorY]
 	cp 2 ; 2 = take
 	jr z, .take
@@ -345,7 +345,7 @@ PCGiveItem:
 	ld hl, wBufferMonNickname
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, PokemonHoldItemText
 	call MenuTextboxBackup
@@ -386,7 +386,7 @@ SwapPartyItem:
 	ld bc, 20 * 2
 	ld a, [wSwitchMon]
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▷"
 	call WaitBGMap
 	call SetDefaultBGPAndOBP
@@ -497,10 +497,10 @@ ComposeMailMessage:
 	ld hl, wPlayerName
 	ld de, wTempMailAuthor
 	ld bc, NAME_LENGTH - 1
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wPlayerID
 	ld bc, 2
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wCurPartySpecies]
 	ld [de], a
 	inc de
@@ -509,14 +509,14 @@ ComposeMailMessage:
 	ld a, [wCurPartyMon]
 	ld hl, sPartyMail
 	ld bc, MAIL_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, wTempMail
 	ld bc, MAIL_STRUCT_LENGTH
 	ld a, BANK(sPartyMail)
 	call OpenSRAM
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 TakePartyItem:
@@ -985,7 +985,7 @@ MoveScreenLoop:
 	call Textbox
 	hlcoord 2, 14
 	ld de, String_MoveWhere
-	call PlaceString
+	rst PlaceString
 	jr .joy_loop
 .b_button
 	call PlayClickSFX
@@ -1088,7 +1088,7 @@ MoveScreenLoop:
 	ld hl, wPartyMon1Moves
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	call .copy_move
 	pop hl
@@ -1187,7 +1187,7 @@ SetUpMoveScreenBG:
 	ld a, [wCurPartyMon]
 	call GetNickname
 	hlcoord 5, 1
-	call PlaceString
+	rst PlaceString
 	push bc
 	farcall CopyMonToTempMon
 	pop hl
@@ -1209,7 +1209,7 @@ SetUpMoveList:
 	ld hl, wTempMonMoves
 	ld de, wListMoves_MoveIndicesBuffer
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld a, SCREEN_WIDTH * 2
 	ld [wListMovesLineSpacing], a
 	hlcoord 2, 3
@@ -1228,7 +1228,7 @@ PrepareToPlaceMoveData:
 	ld hl, wPartyMon1Moves
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wMenuCursorY]
 	dec a
 	ld c, a
@@ -1270,7 +1270,7 @@ PlaceMoveData:
 	ld de, String_MoveBlank
 	ld bc, 3
 	hlcoord 14, 14
-	call PlaceString
+	rst PlaceString
 
 .skip_null_chance
 
@@ -1294,7 +1294,7 @@ PlaceMoveData:
 	ld de, String_MoveBlank
 	ld bc, 3
 	hlcoord 5, 14
-	call PlaceString
+	rst PlaceString
 	jr .done_accuracy
 
 .imperfect
@@ -1338,7 +1338,7 @@ PlaceMoveData:
 
 .no_power
 	ld de, String_MoveBlank
-	call PlaceString
+	rst PlaceString
 
 ; Print move description
 .description

@@ -581,7 +581,7 @@ ScrollingMenu_UpdateDisplay:
 	bit 0, a ; call function on cancel
 	jr nz, .call_function
 	ld de, .CancelString
-	jmp PlaceString
+	jmp _PlaceString
 
 .CancelString db "Cancel@"
 

@@ -121,7 +121,7 @@ Pokedex_DetailedArea_rods:
 	push hl
 	hlcoord 2, 9
 	ld de, .group_text
-	call PlaceString
+	rst PlaceString
 	pop hl
 	pop de
 
@@ -245,7 +245,7 @@ Fishing_Print_Rod:
 .printrod
 	hlcoord 1 , 10
 	call FishEntry_adjusthlcoord_rod ; current print line needs to be in b
-	call PlaceString
+	rst PlaceString
 
 	ld c, 4
 	call DelayFrames

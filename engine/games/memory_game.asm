@@ -35,7 +35,7 @@ _MemoryGame:
 	hlcoord 0, 0
 	ld bc, SCREEN_HEIGHT * SCREEN_WIDTH
 	xor a
-	call ByteFill
+	rst ByteFill
 	xor a
 	ldh [hSCY], a
 	ldh [hSCX], a
@@ -536,7 +536,7 @@ MemoryGame_InitBoard:
 	ld hl, wMemoryGameCards
 	ld bc, wMemoryGameCardsEnd - wMemoryGameCards
 	xor a
-	call ByteFill
+	rst ByteFill
 	call MemoryGame_GetDistributionOfTiles
 
 	ld c, 2
@@ -651,7 +651,7 @@ MemoryGame_InitStrings:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, $1
-	jmp ByteFill
+	jmp _ByteFill
 
 CardFlipChooseACardText:
 	text_far _CardFlipChooseACardText
@@ -663,7 +663,7 @@ MemoryGame_PrintTries:
 	call Textbox
 	hlcoord 10, 16
 	ld de, .tries_text
-	call PlaceString
+	rst PlaceString
 	hlcoord 17, 16
 	ld de, wMemoryGameNumberTriesRemaining
 	lb bc, PRINTNUM_LEADINGZEROS | 1, 2

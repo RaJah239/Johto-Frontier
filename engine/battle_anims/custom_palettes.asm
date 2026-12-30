@@ -4,7 +4,7 @@ CopyCustomBattlePalette:
 	ld a, b
 	ld hl, CustomBattlePalettes
 	ld bc, 1 palettes
-	call AddNTimes
+	rst AddNTimes
 	push de
 	push hl
 	call FarCopyColorWRAM

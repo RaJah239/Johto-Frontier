@@ -426,7 +426,7 @@ DisplayUsedMoveText:
 	call .do_it
 	hlcoord 9, 17 ; on the textbox's bottom border, as in the Move Dex
 	ld de, .CancelHint
-	call PlaceString
+	rst PlaceString
 	call WaitBGMap
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar

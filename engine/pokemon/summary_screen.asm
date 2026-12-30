@@ -89,7 +89,7 @@ SummaryScreenInit::
 	ld hl, wBGPals1
 	ld bc, 8 palettes
 	ld a, $ff ; white
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [rSVBK], a
 
@@ -103,7 +103,7 @@ SummaryScreenInit::
 	ld hl, SummaryScreenObjPals
 	ld de, wOBPals1
 	ld bc, 8 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 
@@ -114,7 +114,7 @@ SummaryScreenInit::
 	ld [hli], a
 	ld bc, 2 * 15
 	ld a, -1
-	call ByteFill
+	rst ByteFill
 	call SummaryScreen_InstallLCDCode
 	ld a, JP_INSTRUCTION
 	ldh [hFunctionInstruction], a
@@ -202,7 +202,7 @@ SummaryScreen_CopyRAMBackup:
 	ld a, BANK(sSummaryScreenRAMBackup)
 	call OpenSRAM
 	ld bc, wSummaryScreenEnd - wSummaryScreenWindowBuffer
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 SummaryScreen_InitTiles:
@@ -388,7 +388,7 @@ SummaryScreen_SwitchMon:
 	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	ld bc, wSummaryScreenOAMEnd - wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	xor a
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 1
 	lb bc, 10, 7
 	call ClearBox
@@ -420,11 +420,11 @@ SummaryScreen_InitLayout:
 	ld hl, .PageSprites
 	ld de, wSummaryScreenOAMSprite00
 	ld bc, NUM_SUMMARY_PAGES * OBJ_SIZE
-	call CopyBytes
+	rst CopyBytes
 	ld hl, .TabTitleSprites
 	ld de, wSummaryScreenOAMSprite36
 	ld bc, 4 * OBJ_SIZE
-	call CopyBytes
+	rst CopyBytes
 
 	; right panel's frame
 	hlcoord 7, 1
@@ -432,7 +432,7 @@ SummaryScreen_InitLayout:
 	ld [hli], a
 	ld bc, SCREEN_WIDTH - 8
 	ld a, SUMMARY_TILE_SIDE_WINDOW_T
-	call ByteFill
+	rst ByteFill
 	hlcoord 7, 2
 	ld a, SUMMARY_TILE_SIDE_WINDOW_L
 	lb bc, 9, 1
@@ -442,13 +442,13 @@ SummaryScreen_InitLayout:
 	ld [hli], a
 	ld bc, SCREEN_WIDTH - 8
 	ld a, SUMMARY_TILE_SIDE_WINDOW_B
-	call ByteFill
+	rst ByteFill
 
 	; bottom panel's frame, with its title's tab
 	hlcoord 0, 12
 	ld bc, SCREEN_WIDTH
 	ld a, SUMMARY_TILE_BOTTOM_WINDOW_T
-	call ByteFill
+	rst ByteFill
 	hlcoord 1, 11
 	ld a, SUMMARY_TILE_BOTTOM_WINDOW_CORNER
 	ld [hli], a
@@ -563,7 +563,7 @@ SummaryScreen_LoadPage:
 	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	ld bc, wSummaryScreenOAMSprite36 - wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld a, SUMMARY_TAB_TITLE_Y
 	call SummaryScreen_SetTabTitleY
@@ -598,7 +598,7 @@ SummaryScreen_LoadPage:
 	ld hl, wSummaryScreenPals
 	ld de, wBGPals1
 	ld bc, 8 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -625,7 +625,7 @@ SummaryScreen_LoadPage:
 	ld a, [wStatsScreenFlags]
 	and SUMMARY_FLAGS_PAGE_MASK
 	ld hl, .Jumptable
-	rst JumpTable
+	call JumpTable
 	ret
 
 .Jumptable:
@@ -655,7 +655,7 @@ SummaryScreen_StageTilemap:
 	call .Rows
 	ld hl, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
 	ld bc, BG_MAP_WIDTH
-	call CopyBytes
+	rst CopyBytes
 	hlcoord 0, SUMMARY_ATTR_ROW, wAttrmap
 	ld de, wScratchAttrmap + SUMMARY_ATTR_ROW * BG_MAP_WIDTH
 	ld c, SUMMARY_ATTR_ROWS
@@ -806,25 +806,25 @@ SummaryScreen_BlankWindowBuffer:
 .loop
 	ld bc, 16
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld bc, 16
 	ld a, SUMMARY_PAL_SIDE_WINDOW
-	call ByteFill
+	rst ByteFill
 	dec e
 	jr nz, .loop
 	ld hl, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
 	ld bc, BG_MAP_WIDTH
 	ld a, " "
-	jmp ByteFill
+	jmp _ByteFill
 
 SummaryScreen_LoadPanelPals:
 ; hl = a page's lower window, then side window palette
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_LOWER_WINDOW
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_SIDE_WINDOW
 	ld bc, 1 palettes
-	jmp CopyBytes
+	jmp _CopyBytes
 
 INCLUDE "engine/pokemon/summary/pink_page.asm"
 INCLUDE "engine/pokemon/summary/blue_page.asm"
@@ -894,7 +894,7 @@ SummaryScreen_SwitchPage:
 	ld hl, wSummaryScreenOAM
 	ld de, wShadowOAM
 	ld bc, wShadowOAMEnd - wShadowOAM
-	call CopyBytes
+	rst CopyBytes
 
 .copyWait
 	ldh a, [rHDMA5]
@@ -950,7 +950,7 @@ SummaryScreen_SwitchPage:
 .got_interrupts
 	ld de, wSummaryScreenInterrupts
 	ld bc, 16 * 2
-	call CopyBytes
+	rst CopyBytes
 
 	xor a
 	ldh [hCGBPalUpdate], a
@@ -1282,7 +1282,7 @@ SummaryScreen_PlaceTypeBG:
 ; de = destination
 	ld hl, .TypeBG
 	ld bc, 4
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .TypeBG:
 	db SUMMARY_TILE_TYPE_BG_LEFT
@@ -1295,7 +1295,7 @@ SummaryScreen_CopyNickname:
 	ld de, wStringBuffer1
 	ld bc, MON_NAME_LENGTH
 	push de
-	call CopyBytes
+	rst CopyBytes
 	pop de
 	ret
 

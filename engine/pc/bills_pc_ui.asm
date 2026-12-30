@@ -135,7 +135,7 @@ BillsPC_LoadUI:
 	xor a
 	ld hl, wBillsPC_Blank2bppTiles
 	ld bc, 4 tiles
-	call ByteFill
+	rst ByteFill
 
 	; Blank the VRAM bank 1 tile used for box backgrounds.
 	ld hl, vTiles5 tile $7f
@@ -272,10 +272,10 @@ UseBillsPC:
 	ld bc, 10
 	ld a, VRAM_BANK_1
 	push bc
-	call ByteFill
+	rst ByteFill
 	pop bc
 	hlcoord 10, 3, wAttrmap ; Mon's item
-	call ByteFill
+	rst ByteFill
 
 	; Storage box
 	hlcoord 7, 4
@@ -292,7 +292,7 @@ UseBillsPC:
 	hlcoord 8, 5, wAttrmap
 	ld bc, 11
 	ld a, 7
-	call ByteFill
+	rst ByteFill
 
 	; initialize icon graphics + palettes (tilemaps are set up later)
 	ld a, 1
@@ -410,7 +410,7 @@ UseBillsPC:
 	ld b, 0
 	push bc
 	push hl
-	call ByteFill
+	rst ByteFill
 	dec a
 	ld [hl], a
 	pop hl
@@ -418,7 +418,7 @@ UseBillsPC:
 	add hl, bc
 	pop bc
 	ld a, 1
-	jmp ByteFill
+	jmp _ByteFill
 
 .WriteIconTilemap:
 ; Writes icon tile+attr data for b rows, c cols starting from hlcoord, tile a
@@ -601,7 +601,7 @@ BillsPC_PrintBoxName:
 	hlcoord 9, 5
 	ld a, " "
 	ld bc, 9
-	call ByteFill
+	rst ByteFill
 
 	; Write new box name
 	ld a, [wCurBox]
@@ -626,7 +626,7 @@ BillsPC_PrintBoxName:
 	ld b, 0
 	hlcoord 9, 5
 	add hl, bc
-	jmp PlaceString
+	jmp _PlaceString
 
 SetPartyIcons:
 ; Writes party list
@@ -634,7 +634,7 @@ SetPartyIcons:
 	xor a
 	ld hl, wBillsPC_PartyList
 	ld bc, PARTY_LENGTH
-	call ByteFill
+	rst ByteFill
 
 _SetPartyIcons:
 	; Write party members
@@ -652,7 +652,7 @@ SetBoxIcons:
 	xor a
 	ld hl, wBillsPC_BoxList
 	ld bc, MONS_PER_BOX
-	call ByteFill
+	rst ByteFill
 
 	; Tiles of empty slots are blanked by PCIconLoop; the others get
 	; overwritten by their icon, so they don't need blanking first.
@@ -816,13 +816,13 @@ BillsPC_HideModeIcon:
 	ld hl, wShadowOAMSprite12
 	ld bc, 20
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 BillsPC_HideCursor:
 	ld hl, wShadowOAM
 	ld bc, 48
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 BillsPC_UpdateCursorLocation:
 	push hl
@@ -834,12 +834,12 @@ BillsPC_UpdateCursorLocation:
 	ld hl, wShadowOAMSprite30
 	ld de, wStringBuffer3
 	ld bc, 8
-	call CopyBytes
+	rst CopyBytes
 	farcall PlaySpriteAnimations
 	ld hl, wStringBuffer3
 	ld de, wShadowOAMSprite30
 	ld bc, 8
-	call CopyBytes
+	rst CopyBytes
 	jmp PopBCDEHL
 
 BillsPC_GetCursorHeldSlot:
@@ -1079,7 +1079,7 @@ _GetCursorMon:
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer2
 	ld bc, ITEM_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 .delay_loop
 	; Delay first before finishing frontpic. Retry if it puts us too late.
@@ -1117,7 +1117,7 @@ _GetCursorMon:
 	ld bc, 10 tiles
 	xor a
 	push hl
-	call ByteFill
+	rst ByteFill
 	pop hl
 	ld de, wStringBuffer1
 	call GetMonItemUnlessCursor
@@ -1207,7 +1207,7 @@ _GetCursorMon:
 	; Nickname
 	hlcoord 8, 0
 	ld de, wBufferMonNickname
-	call PlaceString
+	rst PlaceString
 
 	; If we're dealing with an egg, we're done now.
 	ld a, [wBufferMonAltSpecies]
@@ -1225,7 +1225,7 @@ _GetCursorMon:
 	ld [hli], a
 	call GetPokemonName
 	ld de, wStringBuffer1
-	call PlaceString
+	rst PlaceString
 
 	; Level
 	hlcoord 0, 8
@@ -1854,7 +1854,7 @@ BillsPC_MoveIconData:
 	ld hl, wOBPals1 palette $0 + 2
 	ld de, wOBPals1 palette $5 + 2
 .got_len
-	call CopyBytes
+	rst CopyBytes
 	pop de
 	pop bc
 	ret
@@ -1918,7 +1918,7 @@ BillsPC_MoveIconData:
 	ld c, b
 	ld b, 0
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	jr .got_addr
 
 .party_form
@@ -2402,7 +2402,7 @@ BillsPC_MoveItem:
 	ld bc, 10 tiles
 	xor a
 	push hl
-	call ByteFill
+	rst ByteFill
 	pop hl
 	ld de, wStringBuffer1
 	call PlaceVWFString
@@ -2863,7 +2863,7 @@ BillsPC_Release:
 	ld hl, wBufferMonNickname
 	ld de, wStringBuffer1
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	; Then release the mon.
 	call BillsPC_GetCursorSlot
@@ -2923,7 +2923,7 @@ BillsPC_Rename:
 	jr z, .abort
 	ld de, wStringBuffer1
 	ld bc, BOX_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wCurBox]
 	inc a
 	ld b, a
@@ -2998,7 +2998,7 @@ endr
 	ld d, [hl]
 	ld e, a
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 .PreviewTheme:
 	ld a, 1

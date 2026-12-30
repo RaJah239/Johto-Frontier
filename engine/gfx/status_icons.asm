@@ -267,7 +267,7 @@ PlacePartyMonStatusIcon::
 	ld hl, wTilemap + PARTY_STATUS_ICON_X
 	push bc
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	; fallthrough
 

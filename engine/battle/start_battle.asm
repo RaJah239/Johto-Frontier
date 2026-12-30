@@ -51,7 +51,7 @@ FindFirstAliveMonAndStartBattle:
 	hlcoord 0, 0
 	ld a, " "
 	ld bc, wTilemapEnd - wTilemap
-	call ByteFill
+	rst ByteFill
 	xor a
 	ldh [hBGMapMode], a
 	ldh [hWY], a
@@ -285,7 +285,7 @@ ClearBattleRAM:
 	ld hl, wBattle
 	ld bc, wBattleEnd - wBattle
 	xor a
-	call ByteFill
+	rst ByteFill
 	call InitBattleTypeTrickRoom
 
 	farcall ResetEnemyStatLevels

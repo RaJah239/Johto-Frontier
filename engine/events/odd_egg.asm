@@ -40,12 +40,12 @@ _GiveOddEgg:
 	push bc
 	ld hl, OddEggs
 	ld a, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 
 	; Writes to wOddEgg
 	ld de, wOddEgg
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	; The table holds stored-form indexes: convert them to IDs.
 	pop bc
@@ -73,7 +73,7 @@ _GiveOddEgg:
 	ld e, l
 	ld hl, wOddEgg
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonOTs
@@ -82,7 +82,7 @@ _GiveOddEgg:
 	ld e, l
 	ld hl, .Odd
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld a, EGG
 	ld [wNamedObjectIndex], a
@@ -94,7 +94,7 @@ _GiveOddEgg:
 	ld e, l
 	ld hl, wStringBuffer1
 	ld bc, MON_NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .Odd:
 	db "ODD@@@@@@@@@"

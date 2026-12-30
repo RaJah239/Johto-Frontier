@@ -483,7 +483,7 @@ PlaceBulkDiscount:
 	jr z, .clear
 	ldh [hMoneyTemp + 2], a
 	ld de, .DiscountString
-	call PlaceString
+	rst PlaceString
 	ld h, b
 	ld l, c
 	ld de, hMoneyTemp + 2

@@ -66,12 +66,12 @@ EvolveDuringBattle::
 	ld hl, wTilemap
 	ld de, wBattleEvolutionTilemap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call CopyBytes
+	rst CopyBytes
 	di
 	ld hl, wMusicPlaying
 	ld de, wBattleEvolutionMusic
 	ld bc, wMapMusic - wMusicPlaying
-	call CopyBytes
+	rst CopyBytes
 	ei
 	pop af
 	ldh [rSVBK], a
@@ -89,7 +89,7 @@ EvolveDuringBattle::
 	call GetPartyParamLocation
 	ld de, wBattleMonLevel
 	ld bc, MON_ATK - MON_LEVEL
-	call CopyBytes
+	rst CopyBytes
 	; A transformed battler keeps its copied species, moves, types and stats.
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_TRANSFORMED, a
@@ -106,23 +106,23 @@ EvolveDuringBattle::
 	ld hl, wBaseType1
 	ld de, wBattleMonType1
 	ld bc, 2
-	call CopyBytes
+	rst CopyBytes
 
 	ld a, MON_MOVES
 	call GetPartyParamLocation
 	ld de, wBattleMonMoves
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld a, MON_PP
 	call GetPartyParamLocation
 	ld de, wBattleMonPP
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld a, MON_ATK
 	call GetPartyParamLocation
 	ld de, wPlayerStats
 	ld bc, NUM_BATTLE_STATS * 2
-	call CopyBytes
+	rst CopyBytes
 	xor a
 	ldh [hBattleTurn], a
 	farcall CalcPlayerStats
@@ -131,14 +131,14 @@ EvolveDuringBattle::
 	call SkipNames
 	ld de, wBattleMonNickname
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	; New abilities take effect against the next opponent. Evolution does
 	; not count as switching in: keep hazards, item history and stat stages.
 	xor a
 	ld hl, wSendOutPopupsShown
 	ld bc, SEND_OUT_POPUP_BYTES
-	call ByteFill
+	rst ByteFill
 	ld hl, wEntryAbilitiesPending
 	set ENTRY_ABILITIES_PLAYER_F, [hl]
 	ret
@@ -157,12 +157,12 @@ EvolveDuringBattle::
 	ld hl, wBattleEvolutionTilemap
 	ld de, wTilemap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call CopyBytes
+	rst CopyBytes
 	di
 	ld hl, wBattleEvolutionMusic
 	ld de, wMusicPlaying
 	ld bc, wMapMusic - wMusicPlaying
-	call CopyBytes
+	rst CopyBytes
 	ei
 	pop af
 	ldh [rSVBK], a

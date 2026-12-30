@@ -153,7 +153,7 @@ GameFreakPresents_PlaceGameFreak:
 	ld hl, .game_freak
 	decoord 5, 10
 	ld bc, .end - .game_freak
-	call CopyBytes
+	rst CopyBytes
 	call GameFreakPresents_NextScene
 	ld de, SFX_GAME_FREAK_PRESENTS
 	jmp PlaySFX
@@ -176,7 +176,7 @@ GameFreakPresents_PlacePresents:
 	ld hl, .presents
 	decoord 7, 11
 	ld bc, .end - .presents
-	call CopyBytes
+	rst CopyBytes
 	jr GameFreakPresents_NextScene
 
 .presents

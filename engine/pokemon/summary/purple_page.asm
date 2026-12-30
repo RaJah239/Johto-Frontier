@@ -34,11 +34,11 @@ SummaryScreen_PurplePage:
 	hlcoord 0, 12
 	ld de, wSummaryScreenWindowBuffer + 8 * BG_MAP_WIDTH
 	ld bc, SCREEN_WIDTH
-	call CopyBytes
+	rst CopyBytes
 	hlcoord 0, 12
 	ld bc, SCREEN_WIDTH
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	pop bc
 	pop de
 	ld a, b
@@ -47,17 +47,17 @@ SummaryScreen_PurplePage:
 	hlcoord 0, 17
 	ld de, wSummaryScreenWindowBuffer + SUMMARY_ROW_18_BUFFER * BG_MAP_WIDTH
 	ld bc, SCREEN_WIDTH
-	call CopyBytes
+	rst CopyBytes
 for row, 16, 11, -1
 	hlcoord 0, row
 	decoord 0, row + 1
 	ld bc, SCREEN_WIDTH
-	call CopyBytes
+	rst CopyBytes
 endr
 	ld hl, wSummaryScreenWindowBuffer + 8 * BG_MAP_WIDTH
 	decoord 0, 12
 	ld bc, SCREEN_WIDTH
-	call CopyBytes
+	rst CopyBytes
 
 	call .PlaceMet
 	ld de, EVENT_CAUGHT_ALL_UNOWN
@@ -112,7 +112,7 @@ endr
 	jr nz, .level
 	push hl
 	ld de, .HatchedString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, 8
 	add hl, bc
@@ -141,13 +141,13 @@ endr
 	ld d, h
 	ld e, l
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 .Trait:
 ; rows 3-4: "Core Trait" and the Hidden Power type, in Unown letters
 	ld de, .TraitString
 	hlbgcoord 0, 3, wSummaryScreenWindowBuffer
-	call PlaceString
+	rst PlaceString
 	ld a, [wTempMonHiddenPowerType]
 	ld [wNamedObjectIndex], a
 	farcall GetTypeName

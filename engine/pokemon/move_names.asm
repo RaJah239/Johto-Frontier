@@ -44,5 +44,5 @@ _GetMoveNameByIndex::
 .copy
 	ld de, wStringBuffer1
 	ld bc, ITEM_NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 

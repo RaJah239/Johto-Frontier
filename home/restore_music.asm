@@ -28,7 +28,7 @@ SaveMusic::
 	di
 	ld bc, wMapMusic - wMusicPlaying
 	ld hl, wMusicPlaying
-	call CopyBytes
+	rst CopyBytes
 	ei
 
 .skip
@@ -66,7 +66,7 @@ RestoreMusic::
 	ld hl, wSoundEngineBackup
 	ld bc, wMapMusic - wMusicPlaying
 	ld de, wMusicPlaying
-	call CopyBytes
+	rst CopyBytes
 	ei
 
 	xor a

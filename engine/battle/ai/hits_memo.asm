@@ -303,7 +303,7 @@ MemoFind:
 	ld a, [wMSimMemoNext]
 	ld hl, wMSimMemo
 	ld bc, MSIM_MEMO_ENTRY
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wMSimMemoNext]
 	inc a
 	cp MSIM_MEMO_ENTRIES

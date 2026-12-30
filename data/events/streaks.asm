@@ -22,19 +22,19 @@ UpdateMemberCardPageText:
 	jr z, .page_2
 ; Default: page 1
 	ld de, MemberCardMainText.page1
-	call PlaceString
+	rst PlaceString
 	ld de, MemberCardMainText.page1_content
 	jr .done
 
 .page_2
 	ld de, MemberCardMainText.page2
-	call PlaceString
+	rst PlaceString
 	ld de, MemberCardMainText.page2_content
 	; fallthrough
 
 .done
 	hlcoord 1, 16
-	jmp PlaceString
+	jmp _PlaceString
 
 MemberCardMainText:
 .page1:
@@ -156,11 +156,11 @@ BattleTowerStreakCard:
 
 	ld de, .FacilityString
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 
 	ld de, .RegularModeString
 	hlcoord 1, 3
-	call PlaceString
+	rst PlaceString
 
 	ld de, wBattleTowerNormalPoints
 	hlcoord 11, 4
@@ -168,7 +168,7 @@ BattleTowerStreakCard:
 
 	ld de, .HardModeString
 	hlcoord 1, 9
-	call PlaceString
+	rst PlaceString
 
 	ld de, wBattleTowerHardModeNormalPoints
 	hlcoord 11, 10
@@ -188,15 +188,15 @@ BattleTowerRandomModeStreakCard:
 
 	ld de, .FacilityString1
 	hlcoord 1, 1
-	call PlaceString
+	rst PlaceString
 
 	ld de, .FacilityString2
 	hlcoord 4, 2
-	call PlaceString
+	rst PlaceString
 
 	ld de, .RegularModeString
 	hlcoord 1, 3
-	call PlaceString
+	rst PlaceString
 
 	ld de, wBattleTowerRandomModeNormalPoints
 	hlcoord 11, 4
@@ -204,7 +204,7 @@ BattleTowerRandomModeStreakCard:
 
 	ld de, .HardModeString
 	hlcoord 1, 9
-	call PlaceString
+	rst PlaceString
 
 	ld de, wBattleTowerRandomModeHardModeNormalPoints
 	hlcoord 11, 10
@@ -226,25 +226,25 @@ PrintStreakTable:
 	push de
 	push hl
 	ld de, .ColumnsString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	push hl
 	ld bc, SCREEN_WIDTH - 9
 	add hl, bc
 	push hl
 	ld de, .NormalString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, SCREEN_WIDTH
 	add hl, bc
 	push hl
 	ld de, .InverseString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld bc, SCREEN_WIDTH
 	add hl, bc
 	ld de, .TrickRoomString
-	call PlaceString
+	rst PlaceString
 	pop hl
 	pop de
 	ld bc, SCREEN_WIDTH

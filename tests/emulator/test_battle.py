@@ -881,6 +881,21 @@ def trainer_ai_turn(town_state, enemy_moves, *, enemy_type=FIGHTING,
         return game.read("wCurEnemyMove")[0], damage
 
 
+def fixed_stats(game):
+    """Both sides' levels and stats, the same whatever wild mon the RNG gave, so a
+    calibration run and the run it calibrates face the same numbers."""
+    word = lambda value: value.to_bytes(2, "big")  # noqa: E731
+    game.write("wEnemyMonLevel", b"\x32")
+    game.write("wBattleMonLevel", b"\x32")
+    for name, value in (("Attack", 120), ("Defense", 100), ("Speed", 100), ("SpclAtk", 120), ("SpclDef", 100)):
+        game.write(f"wEnemyMon{name}", word(value))
+        game.write(f"wBattleMon{name}", word(value - 20))
+    for name, value in (("Attack", 120), ("Defense", 100), ("Speed", 100), ("SpAtk", 120), ("SpDef", 100)):
+        game.write(f"wEnemy{name}", word(value))
+        game.write(f"wPlayer{name}", word(value - 20))
+    game.write("wBattleMonMaxHP", word(400))
+
+
 def ko_calibration(town_state, moves, **kwargs):
     """The sim's first-turn damage of each of the two attacks."""
     _, damage = trainer_ai_turn(town_state, moves, **kwargs)
@@ -893,17 +908,17 @@ def test_trainer_ai_prefers_quicker_win_over_sure_hit(town_state):
     # STAB) both win against Growl. Stone Edge knocks out now; Tackle only
     # wins next turn (with Stone Edge): the quicker win must come first.
     moves = (TACKLE, STONE_EDGE)
-    tackle, stone_edge = ko_calibration(town_state, moves)
+    tackle, stone_edge = ko_calibration(town_state, moves, hp=400, on_choose=fixed_stats)
     assert tackle < stone_edge, (tackle, stone_edge)
-    choice, _ = trainer_ai_turn(town_state, moves, hp=tackle + 1)
+    choice, _ = trainer_ai_turn(town_state, moves, hp=tackle + 1, on_choose=fixed_stats)
     assert choice == STONE_EDGE
 
 
 def test_trainer_ai_prefers_sure_hit_when_both_ko_now(town_state):
     # Both knock out now (as quick): the move that can't miss wins.
     moves = (TACKLE, STONE_EDGE)
-    tackle, _ = ko_calibration(town_state, moves)
-    choice, _ = trainer_ai_turn(town_state, moves, hp=tackle)
+    tackle, _ = ko_calibration(town_state, moves, hp=400, on_choose=fixed_stats)
+    choice, _ = trainer_ai_turn(town_state, moves, hp=tackle, on_choose=fixed_stats)
     assert choice == TACKLE
 
 
@@ -913,8 +928,8 @@ def test_trainer_ai_super_effective_ko_beats_resisted_sure_hit(town_state, ko_no
     # (no STAB for either). When only Fire Blast knocks out now, it comes
     # first; when both do, the sure hit does.
     moves = (SURF, FIRE_BLAST)
-    types = dict(enemy_type=NORMAL, player_type=GRASS)
-    surf, fire_blast = ko_calibration(town_state, moves, **types)
+    types = dict(enemy_type=NORMAL, player_type=GRASS, on_choose=fixed_stats)
+    surf, fire_blast = ko_calibration(town_state, moves, hp=400, **types)
     assert surf < fire_blast, (surf, fire_blast)
     hp = surf + 1 if ko_now else surf
     choice, _ = trainer_ai_turn(town_state, moves, hp=hp, **types)

@@ -22,7 +22,7 @@ Pokedex_DetailedArea_Trees:
 	ld hl, TreeMonMaps
 	ld bc, 3 ; bytes per entry in TreeMonMaps, two for map group& and ID, and one for tree set
 	ld a, [wPokedexStatus]; TreeMonMaps entry index
-	call AddNTimes
+	rst AddNTimes
 	; check for -1
 	ld a, BANK(TreeMonMaps)
 	call GetFarByte
@@ -42,7 +42,7 @@ Pokedex_DetailedArea_Trees:
 	; set up hl based on index
 	ld hl, TreeMons
 	ld bc, 2 ; table of ptrs
-	call AddNTimes  	
+	rst AddNTimes  	
 	; check the set for species match
 	; if match, encounter % in wPokedexEvoStage3
 	call Dex_Check_commontree_rocksmash_set
@@ -109,7 +109,7 @@ AnyRemaining_trees:
 	ld hl, TreeMonMaps
 	ld bc, 3 ; bytes per entry in TreeMonMaps, two for map group& and ID, and one for rocksmash set
 	ld a, [wPokedexStatus]; TreeMonMaps entry index
-	call AddNTimes
+	rst AddNTimes
 	; check for -1
 	ld a, BANK(TreeMonMaps)
 	call GetFarByte
@@ -122,7 +122,7 @@ AnyRemaining_trees:
 	; set up hl based on index
 	ld hl, TreeMons
 	ld bc, 2 ; table of ptrs
-	call AddNTimes  	
+	rst AddNTimes  	
 	; check the set for species match
 	call Dex_Check_commontree_rocksmash_set
 	and a
@@ -235,7 +235,7 @@ Pokedex_DetailedArea_rocksmash:
 	ld hl, RockMonMaps
 	ld bc, 3 ; bytes per entry in RockMonMaps, two for map group& and ID, and one for rocksmash set
 	ld a, [wPokedexStatus]; RockMonMaps entry index
-	call AddNTimes
+	rst AddNTimes
 	; check for -1
 	ld a, BANK(RockMonMaps)
 	call GetFarByte
@@ -255,7 +255,7 @@ Pokedex_DetailedArea_rocksmash:
 	; set up hl based on index
 	ld hl, RockSmashMons
 	ld bc, 2 ; table of ptrs
-	call AddNTimes  	
+	rst AddNTimes  	
 	; check the set for species match
 	; if match, encounter % in wPokedexEvoStage3
 	call Dex_Check_commontree_rocksmash_set
@@ -323,7 +323,7 @@ AnyRemaining_RockSmash:
 	ld hl, RockMonMaps
 	ld bc, 3 ; bytes per entry in RockMonMaps, two for map group& and ID, and one for rocksmash set
 	ld a, [wPokedexStatus]; RockMonMaps entry index
-	call AddNTimes
+	rst AddNTimes
 	; check for -1
 	ld a, BANK(RockMonMaps)
 	call GetFarByte
@@ -336,7 +336,7 @@ AnyRemaining_RockSmash:
 	; set up hl based on index
 	ld hl, RockSmashMons
 	ld bc, 2 ; table of ptrs
-	call AddNTimes  	
+	rst AddNTimes  	
 	; check the set for species match	
 	call Dex_Check_commontree_rocksmash_set
 	and a

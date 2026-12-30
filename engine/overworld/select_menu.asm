@@ -42,7 +42,7 @@ UseRegisteredItem:
 	farcall CheckItemMenu
 	ld a, [wItemAttributeValue]
 	ld hl, .SwitchTo
-	rst JumpTable
+	call JumpTable
 	xor a
 	ld [wUsingHMItem], a
 	ret

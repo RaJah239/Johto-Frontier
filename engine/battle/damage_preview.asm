@@ -50,7 +50,7 @@ PrintMoveDamagePreview:
 .unavailable
 	hlcoord 5, 8
 	ld de, DamagePreview_NoDamageString
-	call PlaceString
+	rst PlaceString
 
 .restore
 	pop af

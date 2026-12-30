@@ -185,11 +185,11 @@ RunMoveDexBattleAnimScript:
 	ldh [hLYOverrideEnd], a
 	ld hl, wActiveAnimObjects
 	ld bc, wBattleAnimEnd - wActiveAnimObjects
-	call ByteFill
+	rst ByteFill
 	ld hl, wShadowOAM
 	ld bc, wShadowOAMEnd - wShadowOAM
 	xor a
-	call ByteFill
+	rst ByteFill
 	; Wait for B to be let go so the list does not read it too.
 .wait_release
 	call DelayFrame
@@ -1213,7 +1213,7 @@ SetBattleAnimPal:
 	ld hl, wBGPals1
 	ld bc, 1 palettes
 	ld a, d
-	call AddNTimes
+	rst AddNTimes
 
 	; Get palette to set.
 	call SwapHLDE
@@ -1469,7 +1469,7 @@ ClearBattleAnims::
 	ld hl, wLYOverrides
 	ld bc, wBattleAnimEnd - wLYOverrides
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	call GetBattleAnimEntry
 	call GetBattleAnimPointer
@@ -1521,7 +1521,7 @@ BattleAnim_RestoreCustomPals:
 	ld a, d
 	ld hl, wBGPals1
 	ld bc, 1 palettes
-	call AddNTimes ; hl = palette slot in wBGPals1/wOBPals1
+	rst AddNTimes ; hl = palette slot in wBGPals1/wOBPals1
 	ld e, d
 	ld d, 0
 	call SwapHLDE ; de = destination, hl = slot index

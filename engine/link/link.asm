@@ -23,7 +23,7 @@ LinkCommunications:
 	farcall LinkTextbox2
 	hlcoord 4, 10
 	ld de, String_PleaseWait
-	call PlaceString
+	rst PlaceString
 	call SetTradeRoomBGPals
 	call WaitBGMap2
 	ld hl, wLinkByteTimeout
@@ -163,7 +163,7 @@ Gen2ToGen2LinkComms:
 
 	ld de, wLinkOTMail
 	ld bc, wLinkDataEnd - wLinkOTMail ; should be wLinkOTMailEnd - wLinkOTMail
-	call CopyBytes
+	rst CopyBytes
 
 ; Replace SERIAL_MAIL_REPLACEMENT_BYTE with SERIAL_NO_DATA_BYTE across all mail
 ; message bodies.
@@ -202,7 +202,7 @@ Gen2ToGen2LinkComms:
 .copy_mail_loop
 	push bc
 	ld bc, MAIL_MSG_LENGTH + 1
-	call CopyBytes
+	rst CopyBytes
 	ld a, LOW(MAIL_STRUCT_LENGTH - (MAIL_MSG_LENGTH + 1))
 	add e
 	ld e, a
@@ -223,7 +223,7 @@ Gen2ToGen2LinkComms:
 	adc d
 	ld d, a
 	ld bc, MAIL_STRUCT_LENGTH - (MAIL_MSG_LENGTH + 1)
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	dec b
 	jr nz, .copy_author_loop
@@ -236,19 +236,19 @@ Gen2ToGen2LinkComms:
 	ld hl, wLinkData
 	ld de, wOTPlayerName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld de, wOTPartyCount
 	ld bc, 1 + PARTY_LENGTH + 1
-	call CopyBytes
+	rst CopyBytes
 
 	ld de, wOTPlayerID
 	ld bc, 2
-	call CopyBytes
+	rst CopyBytes
 
 	ld de, wOTPartyMons
 	ld bc, wOTPartyDataEnd - wOTPartyMons
-	call CopyBytes
+	rst CopyBytes
 	farcall UnpackLinkParty
 
 	ld e, MUSIC_NONE
@@ -281,7 +281,7 @@ Gen2ToGen2LinkComms:
 	ld hl, wOTPlayerName
 	ld de, wOTClassName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	call ReturnToMapFromSubmenu
 	ld a, [wDisableTextAcceleration]
 	push af
@@ -498,27 +498,27 @@ Link_PrepPartyData_Gen2:
 
 	ld hl, wPlayerName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyCount
 	ld bc, 1 + PARTY_LENGTH + 1
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPlayerID
 	ld bc, 2
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMon1Species
 	ld bc, PARTY_LENGTH * PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMonOTs
 	ld bc, PARTY_LENGTH * NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 	ld hl, wPartyMonNicknames
 	ld bc, PARTY_LENGTH * MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 ; Okay, we did all that.  Now, are we in the trade center?
 	ld a, [wLinkMode]
@@ -538,7 +538,7 @@ Link_PrepPartyData_Gen2:
 .message_loop
 	push bc
 	ld bc, MAIL_MSG_LENGTH + 1
-	call CopyBytes
+	rst CopyBytes
 	ld bc, MAIL_STRUCT_LENGTH - (MAIL_MSG_LENGTH + 1)
 	add hl, bc
 	pop bc
@@ -553,7 +553,7 @@ Link_PrepPartyData_Gen2:
 	ld bc, MAIL_MSG_LENGTH + 1
 	add hl, bc
 	ld bc, MAIL_STRUCT_LENGTH - (MAIL_MSG_LENGTH + 1)
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	dec b
 	jr nz, .metadata_loop
@@ -828,7 +828,7 @@ LinkTrade_TradeStatsMenu:
 	call LinkTextboxAtHL
 	hlcoord 2, 16
 	ld de, .String_Stats_Trade
-	call PlaceString
+	rst PlaceString
 	farcall Link_WaitBGMap
 
 .joy_loop
@@ -963,7 +963,7 @@ LinkTrade_TradeStatsMenu:
 	call LinkTextboxAtHL
 	hlcoord 1, 14
 	ld de, String_TooBadTheTradeWasCanceled
-	call PlaceString
+	rst PlaceString
 	ld a, $1
 	ld [wPlayerLinkAction], a
 	farcall PlaceWaitingTextAndSyncAndExchangeNybble
@@ -1057,7 +1057,7 @@ LinkTradePlaceArrow:
 	ld a, [wOtherPlayerLinkMode]
 	hlcoord 6, 9
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▷"
 	ret
 
@@ -1084,7 +1084,7 @@ LinkTrade:
 	ld hl, wStringBuffer1
 	ld de, wBufferTrademonNickname
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wCurOTTradePartyMon]
 	ld hl, wOTPartySpecies
 	ld c, a
@@ -1102,7 +1102,7 @@ LinkTrade:
 	call LinkTextboxAtHL
 	ld de, String_TradeCancel
 	hlcoord 12, 8
-	call PlaceString
+	rst PlaceString
 	ld a, 8
 	ld [w2DMenuCursorInitY], a
 	ld a, 11
@@ -1141,7 +1141,7 @@ LinkTrade:
 	call LinkTextboxAtHL
 	hlcoord 1, 14
 	ld de, String_TooBadTheTradeWasCanceled
-	call PlaceString
+	rst PlaceString
 	farcall PlaceWaitingTextAndSyncAndExchangeNybble
 	jmp InitTradeMenuDisplay_Delay
 
@@ -1158,14 +1158,14 @@ LinkTrade:
 	call LinkTextboxAtHL
 	hlcoord 1, 14
 	ld de, String_TooBadTheTradeWasCanceled
-	call PlaceString
+	rst PlaceString
 	jmp InitTradeMenuDisplay_Delay
 
 .do_trade
 	ld hl, sPartyMail
 	ld a, [wCurTradePartyMon]
 	ld bc, MAIL_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(sPartyMail)
 	call OpenSRAM
 	ld d, h
@@ -1181,7 +1181,7 @@ LinkTrade:
 	jr z, .copy_player_data
 	push bc
 	ld bc, MAIL_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	jr .copy_mail
 
@@ -1190,15 +1190,15 @@ LinkTrade:
 	ld a, [wPartyCount]
 	dec a
 	ld bc, MAIL_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld hl, wLinkPlayerMail
 	ld a, [wCurOTTradePartyMon]
 	ld bc, MAIL_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	pop de
 	ld bc, MAIL_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	call CloseSRAM
 
 ; Buffer player data
@@ -1206,7 +1206,7 @@ LinkTrade:
 	ld hl, wPlayerName
 	ld de, wPlayerTrademonSenderName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 ; species
 	ld a, [wCurTradePartyMon]
 	ld hl, wPartySpecies
@@ -1221,7 +1221,7 @@ LinkTrade:
 	call SkipNames
 	ld de, wPlayerTrademonOTName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 ; ID
 	ld hl, wPartyMon1ID
 	ld a, [wCurTradePartyMon]
@@ -1261,7 +1261,7 @@ LinkTrade:
 	ld hl, wOTPlayerName
 	ld de, wOTTrademonSenderName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 ; species
 	ld a, [wCurOTTradePartyMon]
 	ld hl, wOTPartySpecies
@@ -1278,7 +1278,7 @@ LinkTrade:
 	call SkipNames
 	ld de, wOTTrademonOTName
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 ; ID
 	ld hl, wOTPartyMon1ID
 	ld a, [wCurOTTradePartyMon]
@@ -1369,7 +1369,7 @@ LinkTrade:
 	call GetPartyLocation
 	ld de, wTempMonSpecies
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	predef AddTempmonToParty
 	ld a, [wPartyCount]
 	dec a
@@ -1411,7 +1411,7 @@ LinkTrade:
 	call LinkTextboxAtHL
 	hlcoord 1, 14
 	ld de, String_TradeCompleted
-	call PlaceString
+	rst PlaceString
 	farcall Link_WaitBGMap
 	ld c, 50
 	call DelayFrames
@@ -1931,12 +1931,12 @@ CheckAnyOtherAliveMonsForTrade:
 PlaceTradePartnerNamesAndParty:
 	hlcoord 4, 0
 	ld de, wPlayerName
-	call PlaceString
+	rst PlaceString
 	ld a, $14
 	ld [bc], a
 	hlcoord 4, 8
 	ld de, wOTPlayerName
-	call PlaceString
+	rst PlaceString
 	ld a, $14
 	ld [bc], a
 	hlcoord 7, 1
@@ -1959,7 +1959,7 @@ PlaceTradePartnerNamesAndParty:
 	ldh [hProduct], a
 	call GetPokemonName
 	pop hl
-	call PlaceString
+	rst PlaceString
 	pop de
 	inc de
 	pop hl

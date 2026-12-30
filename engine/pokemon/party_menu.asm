@@ -70,7 +70,7 @@ PlacePartyMenuText:
 	set NO_TEXT_SCROLL, a
 	ld [wOptions], a
 	hlcoord 1, 16 ; Coord
-	call PlaceString
+	rst PlaceString
 	pop af
 	ld [wOptions], a
 	ret
@@ -93,10 +93,10 @@ PartyMenuCanChooseFollower:
 PlacePartyMenuFollowerText:
 	hlcoord 1, 15
 	ld de, .StartString
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 16
 	ld de, .FollowerString
-	call PlaceString
+	rst PlaceString
 	ld a, [wSelectedFollower]
 	and a
 	jr z, .none
@@ -124,7 +124,7 @@ PlacePartyMenuFollowerText:
 	ld de, .NoneString
 .place
 	hlcoord 10, 16
-	jmp PlaceString
+	jmp _PlaceString
 
 .StartString: db "Start: Follower@"
 .FollowerString: db "Follower:@"
@@ -149,7 +149,7 @@ WritePartyMenuTilemap:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
-	call ByteFill ; blank the tilemap
+	rst ByteFill ; blank the tilemap
 	call GetPartyMenuQualityIndexes
 .loop
 	ld a, [hli]
@@ -157,7 +157,7 @@ WritePartyMenuTilemap:
 	jr z, .end
 	push hl
 	ld hl, .Jumptable
-	rst JumpTable
+	call JumpTable
 	pop hl
 	jr .loop
 .end
@@ -219,7 +219,7 @@ PlacePartyMenuFollowerIcon:
 	dec a
 	hlcoord 2, 1
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], PARTY_MENU_FOLLOWER_TILE
 	ld de, wAttrmap - wTilemap
 	add hl, de
@@ -251,7 +251,7 @@ PlacePartyNicknames:
 	ld a, b
 	call GetNickname
 	pop hl
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld de, 2 * SCREEN_WIDTH
 	add hl, de
@@ -263,7 +263,7 @@ PlacePartyNicknames:
 	dec hl
 	dec hl
 	ld de, .CancelString
-	jmp PlaceString
+	jmp _PlaceString
 
 .CancelString: db "Cancel@"
 
@@ -317,7 +317,7 @@ PlacePartymonHPBar:
 	ld a, b
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1HP
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	or [hl]
 	jr nz, .not_fainted
@@ -354,7 +354,7 @@ PlacePartyMenuHPDigits:
 	ld a, b
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1HP
-	call AddNTimes
+	rst AddNTimes
 	ld e, l
 	ld d, h
 	pop hl
@@ -394,7 +394,7 @@ PlacePartyMonLevel:
 	ld a, b
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1Level
-	call AddNTimes
+	rst AddNTimes
 	ld e, l
 	ld d, h
 	pop hl
@@ -426,7 +426,7 @@ PlacePartyMonStatus:
 	push af
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1Status
-	call AddNTimes
+	rst AddNTimes
 	ld e, l
 	ld d, h
 	pop af
@@ -466,7 +466,7 @@ PlacePartyMonTMHMCompatibility:
 	predef CanLearnTMHMMove
 	pop hl
 	call .PlaceAbleNotAble
-	call PlaceString
+	rst PlaceString
 .next
 	pop hl
 	ld de, SCREEN_WIDTH * 2
@@ -541,12 +541,12 @@ PlacePartyMonEvoStoneCompatibility:
 	ld a, b
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1Species
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hl]
 	farcall GetEvosAttacksPointer
 	call .DetermineCompatibility
 	pop hl
-	call PlaceString
+	rst PlaceString
 .next
 	pop hl
 	ld de, 2 * SCREEN_WIDTH
@@ -642,7 +642,7 @@ PlacePartyMonGender:
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1DVs
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld b, h
 	ld c, l
 	farcall CheckShininess
@@ -712,7 +712,7 @@ InitPartyMenuGFX:
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_PARTYMENU
-	rst FarCall
+	call FarCall_hl
 	ldh a, [hObjectStructIndex]
 	inc a
 	ldh [hObjectStructIndex], a

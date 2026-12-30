@@ -49,7 +49,7 @@ SummaryScreen_GreenPage:
 	call GetItemName
 .place_item_name
 	hlcoord 1, 13
-	call PlaceString
+	rst PlaceString
 	ld a, [wTempMonItem]
 	and a
 	ret z
@@ -63,7 +63,7 @@ SummaryScreen_GreenPage:
 	ld hl, wTempMonMoves
 	ld de, wListMoves_MoveIndicesBuffer
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
 	ld a, BG_MAP_WIDTH * 2
 	ld [wListMovesLineSpacing], a
@@ -254,7 +254,7 @@ endr
 
 .PlaceDashes:
 	ld de, .Dashes
-	jmp PlaceString
+	jmp _PlaceString
 
 .Dashes: db "---@"
 
@@ -267,11 +267,11 @@ SummaryScreen_FixDescriptionLine2:
 	ret z
 	decoord 1, 17
 	ld bc, SCREEN_WIDTH - 2
-	call CopyBytes
+	rst CopyBytes
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	jmp ByteFill
+	jmp _ByteFill
 
 SummaryScreen_MoveInfoLoop:
 ; Up/down pick a move, A or Select swap two (party mons outside battle),
@@ -348,7 +348,7 @@ SummaryScreen_MoveInfoLoop:
 	hlcoord 0, 13, wAttrmap
 	ld bc, 2 * SCREEN_WIDTH
 	xor a ; SUMMARY_PAL_LOWER_WINDOW
-	call ByteFill
+	rst ByteFill
 	farcall LoadSummaryCaughtBall
 	farcall ApplyPals ; (for later updates)
 	call SummaryScreen_LoadPage
@@ -413,7 +413,7 @@ SummaryScreen_MoveInfoLoop:
 .blank_moves
 	ld bc, 16
 	ld a, " "
-	call ByteFill ; the row's tiles
+	rst ByteFill ; the row's tiles
 	ld bc, 16
 	add hl, bc ; (not its attributes)
 	dec e
@@ -438,7 +438,7 @@ SummaryScreen_UpdateGFX:
 	ld hl, wSummaryScreenOAM
 	ld de, wShadowOAM
 	ld bc, wShadowOAMEnd - wShadowOAM
-	call CopyBytes
+	rst CopyBytes
 	call SummaryScreen_WaitVBlank
 	; (palettes 4-7: the badges', the icons', the gender marker's and EFF's)
 	assert SUMMARY_PAL_MOVE_ICONS == SUMMARY_PAL_BADGES + 1
@@ -520,7 +520,7 @@ SummaryScreen_LoadArrowPal:
 	ld hl, SummaryScreenObjPals palette SUMMARY_PAL_BOTTOM_ARROW
 	ld de, wOBPals1 palette SUMMARY_PAL_BOTTOM_ARROW
 	ld bc, 1 palettes
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	farjp ApplyPals ; (sent by SummaryScreen_UpdateGFX or SwitchPage)
@@ -531,7 +531,7 @@ SummaryScreen_ClearSwapArrow:
 	ld hl, wSummaryScreenOAMSprite24
 	ld bc, 4 * OBJ_SIZE
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 SummaryScreen_PlaceArrow:
 ; b = x, c = y: the 2x2 arrow, its halves in OBJ palettes 6 and 7

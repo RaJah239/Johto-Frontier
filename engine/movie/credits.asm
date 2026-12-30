@@ -66,7 +66,7 @@ Credits::
 	ld hl, wLYOverrides
 	ld bc, $100
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld a, JP_INSTRUCTION
 	ldh [hFunctionInstruction], a
@@ -259,7 +259,7 @@ ParseCredits:
 	hlcoord 0, 5
 	ld bc, SCREEN_WIDTH * 12
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 
 ; Then read the script.
 
@@ -319,7 +319,7 @@ ParseCredits:
 ; Print strings spaced every two lines.
 	call .get
 	ld bc, SCREEN_WIDTH * 2
-	call AddNTimes
+	rst AddNTimes
 	call Credits_PlaceString
 	jr .loop
 
@@ -411,7 +411,7 @@ Credits_PlaceString:
 	ld a, [de]
 	cp COPYRIGHT_TILE
 	jmp z, PlaceTileString
-	jmp PlaceString
+	jmp _PlaceString
 
 ConstructCreditsTilemap:
 	xor a
@@ -422,12 +422,12 @@ ConstructCreditsTilemap:
 	ld a, $28
 	hlcoord 0, 0
 	ld bc, SCREEN_HEIGHT * SCREEN_WIDTH
-	call ByteFill
+	rst ByteFill
 
 	ld a, $7f
 	hlcoord 0, 4
 	ld bc, (SCREEN_HEIGHT - 4) * SCREEN_WIDTH
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 4
 	ld a, $24
@@ -440,22 +440,22 @@ ConstructCreditsTilemap:
 	hlcoord 0, 0, wAttrmap
 	ld bc, 4 * SCREEN_WIDTH
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 4, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, $1
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 5, wAttrmap
 	ld bc, 12 * SCREEN_WIDTH
 	ld a, $2
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 17, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, $1
-	call ByteFill
+	rst ByteFill
 
 	call WaitBGMap2
 	xor a
@@ -538,7 +538,7 @@ GetCreditsPalette:
 	adc HIGH(wBGPals1)
 	ld d, a
 	ld bc, 24
-	call CopyBytes
+	rst CopyBytes
 
 	pop hl
 	pop af
@@ -548,7 +548,7 @@ GetCreditsPalette:
 	adc HIGH(wBGPals2)
 	ld d, a
 	ld bc, 24
-	jmp CopyBytes
+	jmp _CopyBytes
 
 CreditsPalettes:
 INCLUDE "gfx/credits/credits.pal"

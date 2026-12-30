@@ -54,7 +54,7 @@ DrawGBCOnlyScreen:
 
 	ld de, CrashString
 	hlcoord 1, 10
-	jmp PlaceString
+	jmp _PlaceString
 
 DrawGBCOnlyBorder:
 	hlcoord 0, 0

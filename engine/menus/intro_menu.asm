@@ -45,11 +45,11 @@ PrintDayOfWeek:
 	ld d, h
 	ld e, l
 	pop hl
-	call PlaceString
+	rst PlaceString
 	ld h, b
 	ld l, c
 	ld de, .Day
-	jmp PlaceString
+	jmp _PlaceString
 
 .Days:
 	db "Sun@"
@@ -106,17 +106,17 @@ _ResetWRAM:
 	ld hl, wShadowOAM
 	ld bc, wOptions - wShadowOAM
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld hl, STARTOF(WRAMX)
 	ld bc, wGameData - STARTOF(WRAMX)
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld hl, wGameData
 	ld bc, wGameDataEnd - wGameData
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	call DelayFrame
 	call Random
@@ -247,7 +247,7 @@ InitializeNPCNames:
 
 .Copy:
 	ld bc, NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .Rival:  db "???@"
 .Red:    db "Red@"
@@ -448,7 +448,7 @@ Continue_DisplayBadgesDexPlayerName:
 	decoord 8, 2, 0
 	add hl, de
 	ld de, .Player
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ret
 
@@ -464,7 +464,7 @@ Continue_UnknownGameTime:
 	decoord 8, 8, 0
 	add hl, de
 	ld de, .four_question_marks
-	jmp PlaceString
+	jmp _PlaceString
 
 .four_question_marks
 	db "????@"
@@ -730,7 +730,7 @@ StorePlayerName:
 	ld a, "@"
 	ld bc, NAME_LENGTH
 	ld hl, wPlayerName
-	call ByteFill
+	rst ByteFill
 	ld hl, wPlayerName
 	ld de, wStringBuffer2
 	jmp CopyName2
@@ -1015,7 +1015,7 @@ TitleScreenEntrance:
 	ld e, a
 	ld hl, wLYOverrides
 	ld bc, 8 * 10 ; logo height
-	call ByteFill
+	rst ByteFill
 
 ; Reversed signage for every other line's position.
 ; This is responsible for the interlaced effect.

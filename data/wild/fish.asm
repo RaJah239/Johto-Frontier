@@ -311,7 +311,7 @@ FishGroups_Names::
  	ld a, d ; map num becomes the index, do the same as map group
  	ld bc, MAP_LENGTH
  	; hl is pointing to map group ptr
- 	call AddNTimes ;  Add bc * a to hl.
+ 	rst AddNTimes ;  Add bc * a to hl.
  	; fish group is the very last byte in the entry
  	ld bc, MAP_LENGTH - 1
  	add hl, bc

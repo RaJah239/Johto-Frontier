@@ -174,7 +174,7 @@ SaveFakeRTC:
 	ld hl, hRTCDayHi
 	ld de, sFakeRTC
 	ld bc, 5
-	call CopyBytes
+	rst CopyBytes
 	xor a
 	ld [sRTCStatusFlags], a
 	jmp CloseSRAM
@@ -189,5 +189,5 @@ LoadFakeRTC::
 	ld hl, sFakeRTC
 	ld de, hRTCDayHi
 	ld bc, 5
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM

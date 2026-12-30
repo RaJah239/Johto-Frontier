@@ -241,7 +241,7 @@ UseHeldStatUpItem:
 	ld h, [hl]
 	ld l, a
 	ld a, BANK(BattleCommand_AttackUp)
-	rst FarCall
+	call FarCall_hl
 	pop bc
 	pop de
 	ld a, [wFailedMessage]
@@ -340,7 +340,7 @@ HandleWeatherItem:
 	xor a
 	ld [wAttackMissed], a
 	ld a, BANK(StartWeatherItem)
-	rst FarCall
+	call FarCall_hl
 	pop bc
 	pop de
 	xor a
@@ -717,7 +717,7 @@ HandleFlameOrb:
 	farcall BattleCommand_SwitchTurn
 	ld hl, ApplyBrnEffectOnAttack
 	ld a, BANK("Battle Core")
-	rst FarCall
+	call FarCall_hl
 	ld de, ANIM_BRN
 	jr OrbAnim
 

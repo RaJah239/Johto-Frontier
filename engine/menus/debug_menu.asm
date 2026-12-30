@@ -603,7 +603,7 @@ DebugGiveBasicsParty:
 	dec a
 	ld hl, wPartyMon1Item
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	pop af
 	ld [hl], a
 	farcall SetCaughtData
@@ -773,7 +773,7 @@ endr
 	dec a
 	ld hl, wPartyMon1Item
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [wDebugGiveItem]
 	ld [hli], a
 	assert MON_MOVES == MON_ITEM + 1
@@ -841,7 +841,7 @@ DebugGive_Given:
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer3
 	ld bc, ITEM_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld a, 1
 	ld [wScriptVar], a
 	ret
@@ -1207,7 +1207,7 @@ DebugGive_GetRow:
 	ld h, [hl]
 	ld l, c
 	ld bc, DEBUGROW_LENGTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 DebugGive_Draw:
 	xor a
@@ -1217,10 +1217,10 @@ DebugGive_Draw:
 	call ClearBox
 	hlcoord 1, SCREEN_HEIGHT - 3
 	ld de, .Help1
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, SCREEN_HEIGHT - 2
 	ld de, .Help2
-	call PlaceString
+	rst PlaceString
 	xor a
 .rows
 	push af
@@ -1235,7 +1235,7 @@ DebugGive_Draw:
 	inc a
 	hlcoord 1, 0
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▶"
 	jmp ApplyTilemap
 
@@ -1252,7 +1252,7 @@ DebugGive_Draw:
 	inc a
 	hlcoord 2, 0
 	ld bc, SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	pop de ; the row
 	push hl
 	ld a, [de]
@@ -1264,7 +1264,7 @@ DebugGive_Draw:
 	push de
 	ld d, b
 	ld e, c
-	call PlaceString
+	rst PlaceString
 	pop de
 	ld a, [de]
 	ld c, a
@@ -1338,7 +1338,7 @@ DebugGive_Draw:
 	call GetPokemonName
 .place
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 .None: db "------@"
 
@@ -1489,10 +1489,10 @@ DebugGiveScore_Draw:
 	call ClearBox
 	hlcoord 2, 1
 	ld de, .Title
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 3
 	ld de, .Current
-	call PlaceString
+	rst PlaceString
 	ld a, [wBattlePoints + 2]
 	ldh [hMoneyTemp + 0], a
 	ld a, [wBattlePoints + 1]
@@ -1505,7 +1505,7 @@ DebugGiveScore_Draw:
 	call PrintNum
 	hlcoord 2, 6
 	ld de, .AddPoints
-	call PlaceString
+	rst PlaceString
 	hlcoord 4, 8
 	ld de, wDebugGiveScoreDigits
 	ld c, 0
@@ -1545,10 +1545,10 @@ DebugGiveScore_Draw:
 	ld [hl], "▼"
 	hlcoord 1, SCREEN_HEIGHT - 3
 	ld de, .Help1
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, SCREEN_HEIGHT - 2
 	ld de, DebugGive_Draw.Help2
-	call PlaceString
+	rst PlaceString
 	jmp ApplyTilemap
 
 .Title:     db "Give Battle Pts@"
@@ -1693,7 +1693,7 @@ DebugGiveStars_Draw:
 	call ClearBox
 	hlcoord 2, 1
 	ld de, .Title
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 4
 	ld [hl], "←"
 	hlcoord 17, 4
@@ -1704,7 +1704,7 @@ DebugGiveStars_Draw:
 	ld d, h
 	ld e, l
 	hlcoord 4, 4
-	call PlaceString
+	rst PlaceString
 	call DebugGiveStars_Event
 	ld b, CHECK_FLAG
 	call EventFlagAction
@@ -1715,13 +1715,13 @@ DebugGiveStars_Draw:
 	ld de, .Given
 .got_state
 	hlcoord 4, 6
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, SCREEN_HEIGHT - 3
 	ld de, .Help1
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, SCREEN_HEIGHT - 2
 	ld de, DebugGive_Draw.Help2
-	call PlaceString
+	rst PlaceString
 	jmp ApplyTilemap
 
 .Title:    db "Give Stars@"

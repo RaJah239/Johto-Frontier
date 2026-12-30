@@ -31,7 +31,7 @@ ShowBattleMoveInfo:
 .no_eff
 	ld de, .blank
 	hlcoord 6, 13
-	call PlaceString
+	rst PlaceString
 
 .do_desc
 	hlcoord 1, 15

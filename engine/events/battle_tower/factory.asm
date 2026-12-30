@@ -130,7 +130,7 @@ BattleFactory_LoadExchange::
 	ld hl, wPartyCount
 	ld de, wOTPartyCount
 	ld bc, wPartyMonNicknamesEnd - wPartyCount
-	call CopyBytes
+	rst CopyBytes
 	call BattleFactory_LoadTeam
 	ld a, BANK(sFactoryNewMask)
 	call OpenSRAM
@@ -171,7 +171,7 @@ BattleFactory_SaveExchange::
 	ld hl, wOTPartyCount
 	ld de, wPartyCount
 	ld bc, wPartyMonNicknamesEnd - wPartyCount
-	call CopyBytes
+	rst CopyBytes
 	call BattleFactory_SaveOffers
 	ld a, BANK(sFactoryNewMask)
 	call OpenSRAM
@@ -226,7 +226,7 @@ BattleFactory_CopyOpponentParty::
 	ld a, [wCurPartyMon]
 	ld hl, wBT_OTMon1
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld de, wBT_OTTempMon1
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
 	ld a, BANK(wBT_OTTrainer)
@@ -248,7 +248,7 @@ BattleFactory_SetRentalOTs::
 	push bc
 	ld hl, .RentalOT
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	dec b
 	jr nz, .loop
@@ -271,7 +271,7 @@ BattleFactory_CopyTempToParty:
 	ld e, l
 	ld hl, wBT_OTTempMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wPartyMonNicknames
 	ld a, [wCurPartyMon]
 	call SkipNames
@@ -279,6 +279,6 @@ BattleFactory_CopyTempToParty:
 	ld e, l
 	ld hl, wBT_OTTempMon1Name
 	ld bc, MON_NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 assert wOTPartyDataEnd - wOTPartyCount == wPartyMonNicknamesEnd - wPartyCount

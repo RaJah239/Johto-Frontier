@@ -46,7 +46,7 @@ IF EVO_HIDE_UNSEEN == TRUE
  	ld de, EVO_Unseen_Mon_text
 .seen_1	
 ENDC
-	call PlaceString
+	rst PlaceString
 
 	ld a, -1
 	ld [wStatsScreenFlags], a
@@ -81,11 +81,11 @@ ENDC
 	hlcoord 3, 6, wAttrmap
 	ld bc, 15 ; "Does Not Evolve"
 	ld a, 0 | VRAM_BANK_1
-	call ByteFill
+	rst ByteFill
 	farcall ApplyAttrmap
 	hlcoord 3, 6
 	ld de, .doesnt_evo_text
-	call PlaceString
+	rst PlaceString
 	hlcoord 5, 2
 	ld [hl], " "
 	ret ; no Evos
@@ -157,7 +157,7 @@ IF EVO_HIDE_UNSEEN == TRUE
 .seen_2	
 ENDC
 	call EVO_gethlcoord
-	call PlaceString
+	rst PlaceString
 
 	push af ; manner of evo
 	push bc ; count and stage
@@ -292,7 +292,7 @@ IF DEF(EVOLVE_HELD)
 	ld de, .stage3_text
 	inc b
 	push bc
-	call PlaceString
+	rst PlaceString
 	call DelayFrame
 	call EVO_inchlcoord
 	pop bc
@@ -400,14 +400,14 @@ EVO_item:
 	call EVO_inchlcoord
 	push af ; item index
 	ld de, .item_text
-	call PlaceString ; item:
+	rst PlaceString ; item:
 
 	pop af ; item index
 	ld [wNamedObjectIndex], a
 	call GetItemName
 
 	call EVO_inchlcoord
-	call PlaceString
+	rst PlaceString
 	jr EVO_inchlcoord
 .item_text:
 	db "Item@"
@@ -418,7 +418,7 @@ EVO_trade:
 	push af ; item index or -1 for no item
 	call EVO_gethlcoord
 	ld de, .trade_text
-	call PlaceString ; mon species
+	rst PlaceString ; mon species
 	
 	pop af ; item index
 	cp -1
@@ -429,13 +429,13 @@ EVO_trade:
 	lb bc, 0, 5
 	add hl, bc
 	ld de, .hold_text
-	call PlaceString
+	rst PlaceString
 	
 	pop af
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	call EVO_inchlcoord
-	call PlaceString
+	rst PlaceString
 .done
 	jmp EVO_inchlcoord
 .trade_text:
@@ -458,7 +458,7 @@ EVO_happiness:
 	ld de, .nite_text
 .done
 	call EVO_inchlcoord
-	call PlaceString
+	rst PlaceString
 	jmp EVO_inchlcoord
 .happiness_text:
 	db $6e, "@"; "Happiness@"
@@ -504,7 +504,7 @@ EVO_stats:
 	ld de, .atk_lt_def_text
 .done
 	call EVO_inchlcoord
-	call PlaceString
+	rst PlaceString
 	jmp EVO_inchlcoord
 
 .atk_eq_def_text:
@@ -521,14 +521,14 @@ IF DEF(EVOLVE_HELD)
  	push af ; item index or -1 for no item
  	call EVO_gethlcoord
  	ld de, .hold_text
- 	call PlaceString ; hold text
+ 	rst PlaceString ; hold text
  	
  	pop af
  	ld [wNamedObjectIndex], a
  	call GetItemName
  	call EVO_inchlcoord
  	call EVO_inchlcoord
- 	call PlaceString
+ 	rst PlaceString
  .done
  	jmp EVO_inchlcoord
  .hold_text:
@@ -550,7 +550,7 @@ IF DEF(EVOLVE_HELD)
  	push hl ; position of lvl icon
  	; ld [hl], "<DEX_LV_VRAM1>" ; lvl icon
  	ld de, .hold_text
- 	call PlaceString
+ 	rst PlaceString
  
  	ld de, wTextDecimalByte
  	pop hl ; position of lvl icon
@@ -563,7 +563,7 @@ IF DEF(EVOLVE_HELD)
  	ld [wNamedObjectIndex], a
  	call GetItemName
  	call EVO_inchlcoord
- 	call PlaceString	
+ 	rst PlaceString	
  .done
  	jmp EVO_inchlcoord
  .hold_text:
@@ -653,7 +653,7 @@ ENDC
 IF USE_GEN3_STYLE_TYPE_GFX == TRUE
 	ld hl, TypeLightIconGFX
 	ld bc, 4 * LEN_2BPP_TILE
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	call .determine_mon_slot1
@@ -713,7 +713,7 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
 ; load type 2 tiles
 	ld hl, TypeDarkIconGFX ; DexTypeDarkIconGFX
 	ld bc, 4 * LEN_2BPP_TILE
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	call .determine_mon_slot2
@@ -839,7 +839,7 @@ EVO_place_Mon_Icon:
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_UNUSED
-	rst FarCall
+	call FarCall_hl
 	
 	pop hl
 	pop de
@@ -882,7 +882,7 @@ EVO_DrawSpriteBox:
 	ld a, $79 ; VRAM1
 	ld bc, 2
 	push hl
-	call ByteFill
+	rst ByteFill
 	pop hl
 ; top right corner
 	inc hl
@@ -924,7 +924,7 @@ EVO_DrawSpriteBox:
 	ld a, $79 ; VRAM1
 	ld bc, 2
 	push hl
-	call ByteFill
+	rst ByteFill
 	pop hl
 ; bottom right corner
 	inc hl
@@ -1072,12 +1072,12 @@ EVO_Draw_border:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
 	ld a, $34 ; top border
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 17
 	ld bc, SCREEN_WIDTH
 	ld a, $39 ; bottom border
-	call ByteFill
+	rst ByteFill
 
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, 1
@@ -1146,12 +1146,12 @@ IF EVO_HIDE_UNSEEN == TRUE
 ENDC
  	ld hl, .Types
  	ld bc, 4 ; since each entry is 4 bytes
- 	call AddNTimes
+ 	rst AddNTimes
  	ld d, h
  	ld e, l
  	pop hl
 	inc hl
- 	jmp PlaceString
+ 	jmp _PlaceString
  
  .Types
 	db "Nrm@"

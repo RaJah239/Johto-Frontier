@@ -124,7 +124,7 @@ PokeGear:
 	hlcoord 0, 0
 	ld a, " "
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call ByteFill
+	rst ByteFill
 	call ClearSprites
 	call DisableLCD
 	xor a
@@ -185,7 +185,7 @@ Pokegear_LoadGFX:
 	ld hl, FastShipGFX
 	ld de, vTiles0 tile $10
 	ld bc, 8 tiles
-	jmp CopyBytes
+	jmp _CopyBytes
 
 FastShipGFX:
 INCBIN "gfx/pokegear/fast_ship.2bpp"
@@ -273,7 +273,7 @@ InitPokegearTilemap:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, $4f
-	call ByteFill
+	rst ByteFill
 
 	ld a, [wPokegearCard]
 	maskbits NUM_POKEGEAR_CARDS
@@ -355,7 +355,7 @@ InitPokegearTilemap:
 	ld a, $07
 	ld bc, SCREEN_WIDTH - 2
 	hlcoord 1, 2
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 2
 	ld [hl], $06
 	hlcoord 19, 2
@@ -419,11 +419,11 @@ Pokegear_FinishTilemap:
 	hlcoord 0, 0
 	ld bc, $8
 	ld a, $4f
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 1
 	ld bc, $8
 	ld a, $4f
-	call ByteFill
+	rst ByteFill
 	ld de, wPokegearFlags
 	ld a, [de]
 	bit POKEGEAR_MAP_CARD_F, a
@@ -665,11 +665,11 @@ Pokegear_UpdateClock:
 	hlcoord 1, 4
 	ld a, $07
 	ld bc, 18
-	call ByteFill
+	rst ByteFill
 	hlcoord 1, 11
 	ld a, $07
 	ld bc, 18
-	call ByteFill
+	rst ByteFill
  	
 	hlcoord 0, 5
 	lb bc, 6, 1
@@ -718,7 +718,7 @@ Pokegear_UpdateClock:
 	call PlaceFarString
 	hlcoord 3, 10
 	ld de, .FishGrpStr
-	call PlaceString
+	rst PlaceString
 .print_tod
 	hlcoord 10, 1 ; hlcoord 13, 6
 	ld a, [wTimeOfDay]
@@ -731,7 +731,7 @@ Pokegear_UpdateClock:
 	ld de, .EveStr
 .got_tod		
 	hlcoord 12, 6
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 9, 0 ; hlcoord 11, 0
  	ld [hl], $30 ; round edge
@@ -1107,7 +1107,7 @@ PokegearRadio_Joypad:
 	ld a, [wPokegearRadioChannelBank]
 	and a
 	ret z
-	rst FarCall
+	call FarCall_hl
 	ret
 
 .left
@@ -1184,7 +1184,7 @@ PokegearPhone_Joypad:
 	hlcoord 1, 4
 	ld a, [wPokegearPhoneCursorPosition]
 	ld bc, SCREEN_WIDTH * 2
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▷"
 	call PokegearPhoneContactSubmenu
 	jr c, .quit_submenu
@@ -1319,7 +1319,7 @@ endr
 	hlcoord 1, 4
 	ld a, [wPokegearPhoneCursorPosition]
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▶"
 	ret
 
@@ -1351,7 +1351,7 @@ PokegearPhone_UpdateDisplayList:
 	hlcoord 2, 4
 	ld a, [wPokegearPhoneDisplayPosition]
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	pop af
@@ -1436,7 +1436,7 @@ PokegearPhoneContactSubmenu:
 	pop de
 	pop hl
 	inc hl
-	call PlaceString
+	rst PlaceString
 	pop de
 	xor a
 	ld [wPokegearPhoneSubmenuCursor], a
@@ -1547,7 +1547,7 @@ PokegearPhoneContactSubmenu:
 	pop hl
 	ld a, [wPokegearPhoneSubmenuCursor]
 	ld bc, SCREEN_WIDTH  * 2
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▶"
 	pop de
 	ret
@@ -1635,7 +1635,7 @@ PokegearPager_Joypad:
 	ldh [hWY], a
 .call_effect
 	ld a, BANK(ScytherCallEffect)
-	rst FarCall
+	call FarCall_hl
 	pop de
 	xor a
 	ld [wUsingHMItem], a
@@ -1745,7 +1745,7 @@ PokegearMenu_DrawBox:
 	hlcoord 6, 4
 	ld a, $07
 	ld bc, 8
-	call ByteFill
+	rst ByteFill
 	hlcoord 14, 4
 	ld [hl], $17
 	hlcoord 5, 5
@@ -1765,15 +1765,15 @@ PokegearMenu_DrawBox:
 	hlcoord 6, 10
 	ld a, $07
 	ld bc, 8
-	call ByteFill
+	rst ByteFill
 	hlcoord 14, 10
 	ld [hl], $27
 	hlcoord 8, 6
 	ld de, .PPSString
-	call PlaceString
+	rst PlaceString
 	hlcoord 8, 8
 	ld de, .PhoneString
-	call PlaceString
+	rst PlaceString
 	hlcoord 7, 6
 	ld a, [wPokegearPagerSubmenuCursor]
 	and a
@@ -1792,7 +1792,7 @@ PokegearMenu_DrawBox:
 	ld de, .PhoneText
 .got_text
 	hlcoord 1, 14
-	jmp PlaceString
+	jmp _PlaceString
 
 .PPSString: db "PPS@"
 .PhoneString: db "Phone@"
@@ -1879,7 +1879,7 @@ PokegearPager_PrintDescription:
 	ld d, [hl]
 	ld e, a
 	hlcoord 1, 14
-	jmp PlaceString
+	jmp _PlaceString
 
 PokegearPager_IsRowUnlocked:
 ; e = row. Returns nc if that row's Call is unlocked. Keeps e.
@@ -1933,8 +1933,8 @@ PokegearPager_UpdateDisplayList:
 	hlcoord 5, 4
 	ld a, [wPokegearPagerLoadNameBuffer]
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
-	call PlaceString
+	rst AddNTimes
+	rst PlaceString
 	ld hl, wPokegearPagerLoadNameBuffer
 	inc [hl]
 	ld a, [hl]
@@ -1982,7 +1982,7 @@ PokegearPager_UpdateRowIcons:
 	ld a, [wPokegearPagerLoadNameBuffer]
 	ld hl, wSpriteAnim2
 	ld bc, SPRITEANIMSTRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld bc, SPRITEANIMSTRUCT_YCOORD
 	add hl, bc
 	push hl ; hl = the sprite's y coordinate
@@ -2064,7 +2064,7 @@ DeleteSpriteAnimStruct2ToEnd:
 	ld hl, wSpriteAnim2
 	ld bc, wSpriteAnimationStructsEnd - wSpriteAnim2
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, 2
 	ld [wSpriteAnimCount], a
 	ret
@@ -2200,7 +2200,7 @@ UpdateRadioStation:
 	xor a
 	ldh [hBGMapMode], a
 	hlcoord 2, 9
-	call PlaceString
+	rst PlaceString
 	ld a, $1
 	ldh [hBGMapMode], a
 	ret
@@ -2544,7 +2544,7 @@ _TownMap:
 	ld a, $07
 	ld bc, 6
 	hlcoord 1, 0
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0
 	ld [hl], $06
 	hlcoord 7, 0
@@ -2556,7 +2556,7 @@ _TownMap:
 	ld a, $07
 	ld bc, NAME_LENGTH
 	hlcoord 8, 2
-	call ByteFill
+	rst ByteFill
 	hlcoord 19, 2
 	ld [hl], $17
 	ld a, [wTownMapCursorLandmark]
@@ -2583,7 +2583,7 @@ PlayRadio:
 	ld a, [wPokegearRadioChannelBank]
 	and a
 	jr z, .zero
-	rst FarCall
+	call FarCall_hl
 .zero
 	call DelayFrame
 	jr .loop
@@ -2616,7 +2616,7 @@ PlayRadio:
 	ld [hl], "“"
 	pop de
 	hlcoord 2, 14
-	call PlaceString
+	rst PlaceString
 	ld h, b
 	ld l, c
 	ld [hl], "”"
@@ -2764,7 +2764,7 @@ TownMapBubble:
 ; Top row
 	ld bc, 16
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 ; Top-right corner
 	ld a, $31
 	ld [hl], a
@@ -2773,7 +2773,7 @@ TownMapBubble:
 ; Middle row
 	ld bc, SCREEN_WIDTH - 2
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 
 ; Bottom-left corner
 	hlcoord 1, 2
@@ -2782,7 +2782,7 @@ TownMapBubble:
 ; Bottom row
 	ld bc, 16
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 ; Bottom-right corner
 	ld a, $33
 	ld [hl], a
@@ -2790,7 +2790,7 @@ TownMapBubble:
 ; Print "Where?"
 	hlcoord 2, 0
 	ld de, .Where
-	call PlaceString
+	rst PlaceString
 ; Print the name of the default flypoint
 	call .Name
 ; Up/down arrows
@@ -2813,7 +2813,7 @@ TownMapBubble:
 	farcall GetLandmarkName
 	hlcoord 2, 1
 	ld de, wStringBuffer1
-	jmp PlaceString
+	jmp _PlaceString
 
 GetMapCursorCoordinates:
 	ld a, [wTownMapPlayerIconLandmark]
@@ -2983,27 +2983,27 @@ Pokedex_GetArea:
 	hlcoord 0, 0
 	ld de, wShadowOAM
 	ld bc, wShadowOAMEnd - wShadowOAM
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .PlaceString_MonsNest:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 1
 	ld a, $06
 	ld [hli], a
 	ld bc, SCREEN_WIDTH - 2
 	ld a, $07
-	call ByteFill
+	rst ByteFill
 	ld [hl], $17
 	call GetPokemonName
 	hlcoord 2, 0
-	call PlaceString
+	rst PlaceString
 	ld h, b
 	ld l, c
 	ld de, .String_SNest
-	call PlaceString
+	rst PlaceString
 ; add blurb to let people know they can press select to see current location
  	hlcoord 1, 2
  	ld a, $48 ; part of SELECT >
@@ -3057,7 +3057,7 @@ Pokedex_GetArea:
 	ld hl, wShadowOAM
 	decoord 0, 0
 	ld bc, wShadowOAMEnd - wShadowOAM
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .HideNestsShowPlayer:
 	ld a, [wTownMapPlayerIconLandmark]
@@ -3098,7 +3098,7 @@ Pokedex_GetArea:
 	ld hl, wShadowOAMSprite04
 	ld bc, wShadowOAMEnd - wShadowOAMSprite04
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 .PlayerOAM:
 	; y pxl, x pxl, tile offset

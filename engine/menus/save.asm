@@ -116,7 +116,7 @@ AddHallOfFameEntry:
 	push af
 	inc de
 	dec bc
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	pop de
 	ld [de], a
@@ -268,7 +268,7 @@ CopyStorageSystem:
 	ld a, BANK(sNewBox1)
 	call OpenSRAM
 	ld bc, sNewBoxEnd - sNewBox1
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 EraseLinkBattleStats:
@@ -277,7 +277,7 @@ EraseLinkBattleStats:
 	ld hl, sLinkBattleStats
 	ld bc, sLinkBattleStatsEnd - sLinkBattleStats
 	xor a
-	call ByteFill
+	rst ByteFill
 	jmp CloseSRAM
 
 EraseHallOfFame:
@@ -286,7 +286,7 @@ EraseHallOfFame:
 	ld hl, sHallOfFame
 	ld bc, sHallOfFameEnd - sHallOfFame
 	xor a
-	call ByteFill
+	rst ByteFill
 	jmp CloseSRAM
 
 EraseBattleTowerStatus:
@@ -332,7 +332,7 @@ SaveOptions:
 	ld hl, wOptions
 	ld de, sOptions
 	ld bc, wOptionsEnd - wOptions
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wOptions]
 	and ~(1 << NO_TEXT_SCROLL)
 	ld [sOptions], a
@@ -381,11 +381,11 @@ SavePlayerData:
 	ld hl, wPlayerData
 	ld de, sPlayerData
 	ld bc, wPlayerDataEnd - wPlayerData
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wCurMapData
 	ld de, sCurMapData
 	ld bc, wCurMapDataEnd - wCurMapData
-	call CopyBytes
+	rst CopyBytes
 	; commit the PRNG state while this bank is open
 	ldh a, [hRandomState]
 	ld [sRandomState], a
@@ -414,7 +414,7 @@ SaveBagCursors:
 	ld e, l
 	ld hl, wBagCursors
 	ld bc, wBagCursorsEnd - wBagCursors
-	jmp CopyBytes
+	jmp _CopyBytes
 
 LoadBagCursors:
 ; Restore wBagCursors from the save slot at hl, unless its check byte is
@@ -424,7 +424,7 @@ LoadBagCursors:
 	ret nz
 	ld de, wBagCursors
 	ld bc, wBagCursorsEnd - wBagCursors
-	jmp CopyBytes
+	jmp _CopyBytes
 
 SavePokemonData:
 	ld a, BANK(sPokemonData)
@@ -432,7 +432,7 @@ SavePokemonData:
 	ld hl, wPokemonData
 	ld de, sPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sPokemonData
 	farcall PackSavedPokemonData
 	jmp CloseSRAM
@@ -464,7 +464,7 @@ SaveBackupOptions:
 	ld hl, wOptions
 	ld de, sBackupOptions
 	ld bc, wOptionsEnd - wOptions
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sBackupOptions5
 	call SaveOptions5
 	jmp CloseSRAM
@@ -475,11 +475,11 @@ SaveBackupPlayerData:
 	ld hl, wPlayerData
 	ld de, sBackupPlayerData
 	ld bc, wPlayerDataEnd - wPlayerData
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wCurMapData
 	ld de, sBackupCurMapData
 	ld bc, wCurMapDataEnd - wCurMapData
-	call CopyBytes
+	rst CopyBytes
 	; commit the PRNG state to the backup slot while this bank is
 	; open
 	ldh a, [hRandomState]
@@ -505,7 +505,7 @@ SaveBackupPokemonData:
 	ld hl, wPokemonData
 	ld de, sBackupPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sBackupPokemonData
 	farcall PackSavedPokemonData
 	jmp CloseSRAM
@@ -597,7 +597,7 @@ TryLoadSaveData:
 	ld hl, sPlayerData + wStartDay - wPlayerData
 	ld de, wStartDay
 	ld bc, 8
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sPlayerData + wStatusFlags - wPlayerData
 	ld de, wStatusFlags
 	ld a, [hl]
@@ -605,7 +605,7 @@ TryLoadSaveData:
 	ld hl, sPlayerData + wNumKeyItems - wPlayerData
 	ld de, wNumKeyItems
 	ld bc, wNumBalls - wNumKeyItems
-	call CopyBytes
+	rst CopyBytes
 	; Main-menu Options must honor the saved League difficulty lock.
 	ld a, [sPlayerData + wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8 - wPlayerData]
 	ld [wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8], a
@@ -622,7 +622,7 @@ TryLoadSaveData:
 	ld hl, sBackupPlayerData + wStartDay - wPlayerData
 	ld de, wStartDay
 	ld bc, 8
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sBackupPlayerData + wStatusFlags - wPlayerData
 	ld de, wStatusFlags
 	ld a, [hl]
@@ -630,7 +630,7 @@ TryLoadSaveData:
 	ld hl, sBackupPlayerData + wNumKeyItems - wPlayerData
 	ld de, wNumKeyItems
 	ld bc, wNumBalls - wNumKeyItems
-	call CopyBytes
+	rst CopyBytes
 	ld a, [sBackupPlayerData + wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8 - wPlayerData]
 	ld [wEventFlags + EVENT_LEAGUE_HARD_MODE_LOCKED / 8], a
 	jmp CloseSRAM
@@ -639,7 +639,7 @@ TryLoadSaveData:
 	ld hl, DefaultOptions
 	ld de, wOptions
 	ld bc, wOptionsEnd - wOptions
-	call CopyBytes
+	rst CopyBytes
 	xor a
 	ld [wOptions5], a
 	ld [wAutoWildRun], a
@@ -659,7 +659,7 @@ CheckPrimarySaveFile:
 	ld hl, sOptions
 	ld de, wOptions
 	ld bc, wOptionsEnd - wOptions
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sOptions5
 	call LoadOptions5
 	call CloseSRAM
@@ -680,7 +680,7 @@ CheckBackupSaveFile:
 	ld hl, sBackupOptions
 	ld de, wOptions
 	ld bc, wOptionsEnd - wOptions
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sBackupOptions5
 	call LoadOptions5
 	ld a, $2
@@ -694,11 +694,11 @@ LoadPlayerData:
 	ld hl, sPlayerData
 	ld de, wPlayerData
 	ld bc, wPlayerDataEnd - wPlayerData
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sCurMapData
 	ld de, wCurMapData
 	ld bc, wCurMapDataEnd - wCurMapData
-	call CopyBytes
+	rst CopyBytes
 	; restore the PRNG state; an old save leaves it zero, and
 	; Random reseeds itself on the next call
 	ld a, [sRandomState]
@@ -733,7 +733,7 @@ LoadPokemonData:
 	ld hl, sPokemonData
 	ld de, wPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
-	call CopyBytes
+	rst CopyBytes
 	call CloseSRAM
 	farjp UnpackSavedPokemonData
 
@@ -760,11 +760,11 @@ LoadBackupPlayerData:
 	ld hl, sBackupPlayerData
 	ld de, wPlayerData
 	ld bc, wPlayerDataEnd - wPlayerData
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sBackupCurMapData
 	ld de, wCurMapData
 	ld bc, wCurMapDataEnd - wCurMapData
-	call CopyBytes
+	rst CopyBytes
 	; restore the PRNG state from the backup slot
 	ld a, [sBackupRandomState]
 	ldh [hRandomState], a
@@ -789,7 +789,7 @@ LoadBackupPokemonData:
 	ld hl, sBackupPokemonData
 	ld de, wPokemonData
 	ld bc, wPokemonDataEnd - wPokemonData
-	call CopyBytes
+	rst CopyBytes
 	call CloseSRAM
 	farjp UnpackSavedPokemonData
 
@@ -817,7 +817,7 @@ SaveData:
 	ld hl, wCrystalData
 	ld de, sCrystalData
 	ld bc, wCrystalDataEnd - wCrystalData
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 _LoadData:
@@ -826,7 +826,7 @@ _LoadData:
 	ld hl, sCrystalData
 	ld de, wCrystalData
 	ld bc, wCrystalDataEnd - wCrystalData
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 Checksum:

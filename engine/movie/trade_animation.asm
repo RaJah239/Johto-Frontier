@@ -167,7 +167,7 @@ RunTradeAnimScript:
 	ld hl, STARTOF(VRAM)
 	ld bc, SIZEOF(VRAM)
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, $0
 	ldh [rVBK], a
 
@@ -175,7 +175,7 @@ RunTradeAnimScript:
 	hlbgcoord 0, 0
 	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vBGMap0
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld hl, TradeGameBoyLZ
 	ld de, vTiles2 tile $31
 	call Decompress
@@ -401,7 +401,7 @@ TradeAnim_InitTubeAnim:
 ; blank out tile $7f just in case
 	ld hl, vTiles2 tile " "
 	ld bc, 1 tiles
-	call ByteFill
+	rst ByteFill
 ; copy bg map manually
 	ld de, .TradeBGTilemap
 	call .CopyMapStuffs
@@ -606,7 +606,7 @@ TradeAnim_TubeToPlayer8:
 	hlbgcoord 0, 0
 	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vBGMap0
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	xor a
 	ldh [hSCY], a
 	ld a, $90
@@ -621,7 +621,7 @@ TradeAnim_TubeToPlayer8:
 	ld hl, vBGMap0
 	ld bc, vBGMap1 - vBGMap0
 	xor a
-	call ByteFill
+	rst ByteFill
 	ldh [rVBK], a
 	call EnableLCD
 	call LoadTradeBallAndCableGFX
@@ -651,10 +651,10 @@ TradeAnim_GetTrademonSFX:
 TradeAnim_PlaceTrademonStatsOnTubeAnim:
 	hlbgcoord 10, 11
 	ld de, wLinkPlayer1Name
-	call PlaceString
+	rst PlaceString
 	hlbgcoord 10, 20
 	ld de, wLinkPlayer2Name
-	jmp PlaceString
+	jmp _PlaceString
 
 TradeAnim_EnterLinkTube1:
 	call ClearTilemap
@@ -858,7 +858,7 @@ TradeAnim_GetNicknamename:
 	ld hl, wStringBuffer1
 	pop de
 	ld bc, NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 TradeAnim_ShowGivemonFrontpic:
 	ld de, vTiles0
@@ -957,7 +957,7 @@ TrademonStats_MonTemplate:
 	call Textbox
 	hlcoord 4, 0
 	ld de, .OTMonData
-	jmp PlaceString
+	jmp _PlaceString
 
 .OTMonData:
 	db   "─── №."
@@ -975,7 +975,7 @@ TrademonStats_Egg:
 	call Textbox
 	hlcoord 4, 2
 	ld de, .EggData
-	call PlaceString
+	rst PlaceString
 	jr TrademonStats_WaitBGMap
 
 .EggData:
@@ -1007,7 +1007,7 @@ TrademonStats_PrintSpeciesNumber:
 
 TrademonStats_PrintSpeciesName:
 	hlcoord 4, 2
-	jmp PlaceString
+	jmp _PlaceString
 
 TrademonStats_PrintOTName:
 	cp 3
@@ -1016,7 +1016,7 @@ TrademonStats_PrintOTName:
 .caught_gender_okay
 	push af
 	hlcoord 7, 4
-	call PlaceString
+	rst PlaceString
 	inc bc
 	pop af
 	ld hl, .Gender
@@ -1308,7 +1308,7 @@ TradeAnim_TakeCareOfText:
 	hlcoord 0, 10
 	ld bc, 8 * SCREEN_WIDTH
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	call WaitBGMap
 	ld hl, .TakeGoodCareOfMonText
 	call PrintText
@@ -1365,7 +1365,7 @@ TradeAnim_BlankTilemap:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
-	jmp ByteFill
+	jmp _ByteFill
 
 TradeAnim_CopyBoxFromDEtoHL:
 .row
@@ -1395,11 +1395,11 @@ LinkTradeAnim_LoadTradePlayerNames:
 	push de
 	ld de, wLinkPlayer1Name
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld de, wLinkPlayer2Name
 	ld bc, NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 LinkTradeAnim_LoadTradeMonSpecies:
 	ld a, [hl]

@@ -423,7 +423,7 @@ UseItem:
 	farcall CheckItemMenu
 	ld a, [wItemAttributeValue]
 	ld hl, .dw
-	rst JumpTable
+	call JumpTable
 	xor a
 	ld [wUsingHMItem], a
 	ret
@@ -606,7 +606,7 @@ GiveItem:
 	ld hl, wStringBuffer1
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	call TryGiveItemToPartymon
 	pop af
 	ld [wPackJumptableIndex], a
@@ -890,7 +890,7 @@ TMHMSubmenu:
 	farcall CheckItemContext
 	ld a, [wItemAttributeValue]
 	ld hl, .ItemFunctionJumptable
-	rst JumpTable
+	call JumpTable
 	ret
 
 .ItemFunctionJumptable:
@@ -1529,7 +1529,7 @@ Pack_SortMenu:
 ; run it in the bank the menu data actually lives in.
 	ld a, [wMenuDataBank]
 	ld hl, CopyMenuData
-	rst FarCall
+	call FarCall_hl
 	ret c ; B was pressed: don't sort anything
 	; VerticalMenu leaves the chosen row in wMenuCursorY, and
 	; GetSortingItemIndex reads it back to pick the sort order.
@@ -1562,7 +1562,7 @@ ReInitBG_PackPocket:
 	hlcoord 0, 1
 	ld bc, 11 * SCREEN_WIDTH
 	ld a, $24
-	call ByteFill
+	rst ByteFill
 ; This is where the items themselves will be listed.
 	hlcoord 5, 1
 	lb bc, 11, 15

@@ -79,7 +79,7 @@ _PlayerDecorationMenu:
 	ld hl, wStringBuffer2
 	ld de, wDecoNameBuffer
 	ld bc, ITEM_NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .ClearStringBuffer2:
 	ld hl, wStringBuffer2
@@ -87,7 +87,7 @@ _PlayerDecorationMenu:
 	ld [hli], a
 	ld bc, ITEM_NAME_LENGTH - 1
 	ld a, -1
-	jmp ByteFill
+	jmp _ByteFill
 
 .AppendToStringBuffer2:
 	ld hl, wStringBuffer2
@@ -138,7 +138,7 @@ Deco_FillTempWithMinusOne:
 	assert wNumOwnedDecoCategories + 1 == wOwnedDecoCategories
 	ld a, -1
 	ld bc, 16
-	jmp ByteFill
+	jmp _ByteFill
 
 CheckAllDecorationFlags:
 .loop
@@ -411,7 +411,7 @@ PopulateDecoCategoryMenu:
 GetDecorationData:
 	ld hl, DecorationAttributes
 	ld bc, DECOATTR_STRUCT_LENGTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 GetDecorationName:
 	push hl
@@ -426,7 +426,7 @@ DecorationMenuFunction:
 	call GetDecorationData
 	call GetDecoName
 	pop hl
-	jmp PlaceString
+	jmp _PlaceString
 
 DoDecorationAction2:
 	ld a, [wMenuSelection]
@@ -435,7 +435,7 @@ DoDecorationAction2:
 	add hl, de
 	ld a, [hl]
 	ld hl, .DecoActions
-	rst JumpTable
+	call JumpTable
 	ret
 
 .DecoActions:
@@ -497,7 +497,7 @@ GetDecoName:
 	ld bc, wStringBuffer2
 	push bc
 	ld hl, .NameFunctions
-	rst JumpTable
+	call JumpTable
 	pop de
 	ret
 
@@ -919,7 +919,7 @@ INCLUDE "data/decorations/decorations.asm"
 DescribeDecoration::
 	ld a, b
 	ld hl, .Jumptable
-	rst JumpTable
+	call JumpTable
 	ret
 
 .Jumptable:

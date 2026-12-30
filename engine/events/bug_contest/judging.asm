@@ -107,7 +107,7 @@ LoadContestantName:
 	ld hl, wStringBuffer1
 	ld de, wBugContestWinnerName
 	ld bc, TRAINER_CLASS_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBugContestWinnerName
 ; Delete the trailing terminator and replace it with a space.
 .next
@@ -131,13 +131,13 @@ LoadContestantName:
 	ld hl, wStringBuffer1
 	pop de
 	ld bc, NAME_LENGTH - 1
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .player
 	ld hl, wPlayerName
 	ld de, wBugContestWinnerName
 	ld bc, NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 INCLUDE "data/events/bug_contest_winners.asm"
 
@@ -173,11 +173,11 @@ DetermineContestWinners:
 	ld hl, wBugContestSecondPlaceWinnerID
 	ld de, wBugContestThirdPlaceWinnerID
 	ld bc, BUG_CONTESTANT_SIZE
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBugContestFirstPlaceWinnerID
 	ld de, wBugContestSecondPlaceWinnerID
 	ld bc, BUG_CONTESTANT_SIZE
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBugContestFirstPlaceWinnerID
 	jr CopyTempContestant
 
@@ -188,7 +188,7 @@ DetermineContestWinners:
 	ld hl, wBugContestSecondPlaceWinnerID
 	ld de, wBugContestThirdPlaceWinnerID
 	ld bc, BUG_CONTESTANT_SIZE
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBugContestSecondPlaceWinnerID
 	jr CopyTempContestant
 

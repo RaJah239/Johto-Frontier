@@ -25,7 +25,7 @@ PrintUnownWord:
 	hlcoord 4, 15
 	ld bc, 12
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	ld a, [wDexCurUnownIndex] ; alphabetical (A = 0)
 	ld b, a
 	call IsUnownCaught

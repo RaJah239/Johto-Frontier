@@ -159,7 +159,7 @@ PrintTempMonLevelUpStats:
 	ld bc, .Order
 .row
 	push bc
-	call PlaceString ; keeps hl, leaves de at the "@"
+	rst PlaceString ; keeps hl, leaves de at the "@"
 	inc de
 	pop bc
 	push de
@@ -286,7 +286,7 @@ PrintTempMonStats:
 	push bc
 	push hl
 	ld de, .StatNames
-	call PlaceString
+	rst PlaceString
 	pop hl
 	pop bc
 	add hl, bc
@@ -368,7 +368,7 @@ GetGender:
 
 .PartyMon:
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 
 .DVs:
 ; Attack DV
@@ -608,7 +608,7 @@ ListMoves:
 	ld de, wStringBuffer1
 	pop hl
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld a, b
 	ld [wNumMoves], a

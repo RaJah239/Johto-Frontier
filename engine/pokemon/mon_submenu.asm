@@ -79,7 +79,7 @@ PopulateMonMenu:
 	push hl
 	call GetMonMenuString
 	pop hl
-	call PlaceString
+	rst PlaceString
 	ld bc, 2 * SCREEN_WIDTH
 	add hl, bc
 	pop de
@@ -168,7 +168,7 @@ ResetMonSubmenu:
 	ld [wMonSubmenuCount], a
 	ld hl, wMonSubmenuItems
 	ld bc, NUM_MONMENU_ITEMS + 1
-	jmp ByteFill
+	jmp _ByteFill
 
 TerminateMonSubmenu:
 	ld a, [wMonSubmenuCount]

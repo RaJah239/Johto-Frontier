@@ -149,7 +149,7 @@ ReadTrainerParty:
 	ld hl, wOTPartyMons
 	ld bc, PARTYMON_STRUCT_LENGTH * PARTY_LENGTH
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld a, [wOtherTrainerClass]
 
@@ -528,12 +528,12 @@ ReadTrainerPartyPieces:
 	dec a
 	ld hl, wOTPartyMonNicknames
 	ld bc, MON_NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	ld hl, wStringBuffer2
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	pop de
 
@@ -830,7 +830,7 @@ ReadPlayerPartyAsTrainerParty:
 	ld hl, wOTPartyMons
 	ld bc, PARTYMON_STRUCT_LENGTH * PARTY_LENGTH
 	xor a
-	call ByteFill
+	rst ByteFill
 
 ; now get the trainer class and id so we can get the trainer name
 	ld a, [wOtherTrainerClass]

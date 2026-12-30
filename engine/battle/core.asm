@@ -2646,7 +2646,7 @@ MonFaintedAnimation:
 	push hl
 	push de
 	ld bc, 7
-	call CopyBytes
+	rst CopyBytes
 	pop de
 	pop hl
 	ld bc, -SCREEN_WIDTH
@@ -2665,7 +2665,7 @@ MonFaintedAnimation:
 	ld bc, 20
 	add hl, bc
 	ld de, .Spaces
-	call PlaceString
+	rst PlaceString
 	ld c, 2
 	call DelayFrames
 	pop hl
@@ -3504,18 +3504,18 @@ InitBattleMon:
 	call GetPartyParamLocation
 	ld de, wBattleMonSpecies
 	ld bc, MON_ID
-	call CopyBytes
+	rst CopyBytes
 	ld bc, MON_AWAY - MON_ID
 	add hl, bc
 	ld de, wBattleMonAway
 	ld bc, MON_POKERUS - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
-	call CopyBytes
+	rst CopyBytes
 	inc hl
 	inc hl
 	inc hl
 	ld de, wBattleMonLevel
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_LEVEL
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wBattleMonSpecies]
 	ld [wTempBattleMonSpecies], a
 	ld [wCurPartySpecies], a
@@ -3530,11 +3530,11 @@ InitBattleMon:
 	call SkipNames
 	ld de, wBattleMonNickname
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wBattleMonAttack
 	ld de, wPlayerStats
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_ATK
-	call CopyBytes
+	rst CopyBytes
 	jmp ApplyStatusEffectOnPlayerStats
 
 BattleCheckPlayerShininess:
@@ -3588,18 +3588,18 @@ InitEnemyMon:
 	call GetPartyLocation
 	ld de, wEnemyMonSpecies
 	ld bc, MON_ID
-	call CopyBytes
+	rst CopyBytes
 	ld bc, MON_AWAY - MON_ID
 	add hl, bc
 	ld de, wEnemyMonAway
 	ld bc, MON_POKERUS - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
-	call CopyBytes
+	rst CopyBytes
 	inc hl
 	inc hl
 	inc hl
 	ld de, wEnemyMonLevel
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_LEVEL
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wEnemyMonSpecies]
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -3608,11 +3608,11 @@ InitEnemyMon:
 	call SkipNames
 	ld de, wEnemyMonNickname
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wEnemyMonAttack
 	ld de, wEnemyStats
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_ATK
-	call CopyBytes
+	rst CopyBytes
 	call ApplyStatusEffectOnEnemyStats
 	ld hl, wBaseType1
 	ld de, wEnemyMonType1
@@ -4063,7 +4063,7 @@ PursuitSwitch:
 	ld [wCurBattleMon], a
 .do_turn
 	ld a, BANK(DoPlayerTurn) ; aka BANK(DoEnemyTurn)
-	rst FarCall
+	call FarCall_hl
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
@@ -4438,7 +4438,7 @@ UseHeldStatusHealingItem:
 .got_pointer
 	call SwitchTurnCore
 	ld a, BANK(CalcPlayerStats) ; aka BANK(CalcEnemyStats)
-	rst FarCall
+	call FarCall_hl
 	call SwitchTurnCore
 	call ItemRecoveryAnim
 	call UseOpponentItem
@@ -4592,7 +4592,7 @@ CheckDanger:
 PrintPlayerHUD:
 	ld de, wBattleMonNickname
 	hlcoord 10, 7
-	call PlaceString
+	rst PlaceString
 
 	push bc
 
@@ -4608,7 +4608,7 @@ PrintPlayerHUD:
 	ld hl, wBattleMonLevel
 	ld de, wTempMonLevel
 	ld bc, wTempMonStructEnd - wTempMonLevel
-	call CopyBytes ; battle_struct and party_struct end with the same data
+	rst CopyBytes ; battle_struct and party_struct end with the same data
 	ld a, [wCurBattleMon]
 	ld hl, wPartyMon1Species
 	call GetPartyLocation
@@ -4704,7 +4704,7 @@ DrawEnemyHUD:
 	call GetBaseData
 	ld de, wEnemyMonNickname
 	hlcoord 1, 0
-	call PlaceString
+	rst PlaceString
 	ld h, b
 	ld l, c
 	dec hl
@@ -5192,7 +5192,7 @@ Battle_StatsScreen:
 	ld a, BANK(sBattleSummaryTiles)
 	call OpenSRAM
 	ld bc, BATTLE_SUMMARY_TILES tiles
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 TryPlayerSwitch:
@@ -5426,7 +5426,7 @@ MoveSelectionScreen:
 .got_menu_type
 	ld de, wListMoves_MoveIndicesBuffer
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	xor a
 	ldh [hBGMapMode], a
 
@@ -5515,7 +5515,7 @@ MoveSelectionScreen:
 	jr nz, .interpret_joypad
 	hlcoord 11, 14
 	ld de, .empty_string
-	call PlaceString
+	rst PlaceString
 	jr .interpret_joypad
 
 .battle_player_moves
@@ -5527,7 +5527,7 @@ MoveSelectionScreen:
 	hlcoord 5, 13
 	ld bc, SCREEN_WIDTH
 	dec a
-	call AddNTimes
+	rst AddNTimes
 	ld [hl], "▷"
 
 .interpret_joypad
@@ -6049,7 +6049,7 @@ LoadEnemyMon:
 	xor a
 	ld hl, wEnemyMonSpecies
 	ld bc, wEnemyMonEnd - wEnemyMon
-	call ByteFill
+	rst ByteFill
 
 ; We don't need to be here if we're in a link battle
 	ld a, [wLinkMode]
@@ -6421,7 +6421,7 @@ endr
 	ld a, [wCurPartyMon]
 	call GetPartyLocation
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	jr .PP
 
 .WildMoves:
@@ -6457,7 +6457,7 @@ endr
 	call GetPartyLocation
 	ld de, wEnemyMonPP
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 
 .Finish:
 ; Copy the first five base stats (the enemy mon's base Sp. Atk
@@ -6497,7 +6497,7 @@ endr
 	ld a, [wCurPartyMon]
 	ld hl, wOTPartyMonNicknames
 	ld bc, MON_NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	jr .got_nickname
 .no_nickname
 	call GetPokemonName
@@ -6505,7 +6505,7 @@ endr
 .got_nickname
 	ld de, wEnemyMonNickname
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 
 ; Saw this mon
 	ld a, [wTempEnemyMonSpecies]
@@ -6514,7 +6514,7 @@ endr
 	ld hl, wEnemyMonStats
 	ld de, wEnemyStats
 	ld bc, NUM_BATTLE_STATS * 2
-	call CopyBytes
+	rst CopyBytes
 
 	jmp ApplyStatusEffectOnEnemyStats
 
@@ -7620,7 +7620,7 @@ GiveExperiencePoints:
 	ld de, wBattleMonMaxHP
 	push bc
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_MAXHP
-	call CopyBytes
+	rst CopyBytes
 	pop bc
 	ld hl, MON_LEVEL
 	add hl, bc
@@ -7633,7 +7633,7 @@ GiveExperiencePoints:
 	add hl, bc
 	ld de, wPlayerStats
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_ATK
-	call CopyBytes
+	rst CopyBytes
 
 .transformed
 	xor a ; FALSE
@@ -7936,7 +7936,7 @@ AnimateExpBar:
 	ld hl, wBattleMonNickname
 	ld de, wStringBuffer1
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	call TerminateExpBarSound
 	ld de, SFX_HIT_END_OF_EXP_BAR
 	call PlaySFX
@@ -8366,7 +8366,7 @@ GetBattleMonBackpic_DoAnim:
 	xor a
 	ldh [hBattleTurn], a
 	ld a, BANK(BattleAnimCommands)
-	rst FarCall
+	call FarCall_hl
 	pop af
 	ldh [hBattleTurn], a
 	ret
@@ -8403,7 +8403,7 @@ GetEnemyMonFrontpic_DoAnim:
 	push af
 	call SetEnemyTurn
 	ld a, BANK(BattleAnimCommands)
-	rst FarCall
+	call FarCall_hl
 	pop af
 	ldh [hBattleTurn], a
 	ret
@@ -8554,11 +8554,11 @@ InitEnemy:
 	ld hl, wEnemyMonMoves
 	ld de, wWildMonMoves
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wEnemyMonPP
 	ld de, wWildMonPP
 	ld bc, NUM_MOVES
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wEnemyMonDVs
 	predef GetUnownLetter
 	ld a, [wCurPartySpecies]
@@ -8587,7 +8587,7 @@ BackUpBGMap2:
 	ld hl, wDecompressScratch
 	ld bc, $40 tiles ; vBGMap3 - vBGMap2
 	ld a, $2
-	call ByteFill
+	rst ByteFill
 	ldh a, [rVBK]
 	push af
 	ld a, $1
@@ -8662,7 +8662,7 @@ DisplayLinkBattleResult:
 
 .store_result
 	hlcoord 6, 8
-	call PlaceString
+	rst PlaceString
 	ld c, 200
 	call DelayFrames
 
@@ -8694,7 +8694,7 @@ _DisplayLinkRecord:
 	hlcoord 0, 0, wAttrmap
 	xor a
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call ByteFill
+	rst ByteFill
 	call WaitBGMap2
 	ld b, SCGB_DIPLOMA
 	call GetSGBLayout
@@ -8754,7 +8754,7 @@ InitBattleDisplay:
 	ld hl, wDecompressScratch
 	ld bc, BG_MAP_WIDTH * BG_MAP_HEIGHT
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 
 	ld de, wDecompressScratch
 	hlbgcoord 0, 0

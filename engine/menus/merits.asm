@@ -86,7 +86,7 @@ Merits_InitScreen:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, PAL_BG_TEXT
-	call ByteFill
+	rst ByteFill
 	; Draw bottom description box
 	hlcoord 0, TEXTBOX_Y
 	lb bc, 4, SCREEN_WIDTH - 2
@@ -124,10 +124,10 @@ Merits_DrawTopBar:
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH
 	ld a, PAL_MERIT_BAR
-	call ByteFill
+	rst ByteFill
 	hlcoord 1, 0
 	ld de, .TitleString
-	call PlaceString
+	rst PlaceString
 	; Earned / total counter
 	call Merits_CountEarned
 	hlcoord 14, 0
@@ -145,7 +145,7 @@ Merits_DrawProgress:
 	hlcoord 1, MERIT_BAR_Y, wAttrmap
 	ld bc, SCREEN_WIDTH - 2
 	ld a, PAL_MERIT_EARNED
-	call ByteFill
+	rst ByteFill
 	call Merits_CountEarned
 	ld b, a
 	push bc
@@ -251,7 +251,7 @@ Merits_PlaceName:
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	ld bc, 16
-	jmp ByteFill
+	jmp _ByteFill
 
 Merits_UpdateDescription:
 ; ScrollingMenu Function3: updates the bottom description box and flushes attrmap.
@@ -279,7 +279,7 @@ Merits_UpdateDescription:
 	call .FillStatusPal
 	pop de
 	hlcoord 1, TEXTBOX_Y + 4
-	call PlaceString
+	rst PlaceString
 	jmp WaitBGMap2
 
 .cancel
@@ -287,13 +287,13 @@ Merits_UpdateDescription:
 	call .FillStatusPal
 	hlcoord 1, TEXTBOX_Y + 1
 	ld de, .CancelDesc
-	call PlaceString
+	rst PlaceString
 	jmp WaitBGMap2
 
 .FillStatusPal:
 	hlcoord 1, TEXTBOX_Y + 4, wAttrmap
 	ld bc, SCREEN_WIDTH - 2
-	jmp ByteFill
+	jmp _ByteFill
 
 .EarnedString:
 	db "EARNED!@"

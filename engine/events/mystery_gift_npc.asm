@@ -30,7 +30,7 @@ MysteryGiftAnimation::
 
 	hlcoord 4, 9
 	ld de, .LinkingWithString
-	call PlaceString
+	rst PlaceString
 	call WaitBGMap
 	ld c, 20
 	call DelayFrames
@@ -59,7 +59,7 @@ MysteryGiftAnimation::
 	call ClearBox
 	hlcoord 3, 10
 	ld de, .LinkCompleteString
-	call PlaceString
+	rst PlaceString
 	call WaitBGMap
 	ld c, 45
 	call DelayFrames
@@ -80,11 +80,11 @@ InitMysteryGiftLayout:
 	ld hl, MysteryGiftGFX
 	ld de, vTiles2 tile $00
 	ld bc, $43 tiles
-	call CopyBytes
+	rst CopyBytes
 	hlcoord 0, 0
 	ld a, $42
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call ByteFill
+	rst ByteFill
 	hlcoord 3, 7
 	lb bc, 9, 15
 	call ClearBox

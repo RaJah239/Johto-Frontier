@@ -254,7 +254,7 @@ ClearVBank1::
 	ld hl, STARTOF(VRAM)
 	ld bc, SIZEOF(VRAM)
 	xor a
-	call ByteFill
+	rst ByteFill
 
 	ld a, 0
 	ldh [rVBK], a
@@ -274,7 +274,7 @@ ReloadSpritesNoPalettes::
 	ld hl, wBGPals2
 	ld bc, (8 palettes) + (2 palettes)
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [rSVBK], a
 	ld a, TRUE

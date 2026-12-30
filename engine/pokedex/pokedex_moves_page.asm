@@ -126,7 +126,7 @@ Pokedex_Print_NextLvlMoves:
 	hlcoord 7, 9
 	call DexEntry_adjusthlcoord
 	push bc
-	call PlaceString
+	rst PlaceString
 	pop bc
 	pop hl
 	inc hl ; the move is 2 bytes
@@ -170,7 +170,7 @@ Pokedex_PrintTMs:
 	push bc ; our count is in c
 	hlcoord 7, 9
 	call DexEntry_adjusthlcoord
-	call PlaceString
+	rst PlaceString
 	pop bc
 	ld a, TM01
 	ld a, [wPokedexStatus]
@@ -182,7 +182,7 @@ Pokedex_PrintTMs:
 	push bc
 	hlcoord 2, 9
 	call DexEntry_adjusthlcoord
-	call PlaceString
+	rst PlaceString
 	pop bc
 	inc c ; since we printed a line
 	ld a, MAX_NUM_MOVES
@@ -212,7 +212,7 @@ Pokedex_PrintTMs:
 	ret nz
 	hlcoord 4, 9
 	ld de, DexEntry_NONE_text
-	jmp PlaceString
+	jmp _PlaceString
 
 Pokedex_anymoreTMs:
 	; b has the current TM index
@@ -273,7 +273,7 @@ Pokedex_PrintMTs:
 	push bc ; our count is in c
 	hlcoord 3, 9
 	call DexEntry_adjusthlcoord
-	call PlaceString
+	rst PlaceString
 	pop bc
 	inc c ; since we printed a line
 	ld a, MAX_NUM_MOVES
@@ -303,7 +303,7 @@ Pokedex_PrintMTs:
 	ret nz
 	hlcoord 4, 9
 	ld de, DexEntry_NONE_text
-	jmp PlaceString
+	jmp _PlaceString
 
 Pokedex_anymoreMTs:
 	ld a, NUM_TUTORS - 1
@@ -375,8 +375,8 @@ Pokedex_Calc_EggMovesPtr:
 	; print NONE
 	hlcoord 3, 9
 	ld de, DexEntry_NONE_text
-	call PlaceString
-	jmp PlaceString
+	rst PlaceString
+	jmp _PlaceString
 
 Pokedex_Print_Egg_moves:
 ; Print No more than MAX_NUM_MOVES moves
@@ -396,7 +396,7 @@ Pokedex_Print_Egg_moves:
 	hlcoord 3, 9
 	call DexEntry_adjusthlcoord
 	push bc
-	call PlaceString ; places Move Name
+	rst PlaceString ; places Move Name
 	pop bc
 	pop hl
 	ld a, MAX_NUM_MOVES - 1 ; means we just printed last move on page

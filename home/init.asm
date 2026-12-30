@@ -79,7 +79,7 @@ Init::
 	xor a
 	ld hl, STARTOF(HRAM)
 	ld bc, SIZEOF(HRAM)
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [hSystemBooted], a
 	pop af
@@ -179,7 +179,7 @@ ClearVRAM::
 	ld hl, STARTOF(VRAM)
 	ld bc, SIZEOF(VRAM)
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 ClearWRAM::
 ; Wipe swappable WRAM banks (1-7)
@@ -192,7 +192,7 @@ ClearWRAM::
 	xor a
 	ld hl, STARTOF(WRAMX)
 	ld bc, SIZEOF(WRAMX)
-	call ByteFill
+	rst ByteFill
 	pop af
 	inc a
 	cp 8
@@ -207,5 +207,5 @@ ClearsScratch::
 	ld hl, sScratch
 	ld bc, $20
 	xor a
-	call ByteFill
+	rst ByteFill
 	jmp CloseSRAM

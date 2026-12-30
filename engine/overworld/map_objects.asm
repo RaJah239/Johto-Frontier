@@ -11,7 +11,7 @@ DeleteMapObject::
 	ld l, c
 	ld bc, OBJECT_LENGTH
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop af
 	cp -1
 	jr z, .ok
@@ -142,7 +142,7 @@ HandleStepType:
 	ret z
 .ok3
 	ld hl, StepTypesJumptable
-	rst JumpTable
+	call JumpTable
 	ret
 
 HandleObjectAction:
@@ -456,7 +456,7 @@ ObjectMovement_AnonJumptable:
 	add hl, bc
 	ld a, [hl]
 	pop hl
-	rst JumpTable
+	call JumpTable
 	ret
 
 ObjectStep_ZeroAnonJumptableIndex:
@@ -476,7 +476,7 @@ ObjectStep_AnonJumptable:
 	add hl, bc
 	ld a, [hl]
 	pop hl
-	rst JumpTable
+	call JumpTable
 	ret
 
 StepFunction_Reset:
@@ -504,7 +504,7 @@ StepFunction_FromMovement:
 	call GetSpriteMovementFunction
 	ld a, [hl]
 	ld hl, .Pointers
-	rst JumpTable
+	call JumpTable
 	ret
 
 .Pointers:
@@ -1957,7 +1957,7 @@ DoMovementFunction:
 	call ApplyMovementToFollower
 	pop af
 	ld hl, MovementPointers
-	rst JumpTable
+	call JumpTable
 	ret
 
 INCLUDE "engine/overworld/movement.asm"
@@ -2132,7 +2132,7 @@ DespawnEmote:
 	push bc
 	xor a
 	ld bc, OBJECT_LENGTH
-	call ByteFill
+	rst ByteFill
 	pop bc
 .next
 	ld hl, OBJECT_LENGTH
@@ -2815,7 +2815,7 @@ InitSprites:
 	xor a
 	ld hl, wObjectPriorities
 	ld bc, NUM_OBJECT_STRUCTS
-	call ByteFill
+	rst ByteFill
 	ld d, 0
 	ld bc, wObjectStructs
 	ld hl, wObjectPriorities

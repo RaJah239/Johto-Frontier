@@ -129,7 +129,7 @@ CustomTeams_Init:
 	ld hl, sCustomTeamCheck
 	ld bc, 1 + CUSTOM_TEAM_LENGTH * NUM_CUSTOM_TEAMS
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, CUSTOM_TEAM_CHECK
 	ld [sCustomTeamCheck], a
 .done
@@ -139,7 +139,7 @@ CustomTeams_GetSlotAddress:
 ; a = slot. Returns hl = its SRAM record.
 	ld hl, sCustomTeams
 	ld bc, CUSTOM_TEAM_LENGTH
-	jmp AddNTimes
+	jmp _AddNTimes
 
 CustomTeams_GetSlotDigits:
 ; a = slot. Returns its number (slot + 1) in text: b = tens, c = ones.
@@ -174,7 +174,7 @@ CustomTeams_ClearHighBits:
 	call CustomTeams_GetHighBitsAddress
 	ld bc, PARTY_LENGTH * 2
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 CustomTeams_PackHighBits:
 ; hl = a party Pokemon. Returns de = bits 8-10 of its species and move indexes:
@@ -383,17 +383,17 @@ CustomTeams_PlaceMenuEntry:
 	cp PARTY_LENGTH + 1
 	jr nc, .empty
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	jr .done
 .empty
 	ld hl, .EmptyName
 	ld bc, .EmptyNameEnd - .EmptyName
-	call CopyBytes
+	rst CopyBytes
 .done
 	call CloseSRAM
 	pop hl
 	ld de, wStringBuffer2
-	jmp PlaceString
+	jmp _PlaceString
 
 .EmptyName: db "- Empty -@"
 .EmptyNameEnd:
@@ -541,7 +541,7 @@ CustomTeams_WritePartyToSlot:
 	ld a, [wCustomTeamIndex]
 	ld hl, wPartyMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld a, [hl] ; MON_SPECIES
 	push hl
@@ -596,13 +596,13 @@ CustomTeams_WritePartyToSlot:
 	ld [de], a
 	inc de
 	ld bc, 2 ; DVs
-	call CopyBytes
+	rst CopyBytes
 	; index bits 8-10
 	push de
 	ld a, [wCustomTeamIndex]
 	ld hl, wPartyMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	call CustomTeams_PackHighBits
 	ld a, [wCustomTeamCount]
 	call CustomTeams_GetHighBitsAddress
@@ -636,7 +636,7 @@ CustomTeams_WritePartyToSlot:
 	ld h, d
 	ld l, e
 	xor a
-	call ByteFill
+	rst ByteFill
 .filled
 	pop af
 	pop hl
@@ -648,11 +648,11 @@ CustomTeams_WritePartyToSlot:
 	push hl
 	ld a, "@"
 	ld bc, NAME_LENGTH
-	call ByteFill
+	rst ByteFill
 	pop de
 	ld hl, .TeamString
 	ld bc, .TeamStringEnd - .TeamString
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wCustomTeamSlot]
 	call CustomTeams_GetSlotDigits
 	ld a, b
@@ -681,7 +681,7 @@ CustomTeams_Rename:
 	ld hl, wStringBuffer2
 	ld bc, NAME_LENGTH
 	ld a, "@"
-	call ByteFill
+	rst ByteFill
 	ld b, NAME_TEAM
 	ld de, wStringBuffer2
 	farcall _NamingScreen
@@ -696,7 +696,7 @@ CustomTeams_Rename:
 	call OpenSRAM
 	ld hl, wStringBuffer2
 	ld bc, NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	jmp CloseSRAM
 
 CustomTeams_IsNameEmpty:
@@ -729,7 +729,7 @@ CustomTeams_Delete:
 	call OpenSRAM
 	ld bc, CUSTOM_TEAM_LENGTH
 	xor a
-	call ByteFill
+	rst ByteFill
 	call CloseSRAM
 	ld hl, CustomTeams_DeletedText
 	jmp PrintText
@@ -748,7 +748,7 @@ CustomTeams_LoadOpponent:
 	ld hl, wBT_OTTrainer
 	ld bc, BATTLE_TOWER_STRUCT_LENGTH
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, CUSTOM_TEAM_TRAINER_CLASS
 	ld [wBT_OTTrainerClass], a
 	xor a
@@ -765,7 +765,7 @@ CustomTeams_LoadOpponent:
 	ld [wCustomTeamCount], a
 	ld de, wBT_OTName
 	ld bc, NAME_LENGTH - 1
-	call CopyBytes
+	rst CopyBytes
 	inc hl ; skip the name's last byte
 	ld de, wBT_OTMon1
 .mon_loop
@@ -804,7 +804,7 @@ CustomTeams_LoadOpponent:
 	pop de
 	ld hl, wBT_OTTempMon1
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	ld a, [wCustomTeamIndex]
 	inc a
@@ -865,7 +865,7 @@ endr
 	ld hl, wBT_OTTempMon1 + 1 + 1 + NUM_MOVES
 	xor a
 	ld bc, PARTYMON_STRUCT_LENGTH - (1 + 1 + NUM_MOVES)
-	call ByteFill
+	rst ByteFill
 	pop bc
 	ld a, b
 	ld [wBT_OTTempMon1DVs], a
@@ -950,7 +950,7 @@ endr
 	ld l, e
 	ld de, wBT_OTTempMon1Name
 	ld bc, MON_NAME_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop af
 	ld [wNamedObjectIndex], a
 

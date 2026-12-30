@@ -77,7 +77,7 @@ SwitchItemsInBag:
 	call ItemSwitch_GetItemFormatSize
 	add hl, bc
 	pop bc
-	call CopyBytes
+	rst CopyBytes
 	ld a, [wScrollingMenuCursorPosition]
 	call ItemSwitch_CopyBufferToItem
 	xor a
@@ -183,7 +183,7 @@ ItemSwitch_CopyItemToBuffer:
 	call ItemSwitch_GetNthItem
 	ld de, wSwitchItemBuffer
 	call ItemSwitch_GetItemFormatSize
-	jmp CopyBytes
+	jmp _CopyBytes
 
 ItemSwitch_CopyBufferToItem:
 	call ItemSwitch_GetNthItem
@@ -191,7 +191,7 @@ ItemSwitch_CopyBufferToItem:
 	ld e, l
 	ld hl, wSwitchItemBuffer
 	call ItemSwitch_GetItemFormatSize
-	jmp CopyBytes
+	jmp _CopyBytes
 
 ItemSwitch_GetNthItem:
 	push af
@@ -202,7 +202,7 @@ ItemSwitch_GetNthItem:
 	ld l, a
 	inc hl
 	pop af
-	jmp AddNTimes
+	jmp _AddNTimes
 
 ItemSwitch_GetItemOffset:
 	push hl
@@ -214,7 +214,7 @@ ItemSwitch_GetItemOffset:
 	cpl
 .dont_negate
 	ld hl, 0
-	call AddNTimes
+	rst AddNTimes
 	ld b, h
 	ld c, l
 	pop hl

@@ -198,7 +198,7 @@ LoadBattleBall:
 	ld hl, WhitePalette
 	ld de, wOBPals2 palette PAL_BATTLE_OB_GREEN color 1
 	ld bc, PAL_COLOR_SIZE
-	call CopyBytes
+	rst CopyBytes
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	pop hl

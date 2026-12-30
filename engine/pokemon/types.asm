@@ -36,7 +36,7 @@ PrintMonTypes:
 	inc bc
 	add hl, bc
 	ld bc, NAME_LENGTH_JAPANESE - 1
-	jmp ByteFill
+	jmp _ByteFill
 
 PrintEnemyMonTypes:
 ; Print one or both types of [wCurSpecies]
@@ -72,7 +72,7 @@ GetHiddenPowerType:
 	ld hl, wPartyMon1HiddenPowerType
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld a, [wCurPartyMon]
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hl]
 	ret
 
@@ -92,7 +92,7 @@ PrintType:
 	ld d, [hl]
 	pop hl
 
-	jmp PlaceString
+	jmp _PlaceString
 
 GetTypeName:
 ; Copy the name of type [wNamedObjectIndex] to wStringBuffer1.
@@ -108,6 +108,6 @@ GetTypeName:
 	ld l, a
 	ld de, wStringBuffer1
 	ld bc, MOVE_NAME_LENGTH
-	jmp CopyBytes
+	jmp _CopyBytes
 
 INCLUDE "data/types/names.asm"

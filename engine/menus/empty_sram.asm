@@ -10,5 +10,5 @@ endr
 	ld hl, STARTOF(SRAM)
 	ld bc, SIZEOF(SRAM)
 	xor a
-	call ByteFill
+	rst ByteFill
 	jmp CloseSRAM

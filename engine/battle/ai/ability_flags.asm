@@ -71,7 +71,7 @@ AbilityCacheOn::
 	ld hl, wAbilityFlags
 	ld bc, AFLAG_PAGES * $100
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop af
 	ldh [rSVBK], a
 	ld a, 1

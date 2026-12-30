@@ -53,7 +53,7 @@ MusicPlayer_Init:
 	ld hl, MusicPlayerTilemap
 	decoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	call CopyBytes
+	rst CopyBytes
 
 	call .DrawMusicPlayer
 
@@ -308,7 +308,7 @@ MusicPlayer_Init:
 	ld bc, 6
 	add hl, bc
 	ld de, .DefaultName
-	jmp PlaceString
+	jmp _PlaceString
 
 .saved_song
 	push hl
@@ -356,7 +356,7 @@ MusicPlayer_Init:
 	; Read the far pointer for the selected song name from the packed pointer table.
 	ld hl, MusicPlayerSongNamePointers
 	lb bc, 0, 3
-	call AddNTimes
+	rst AddNTimes
 	ld a, BANK(MusicPlayerSongNamePointers)
 	call GetFarByte
 	ld b, a
@@ -373,26 +373,26 @@ MusicPlayer_Init:
 .DrawMusicPlayer:
 	hlcoord 4, 1
 	ld de, .Title
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 4
 	ld de, .CurrentLabel
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 7
 	ld de, .BattleLabel
-	call PlaceString
+	rst PlaceString
 	hlcoord 2, 9
 	ld de, .OverworldLabel
-	call PlaceString
+	rst PlaceString
 	call .PlaceCursor
 	hlcoord 1, 12
 	ld de, .ABButtons
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 14
 	ld de, .DPadButtons
-	call PlaceString
+	rst PlaceString
 	hlcoord 1, 16
 	ld de, .SelectButton
-	call PlaceString
+	rst PlaceString
 	jmp .RefreshSongNames
 
 .GetMusicPlayerJoypad:

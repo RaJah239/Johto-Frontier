@@ -352,7 +352,7 @@ GetHallOfFameParty::
 	ld hl, wHallOfFamePokemonList
 	ld bc, wHallOfFamePokemonListEnd - wHallOfFamePokemonList + 1
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld a, [wHallOfFameCount]
 	ld de, wHallOfFamePokemonList
 	ld [de], a
@@ -376,7 +376,7 @@ GetHallOfFameParty::
 	ld a, c
 	ld hl, wPartyMons
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld c, l
 	ld b, h
 
@@ -422,9 +422,9 @@ GetHallOfFameParty::
 	ld a, c
 	ld hl, wPartyMonNicknames
 	ld bc, MON_NAME_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld bc, MON_NAME_LENGTH - 1
-	call CopyBytes
+	rst CopyBytes
 
 	pop bc
 	inc c

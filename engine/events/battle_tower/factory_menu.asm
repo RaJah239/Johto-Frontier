@@ -507,13 +507,13 @@ FactoryMenu_SwapRecord:
 	push bc
 	push de
 	ldh a, [hFactorySwapA]
-	call AddNTimes
+	rst AddNTimes
 	pop de
 	push hl
 	ld h, d
 	ld l, e
 	ldh a, [hFactorySwapB]
-	call AddNTimes
+	rst AddNTimes
 	ld d, h
 	ld e, l
 	pop hl
@@ -544,7 +544,7 @@ FactoryMenu_Exit:
 	call FactoryMenu_ClearInfo
 	hlcoord 1, 15
 	ld de, FactoryMenu_FinishedText
-	call PlaceString
+	rst PlaceString
 	call FactoryMenu_Apply
 	lb bc, SCREEN_WIDTH - 6, 13 ; over the right of the info box
 	call PlaceYesNoBox
@@ -603,14 +603,14 @@ FactoryMenu_DrawScreen:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
-	call ByteFill
+	rst ByteFill
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	xor a
-	call ByteFill
+	rst ByteFill
 	hlcoord 1, 0
 	ld de, FactoryMenu_YoursText
-	call PlaceString
+	rst PlaceString
 	ld hl, sFactoryOfferKind
 	farcall BattleFactory_ReadByte
 	and a
@@ -619,7 +619,7 @@ FactoryMenu_DrawScreen:
 	ld de, FactoryMenu_TheirsText
 .offers_title
 	hlcoord SCREEN_WIDTH / 2 + 1, 0
-	call PlaceString
+	rst PlaceString
 	; the offers' minis: 2x2 tiles of the sprites' frame in BG palette slot + 1
 	call FactoryMenu_SpriteFrame
 	ld [wFactoryMiniFrame], a
@@ -713,7 +713,7 @@ FactoryMenu_DrawRow:
 	add hl, de
 	ld bc, FACTORY_NAME_TILES
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop hl
 	pop af
 	call FactoryMenu_GetTag
@@ -852,7 +852,7 @@ FactoryMenu_GetItem:
 	ld hl, wOTPartyMon1Item
 .got_side
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hl]
 	and a
 	ret
@@ -909,7 +909,7 @@ FactoryMenu_LoadTiles:
 	swap a ; tiles
 	ld c, a
 	ld b, 0
-	call CopyBytes
+	rst CopyBytes
 	pop af ; a = tile
 	jmp FactoryMenu_DrawVWFTiles.send
 
@@ -929,7 +929,7 @@ FactoryMenu_LoadTypeIcons:
 	ld hl, wScratchTilemap + FACTORY_ICON_SCRATCH + FACTORY_TYPE_ICON_TILES / 2 tiles
 	ld bc, FACTORY_TYPE_ICON_TILES / 2 tiles
 	xor a
-	call ByteFill
+	rst ByteFill
 	pop hl
 	ld de, wScratchTilemap + FACTORY_ICON_SCRATCH
 	push hl
@@ -986,7 +986,7 @@ FactoryMenu_DrawVWFTiles:
 	ld hl, wScratchTilemap
 	ld bc, FACTORY_NAME_DRAW_TILES tiles
 	xor a
-	call ByteFill
+	rst ByteFill
 	; PlaceVWFString reads the name in the same bank
 	ld hl, wStringBuffer1
 	ld de, wScratchTilemap + FACTORY_NAME_DRAW_TILES tiles
@@ -1088,7 +1088,7 @@ FactoryMenu_SlotTile:
 	hlcoord 0, 1
 	add hl, bc
 	ld bc, 2 * SCREEN_WIDTH
-	call AddNTimes
+	rst AddNTimes
 	pop bc
 	ret
 
@@ -1170,7 +1170,7 @@ FactoryMenu_DrawInfo:
 	push de
 	call GetNickname
 	hlcoord 1, 14
-	call PlaceString
+	rst PlaceString
 	pop hl
 	pop af
 	ld e, a
@@ -1203,7 +1203,7 @@ FactoryMenu_DrawInfo:
 .swaps
 	hlcoord 12, 14
 	ld de, FactoryMenu_SwapsText
-	call PlaceString
+	rst PlaceString
 	ld a, [wFactoryNewMask]
 	call FactoryMenu_CountBits
 	cpl
@@ -1241,7 +1241,7 @@ FactoryMenu_DrawHint:
 	jr z, .place
 	hlcoord 1, 16
 	ld de, FactoryMenu_MoreHint
-	call PlaceString
+	rst PlaceString
 	; "START" in its own tiles (FactoryMenu_LoadStart), then ":Info"
 	hlcoord 1 + FactoryMenu_MoreHint.End - FactoryMenu_MoreHint - 1, 16
 	lb bc, FACTORY_START_TILE, VRAM_BANK_1
@@ -1258,11 +1258,11 @@ FactoryMenu_DrawHint:
 	dec a
 	jr nz, .start
 	ld de, FactoryMenu_InfoHint
-	jmp PlaceString
+	jmp _PlaceString
 
 .place
 	hlcoord 1, 16
-	jmp PlaceString
+	jmp _PlaceString
 
 FactoryMenu_ClearHintAttrs:
 ; Only the hint line's "START" is in VRAM bank 1.
@@ -1270,7 +1270,7 @@ FactoryMenu_ClearHintAttrs:
 FactoryMenu_ClearRowAttrs:
 	ld bc, SCREEN_WIDTH - 2
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 FactoryMenu_SpriteFrame:
 ; Return a = the frame your rentals' sprites show (0 or 1). They start

@@ -74,7 +74,7 @@ BattleIntroSlidingPics:
 	ld hl, wLYOverrides
 	ld a, $90
 	ld bc, SCREEN_HEIGHT_PX
-	jmp ByteFill
+	jmp _ByteFill
 
 .subfunction5
 	ld hl, wLYOverrides

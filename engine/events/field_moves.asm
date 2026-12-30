@@ -61,7 +61,7 @@ ShakeHeadbuttTree:
 	ld hl, wShadowOAMSprite36
 	ld bc, wShadowOAMEnd - wShadowOAMSprite36
 	xor a
-	call ByteFill
+	rst ByteFill
 	ld de, Font
 	ld hl, vTiles1
 	lb bc, BANK(Font), 12
@@ -395,7 +395,7 @@ endr
 	ld hl, wShadowOAMSprite04
 	ld bc, wShadowOAMEnd - wShadowOAMSprite04
 	xor a
-	jmp ByteFill
+	jmp _ByteFill
 
 FlyFunction_InitGFX:
 	call ClearSpriteAnims

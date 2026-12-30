@@ -875,7 +875,7 @@ AI_LastingValue::
 	ld hl, wOTPartyMon1HP
 	push bc
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	or [hl]
 	ld bc, MON_SPD - MON_HP - 1
@@ -967,7 +967,7 @@ AI_LastingValue::
 	ld a, c
 	ld hl, wOTPartyMon1HP
 	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	rst AddNTimes
 	ld a, [hli]
 	or [hl]
 	pop bc

@@ -21,15 +21,15 @@ ReadAndPrintLinkBattleRecord:
 	ld l, e
 	ld de, wLinkBattleRecordName
 	ld bc, NAME_LENGTH - 1
-	call CopyBytes
+	rst CopyBytes
 	ld a, "@"
 	ld [de], a
 	inc de ; wLinkBattleRecordWins
 	ld bc, 6
-	call CopyBytes
+	rst CopyBytes
 	ld de, wLinkBattleRecordName
 	pop hl
-	call PlaceString
+	rst PlaceString
 	pop hl
 	ld de, 26
 	add hl, de
@@ -54,7 +54,7 @@ ReadAndPrintLinkBattleRecord:
 
 .PrintFormatString:
 	ld de, .Format
-	call PlaceString
+	rst PlaceString
 .next
 	pop hl
 	ld bc, LINK_BATTLE_RECORD_LENGTH
@@ -72,15 +72,15 @@ ReadAndPrintLinkBattleRecord:
 .PrintBattleRecord:
 	hlcoord 1, 0
 	ld de, .Record
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 0, 6
 	ld de, .Result
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 0, 2
 	ld de, .Total
-	call PlaceString
+	rst PlaceString
 
 	hlcoord 6, 4
 	ld de, sLinkBattleWins
@@ -109,7 +109,7 @@ ReadAndPrintLinkBattleRecord:
 	and a
 	ret nz
 	ld de, .Scores
-	call PlaceString
+	rst PlaceString
 	scf
 	ret
 
@@ -130,10 +130,10 @@ AddLastLinkBattleToLinkRecord:
 	ld hl, wOTPlayerID
 	ld de, wStringBuffer1
 	ld bc, 2
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wOTPlayerName
 	ld bc, NAME_LENGTH - 1
-	call CopyBytes
+	rst CopyBytes
 	ld hl, sLinkBattleStats - (LINK_BATTLE_RECORD_LENGTH - 6)
 	call .StoreResult
 	ld hl, sLinkBattleRecord
@@ -166,7 +166,7 @@ AddLastLinkBattleToLinkRecord:
 	ld e, l
 	ld hl, wStringBuffer1
 	ld bc, LINK_BATTLE_RECORD_LENGTH - 6
-	call CopyBytes
+	rst CopyBytes
 	ld b, 6
 	xor a
 .loop2
@@ -279,26 +279,26 @@ AddLastLinkBattleToLinkRecord:
 	ld a, b
 	ld bc, LINK_BATTLE_RECORD_LENGTH
 	ld hl, sLinkBattleRecord
-	call AddNTimes
+	rst AddNTimes
 	push hl
 	ld de, wLinkBattleRecordBuffer
 	ld bc, LINK_BATTLE_RECORD_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	pop hl
 	pop bc
 	push hl
 	ld a, c
 	ld bc, LINK_BATTLE_RECORD_LENGTH
 	ld hl, sLinkBattleRecord
-	call AddNTimes
+	rst AddNTimes
 	pop de
 	push hl
 	ld bc, LINK_BATTLE_RECORD_LENGTH
-	call CopyBytes
+	rst CopyBytes
 	ld hl, wLinkBattleRecordBuffer
 	ld bc, LINK_BATTLE_RECORD_LENGTH
 	pop de
-	jmp CopyBytes
+	jmp _CopyBytes
 
 .LoadPointer:
 	ld e, $0

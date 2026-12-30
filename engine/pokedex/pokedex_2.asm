@@ -95,12 +95,12 @@ DisplayDexEntry:
  	hlcoord 17, 5
  	ld bc, 3 ; box 2 tiles high, 9 wide
  	ld a, $4e ; category box horizontal line
- 	call ByteFill
+ 	rst ByteFill
  ; skinny horizontal line halfway down page
  	hlcoord 1, 8
  	ld bc, SCREEN_WIDTH - 1
  	ld a, $55
- 	call ByteFill
+ 	rst ByteFill
 
 	ld a, [wTempSpecies]
 	ld b, a
@@ -112,7 +112,7 @@ DisplayDexEntry:
  	hlcoord 9, 6
  	ld a, " "
  	ld bc, 11
- 	call ByteFill
+ 	rst ByteFill
  	pop bc
  
  	pop af
@@ -123,7 +123,7 @@ DisplayDexEntry:
  	push de ; dex entry ptr
  	hlcoord 9, 7
  	ld de, String_pokemon
- 	call PlaceString
+ 	rst PlaceString
  	pop de ; dex entry ptr
  	pop bc ; bank?
 	ld h, b
@@ -290,7 +290,7 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  ; load the tiles
 	ld hl, TypeLightIconGFX
  	ld bc, 4 * LEN_2BPP_TILE
- 	call AddNTimes
+ 	rst AddNTimes
  	ld d, h
  	ld e, l
 
@@ -334,7 +334,7 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  ; load type 2 tiles
 	ld hl, TypeDarkIconGFX
  	ld bc, 4 * LEN_2BPP_TILE
- 	call AddNTimes
+ 	rst AddNTimes
  	ld d, h
  	ld e, l
 	ld a, $1
@@ -391,11 +391,11 @@ DEX_NO_CUSTOM_GFX_PrintType_Short:
  	push hl
  	ld hl, .Types
  	ld bc, 5 ; since each entry is 4 bytes
- 	call AddNTimes
+ 	rst AddNTimes
  	ld d, h
  	ld e, l
  	pop hl
- 	jmp PlaceString
+ 	jmp _PlaceString
  
 .Types
  	db "NORM@"
@@ -492,18 +492,18 @@ Pokedex_Clearbox:
 	hlcoord 9, 6
  	ld a, " "
  	ld bc, 11
- 	call ByteFill
+ 	rst ByteFill
  	hlcoord 9, 7
  	ld a, " "
  	ld bc, 9
- 	call ByteFill
+ 	rst ByteFill
 
  	hlcoord 9, 6
  	; de is already loaded
- 	call PlaceString
+ 	rst PlaceString
  	hlcoord 9, 7
  	pop de ; bottom string ptr
- 	call PlaceString
+ 	rst PlaceString
 	pop bc
  	ret
 
