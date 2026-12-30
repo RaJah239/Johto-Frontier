@@ -175,6 +175,38 @@ def test_bank_restored(game):
     assert out["B"] == 3 and out["C"] & 7 == BANK  # rSVBK reads its unused bits as 1
 
 
+LZ = bytes([0x03, 1, 2, 3, 4, 0x22, 0xAA, 0xFF])  # 4 literal bytes, then $aa 3 times
+
+
+def decompress(game, mode, hook=0):
+    """Run Decompress in VBlank mode `mode` (hook: hVBlankHookFunction's first byte);
+    return (hVBlank inside _Decompress, hVBlank after, output, registers)."""
+    seen = []
+    do_nothing = game.symbol("DoNothing")[1]
+    hook_function = bytes([hook, do_nothing & 0xFF, do_nothing >> 8]) if hook else bytes(3)
+    hvblank = game.symbol("hVBlank")[1]
+    game.gb.hook_register(*game.symbol("_Decompress"), lambda _: seen.append(game.gb.memory[hvblank]), None)
+    try:
+        out = game.call("Decompress", wram_bank=BANK,
+                        raw_writes={SCRATCH: LZ + bytes([GUARD]) * 0x20, "hVBlank": bytes([mode]),
+                                    "hVBlankHookFunction": hook_function},
+                        reads=[(SCRATCH, 0x40), ("hVBlank", 1)], HL=SRC, D=(SRC + 0x20) >> 8, E=(SRC + 0x20) & 0xFF)
+    finally:
+        game.gb.hook_deregister(*game.symbol("_Decompress"))
+    return seen, out["hVBlank"][0], out[SCRATCH][0x20:0x28], out
+
+
+@pytest.mark.parametrize("mode, hook, inside", [(0, 0, 2), (1, 0, 1), (5, 0, 5), (0, 0xC3, 0)],
+                         ids=["normal", "mode 1", "mode 5", "vblank hook"])
+def test_decompress_vblank_mode(game, mode, hook, inside):
+    """Normal VBlank drops to sound only (2) while decompressing and comes back;
+    other modes and screens with a VBlank hook keep theirs."""
+    seen, after, data, _ = decompress(game, mode, hook)
+    assert seen == [inside]
+    assert after == mode
+    assert data == bytes([1, 2, 3, 4, 0xAA, 0xAA, 0xAA, GUARD])
+
+
 @pytest.mark.parametrize("length", [0, 1, 7, 8, 9, 256, 257, 1000])
 def test_byte_fill(game, length):
     out = game.call("ByteFill", wram_bank=BANK, raw_writes={SCRATCH: bytes([GUARD]) * SIZE},

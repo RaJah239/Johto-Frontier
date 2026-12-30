@@ -112,7 +112,6 @@ wDontPlayMapMusicOnReload:: db
 SECTION "WRAM", WRAM0
 
 wLZAddress:: dw
-wLZBank::    db
 
 wTrainerRematchReduced:: db
 

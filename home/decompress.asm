@@ -1,19 +1,28 @@
 FarDecompress::
 ; Decompress graphics data from a:hl to de.
-
-	ld [wLZBank], a
-	ldh a, [hROMBank]
-	push af
-	ld a, [wLZBank]
-	rst Bankswitch
-
-	call Decompress
-
-	pop af
-	rst Bankswitch
-	ret
+	call StackCallInBankA
+	; fallthrough
 
 Decompress::
+; Decompress lz data from hl to de (see _Decompress).
+; As in Polished Crystal, normal VBlank (mode 0) drops to sound only while
+; decompressing: the BG map, OAM, tile animations and joypad wait, so the
+; work goes faster and a half-built screen is never shown. Other modes, and
+; screens with a VBlank hook (per-frame palettes), keep their VBlank.
+	ldh a, [hVBlank]
+	and a
+	jr nz, _Decompress
+	ldh a, [hVBlankHookFunction]
+	and a
+	jr nz, _Decompress
+	ld a, 2 ; VBlank2: sound only
+	ldh [hVBlank], a
+	call _Decompress
+	xor a ; VBlank0
+	ldh [hVBlank], a
+	ret
+
+_Decompress:
 ; Pokemon GSC uses an lz variant (lz3) for compression.
 ; This is mainly (but not necessarily) used for graphics.
 
