@@ -97,6 +97,7 @@
  - Wild and gift Pokémon are shiny 1 in 4096
  - The Shiny Charm mod (Nayru62's reward for a complete Pokédex) doubles the odds to 2 in 4096 while equipped. Future mods can double them again
  - Battle Tower and Battle Factory Pokémon are shiny 1 in 256
+ - Wonder Trade Pokémon are shiny 1 in 256, or 1 in 128 with the Shiny Charm: see Wonder Trade below
  - Eggs have their own, higher shiny odds: see Breeding below
  - Pokepics of wild Pokémon show whether they're shiny, and the battle that follows matches the picture
  - The Shiny Ball, the Red Gyarados at Lake of Rage and the other forced shinies still work
@@ -125,6 +126,21 @@ The Dex Tracker mod rewards hunting one species. While it's equipped, each wild 
 | 50 (Max) | 1 in 256 | 1 in 128 |
 
 While the Dex Tracker is equipped, the Start Menu shows a small box above the day and time box. It shows the chained Pokémon's mini icon in its own colours, the chain as "×23" (or "Max" from 50), and a bar that fills as the chain nears 50. With no chain yet, it shows "×0" and an empty bar.
+
+## Wonder Trade
+
+A Wonder Trade desk stands on the left of every Pokémon Centre's 2F. Send one of your Pokémon and get a random one back from a trainer far away. You can trade as often as you like.
+
+- You get a random species that can exist at the level of the Pokémon you sent. For example, a Lv 20 trade never gives a Typhlosion
+- The new Pokémon has the same level as the one you sent, and knows the moves it would know at that level
+- You never get back the species you sent, and never a legendary or mythical Pokémon
+- The new Pokémon is shiny 1 in 256, or 1 in 128 with the Shiny Charm mod equipped
+- Its original trainer is random: one of 64 names, with a matching boy or girl trainer, and a random ID number
+- It comes in a Poké Ball 2 times in 3. Otherwise it comes in a Great, Ultra, Level, Lure, Moon, Friend, Fast, Heavy, Love or Premier Ball
+- Its nature, Hidden Power type and stats are random, as for any gift Pokémon. It comes with full HP and no held item
+- Eggs and Pokémon holding Mail can't be Wonder Traded. Any other held item leaves with the Pokémon you send
+- A Wonder Trade doesn't trigger trade evolutions: use the Trade Back NPC in Mahogany Town for those
+- Pokémon with no evolutions in this game, such as Pikachu and Eevee, can come at any level
 
 ## Breeding
 
