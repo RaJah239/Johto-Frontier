@@ -1,8 +1,6 @@
 SECTION "HRAM", HRAM
 
 hROMBankBackup:: db
-hFarByte::
-hTempBank:: db
 hSRAMBank:: db
 
 hRTCDayHi::   db

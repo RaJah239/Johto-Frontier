@@ -140,6 +140,55 @@ FarCall_de::
 	scf ; set carry (signal to call de not hl)
 	jr _DoFarCall
 
+StackCallInBankB::
+; Call the following function in ROM bank b. Clobbers a.
+	ld a, b
+	; fallthrough
+
+StackCallInBankA::
+; Call the following function in ROM bank a, then return to the caller's
+; caller in the current bank (Polished Crystal). The function gets a = bank;
+; bc, de, hl and its returned af pass through. For far wrappers whose work
+; dwarfs the ~60 extra cycles; hot single-byte reads switch banks inline.
+	add sp, -3
+	push de
+	push hl
+
+; Stack layout:
+; +7 return location (the function)
+; +6 nothing
+; +4 nothing
+; +2 saved de
+; +0 saved hl
+
+	ld hl, sp + 8
+	ld d, [hl]
+	ld e, a
+	ldh a, [hROMBank]
+	ld [hld], a
+	ld a, e
+
+	ld e, [hl]
+	ld [hl], HIGH(_ReturnFarCall)
+	dec hl
+	ld [hl], LOW(_ReturnFarCall)
+	dec hl
+
+	ld [hl], d
+	dec hl
+	ld [hl], e
+
+; Stack layout:
+; +8 return bank
+; +6 _ReturnFarCall
+; +4 target function
+; +2 saved de
+; +0 saved hl
+
+	pop hl
+	pop de
+	jmp Bankswitch
+
 StackCallInWRAMBankA::
 ; Call the following function in WRAM bank a. Clobbers a.
 	add sp, -3

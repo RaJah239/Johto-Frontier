@@ -97,6 +97,84 @@ def test_jump_table(game, index):
     assert (out["C"], out["D"], out["E"]) == (0x56, 0x12, 0x34)
 
 
+FAR = "BaseData"  # far ROM data, read back from the ROM
+
+
+def far_source(game):
+    bank, address = game.symbol(FAR)
+    assert bank > 1
+    return bank, address, bytes(game.gb.memory[bank, address:address + 0x40])
+
+
+def hrom(game):
+    return game.symbol("hROMBank")[1]
+
+
+def test_get_far_byte_and_word(game):
+    bank, address, data = far_source(game)
+    out = game.call("GetFarByte", A=bank, HL=address + 5, B=0x12, C=0x34, D=0x56, E=0x78)
+    assert out["A"] == data[5]
+    assert (out["B"], out["C"], out["D"], out["E"], out["HL"]) == (0x12, 0x34, 0x56, 0x78, address + 5)
+    out = game.call("GetFarWord", A=bank, HL=address + 6, B=0x12, C=0x34, D=0x56, E=0x78)
+    assert out["HL"] == data[6] | data[7] << 8
+    assert (out["B"], out["C"], out["D"], out["E"]) == (0x12, 0x34, 0x56, 0x78)
+
+
+def test_far_copy_bytes(game):
+    """FarCopyBytes runs in the source bank through StackCallInBankA and comes back."""
+    bank, address, data = far_source(game)
+    out = game.call("FarCopyBytes", wram_bank=BANK, raw_writes={SCRATCH: bytes([GUARD]) * 0x40},
+                    reads=[(SCRATCH, 0x40)], A=bank, B=0, C=0x21, D=SRC >> 8, E=SRC & 0xFF, HL=address)
+    assert out[SCRATCH][:0x21] == data[:0x21]
+    assert out[SCRATCH][0x21] == GUARD
+    assert out["HL"] == address + 0x21 and (out["D"] << 8 | out["E"]) == SRC + 0x21
+
+
+def test_far_copy_bytes_double(game):
+    bank, address, data = far_source(game)
+    out = game.call("FarCopyBytesDouble", wram_bank=BANK, raw_writes={SCRATCH: bytes([GUARD]) * 0x40},
+                    reads=[(SCRATCH, 0x40)], A=bank, B=0, C=9, D=SRC >> 8, E=SRC & 0xFF, HL=address)
+    assert out[SCRATCH][:18] == bytes(b for b in data[:9] for _ in (0, 1))
+    assert out[SCRATCH][18] == GUARD
+
+
+def test_call_a_de(game):
+    """Call_a_de runs a:de with a = bank, passes bc, hl and the callee's af back."""
+    bank, address, data = far_source(game)
+    # ld a, [hl] / ld b, a / scf / ret  (in WRAM: reads the far bank's byte at hl)
+    code = bytes([0x7E, 0x47, 0x37, 0xC9])
+    out = game.call("Call_a_de", wram_bank=BANK, raw_writes={SCRATCH: code},
+                    A=bank, D=SRC >> 8, E=SRC & 0xFF, HL=address + 3, C=0x99)
+    assert out["B"] == data[3]  # the callee ran with the far bank mapped
+    assert out["A"] == data[3] and out["carry"]
+    assert out["C"] == 0x99 and out["HL"] == address + 3
+
+
+def test_far_wram(game):
+    """GetFarWRAMByte and FarCopyWRAM read another WRAM bank and restore rSVBK."""
+    src = bytes(range(0x40, 0x60))
+    out = game.call("GetFarWRAMByte", wram_bank=1, raw_writes={SCRATCH: src}, A=BANK, HL=SRC + 4,
+                    B=0x12, C=0x34)
+    assert out["A"] == src[4] and (out["B"], out["C"], out["HL"]) == (0x12, 0x34, SRC + 4)
+    out = game.call("FarCopyWRAM", wram_bank=1, raw_writes={SCRATCH: src + bytes([GUARD]) * 0x20},
+                    reads=[(SCRATCH, 0x40)], A=BANK, B=0, C=0x10, D=(SRC + 0x20) >> 8,
+                    E=(SRC + 0x20) & 0xFF, HL=SRC)
+    assert out[SCRATCH][0x20:0x30] == src[:0x10]
+    assert out[SCRATCH][0x30] == GUARD
+
+
+def test_bank_restored(game):
+    """The caller's ROM and WRAM banks are back after each far helper."""
+    bank, address, _ = far_source(game)
+    # ld a, BANK / ld hl, address / call GetFarByte / ldh a, [hROMBank] / ld b, a / ldh a, [rSVBK] / ld c, a / ret
+    get_far_byte = game.symbol("GetFarByte")[1]
+    hrom_lo = hrom(game) & 0xFF
+    code = bytes([0x3E, bank, 0x21, address & 0xFF, address >> 8, 0xCD, get_far_byte & 0xFF, get_far_byte >> 8,
+                  0xF0, hrom_lo, 0x47, 0xF0, 0x70, 0x4F, 0xC9])
+    out = game.call(SCRATCH, wram_bank=BANK, rom_bank=3, raw_writes={SCRATCH: code})
+    assert out["B"] == 3 and out["C"] & 7 == BANK  # rSVBK reads its unused bits as 1
+
+
 @pytest.mark.parametrize("length", [0, 1, 7, 8, 9, 256, 257, 1000])
 def test_byte_fill(game, length):
     out = game.call("ByteFill", wram_bank=BANK, raw_writes={SCRATCH: bytes([GUARD]) * SIZE},

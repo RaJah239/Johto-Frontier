@@ -104,69 +104,58 @@ endr
 
 GetFarByte::
 ; retrieve a single byte from a:hl, and return it in a.
-	; bankswitch to new bank
-	ldh [hTempBank], a
+; Preserves bc, de, hl.
+	push bc
+	ld b, a
 	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
+	ld c, a
+	ld a, b
 	rst Bankswitch
-
-	; get byte from new bank
-	ld a, [hl]
-	ldh [hFarByte], a
-
-	; bankswitch to previous bank
-	pop af
+	ld b, [hl]
+	ld a, c
 	rst Bankswitch
-
-	; return retrieved value in a
-	ldh a, [hFarByte]
+	ld a, b
+	pop bc
 	ret
 
 GetFarWord::
 ; retrieve a word from a:hl, and return it in hl.
-	; bankswitch to new bank
-	ldh [hTempBank], a
+; Preserves bc, de.
+	push bc
+	ld b, a
 	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
+	ld c, a
+	ld a, b
 	rst Bankswitch
-
-	; get word from new bank, put it in hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-
-	; bankswitch to previous bank and return
-	pop af
+	ld a, c
 	rst Bankswitch
+	pop bc
 	ret
 
 FarCopyColorWRAM::
- 	ld a, BANK("GBC Video")
- 	; fallthrough
+; copy bc bytes from hl to de in WRAM bank "GBC Video"
+	ld a, BANK("GBC Video")
+	; fallthrough
 FarCopyWRAM::
-	ldh [hTempBank], a
-	ldh a, [rSVBK]
-	push af
-	ldh a, [hTempBank]
-	ldh [rSVBK], a
-
-	rst CopyBytes
-
-	pop af
-	ldh [rSVBK], a
-	ret
+; copy bc bytes from hl to de in WRAM bank a
+	call StackCallInWRAMBankA
+	jmp _CopyBytes
 
 GetFarWRAMByte::
-	ldh [hTempBank], a
+; retrieve a single byte from WRAM bank a at hl, and return it in a.
+; Preserves bc, de, hl.
+	push bc
+	ld b, a
 	ldh a, [rSVBK]
-	push af
-	ldh a, [hTempBank]
+	ld c, a
+	ld a, b
 	ldh [rSVBK], a
-	ld a, [hl]
-	ldh [hFarByte], a
-	pop af
+	ld b, [hl]
+	ld a, c
 	ldh [rSVBK], a
-	ldh a, [hFarByte]
+	ld a, b
+	pop bc
 	ret

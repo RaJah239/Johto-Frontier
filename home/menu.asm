@@ -768,16 +768,8 @@ MenuTextboxWaitButton::
 	jmp ExitMenu
 
 Place2DMenuItemName::
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
-
-	rst PlaceString
-	pop af
-	rst Bankswitch
-	ret
+	call StackCallInBankA
+	jmp _PlaceString
 
 _2DMenu::
 	ldh a, [hROMBank]

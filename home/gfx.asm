@@ -20,18 +20,6 @@ Get1bppViaHDMA::
 
 	ret
 
-FarCopyBytesDouble_DoubleBankSwitch::
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
-
-	call FarCopyBytesDouble
-
-	pop af
-	rst Bankswitch
-	ret
 
 SafeHDMATransfer::
 ; Copy c 2bpp tiles from b:de to hl using GDMA. Assumes $00 < c <= $80.
@@ -150,48 +138,24 @@ DecompressRequest2bpp::
 
 FarCopyBytes::
 ; copy bc bytes from a:hl to de
-
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
-
-	rst CopyBytes
-
-	pop af
-	rst Bankswitch
-	ret
+	call StackCallInBankA
+	jmp _CopyBytes
 
 FarCopyTable::
 ; Copy a length-prefixed table from a:hl to de. Its first two bytes are its
 ; length, always a multiple of 16 (see DecompressMetatiles).
-
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
-
+	call StackCallInBankA
 	ld a, [hli]
 	ld c, a
 	ld a, [hli]
 	ld b, a
-	call CopyBytesInBlocksOfEight
+	jmp CopyBytesInBlocksOfEight
 
-	pop af
-	rst Bankswitch
-	ret
-
+FarCopyBytesDouble_DoubleBankSwitch::
 FarCopyBytesDouble:
 ; Copy bc bytes from a:hl to bc*2 bytes at de,
 ; doubling each byte in the process.
-
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
+	call StackCallInBankA
 
 ; switcheroo, de <> hl
 	ld a, h
@@ -215,9 +179,6 @@ FarCopyBytesDouble:
 	jr nz, .loop
 	dec b
 	jr nz, .loop
-
-	pop af
-	rst Bankswitch
 	ret
 
 CheckGDMA:

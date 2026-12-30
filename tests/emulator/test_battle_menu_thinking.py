@@ -460,7 +460,7 @@ def test_the_list_never_changes_the_ais_choice(live, teams, mashing):
 
 
 # scratch that preparing the list may leave changed: math, far calls, the joypad, sound, the frame and timers
-SCRATCH = ("hTempBank", "hROMBank", "hROMBankBackup", "wBattleMenuList")
+SCRATCH = ("hROMBank", "hROMBankBackup", "wBattleMenuList")
 
 
 @pytest.mark.parametrize("info", [0, 1], ids=["info off", "info on"])

@@ -100,17 +100,8 @@ PrintNum::
 	ret
 
 FarPrintText::
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
-	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
-
-	call PrintText
-
-	pop af
-	rst Bankswitch
-	ret
+	call StackCallInBankA
+	jmp PrintText
 
 CallPointerAt::
 	ldh a, [hROMBank]
