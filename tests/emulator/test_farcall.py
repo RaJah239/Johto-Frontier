@@ -162,6 +162,21 @@ def test_tile_collision_checks_the_facing_tile_for_a_cut_tree(town):
     assert seen == [COLL_WALL]
 
 
+def test_gg_bag_stash_loads_from_the_slot_in_hl(town):
+    """GGBagStash_LoadFromSRAM takes the save slot in hl (the old farcall needed it in de)."""
+    game, state = town
+    game.load_state(state)
+    gb = game.gb
+    sram_bank, slot = game.symbol("sBackupGGBagStash")
+    pattern = bytes(range(0x30, 0x40))
+    gb.memory[0x0000] = 0x0A  # SRAM on
+    gb.memory[0x4000] = sram_bank
+    gb.memory[slot:slot + len(pattern)] = pattern
+    game.write_raw("wGGBagStash", bytes(len(pattern)))
+    call_rom_routine(game, "GGBagStash_LoadFromSRAM", hl=slot, de=0)
+    assert game.read_raw("wGGBagStash", len(pattern)) == pattern
+
+
 def test_stack_call_in_wram_bank_a_switches_and_restores(game):
     regs = run(game, CALLER, 0x4020, bc=0x2030, de=0x4050, hl=0x6070)
     assert regs.B & 7 == 3  # the body ran in WRAM bank 3

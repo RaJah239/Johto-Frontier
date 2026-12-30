@@ -175,10 +175,8 @@ GGBagStash_SaveToSRAM::
 	jr GGBagStash_CopyBank2
 
 GGBagStash_LoadFromSRAM::
-; Copy the save slot at de to wGGBagStash. The slot's SRAM bank must be
-; open. (farcall uses hl, so the address comes in de.)
-	ld h, d
-	ld l, e
+; Copy the save slot at hl to wGGBagStash. The slot's SRAM bank must be
+; open.
 	ld de, wGGBagStash
 	; fallthrough
 

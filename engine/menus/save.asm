@@ -714,7 +714,7 @@ LoadPlayerData:
 	call LoadBagCursors
 	ld a, BANK(sGGBagStash)
 	call OpenSRAM
-	ld de, sGGBagStash
+	ld hl, sGGBagStash
 	farcall GGBagStash_LoadFromSRAM
 	call CloseSRAM
 	ld a, BANK(sBattleTowerChallengeState)
@@ -779,7 +779,7 @@ LoadBackupPlayerData:
 	call LoadBagCursors
 	ld a, BANK(sBackupGGBagStash)
 	call OpenSRAM
-	ld de, sBackupGGBagStash
+	ld hl, sBackupGGBagStash
 	farcall GGBagStash_LoadFromSRAM
 	jmp CloseSRAM
 
