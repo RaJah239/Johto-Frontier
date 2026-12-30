@@ -389,9 +389,9 @@ def open_register_wheel(game, item):
 
 
 def list_arrows(game, rows):
-    """The direction arrows (column 5) of the Pack's first `rows` list rows."""
+    """The direction arrows (column 6) of the Pack's first `rows` list rows."""
     tmap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
-    return [tmap[(2 + 2 * row) * SCREEN_WIDTH + 5] for row in range(rows)]
+    return [tmap[(2 + 2 * row) * SCREEN_WIDTH + 6] for row in range(rows)]
 
 
 def close_registered_text(game):

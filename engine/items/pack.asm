@@ -1648,11 +1648,11 @@ Pack_GetItemName:
 	jmp CopyName1
 
 ; Registered key items show the direction they are registered to on the
-; Select wheel: an arrow badge left of the cursor column (column 5). BG
+; Select wheel: an arrow badge next to the cursor column (column 6). BG
 ; palette 4 (the Key Item tab's: white and blue) colours that column, see
 ; _CGB_PackPals; tiles $73-$76 are free in the Pack.
 DEF REGISTERED_ICON_TILE EQU $73 ; Up, Right, Down, Left
-DEF REGISTERED_ICON_X    EQU 5
+DEF REGISTERED_ICON_X    EQU 6
 DEF PACK_LIST_TOP_Y      EQU 2
 DEF PACK_LIST_ROWS       EQU 5
 

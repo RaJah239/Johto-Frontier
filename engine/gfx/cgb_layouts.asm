@@ -1418,7 +1418,7 @@ _CGB_PackPals:
     lb bc, 3, 3
     ld a, $7
     call FillBoxCGB
-    hlcoord 5, 2, wAttrmap ; direction arrows of registered key items (white, blue)
+    hlcoord 6, 2, wAttrmap ; direction arrows of registered key items (white, blue)
     lb bc, 10, 1
     ld a, $4
     call FillBoxCGB
