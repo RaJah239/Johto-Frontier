@@ -627,11 +627,11 @@ DexGrid_GetTypeIndexes:
 	ld e, a
 	pop af
 	ldh [rSVBK], a
-	ld c, e
-	predef GetMonTypeIndex
-	ld b, c
-	ld c, d
-	predef GetMonTypeIndex
+	ld a, e
+	farcall GetMonTypeIndex
+	ld b, a
+	ld a, d
+	farcall GetMonTypeIndex
 	ret
 
 ; ---------------------------------------------------------------------------

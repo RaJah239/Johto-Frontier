@@ -532,8 +532,7 @@ IF SWAP_DARK_GHOST_TYPES == TRUE
  .done1
  ENDC
 
- 	ld c, a ; farcall will clobber a for the bank
-	predef GetMonTypeIndex
+	farcall GetMonTypeIndex
 
 IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  ; load the 1st type pal 
@@ -543,14 +542,13 @@ IF USE_GEN3_STYLE_TYPE_GFX == TRUE
 ENDC
 
  ; mon type 2
- 	ld a, [wBaseType2]
- 	ld c, a ; farcall will clobber a for the bank
 	ld a, [wBaseType1]
- 	cp c
+	ld c, a
+	ld a, [wBaseType2]
+	cp c
 	jr z, .same_type
  
  IF SWAP_DARK_GHOST_TYPES == TRUE
- 	ld a, c
  	cp GHOST
  	jr nz, .check_dark2
  	ld a, DARK
@@ -560,10 +558,9 @@ ENDC
  	jr nz, .done2
  	ld a, GHOST
  .done2
- 	ld c, a	
  ENDC
 
-	predef GetMonTypeIndex
+	farcall GetMonTypeIndex
 
 IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  ; load the 2nd type pal 

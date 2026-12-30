@@ -642,8 +642,7 @@ ListMoves:
 	ret
 
 GetMonTypeIndex:
- ; type in c, because farcall clobbers a
- 	ld a, c
+; a = type. Returns its type index in a and c.
  	; Skip Bird
  	cp BIRD
  	jr c, .done

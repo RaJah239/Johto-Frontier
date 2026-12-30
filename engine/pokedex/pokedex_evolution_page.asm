@@ -595,8 +595,7 @@ ENDC
 IF SWAP_DARK_GHOST_TYPES == TRUE
  	call Evo_page_Swap_Dark_Ghost
 ENDC
-	ld c, a
-	predef GetMonTypeIndex
+	farcall GetMonTypeIndex
 
 IF EVO_HIDE_UNSEEN == TRUE
 .skip_to_unk_1
@@ -606,8 +605,7 @@ ENDC
 IF SWAP_DARK_GHOST_TYPES == TRUE
  	call Evo_page_Swap_Dark_Ghost
 ENDC
-	ld c, a ; type 2
-	predef GetMonTypeIndex
+	farcall GetMonTypeIndex ; type 2
 	ld b, d
 
 IF EVO_HIDE_UNSEEN == TRUE
@@ -638,9 +636,7 @@ IF SWAP_DARK_GHOST_TYPES == TRUE
  	call Evo_page_Swap_Dark_Ghost
 ENDC
 
-	ld c, a
-	predef GetMonTypeIndex
-	ld a, c
+	farcall GetMonTypeIndex
 
 IF EVO_HIDE_UNSEEN == TRUE
  	push af
@@ -699,9 +695,7 @@ IF SWAP_DARK_GHOST_TYPES == TRUE
  	call Evo_page_Swap_Dark_Ghost
 ENDC
  
-	ld c, a ; type 2
- 	predef GetMonTypeIndex
- 	ld a, c ; type 2
+	farcall GetMonTypeIndex ; type 2
 
 IF EVO_HIDE_UNSEEN == TRUE
  	push af

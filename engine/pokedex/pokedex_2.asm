@@ -285,9 +285,7 @@ DisplayDexMonType_CustomGFX:
 IF SWAP_DARK_GHOST_TYPES == TRUE
  	call Pokedex_swap_GhostDark_Indexes
  ENDC
- 	ld c, a ; farcall will clobber a for the bank
- 	predef GetMonTypeIndex ; returns adjusted Type Index in 'c'
- 	ld a, c
+	farcall GetMonTypeIndex ; returns adjusted Type Index in a and c
 IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  ; load the tiles
 	ld hl, TypeLightIconGFX
@@ -330,9 +328,7 @@ IF SWAP_DARK_GHOST_TYPES == TRUE
  	call Pokedex_swap_GhostDark_Indexes
  ENDC
 
- 	ld c, a ; farcall will clobber a for the bank
- 	predef GetMonTypeIndex ; returns adjusted Type Index in 'c'
- 	ld a, c
+	farcall GetMonTypeIndex ; returns adjusted Type Index in a and c
 
 IF USE_GEN3_STYLE_TYPE_GFX == TRUE
  ; load type 2 tiles

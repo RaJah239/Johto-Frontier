@@ -177,6 +177,36 @@ def test_gg_bag_stash_loads_from_the_slot_in_hl(town):
     assert game.read_raw("wGGBagStash", len(pattern)) == pattern
 
 
+def type_index(t):
+    """GetMonTypeIndex: type label index (BIRD and the unused types $0a-$12 have none)."""
+    bird, unused_types = 6, 10  # constants/type_constants.asm
+    return t if t < bird else t - 1 if t < unused_types else t - 1 - unused_types
+
+
+def test_dex_grid_type_indexes_pass_the_type_in_a(town):
+    """DexGrid_GetTypeIndexes: c = type 1's label index, b = type 2's (GetMonTypeIndex takes a)."""
+    game, state = town
+    game.load_state(state)
+    gb, rf = game.gb, game.gb.register_file
+    bank, address = game.symbol("DexGrid_GetTypeIndexes")
+    after_base_data = address + 16
+    assert gb.memory[bank, after_base_data - 3] == 0xCD  # call GetBaseData
+    types = [t for t in range(30) if t != 6 and not 10 <= t < 19]  # no BIRD, no unused slots
+    pair = []
+
+    def set_types(_):  # the species' types, as GetBaseData left them
+        game.write_raw("wBaseType1", bytes(pair))
+
+    gb.hook_register(bank, after_base_data, set_types, None)
+    try:
+        for type1, type2 in zip(types, types[3:] + types[:3]):
+            pair[:] = (type1, type2)
+            call_rom_routine(game, "DexGrid_GetTypeIndexes")
+            assert (rf.C, rf.B) == (type_index(type1), type_index(type2)), pair
+    finally:
+        gb.hook_deregister(bank, after_base_data)
+
+
 def test_stack_call_in_wram_bank_a_switches_and_restores(game):
     regs = run(game, CALLER, 0x4020, bc=0x2030, de=0x4050, hl=0x6070)
     assert regs.B & 7 == 3  # the body ran in WRAM bank 3
