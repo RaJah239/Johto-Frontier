@@ -6,7 +6,7 @@ import re
 import pytest
 
 from battle_setup import (enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script,
-                          queue_warp, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
+                          queue_warp, remove_wild_spawns, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
 from harness import MOVES, ROOT, SPECIES, Game, moves as move_list
 from opening import reach_town
 
@@ -98,6 +98,7 @@ def test_no_wild_encounters_flag_suppresses_grass_battles(town_state):
         game.load_state(town_state)
         enter_route1_grass(game)
         game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 0x20,)))
+        remove_wild_spawns(game)  # grass battles only (the flag keeps new spawns away)
         assert not traverse_route1_grass(game, expect_encounter=False)
 
 

@@ -170,7 +170,9 @@ def bring_spawns_on_screen(game):
     """Move every spawn's map object near the player, and give them object
     structs (as when they scroll into view)."""
     px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
-    for n, (index, _) in enumerate(spawns(game)):
+    for n, (index, obj) in enumerate(spawns(game)):
+        if obj[STRUCT_ID] != 0xFF:  # one already in view would keep its struct's spot
+            game.call("ApplyDeletionToMapObject", A=index)  # (unmasked, unlike DeleteObjectStruct)
         _, (bank, start) = map_object(game, index)
         game.gb.memory[bank, start + X] = px - 2 + 3 * n
         game.gb.memory[bank, start + Y] = py + 2
@@ -232,6 +234,7 @@ def test_shiny_spawn_sparkles_once(town_state):
         game.load_state(town_state)
         patch_always_shiny(game)
         warp_to_route(game)
+        make_wanderers(game)  # none spots the player and starts a battle
         on_screen = bring_spawns_on_screen(game)
         indexes = {i for i, _ in on_screen}
         shown = set()
@@ -588,6 +591,7 @@ def test_shiny_spawns_are_never_taken_away(route_state):
         assert normal not in left
         assert set(shinies) == left
         # on screen too: never a puff for a shiny one
+        make_wanderers(game)  # none spots the player (its "!" is an emote too)
         bring_spawns_on_screen(game)
         for _ in range(32):
             set_player_byte(game, SPAWN_EMOTE, 0)
@@ -631,6 +635,7 @@ def test_rotation_can_puff_a_spawn_on_screen(route_state):
     with Game() as game:
         game.load_state(route_state)
         fill(game)
+        make_wanderers(game)  # none spots the player (its "!" is an emote too)
         on = {i for i, _ in bring_spawns_on_screen(game)}
         assert len(on) == MAX_WILD_SPAWNS
         puffed = 0

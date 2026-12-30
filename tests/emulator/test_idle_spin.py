@@ -3,7 +3,7 @@ overworld and rolls for a wild encounter on every turn (IdleSpin)."""
 
 import pytest
 
-from battle_setup import enter_route1_grass
+from battle_setup import enter_route1_grass, remove_wild_spawns
 from harness import Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -150,6 +150,7 @@ def test_no_encounter_in_grass_with_the_option_off(town_state):
     with Game() as game:
         game.load_state(town_state)
         stand_in_route1_grass(game)
+        remove_wild_spawns(game)  # a grass encounter only, not a spawn that spots the player
         game.hook("StartBattle")
         game.hits.discard("StartBattle")
         for name in RATES:

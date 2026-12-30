@@ -147,3 +147,16 @@ def start_wild_battle(game, *, enemy_species=None, menu_step=24, exact=True):
     enter_route1_grass(game)
     traverse_route1_grass(game, enemy_species=enemy_species,
                           menu_step=menu_step, exact=exact)
+
+
+def remove_wild_spawns(game):
+    """Take away the map's visible wild spawns (engine/overworld/wild_spawns.asm):
+    an aggressive one that spots the player starts a battle of its own, so a test
+    of grass encounters doesn't depend on where the RNG put them."""
+    bank, base = game.symbol("wMapObjects")
+    length = game.symbol("wMap1Object")[1] - base
+    sprite, objtype = 1, 8  # MAPOBJECT_SPRITE, MAPOBJECT_TYPE
+    for index in range(1, 21):  # NUM_OBJECTS
+        start = base + index * length
+        if game.gb.memory[bank, start + sprite] and game.gb.memory[bank, start + objtype] & 0xF == 7:
+            game.call("RemoveWildSpawn", A=index)  # OBJECTTYPE_WILDSPAWN
