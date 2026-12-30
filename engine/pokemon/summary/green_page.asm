@@ -149,7 +149,10 @@ SummaryScreen_ShowMove:
 	hlcoord 10, 13
 	ld [hli], a
 	inc a
-	ld [hl], a
+	ld [hli], a
+	ld d, h
+	ld e, l
+	call SummaryScreen_PlaceTypeBG ; (behind the type icon)
 	ld a, SUMMARY_TILE_BADGES
 	hlcoord 1, 13
 	call .Badge ; POW
@@ -484,7 +487,9 @@ SummaryScreen_StartMoveInfo:
 	call .Badge
 	hlcoord 10, 14, wAttrmap
 	call .Badge
-	; white behind the type icon (OBJ) too
+	; the type icon's (OBJ) white tab: the panel's colors, as in the list
+	assert SUMMARY_PAL_LOWER_WINDOW == 0
+	xor a
 	hlcoord 12, 13, wAttrmap
 rept 4
 	ld [hli], a

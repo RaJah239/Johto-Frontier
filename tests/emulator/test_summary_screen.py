@@ -438,10 +438,17 @@ def test_move_info_shows_category_power_and_description(town_state):
         attrs, attrs_14 = attr_row(game, 13), attr_row(game, 14)
         assert attrs[1:4] == attrs_14[1:4] == attrs_14[10:13] == bytes((PAL_BADGES,)) * 3
         assert attrs[10:12] == bytes((PAL_MOVE_ICONS,)) * 2
-        assert attrs[12:16] == bytes((PAL_BADGES,)) * 4  # white behind the type icon
+        # the type icon on the list's white tab, in the panel's colors (no box)
+        assert row[12:16] == bytes((0x3A, 0x3B, 0x3B, 0x3C))
+        assert attrs[12:16] == bytes((0,)) * 4
         assert hw_bg_pal(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
-        # the icons on white, plainer than the panel's color
-        assert hw_bg_pal(game, PAL_BADGES)[:2] == hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == bytes((0xFF, 0x7F))
+        assert hw_bg_pal(game, PAL_BADGES)[:2] == bytes((0xFF, 0x7F))  # the lettering
+        # the category icon straight on the panel's color, black for its outline
+        assert hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == hw_bg_pal(game, 0)[:2] == rgb(30, 24, 16)
+        assert hw_bg_pal(game, PAL_MOVE_ICONS)[6:8] == bytes(2)
+        # Tackle: the black-outlined physical burst, not the battle's red plate
+        assert bg_tile(game, 0, TILE_CATEGORY) + bg_tile(game, 0, TILE_CATEGORY + 1) \
+            == rom(game, "SummaryPhysicalIconGFX", 32)
         type_icon = oam(game, 28, 4)
         icon = 0x04 + game.read("wSummaryScreenTypes", 3)[2] * 4
         assert [s[2] for s in type_icon] == [icon + i for i in range(4)]
@@ -460,6 +467,8 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert game.read("wSummaryScreenPage")[0] == 1
         # Leer: status colors, no contact
         assert hw_bg_pal(game, PAL_MOVE_ICONS)[2:6] == rom(game, "MoveCategoryIconPals", 4, 2 * 4)
+        assert bg_tile(game, 0, TILE_CATEGORY) == rom(game, "MoveCategoryIconGFX", 16, 2 * 32)
+        assert hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == rgb(30, 24, 16)
         assert tilemap_row(game, 13)[16] == SPACE
         assert oam(game, 20)[0][0] == first_y + 20
         game.press("up", 2, 60)

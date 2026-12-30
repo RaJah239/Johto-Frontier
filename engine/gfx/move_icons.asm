@@ -1851,9 +1851,15 @@ SummaryScreen_LoadCategoryIcon::
 	push bc
 	call GetMoveIconIndices
 	push de
+	ld hl, SummaryPhysicalIconGFX ; (black-outlined: the panel shows through)
+	assert PHYSICAL >> 6 - 1 == 0
+	ld a, e
+	and a
+	jr z, .got_gfx
 	call GetCategoryIconGFX
 	ld h, d
 	ld l, e
+.got_gfx
 	ld de, SUMMARY_STAGED_TILES
 	ld bc, 2 tiles
 	ld a, 1 << SUMMARY_STAGED_CATEGORY_F
@@ -1875,12 +1881,18 @@ SummaryScreen_LoadCategoryIcon::
 	ld hl, MoveCategoryIconPals
 	add hl, de
 	lb bc, SUMMARY_PAL_MOVE_ICONS, 2
-	; fallthrough
+	call SummaryScreen_SetMoveInfoPal
+	; color 0: the panel's, for no box behind the icons
+	ld hl, wSummaryScreenPals palette SUMMARY_PAL_LOWER_WINDOW
+	ld a, [hli]
+	ld [wSummaryScreenPals palette SUMMARY_PAL_MOVE_ICONS], a
+	ld a, [hl]
+	ld [wSummaryScreenPals palette SUMMARY_PAL_MOVE_ICONS + 1], a
+	ret
 
 SummaryScreen_SetMoveInfoPal:
 ; hl = c colors (in this bank): colors 1 on of wSummaryScreenPals palette b,
-; color 0 white (behind the icons, plainer than the panel's) and color 3 black
-; unless given
+; color 0 white (the badges' lettering) and color 3 black unless given
 	ld a, b
 	add a
 	add a
@@ -1944,6 +1956,9 @@ INCLUDE "gfx/battle/types.pal"
 
 MoveCategoryIconGFX:
 INCBIN "gfx/battle/categories.2bpp"
+
+SummaryPhysicalIconGFX:
+INCBIN "gfx/battle/category_physical_outlined.2bpp"
 
 MoveTypeIconGFX:
 INCBIN "gfx/battle/types.1bpp"
