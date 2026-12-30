@@ -901,3 +901,21 @@ CPU cycles, plus GDMA's hardware time (32 T-cycles a 16-byte block), which PyBoy
 does not emulate. Deterministic, no thresholds. Baseline: `benchmarks/tileset_load.json`
 (median 0.072 frames, worst 0.153, Johto Modern); `benchmarks/tileset_load_lz.json`
 is the LZ-compressed build before (median 2.919, worst 3.814, Ruins of Alph).
+
+## Home routines and the crash screen
+
+`tests/emulator/test_home_copy.py` (part of `make test`) calls the home copy routines
+directly: `CopyBytes` (4 bytes a pass) for every length mod 4 and around 256 (bytes,
+guard bytes, bc = 0, z, a = last byte, hl/de after), `ByteFill`, `AddNTimes`, the rst
+vectors (PlaceString, Bankswitch, the farcall, CopyBytes, ByteFill, AddNTimes at $08-$30,
+each a `jp` to its body), `JumpTable`, the far helpers (`GetFarByte`, `GetFarWord`,
+`FarCopyBytes`, `FarCopyBytesDouble`, `Call_a_de`, `GetFarWRAMByte`, `FarCopyWRAM`, and
+the caller's ROM and WRAM banks after them) and `Decompress`: from normal VBlank it runs
+in VBlank 2 (sound only) and goes back to 0; other modes and an active VBlank hook keep
+theirs.
+
+`tests/emulator/test_crash.py` (part of `make test`) sends a running game to $0000, to
+$0038, into an $ff byte, and gives VBlank's stack check a stack below or above its page:
+each stops on the crash screen (sound off, LCD on, "Error: N" and the error's name) and
+stays there. A real overflow crashes before the check (VBlank's own returns go bad), still
+on the screen. Not covered: the screen's colours (checked by eye).

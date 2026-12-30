@@ -1,8 +1,11 @@
 ; rst vectors (called through the rst instruction)
 
 SECTION "rst0", ROM0[$0000]
+; Executing $0000 (or rst $00) is a crash, as is rst $38 ($ff: empty memory).
+CrashRst0::
 	di
-	jmp Start
+	xor a ; ERR_RST_0
+	jmp Crash
 
 ; The most-called home routines sit on rst vectors (as in Polished Crystal):
 ; `rst X` is 1 byte where `call X` is 3. Each vector jumps to its body, _X;
@@ -47,16 +50,10 @@ AddNTimes::
 	jmp _AddNTimes
 
 SECTION "rst38", ROM0[$0038]
-	rst $38
-
-PopAFBCDEHL::
-	pop af
-PopBCDEHL::
-	pop bc
-	pop de
-	pop hl
-DoNothing::
-	ret
+CrashRst38::
+	di
+	ld a, ERR_RST_38
+	jmp Crash
 
 ; Game Boy hardware interrupts
 
@@ -87,7 +84,25 @@ TimerMusic:
 SECTION "joypad", ROM0[$0060]
 	jmp Joypad
 
-SECTION "JumpTable", ROM0
+SECTION "Home Helpers", ROM0
+PopAFBCDEHL::
+	pop af
+PopBCDEHL::
+	pop bc
+	pop de
+	pop hl
+DoNothing::
+	ret
+
+Crash::
+; Stop the game on the crash screen with error a (ERR_*). Needs no RAM.
+	di
+	ld sp, wStackTop
+	ld e, a
+	ld a, BANK(CrashScreen)
+	rst Bankswitch
+	jmp CrashScreen
+
 JumpTable::
 ; Jump to the a-th pointer of the table at hl. Preserves bc, de.
 	push de

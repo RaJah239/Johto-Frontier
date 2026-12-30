@@ -283,6 +283,7 @@ def test_hint_pages_say_select_and_start(menu):
     # the other hints and the "Finished?" prompt leave no cell in VRAM bank 1
     tap(menu, "a")
     assert hint_attrs(menu) == [0] * 18 and rows(menu)[16][1:19].strip() == "Swap with?  B:Exit"
+    move_to(menu, 6 + free_offer(menu, 0))  # an offer that can join (the draw varies with timing)
     tap(menu, "a")
     menu.until(lambda: hint_page(menu) == 1, limit=300, step=4)
     tap(menu, "b", 20)

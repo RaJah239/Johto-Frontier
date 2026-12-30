@@ -29,11 +29,27 @@ VBlankMode:: ; a = the mode, af pushed (TimerMusic)
 
 	call GameTimer
 
+; Crash if the stack has left its page (as in Polished Crystal), checked
+; after the VRAM work so it never delays it. Code that borrows sp
+; (pop-copies to VRAM) runs inside VBlank, with interrupts off.
+	assert HIGH(wStackBottom) == HIGH(wStackTop)
+.check_stack
+	ld hl, sp + 0
+	ld a, h
+	cp HIGH(wStackBottom)
+	ld a, ERR_STACK_OVERFLOW
+	jr c, .crash
+	ld a, ERR_STACK_UNDERFLOW
+	jr nz, .crash
+
 	pop hl
 	pop de
 	pop bc
 	pop af
 	reti
+
+.crash
+	jmp Crash
 
 .VBlanks:
 	dw VBlank0

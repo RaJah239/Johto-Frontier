@@ -152,7 +152,7 @@ FarCopyTable::
 	jmp CopyBytesInBlocksOfEight
 
 FarCopyBytesDouble_DoubleBankSwitch::
-FarCopyBytesDouble:
+FarCopyBytesDouble::
 ; Copy bc bytes from a:hl to bc*2 bytes at de,
 ; doubling each byte in the process.
 	call StackCallInBankA

@@ -902,3 +902,8 @@ SECTION "Wild Spawns", ROMX
 
 INCLUDE "engine/overworld/wild_spawns.asm"
 INCLUDE "data/pokemon/overworld_behaviors.asm"
+
+
+SECTION "Crash Screen", ROMX
+
+INCLUDE "engine/movie/crash.asm"

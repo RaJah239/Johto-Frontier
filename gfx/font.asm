@@ -1,4 +1,4 @@
-Font:
+Font::
 INCBIN "gfx/font/font.1bpp"
 
 Signs:

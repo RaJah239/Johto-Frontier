@@ -92,3 +92,12 @@ DEF NUM_COOLDOWN_SLOTS EQU COOLDOWN_TABLE1_SLOTS + COOLDOWN_TABLE2_SLOTS + COOLD
 	const COOLDOWN_SWARM
 	const COOLDOWN_FRUIT_TREES ; every fruit tree and Ilex Forest mushroom
 	assert const_value <= NUM_COOLDOWN_SLOTS, "too many cooldown slots"
+
+; Crash error codes (Crash, engine/movie/crash.asm)
+	const_def
+	const ERR_RST_0          ; executed $0000 or rst $00 ($c7)
+	const ERR_RST_38         ; executed rst $38 ($ff), e.g. empty ROM or RAM
+	const ERR_STACK_OVERFLOW ; VBlank found sp below wStackBottom
+	const ERR_STACK_UNDERFLOW ; VBlank found sp above wStackTop
+	const ERR_SRAM_MISMATCH  ; SRAM is not the one this session wrote (OpenSRAM)
+DEF NUM_ERR_CODES EQU const_value
