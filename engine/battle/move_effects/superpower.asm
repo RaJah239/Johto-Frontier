@@ -7,8 +7,7 @@ BattleCommand_Superpower:
 	call .lower
 	ld a, SPEED
 .lower
-	ld [wLoweredStat], a
-	farcall LowerStatFar
+	farcall LowerStat
 	farcall BattleCommand_SwitchTurn
 	farcall BattleCommand_StatDownMessage
 	farcall ResetMiss

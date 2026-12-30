@@ -4971,11 +4971,6 @@ ResetMiss:
 	ld [wAttackMissed], a
 	ret
 
-; Take the stat to lower from wLoweredStat. Use this rather than LowerStat when
-; calling from another bank: farcall spends a on the bank number, so LowerStat
-; never sees a stat the caller set in a.
-LowerStatFar:
-	ld a, [wLoweredStat]
 LowerStat:
 ; Lower the user's own stat a (Close Combat...), or raise it if it has
 ; Contrary.

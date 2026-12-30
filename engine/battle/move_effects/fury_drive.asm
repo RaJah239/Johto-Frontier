@@ -29,15 +29,13 @@ BattleCommand_FuryDrive:
 	ld [wBattleAnimParam], a
 	farcall AnimateCurrentMove
     ld a, DEFENSE
-    ld [wLoweredStat], a
-	farcall LowerStatFar
+	farcall LowerStat
 	farcall BattleCommand_SwitchTurn
 	farcall BattleCommand_StatDownMessage
 
     farcall BattleCommand_SwitchTurn
     ld a, SP_DEFENSE
-    ld [wLoweredStat], a
-	farcall LowerStatFar
+	farcall LowerStat
     farcall BattleCommand_SwitchTurn
 	farcall BattleCommand_StatDownMessage
 

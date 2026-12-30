@@ -37,8 +37,7 @@ BattleCommand_Curse:
 	ld [wBattleAnimParam], a
 	farcall AnimateCurrentMove
 	ld a, SPEED
-	ld [wLoweredStat], a
-	farcall LowerStatFar
+	farcall LowerStat
 	farcall BattleCommand_SwitchTurn
 	farcall BattleCommand_StatDownMessage
 	farcall ResetMiss
