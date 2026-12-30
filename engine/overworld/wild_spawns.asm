@@ -33,6 +33,9 @@ DEF FIRST_SPAWN_OBJECT EQU 1
 DEF LAST_SPAWN_OBJECT EQU NUM_OBJECTS - 1
 DEF SPAWN_SPECIES_TRIES EQU 8 ; table rolls to find a species for a sprite slot
 DEF WILD_SPAWN_TRIES EQU 48 ; random spots tried per spawn
+DEF WILD_SPAWN_FRAME_TRIES EQU 16 ; of them, per frame while walking (WildSpawnFrame)
+	assert WILD_SPAWN_TRIES % WILD_SPAWN_FRAME_TRIES == 0
+	assert WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES <= %11
 DEF SPAWN_AREA_SIZE EQU 32 ; tiles across: the area around the player for spots
 DEF WILD_SPAWN_MIN_DISTANCE EQU 3 ; from the player, in steps
 DEF WILD_SPAWN_OFFSCREEN_DISTANCE EQU 6 ; a respawn appears outside the screen
@@ -144,7 +147,7 @@ SpawnWildMons::
 .loop
 	call CheckWildSpawnRoom
 	ret c
-	ld e, WILD_SPAWN_MIN_DISTANCE
+	lb de, WILD_SPAWN_TRIES, WILD_SPAWN_MIN_DISTANCE
 	call AddWildSpawn
 	jr nc, .loop
 	ret
@@ -176,11 +179,21 @@ CheckWildSpawnsAllowed:
 	and a
 	ret
 
+CheckWildSpawnRoomForRespawn:
+; CheckWildSpawnRoom, with a swap's new spawn still to come (WildSpawnFrame)
+; counted as one near the player
+	ld a, [wWildSpawnStepPending]
+	and 1 << WILD_SPAWN_PENDING_SWAP_F
+	jr z, CheckWildSpawnRoom
+	ld de, $101
+	jr CheckWildSpawnRoom.got_count
+
 CheckWildSpawnRoom:
 ; carry if the map has its cap of spawns, or if one more object near the
 ; player (within SPAWN_AREA_SIZE / 2 tiles) could leave a visible object, or
 ; an emote, without an object struct
 	ld de, 0 ; d: shown objects near the player, e: spawns
+.got_count
 	ld a, FIRST_SPAWN_OBJECT
 .count
 	push af
@@ -253,10 +266,9 @@ CheckWildSpawnRoom:
 	ret
 
 AddWildSpawn:
-; Add one spawn at least e steps from the player (on either axis).
-; Carry if there's no room, no wild Pokémon or no spot.
-	ld a, e
-	push af ; the distance
+; Add one spawn at least e steps from the player (on either axis), trying d
+; random spots for it. Carry if there's no room, no wild Pokémon or no spot.
+	push de ; the tries and distance
 	call FindFreeSpawnSlot
 	jr c, .fail
 	push af ; the map object
@@ -264,11 +276,10 @@ AddWildSpawn:
 	call ChooseSpawnMon
 	jr c, .fail2
 	pop hl ; h = the map object
-	pop de ; d = the distance
+	pop de ; d = the tries, e = the distance
 	push hl
 	push af ; the sprite slot
 	push bc
-	ld e, d
 	call FindSpawnSpot
 	pop bc
 	pop hl ; h = the sprite slot
@@ -518,9 +529,9 @@ FindUnusedSpawnSprite:
 
 FindSpawnSpot:
 ; Returns d, e = a free spot (map object coordinates) for a spawn at least e
-; steps from the player on either axis, or carry.
+; steps from the player on either axis, or carry after d tries.
 	ld c, e
-	ld b, WILD_SPAWN_TRIES
+	ld b, d
 .loop
 	push bc
 	call Random
@@ -790,15 +801,9 @@ WildSpawnStep::
 	ret nz
 	call CheckWildSpawnsAllowed
 	ret c
-	call CheckWildSpawnRoom
+	call CheckWildSpawnRoomForRespawn
 	jr c, .full
-	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
-	call AddWildSpawn
-	ld hl, wWildSpawnSteps
-	res WILD_SPAWN_RETRY_F, [hl]
-	ret nc
-	set WILD_SPAWN_RETRY_F, [hl]
-	ret
+	jr .respawn
 
 .full
 	ld hl, wWildSpawnSteps
@@ -806,20 +811,114 @@ WildSpawnStep::
 	ld a, [hl]
 	and WILD_SPAWN_ROTATE_STEPS - 1
 	ret nz
-	jr RotateWildSpawn
+	jmp RotateWildSpawn
 
 .arrival
 ; the spawns of a map entered by a connection: one per step until it's full
 	call CheckWildSpawnsAllowed
 	jr c, .arrival_end
-	call CheckWildSpawnRoom
+	call CheckWildSpawnRoomForRespawn
 	jr c, .arrival_end
-	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
-	call AddWildSpawn
-	ret nc
+.respawn
+; its spot is searched for on the next frames (WildSpawnFrame)
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_RESPAWN_F, [hl]
+	ret
+
 .arrival_end
 	ld hl, wWildSpawnSteps
 	res WILD_SPAWN_ARRIVING_F, [hl]
+	ret
+
+WildSpawnFrame::
+; HandleMap, on each overworld frame with work pending: the step CountStep
+; counted (WildSpawnStep), or a frame's share of the search for a new
+; spawn's spot. Not on the frame a step ends: that frame also loads the map
+; for the next step.
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_STOP_F, a
+	ret nz
+	ld hl, wWildSpawnStepPending
+	bit WILD_SPAWN_PENDING_STEP_F, [hl]
+	jr z, .add
+	res WILD_SPAWN_PENDING_STEP_F, [hl]
+	jr WildSpawnStep
+
+.add
+; a swap's new spawn first, then a respawn
+	ld e, WILD_SPAWN_MIN_DISTANCE
+	bit WILD_SPAWN_PENDING_SWAP_F, [hl]
+	jr nz, .search
+	bit WILD_SPAWN_PENDING_RESPAWN_F, [hl]
+	ret z
+	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
+.search
+	push de
+	call CheckWildSpawnsAllowed
+	jr c, .not_now
+	call CheckWildSpawnRoom
+	jr c, .not_now
+	pop de
+	ld d, WILD_SPAWN_FRAME_TRIES
+	call AddWildSpawn
+	ld hl, wWildSpawnStepPending
+	jr nc, .added
+; no spot yet: search again on the next frame, up to WILD_SPAWN_TRIES in all
+	ld a, [hl]
+	add WILD_SPAWN_PENDING_ROUND
+	ld [hl], a
+	and %11 * WILD_SPAWN_PENDING_ROUND
+	cp WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES * WILD_SPAWN_PENDING_ROUND
+	ret c
+	ld a, [hl]
+	and ~(%11 * WILD_SPAWN_PENDING_ROUND)
+	ld [hl], a
+	bit WILD_SPAWN_PENDING_SWAP_F, a
+	jr nz, .swap_done ; no spot: the swap's add tries again next step
+	res WILD_SPAWN_PENDING_RESPAWN_F, [hl]
+	ld hl, wWildSpawnSteps
+	bit WILD_SPAWN_ARRIVING_F, [hl]
+	jr nz, WildSpawnStep.arrival_end
+	set WILD_SPAWN_RETRY_F, [hl]
+	ret
+
+.not_now
+; no longer allowed, or full: as if it was found so at the step
+	pop de
+	ld hl, wWildSpawnStepPending
+	ld a, [hl]
+	and ~(%11 * WILD_SPAWN_PENDING_ROUND)
+	ld [hl], a
+	bit WILD_SPAWN_PENDING_SWAP_F, a
+	jr nz, .swap_done ; next step
+	res WILD_SPAWN_PENDING_RESPAWN_F, [hl]
+	ld hl, wWildSpawnSteps
+	bit WILD_SPAWN_ARRIVING_F, [hl]
+	jr nz, WildSpawnStep.arrival_end
+	res WILD_SPAWN_RETRY_F, [hl]
+	ret
+
+.added
+	ld a, [hl]
+	and ~(%11 * WILD_SPAWN_PENDING_ROUND)
+	ld [hl], a
+	bit WILD_SPAWN_PENDING_SWAP_F, a
+	jr z, .respawned
+	res WILD_SPAWN_PENDING_SWAP_F, [hl]
+	ld hl, wWildSpawnBattleSteps
+	res WILD_SPAWN_SWAP_ADD_F, [hl]
+	ret
+
+.respawned
+	res WILD_SPAWN_PENDING_RESPAWN_F, [hl]
+	ld hl, wWildSpawnSteps
+	bit WILD_SPAWN_ARRIVING_F, [hl]
+	ret nz ; one per step until full
+	res WILD_SPAWN_RETRY_F, [hl]
+	ret
+
+.swap_done
+	res WILD_SPAWN_PENDING_SWAP_F, [hl]
 	ret
 
 RotateWildSpawn:
@@ -937,11 +1036,8 @@ WildSpawnSwapStep:
 	ret c
 	call CheckWildSpawnRoom
 	ret c ; full (a puff is still up): next step
-	ld e, WILD_SPAWN_MIN_DISTANCE
-	call AddWildSpawn
-	ret c ; no spot: next step
-	ld hl, wWildSpawnBattleSteps
-	res WILD_SPAWN_SWAP_ADD_F, [hl]
+	ld hl, wWildSpawnStepPending ; its spot: on the next frames (WildSpawnFrame)
+	set WILD_SPAWN_PENDING_SWAP_F, [hl]
 	ret
 
 SwapOutWildSpawn:
@@ -1101,7 +1197,7 @@ WildSpawnNewSpot:
 	ld de, SFX_WARP_TO
 	call PlaySFX
 	push bc
-	ld e, WILD_SPAWN_MIN_DISTANCE
+	lb de, WILD_SPAWN_TRIES, WILD_SPAWN_MIN_DISTANCE
 	call FindSpawnSpot
 	pop bc
 	ret c
@@ -1114,7 +1210,7 @@ WildSpawnNewSpot:
 .try
 	push af
 	push bc
-	ld e, WILD_SPAWN_MIN_DISTANCE
+	lb de, WILD_SPAWN_TRIES, WILD_SPAWN_MIN_DISTANCE
 	call FindSpawnSpot
 	pop bc
 	jr c, .next

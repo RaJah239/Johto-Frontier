@@ -492,8 +492,15 @@ def make_shiny(game, index):
 
 
 def step(game, count=1):
+    """count steps' worth of spawn work: WildSpawnStep, then the frames that
+    search for a new spawn's spot (WildSpawnFrame)."""
     for _ in range(count):
         game.call("WildSpawnStep")
+        for _ in range(6):  # a swap's new spawn and a respawn, 3 frames each at most
+            if not game.read("wWildSpawnStepPending")[0]:
+                break
+            game.call("WildSpawnFrame")
+        assert not game.read("wWildSpawnStepPending")[0]
     return len(spawns(game))
 
 

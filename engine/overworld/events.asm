@@ -91,16 +91,14 @@ EnterMap:
 	farjp DeleteSavedMusic
 
 HandleMap:
-	; a step's wild spawn work (CountStep), a frame after the step: the
-	; frame of the step itself also loads the map for the next one, and
+	; the wild spawns' step work (CountStep), a frame at a time after the
+	; step: the frame a step ends also loads the map for the next one, and
 	; both together took more than a frame
-	ld hl, wWildSpawnStepPending
-	ld a, [hl]
+	ld a, [wWildSpawnStepPending]
 	and a
-	jr z, .no_spawn_step
-	ld [hl], FALSE
-	farcall WildSpawnStep
-.no_spawn_step
+	jr z, .no_spawn_work
+	farcall WildSpawnFrame
+.no_spawn_work
 	call HandleMapTimeAndJoypad
 	call HandleStoneTable
 	call MapEvents
@@ -975,10 +973,10 @@ CountStep:
 	; every HEALER_CHARM_STEPS steps, the Healer Charm mod heals the party a little
 	farcall HealerCharmStep
 
-	; wandering wild Pokémon come in now and then: on the next frame
-	; (HandleMap), as this one also starts the next step's map scroll
-	ld a, TRUE
-	ld [wWildSpawnStepPending], a
+	; wandering wild Pokémon come in now and then: from the next frame on
+	; (WildSpawnFrame), as this one also starts the next step's map scroll
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_STEP_F, [hl]
 
 	; Every 4 steps, deal damage to all poisoned Pokemon.
 	ld hl, wPoisonStepCount

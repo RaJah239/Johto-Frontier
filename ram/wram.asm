@@ -4024,7 +4024,7 @@ wPartyItemsBefore:: ds PARTY_LENGTH ; each such slot's item to give back
 
 SECTION "Wild Spawn Swap", WRAMX, BANK[1]
 wWildSpawnBattleSteps:: db ; steps since the last battle (engine/overworld/wild_spawns.asm)
-wWildSpawnStepPending:: db ; nonzero: a step's WildSpawnStep runs on the next overworld frame
+wWildSpawnStepPending:: db ; the spawns' step work left (WILD_SPAWN_PENDING_*; WildSpawnFrame)
 
 
 SECTION "Harvest Berries", WRAMX, BANK[1]

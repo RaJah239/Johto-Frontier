@@ -183,6 +183,13 @@ DEF WILDSPAWN_EVENT_TOUCH   EQU 3 << 5 ; the battle starts
 DEF WILDSPAWN_EVENT_KIND_MASK EQU %1100000
 	assert NUM_OBJECTS <= WILDSPAWN_EVENT_OBJECT_MASK + 1
 
+; wWildSpawnStepPending: the spawns' step work, run a frame at a time
+; (WildSpawnFrame), never on the frame a step ends
+DEF WILD_SPAWN_PENDING_STEP_F  EQU 0 ; CountStep counted a step: WildSpawnStep
+DEF WILD_SPAWN_PENDING_SWAP_F  EQU 1 ; a swap's new spawn (WILD_SPAWN_MIN_DISTANCE away)
+DEF WILD_SPAWN_PENDING_RESPAWN_F EQU 2 ; a respawn, or an arrival's (off screen)
+DEF WILD_SPAWN_PENDING_ROUND   EQU 1 << 6 ; bits 6-7: searches for its spot done so far
+
 ; wSpawnEmote
 DEF SPAWN_EMOTE_SHOWN_F EQU 7
 DEF SPAWN_EMOTE_SLEEP    EQU 1 << 5
