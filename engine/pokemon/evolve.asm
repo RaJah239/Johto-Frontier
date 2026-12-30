@@ -626,7 +626,8 @@ FillMoves:
 	ld hl, MON_PP - MON_MOVES
 	add hl, de
 	push hl
-	farcall MoveData_GetPP
+	assert BANK(MoveData_GetPP) == BANK(@)
+	call MoveData_GetPP
 	pop hl
 	ld [hl], a
 	pop hl

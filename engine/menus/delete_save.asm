@@ -10,7 +10,8 @@ _DeleteSaveData:
 	call PrintText
 	call NoYesBox
 	ret c
-	farjp EmptyAllSRAMBanks
+	assert BANK(EmptyAllSRAMBanks) == BANK(@)
+	jmp EmptyAllSRAMBanks
 
 .ClearAllSaveDataText:
 	text_far _ClearAllSaveDataText
