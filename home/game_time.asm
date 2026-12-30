@@ -60,7 +60,7 @@ GameTimer::
 	jr z, .weather_done
 	dec hl
 	ld a, [hl]
-	sub 1
+	sub 1 ; no-optimize a++|a-- (flags used)
 	ld [hli], a
 	ld a, [hl]
 	sbc 0

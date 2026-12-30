@@ -767,13 +767,11 @@ LinkTradePartymonMenuLoop:
 	farcall LinkTradeMenu
 	ld a, d
 	and a
-	jr nz, .check_joypad
-	jr LinkTradePartiesMenuMasterLoop
+	jr z, LinkTradePartiesMenuMasterLoop
 
 .check_joypad
 	bit A_BUTTON_F, a
-	jr z, .not_a_button
-	jr LinkTrade_TradeStatsMenu
+	jr nz, LinkTrade_TradeStatsMenu
 
 .not_a_button
 	bit D_DOWN_F, a

@@ -180,7 +180,7 @@ NoBerryOrFruitScript:
 
 CanRegrowFruitTree:
 	call FindFacingFruitTree
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr nc, .StoreResult
 	ld a, TRUE
 .StoreResult

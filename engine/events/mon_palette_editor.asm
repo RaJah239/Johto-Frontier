@@ -74,7 +74,7 @@ DebugColor_InitVRAM:
 	xor a
 	rst ByteFill
 
-	ld a, $0
+	xor a
 	ldh [rVBK], a
 	ld hl, STARTOF(VRAM)
 	ld bc, SIZEOF(VRAM)

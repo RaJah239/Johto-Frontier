@@ -231,7 +231,7 @@ BattleAnimFunc_MoveInCircle:
 	ld hl, BATTLEANIMSTRUCT_PARAM
 	add hl, bc
 	bit 7, [hl]
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	jr z, .got_starting_position
 	ld a, $20
 .got_starting_position
@@ -1638,7 +1638,7 @@ BattleAnimFunc_Bite:
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc
 	ld [hl], a
-	add a, a
+	add a
 	ld a, LOW(BATTLE_ANIM_FRAMESET_BITE_1)
 	jr c, .got_frameset
 	ld a, LOW(BATTLE_ANIM_FRAMESET_BITE_2)

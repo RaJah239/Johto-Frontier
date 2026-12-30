@@ -167,7 +167,7 @@ CheckForHiddenItems:
 
 .vertical
 	bit 7, c
-	ld a, 0 ; down
+	ld a, 0 ; no-optimize a = 0 (flags used): down
 	ret nz
 	ld a, 1 ; up
 	ret

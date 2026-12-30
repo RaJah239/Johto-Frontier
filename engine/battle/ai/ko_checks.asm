@@ -83,8 +83,7 @@ AI_AdjustDamage::
 	ld a, [wEnemyTurnsTaken]
 .got_turns
 	and a
-	jr nz, .immune
-	jr .done
+	jr z, .done
 
 .immune
 	xor a

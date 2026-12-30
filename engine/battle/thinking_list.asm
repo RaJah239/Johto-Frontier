@@ -673,7 +673,7 @@ MoveListDrawMove:
 
 .Sprite:
 ; Tile c at x = b, hidden if z.
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .got_y
 	ld a, (BATTLE_MOVE_ICON_Y + 2) * TILE_WIDTH
 .got_y

@@ -890,8 +890,7 @@ TMHMSubmenu:
 	farcall CheckItemContext
 	ld a, [wItemAttributeValue]
 	ld hl, .ItemFunctionJumptable
-	call JumpTable
-	ret
+	jmp JumpTable
 
 .ItemFunctionJumptable:
 ; entries correspond to ITEMMENU_* constants

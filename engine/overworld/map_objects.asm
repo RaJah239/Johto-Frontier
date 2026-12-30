@@ -142,8 +142,7 @@ HandleStepType:
 	ret z
 .ok3
 	ld hl, StepTypesJumptable
-	call JumpTable
-	ret
+	jmp JumpTable
 
 HandleObjectAction:
 	ld hl, OBJECT_FLAGS1
@@ -456,8 +455,7 @@ ObjectMovement_AnonJumptable:
 	add hl, bc
 	ld a, [hl]
 	pop hl
-	call JumpTable
-	ret
+	jmp JumpTable
 
 ObjectStep_ZeroAnonJumptableIndex:
 	ld hl, OBJECT_STEP_INDEX
@@ -476,8 +474,7 @@ ObjectStep_AnonJumptable:
 	add hl, bc
 	ld a, [hl]
 	pop hl
-	call JumpTable
-	ret
+	jmp JumpTable
 
 StepFunction_Reset:
 	ld hl, OBJECT_MAP_X
@@ -504,8 +501,7 @@ StepFunction_FromMovement:
 	call GetSpriteMovementFunction
 	ld a, [hl]
 	ld hl, .Pointers
-	call JumpTable
-	ret
+	jmp JumpTable
 
 .Pointers:
 ; entries correspond to SPRITEMOVEFN_* constants (see constants/map_object_constants.asm)
@@ -774,7 +770,7 @@ MovementFunction_Strength:
 	add hl, bc
 	ld a, [hl]
 	and %00000011
-	or 0
+	or a
 	call InitStep
 	call CanObjectMoveInDirection
 	jr c, .ok2
@@ -1957,8 +1953,7 @@ DoMovementFunction:
 	call ApplyMovementToFollower
 	pop af
 	ld hl, MovementPointers
-	call JumpTable
-	ret
+	jmp JumpTable
 
 INCLUDE "engine/overworld/movement.asm"
 
@@ -2497,7 +2492,7 @@ HandleNPCStep::
 	ld [wPlayerStepVectorY], a
 	ld a, [wPlayerStepFlags]
 	bit 6, a
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	ld [wPlayerStepFlags], a
 	ret nz
 	dec a

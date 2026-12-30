@@ -269,7 +269,7 @@ DamageRace_HealCheck:
 	bit DAMAGE_RACE_HEAL_PRIORITY_F, a
 	jr nz, .heals_first
 	farcall DoesAIOutSpeedPlayer ; carry: the enemy is faster
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	rla
 	ld b, a
 	ld a, [wDamageRaceSide]

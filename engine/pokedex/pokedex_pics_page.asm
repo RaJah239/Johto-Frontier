@@ -98,8 +98,7 @@ Pokedex_PlaceBackPic:
 	ldh [hGraphicStartTile], a
 	lb bc, 6, 6
 	hlcoord 11, 2
-	predef PlaceGraphic
-	ret
+	predef_jump PlaceGraphic
 
 Pokedex_place_Mon_Icon:
 	push af

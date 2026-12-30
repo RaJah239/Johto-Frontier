@@ -3269,7 +3269,7 @@ MSim_FindHeal:
 	jr z, .share
 	ld a, [wBattleWeather]
 	cp WEATHER_SUN
-	ld a, 0 ; full
+	ld a, 0 ; no-optimize a = 0 (flags used): full
 	jr z, .share
 	ld a, 2 ; 1/4
 .share
@@ -5428,7 +5428,7 @@ MSim_SideStatus:
 	call MSim_SetupItems.shift
 	ld hl, wMSimFlags3
 	and [hl]
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret nz
 	dec c
 	inc c
@@ -6527,7 +6527,7 @@ AI_SimMoveChoice:
 	ld e, a
 	ld a, [wMSimMode]
 	bit MSIM_MODE_SETUP_F, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr nz, .got_turns
 	ld a, [wMSimWinTurns]
 .got_turns
@@ -7066,9 +7066,8 @@ MSim_EvalSlotFree:
 	ld a, MSIM_T1_STATUS
 	ld [wMSimT1Kind], a
 	call MSim_RunVsSetup
-	jmp c, .result
+	call nc, MSim_SubThenBoost
 	; a Substitute: or set up behind it
-	call MSim_SubThenBoost
 	jmp .result
 
 .reset_stats

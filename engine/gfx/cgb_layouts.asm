@@ -75,8 +75,7 @@ PrepareBattleGrayscale:
 	ld hl, BattleGrayscalePredefPals
 	ld de, wOBPals1
 	ld c, 2
-	call CopyPalettes
-	ret
+	jmp CopyPalettes
 
 SetDefaultBattlePalette:
 	ldh a, [rSVBK]
@@ -1261,7 +1260,7 @@ _CGB_TrainerCard:
 	lb bc, 7, 5
 	ld a, [wPlayerGender]
 	and a
-	ld a, $0 ; chris
+	ld a, $0 ; no-optimize a = 0 (flags used): chris
 	jr z, .got_gender2
 	ld a, $1 ; kris
 .got_gender2

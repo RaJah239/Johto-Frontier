@@ -128,8 +128,7 @@ MainMenuJoypadLoop:
 	jr z, .get_joypad
 	call CheckRTCStatus
 	and $80
-	jr nz, .get_joypad
-	call MainMenu_PrintCurrentTimeAndDay
+	call z, MainMenu_PrintCurrentTimeAndDay
 
 .get_joypad
 	ld a, [w2DMenuFlags1]

@@ -625,8 +625,7 @@ SummaryScreen_LoadPage:
 	ld a, [wStatsScreenFlags]
 	and SUMMARY_FLAGS_PAGE_MASK
 	ld hl, .Jumptable
-	call JumpTable
-	ret
+	jmp JumpTable
 
 .Jumptable:
 	table_width 2, SummaryScreen_LoadPage.Jumptable
@@ -1183,7 +1182,7 @@ SummaryScreen_PlaceFrontpic:
 	add hl, bc
 	ld a, [hl]
 	and SLP_MASK
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret nz ; asleep
 	scf
 	ret

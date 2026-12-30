@@ -1105,7 +1105,7 @@ Options_WildEncounters:
 ; Return a = 0 Manual, 1 Auto, 2 Run.
 	ld a, [wOptions5]
 	bit AUTO_WILD, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret z
 	ld a, [wAutoWildRun]
 	and 1

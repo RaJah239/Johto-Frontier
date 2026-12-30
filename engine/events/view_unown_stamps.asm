@@ -135,8 +135,7 @@ _ViewUnown:
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
-	ret
+	predef_jump PlaceGraphic
 
 .vacant
 	hlcoord 1, 6

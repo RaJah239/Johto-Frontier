@@ -8,8 +8,7 @@ _DoItemEffect::
 	ld a, [wCurItem]
 	dec a
 	ld hl, ItemEffects
-	call JumpTable
-	ret
+	jmp JumpTable
 
 ItemEffects:
 ; entries correspond to item ids (see constants/item_constants.asm)
@@ -473,7 +472,7 @@ ENDC
 	ld a, CRITICAL_CAPTURE
 	ld [wThrownBallWobbleCount], a
 	farcall CriticalCaptureRoll
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr c, .catch_without_fail
 	jr .fail_to_catch
 
@@ -483,7 +482,7 @@ ENDC
 	call Random
 
 	cp b
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .catch_without_fail
 	jr nc, .fail_to_catch
 
@@ -1591,7 +1590,7 @@ ExpCandyEffect:
 	ld a, [wStringBuffer2]
 	adc [hl]
 	ld [hld], a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc [hl]
 	ld [hl], a
 	; capped at the Exp. at MAX_LEVEL
@@ -1853,8 +1852,7 @@ INCLUDE "data/items/heal_status.asm"
 
 StatusHealer_Jumptable:
 	ld hl, .dw
-	call JumpTable
-	ret
+	jmp JumpTable
 
 .dw
 	dw StatusHealer_ClearPalettes

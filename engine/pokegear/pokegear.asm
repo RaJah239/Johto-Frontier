@@ -1107,8 +1107,7 @@ PokegearRadio_Joypad:
 	ld a, [wPokegearRadioChannelBank]
 	and a
 	ret z
-	call FarCall_hl
-	ret
+	jmp FarCall_hl
 
 .left
 ; Left: Map, else the Clock.
@@ -2582,8 +2581,7 @@ PlayRadio:
 	ld h, a
 	ld a, [wPokegearRadioChannelBank]
 	and a
-	jr z, .zero
-	call FarCall_hl
+	call nz, FarCall_hl
 .zero
 	call DelayFrame
 	jr .loop

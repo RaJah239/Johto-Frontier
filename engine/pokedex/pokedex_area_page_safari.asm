@@ -7,7 +7,7 @@ Dex_Check_safari:
 ; a = 0 if [wCurSpecies] is in a Safari Zone list, else 1
 	xor a
 	call Dex_SafariFindRow
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc a
 	ret
 

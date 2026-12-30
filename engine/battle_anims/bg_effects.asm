@@ -1843,7 +1843,7 @@ BattleBGEffect_DoubleTeam:
 
 .UpdateLYOverrides:
 	ld e, a
-	xor $ff
+	cpl
 	inc a
 	ld d, a
 	ld h, HIGH(wLYOverridesBackup)

@@ -114,9 +114,8 @@ DetermineMoveOrder:
 	ld a, [wEnemyMonSpecies]
 	ld hl, QuickDrawPokemon
 	call IsInSpeciesList
-	jr c, .SimulateEnemyQuickDrawDoubleSpeed
+	jr nc, .continue
 
-	jr .continue
 
 ; enemy moves first unless enemy is paralysed
 ; or enemy is >+2 speed

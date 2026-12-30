@@ -406,7 +406,7 @@ GetMapScreenCoords::
 	add 1
 	jr .got_block_x
 .odd_x
-	add 1
+	inc a
 	srl a
 .got_block_x
 	ld c, a
@@ -424,7 +424,7 @@ GetMapScreenCoords::
 	add 1
 	jr .got_block_y
 .odd_y
-	add 1
+	inc a
 	srl a
 .got_block_y
 	rst AddNTimes

@@ -190,7 +190,7 @@ GeneratePartyMonStats:
 	; Copy the item if it's a wild mon
 	ld a, [wBattleMode]
 	and a
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	jr z, .skipitem
 	ld a, [wEnemyMonItem]
 .skipitem
@@ -1681,5 +1681,4 @@ InitNickname:
 	call InitName
 	ld a, $4 ; ExitAllMenus is in bank 0; maybe it used to be in bank 4
 	ld hl, ExitAllMenus
-	call FarCall_hl
-	ret
+	jmp FarCall_hl

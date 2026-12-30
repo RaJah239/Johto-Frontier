@@ -196,8 +196,7 @@ rept 12
 	ld [hli], a
 endr
 	add hl, bc
-	ei
-	ret
+	reti
 
 .LoadTrainerPortrait
 	ld hl, rLCDC
@@ -298,8 +297,7 @@ endr
 	di
 	vs_wait_hblank
 	call .Copy9Nowait
-	ei
-	ret
+	reti
 .Copy9Nowait
 	ld [hl], d
 	add hl, bc
@@ -314,8 +312,7 @@ endr
 	vs_wait_hblank
 	pop af
 	ld [hl], a
-	ei
-	ret
+	reti
 
 .FadeToBlack
 	ld a, [wBattleTransitionCounter]

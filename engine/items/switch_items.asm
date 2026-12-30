@@ -374,7 +374,7 @@ GetSortingItemIndex:
 	ld hl, ItemAlphaOrder
 .lookupLoop
 	ld a, [hli]
-	cp a, c
+	cp c
 	jr z, .done
 	inc b
 	jr .lookupLoop

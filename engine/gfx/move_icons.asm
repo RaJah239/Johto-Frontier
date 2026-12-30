@@ -1453,8 +1453,7 @@ MoveIcons_FlushOAM:
 	jr .wait
 .copy
 	call hTransferShadowOAM
-	ei
-	ret
+	reti
 
 TMHM_MoveStatBadges_Hide::
 ; Caller has removed the hardware OAM references before restoring graphics.

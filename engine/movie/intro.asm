@@ -1109,7 +1109,7 @@ Intro_Scene24_ApplyPaletteFade:
 	ld hl, .FadePals
 	add l
 	ld l, a
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	adc h
 	ld h, a
 
@@ -1307,7 +1307,7 @@ Intro_Scene20_AppearUnown:
 	ld a, c
 	add e
 	ld e, a
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	adc d
 	ld d, a
 
@@ -1319,7 +1319,7 @@ Intro_Scene20_AppearUnown:
 	ld a, c
 	add e
 	ld e, a
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	adc d
 	ld d, a
 
@@ -1425,7 +1425,7 @@ Intro_LoadTilemap:
 	ld a, BG_MAP_WIDTH - SCREEN_WIDTH
 	add l
 	ld l, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc h
 	ld h, a
 	dec b

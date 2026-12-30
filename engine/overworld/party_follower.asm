@@ -454,7 +454,7 @@ StepPartyFollower::
 	call CheckSuperTallGrassTile
 	jr z, .grass
 	call CheckGrassTile
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr c, .ground
 .grass
 	ld a, PRIORITY

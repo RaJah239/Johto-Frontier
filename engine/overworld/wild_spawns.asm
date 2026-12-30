@@ -2581,8 +2581,7 @@ endr
 .horizontal
 	call .DX
 	and a
-	jr nz, .left_right
-	call Random ; sideways: a random one
+	call z, Random ; sideways: a random one
 .left_right
 	bit 7, a
 	ld a, RIGHT

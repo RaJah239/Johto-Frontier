@@ -774,7 +774,7 @@ GetPlayerStepY:
 ; Ignore camera movement from screen shake.
 	ld a, [wWeatherFlags]
 	bit WEATHER_IGNORE_PLAYER_Y_F, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret nz
 	ld a, [wPlayerStepVectorY]
 	ret
@@ -1056,8 +1056,7 @@ SpawnSnowFlake:
 
 DoOverworldCherryBlossoms:
 	call ScanForEmptyOAM
-	jr c, DoCherryBlossomFall
-	call SpawnCherryBlossom
+	call nc, SpawnCherryBlossom
 	; fallthrough
 
 DoCherryBlossomFall:

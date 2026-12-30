@@ -19,7 +19,7 @@ LoadWildMonData:
 	ld [wEveEncounterRate], a
 .done_copy
 	call _WaterWildmonLookup
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr nc, .no_copy
 	inc hl
 	inc hl

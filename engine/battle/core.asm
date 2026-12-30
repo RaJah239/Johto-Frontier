@@ -499,7 +499,7 @@ SafariBattleTurn:
 ; (SafariTurnPassed). A shiny one has twice the patience, keeps its catch rate
 ; on Bait and gains more from each missed Ball (AddSafariMissBonus).
 	call BattleCheckEnemyShininess
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ld b, SAFARI_PATIENCE
 	jr nc, .got_patience
 	inc a
@@ -1885,7 +1885,7 @@ HandleEnemySwitch:
 	ld hl, wBattleMonHP
 	ld a, [hli]
 	or [hl]
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	jr nz, EnemyPartyMonEntrance
 	inc a
 	ret
@@ -2008,7 +2008,7 @@ WinTrainerBattle:
 	call nz, .DoubleReward
 	call .CheckMaxedOutMomMoney
 	push af
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr nc, .okay
 	ld a, [wMomSavingMoney]
 	and MOM_SAVING_MONEY_MASK
@@ -4787,15 +4787,15 @@ DrawEnemyHUD:
 	jr z, .less_than_256_max
 	ldh a, [hMultiplier]
 	srl b
-	rr a
+	rra
 	srl b
-	rr a
+	rra
 	ldh [hDivisor], a
 	ldh a, [hProduct + 2]
 	ld b, a
 	srl b
 	ldh a, [hProduct + 3]
-	rr a
+	rra
 	srl b
 	rr a
 	ldh [hProduct + 3], a
@@ -5399,7 +5399,7 @@ BattleMenu_Run:
 	ld hl, wBattleMonSpeed
 	ld de, wEnemyMonSpeed
 	call TryToRunAwayFromBattle
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	ld [wFailedToFlee], a
 	ret c
 	ld a, [wBattlePlayerAction]
@@ -7412,7 +7412,7 @@ GiveExperiencePoints:
 	inc hl
 	ld a, [wPlayerID + 1]
 	cp [hl]
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .no_boost
 
 .boosted

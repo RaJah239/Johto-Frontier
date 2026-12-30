@@ -76,7 +76,7 @@ ComputeHPBarPixels:
 	ld b, a
 	ldh a, [hProduct + 3]
 	srl b
-	rr a
+	rra
 	srl b
 	rr a
 	ldh [hDividend + 3], a

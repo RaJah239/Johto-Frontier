@@ -304,7 +304,7 @@ MaximizePartyPP:
 	ld d, h
 	ld e, l
 	ld a, MON_PP - MON_MOVES
-	add a, e
+	add e
 	ld e, a
 	jr nc, .got_pp_ptr
 	inc d
@@ -313,7 +313,7 @@ MaximizePartyPP:
 	pop bc
 ; step hl to the next mon's moves field
 	ld a, PARTYMON_STRUCT_LENGTH - NUM_MOVES
-	add a, l
+	add l
 	ld l, a
 	jr nc, .next_mon
 	inc h
@@ -351,9 +351,9 @@ rept NUM_MOVES
 	ld a, 7
 .bonus_ok\@
 	ld b, a
-	add a, a
-	add a, b ; a = 3 x bonus
-	add a, c ; a = base PP + 3 PP-Ups = max PP
+	add a
+	add b ; a = 3 x bonus
+	add c ; a = base PP + 3 PP-Ups = max PP
 	or PP_UP_MASK ; record all three PP-Ups
 .store_pp\@
 	ld [de], a
@@ -445,7 +445,7 @@ ReadTrainerPartyPieces:
 	call GetNextTrainerDataByte
 	ld d, a
 	call IsTrainerScalingExcluded
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr c, .got_species
 	farcall ScaledTrainerEvolve
 	sbc a ; TRUE ($ff) if it evolved, FALSE (0) if not
@@ -619,8 +619,7 @@ ReadTrainerPartyPieces:
 	jr z, .got_level_ev_last
 	cp c
 	jr c, .next_level_ev
-	jr z, .next_level_ev
-	jr .got_level_ev
+	jr nz, .got_level_ev
 
 .next_level_ev
 	inc hl

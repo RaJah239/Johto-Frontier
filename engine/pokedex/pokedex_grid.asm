@@ -631,8 +631,7 @@ DexGrid_GetTypeIndexes:
 	farcall GetMonTypeIndex
 	ld b, a
 	ld a, d
-	farcall GetMonTypeIndex
-	ret
+	farjp GetMonTypeIndex
 
 ; ---------------------------------------------------------------------------
 ; Graphics and palettes
@@ -2858,7 +2857,7 @@ DexGrid_LoadIconPals:
 	add a
 	add LOW(wOBPals1)
 	ld e, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc HIGH(wOBPals1)
 	ld d, a
 	ld hl, wOBPals1 palette DEXGRID_SCRATCH_OBJ_PAL
@@ -2879,7 +2878,7 @@ DexGrid_LoadIconPals:
 	add a
 	add LOW(wDexGridLCDPalsNext)
 	ld l, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc HIGH(wDexGridLCDPalsNext)
 	ld h, a
 	ld a, BANK(wDexGridLCDPalsNext)

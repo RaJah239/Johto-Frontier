@@ -95,7 +95,7 @@ GaleWingsSimCheck_Far::
 	jr nc, .done
 	call GaleWingsSideHP
 	call GaleWingsIsFullHP
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr nz, .got
 	inc a
 .got

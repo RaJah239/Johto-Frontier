@@ -1106,8 +1106,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
  	and D_DOWN
  	jr nz, .up_or_down_pressed
 	farcall Pokedex_PicsAnimStep
-	jr c, .spritepage_loop ; (an animation step takes the frame)
- 	call DelayFrame
+	call nc, DelayFrame ; (an animation step takes the frame)
  	jr .spritepage_loop
  .up_or_down_pressed
  	call Pokedex_NextOrPreviousDexEntry
@@ -1805,9 +1804,8 @@ Pokedex_ListingMoveDownOnePage:
 	add hl, bc
 	call Pokedex_CpListingEnd
 	pop hl
-	jr c, .set ; not near the bottom: one page down
+	call nc, Pokedex_GetMaxScroll ; not near the bottom: one page down
 ; near the bottom: the last page
-	call Pokedex_GetMaxScroll
 .set
 	call Pokedex_SetScroll
 	jr Pokedex_ListingPosChanged
@@ -3475,8 +3473,7 @@ Pokedex_LoadSelectedMonTiles:
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	ld de, vTiles2
-	predef GetMonFrontpic
-	ret
+	predef_jump GetMonFrontpic
 
 .QuestionMark:
 	ld a, BANK(sScratch)

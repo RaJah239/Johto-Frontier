@@ -175,8 +175,7 @@ SetStatusIconColor:
 	ldh [rBGPD], a
 	ld a, b
 	ldh [rBGPD], a
-	ei
-	ret
+	reti
 
 ReloadBattleStatusIconTiles::
 ; Put both HUDs' status icon tiles back without touching the tilemap. The

@@ -119,8 +119,7 @@ GetTableMapWeather:
 .found
 	ld a, [wTimeOfDay]
 	cp NITE_F
-	jr c, .pick ; morning/day list first
-	call .SkipList
+	call nc, .SkipList ; morning/day list first
 .pick
 	push hl
 	ld c, 0

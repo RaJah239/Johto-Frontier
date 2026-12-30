@@ -221,7 +221,7 @@ AI_FasterAfterSpeedBoost:
 	ldh [hBattleTurn], a
 	farcall CalcEnemyStats
 	farcall DoesAIOutSpeedPlayer
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	rla
 	ld c, a ; 1 if faster
 	pop af

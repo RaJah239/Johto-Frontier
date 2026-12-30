@@ -81,8 +81,7 @@ WaitScriptMovement:
 RunScriptCommand:
 	call GetScriptByte
 	ld hl, ScriptCommandTable
-	call JumpTable
-	ret
+	jmp JumpTable
 
 ScriptCommandTable:
 ; entries correspond to *_command constants (see macros/scripts/events.asm)
@@ -405,8 +404,7 @@ Script_callasm:
 	call GetScriptByte
 	ld h, a
 	ld a, b
-	call FarCall_hl
-	ret
+	jmp FarCall_hl
 
 Script_special:
 	call GetScriptByte
@@ -426,8 +424,7 @@ Script_memcallasm:
 	ld h, [hl]
 	ld l, a
 	ld a, b
-	call FarCall_hl
-	ret
+	jmp FarCall_hl
 
 Script_iftrue_jumptextfaceplayer:
 	ld a, [wScriptVar]
@@ -616,7 +613,7 @@ Script_yesorno:
 	; fallthrough
 
 YesNoToScriptVar:
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr c, .no
 	ld a, TRUE
 .no

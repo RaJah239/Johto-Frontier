@@ -9,7 +9,7 @@ TMHMPocket:
 	push af
 	farcall TMHMMoveIcons_Close
 	pop af
-	ld a, $0
+	ld a, $0 ; no-optimize a = 0 (flags used)
 	ldh [hInMenu], a
 	ret nc
 	call PlaceHollowCursor
@@ -44,8 +44,7 @@ ConvertCurItemIntoCurTMHM:
 
 GetTMHMItemMove:
 	call ConvertCurItemIntoCurTMHM
-	predef GetTMHMMove
-	ret
+	predef_jump GetTMHMMove
 
 AskTeachTMHM:
 	ld hl, wOptions

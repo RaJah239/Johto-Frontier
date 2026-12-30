@@ -256,8 +256,7 @@ MSim_CopyInSaveBank:
 	jr nz, .loop
 	ld a, b
 	ldh [rSVBK], a
-	ei
-	ret
+	reti
 
 DEF MSIM_ANSWER_RUNS EQU 6
 DEF MSIM_CLEAN_WIN EQU 255 / 8 ; (MSim_IsOnlyAnswer) a revenge kill

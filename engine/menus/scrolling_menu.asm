@@ -191,7 +191,7 @@ ScrollingMenuJoyAction:
 	jr z, .word_wrap_up
 	dec hl
 	ld a, [hl]
-	sub 1
+	sub 1 ; no-optimize a++|a-- (flags used)
 	ld [hli], a
 	jmp nc, xor_a
 	dec [hl]
@@ -419,7 +419,7 @@ ScrollingMenu_InitFlags:
 	ld a, [wScrollingMenuListSize]
 	ld b, a
 	ld a, [wMenuBorderTopCoord]
-	add 1
+	inc a
 	ld [w2DMenuCursorInitY], a
 	ld a, [wMenuBorderLeftCoord]
 	add 0
@@ -626,7 +626,7 @@ ScrollingMenu_PlaceCursor:
 	sub c
 	dec a
 	add a
-	add $1
+	inc a
 	ld c, a
 	ld a, [wMenuBorderTopCoord]
 	add c
@@ -703,7 +703,7 @@ ScrollingMenu_GetListItemCoordAndFunctionArgs:
 	sub e
 	ld a, h
 	sbc d
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr c, .got_id ; past the list's -1
 	ld hl, wMenuData_ItemsPointerAddr
 	ld a, [hli]

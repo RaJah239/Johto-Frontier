@@ -50,7 +50,7 @@ ConvertPercentages::
 
 	; Multiplies the value of the "hl" register by 3.
 	add hl, hl
-	add a, l
+	add l
 	ld l, a
 	adc h
 	sub l
@@ -66,7 +66,7 @@ ConvertPercentages::
 	; Add the original value of the "hl" value to itself,
 	; making it 25 times its original value.
 	pop af
-	add a, l
+	add l
 	ld l, a
 	adc h
 	sbc l
@@ -84,7 +84,7 @@ ConvertPercentages::
 	sla l
 	sbc a
 	and 1
-	add a, h
+	add h
 	ret
 
 StackJumpTable::
@@ -176,7 +176,7 @@ IsSpeciesSuppressed::
 	jr z, .no ; no Neutralizing Gas out (the usual case)
 	ld a, [wBattleMonSpecies]
 	cp c
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .side
 	ld a, [wEnemyMonSpecies]
 	cp c

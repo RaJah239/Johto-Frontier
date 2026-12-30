@@ -147,8 +147,7 @@ GetTrainerBackpicToDE:
 
 .Decompress:
 	ld c, 7 * 7
-	predef DecompressGet2bpp
-	ret
+	predef_jump DecompressGet2bpp
 
 GetMovePower:
 	ld a, b
@@ -2148,8 +2147,7 @@ UpdatePageText:
 	dec a
 	jr z, .effects
 	dec a
-	jr z, .player
-	jr .enemy
+	jr nz, .enemy
 .player
 	ld de, MainText.page3
 	rst PlaceString

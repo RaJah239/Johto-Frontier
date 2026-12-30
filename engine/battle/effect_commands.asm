@@ -2015,7 +2015,7 @@ BattleCommand_CheckFaint:
 	and a
 	ld hl, wEnemyMonMaxHP + 1
 	bccoord 2, 2 ; hp bar
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr nz, .got_max_hp
 	ld hl, wBattleMonMaxHP + 1
 	bccoord 10, 9 ; hp bar
@@ -3071,24 +3071,21 @@ ConfusionDamageCalc:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp SPECIAL
-	jr nc, .continue
-	call Fifty_PercentBoost
+	call c, Fifty_PercentBoost
 	jr .continue
 
 .choice_specs
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp SPECIAL
-	jr c, .continue
-	call Fifty_PercentBoost
+	call nc, Fifty_PercentBoost
 	jr .continue
 
 .muscle_band
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp SPECIAL
-	jr nc, .continue
-	call TenPercentBoost
+	call c, TenPercentBoost
 	jr .continue
 
 .wise_glasses
@@ -3261,7 +3258,7 @@ BattleCommand_ConstantDamage:
 	ld c, a
 	cp EFFECT_LEVEL_DAMAGE
 	ld b, [hl]
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .got_power
 
 	ld a, c
@@ -3288,14 +3285,14 @@ BattleCommand_ConstantDamage:
 	srl a
 	ld b, a
 	ld a, [hl]
-	rr a
+	rr a ; no-optimize Inefficient prefix opcodes (flags used)
 	push af
 	ld a, b
 	pop bc
 	and a
 	jr nz, .got_power
 	or b
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr nz, .got_power
 	ld b, 1
 
@@ -3360,15 +3357,15 @@ GetFlailPower::
 
 	ldh a, [hProduct + 4]
 	srl b
-	rr a
+	rra
 	srl b
-	rr a
+	rra
 	ldh [hDivisor], a
 	ldh a, [hProduct + 2]
 	ld b, a
 	srl b
 	ldh a, [hProduct + 3]
-	rr a
+	rra
 	srl b
 	rr a
 	ldh [hDividend + 3], a
@@ -5073,8 +5070,7 @@ BattleCommand_TriStatusChance:
 	jr z, .loop
 	dec a
 	ld hl, .StatusCommands
-	call JumpTable
-	ret
+	jmp JumpTable
 
 .StatusCommands:
 	dw BattleCommand_ParalyzeTarget ; paralyze
@@ -6967,8 +6963,7 @@ PlayOpponentBattleAnim:
 
 CallBattleCore:
 	ld a, BANK("Battle Core")
-	call FarCall_hl
-	ret
+	jmp FarCall_hl
 
 AnimateFailedMove:
 	call BattleCommand_LowerSub

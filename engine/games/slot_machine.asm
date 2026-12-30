@@ -250,7 +250,7 @@ _SlotMachine:
 	srl a
 	srl a
 	ld hl, .jackpot_lut
-	add a, l
+	add l
 	ld l, a
 	ld a, h
 	adc 0
@@ -321,7 +321,7 @@ ENDM
 	srl a
 	srl a
 	ld hl, .non_jackpot_lut
-	add a, l
+	add l
 	ld l, a
 	ld a, h
 	adc 0
@@ -645,8 +645,7 @@ Slots_GetPals:
 	jr nz, .cgb
 	lb de, %11000000, %11100100
 .cgb
-	call DmgToCgbObjPals
-	ret
+	jmp DmgToCgbObjPals
 
 SlotsLoop:
 	ld a, [wJumptableIndex]
@@ -674,8 +673,7 @@ SlotsLoop:
 	hlcoord 11, 1
 	ld de, wPayout
 	lb bc, PRINTNUM_LEADINGZEROS | 2, 4
-	call PrintNum
-	ret
+	jmp PrintNum
 
 AnimateSlotReelIcon:
 ; This animation was present in pokegold-spaceworld.
@@ -1315,7 +1313,7 @@ GetSlotIconPalette:
 	srl a
 	add LOW(.data)
 	ld l, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc HIGH(.data)
 	ld h, a
 	ld a, [hl]

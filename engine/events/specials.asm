@@ -10,8 +10,7 @@ Special::
 	ld h, [hl]
 	ld l, a
 	ld a, b
-	call FarCall_hl
-	ret
+	jmp FarCall_hl
 
 INCLUDE "data/events/special_pointers.asm"
 

@@ -368,7 +368,7 @@ LoadOptions5:
 	inc hl
 	ld a, [hl]
 	cp AUTOWILD_RUN_SAVED
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr nz, .store_run
 	inc a
 .store_run
@@ -835,7 +835,7 @@ Checksum:
 	ld a, [hli]
 	add e
 	ld e, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc d
 	ld d, a
 	dec bc

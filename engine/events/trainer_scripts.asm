@@ -88,7 +88,7 @@ RematchPromptOrder:
 ; when it is the "YesOrNo" default, so the iftrue picks the command.
 	ld a, [wTextboxFlags]
 	bit REMATCH_NOYES_F, a
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr z, .store
 	inc a
 .store
@@ -99,7 +99,7 @@ SetRematchReduced:
 ; Rematches give 1/4 EXP and money, until all 8 Johto badges are obtained.
 	ld a, [wJohtoBadges]
 	inc a ; all 8 badges = $ff
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr z, .store
 	inc a ; TRUE
 .store

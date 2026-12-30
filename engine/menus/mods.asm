@@ -711,7 +711,7 @@ StartMenu_ModsMenu::
 	inc c
 .now
 	pop af
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .before
 	inc a
 .before
@@ -1186,7 +1186,7 @@ CheckModOwnedScript::
 ; special: wScriptVar = TRUE if the player has mod [wScriptVar]
 	ld a, [wScriptVar]
 	call CheckModOwned
-	ld a, FALSE
+	ld a, FALSE ; no-optimize a = 0 (flags used)
 	jr z, .done
 	inc a
 .done

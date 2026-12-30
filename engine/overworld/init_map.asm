@@ -82,8 +82,7 @@ LoadFonts_NoOAMUpdate_Common:
 	call LoadFontsExtra
 	ld a, $90
 	ldh [hWY], a
-	call SafeUpdateSprites
-	ret ; to hl
+	jmp SafeUpdateSprites ; ret to hl
 
 LoadStandardFontKeepVersion:
 	farjp _LoadStandardFontKeepVersion

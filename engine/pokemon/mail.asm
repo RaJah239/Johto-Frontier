@@ -398,8 +398,7 @@ MailboxPC:
 	ld a, [wMenuCursorY]
 	dec a
 	ld hl, .Jumptable
-	call JumpTable
-	ret
+	jmp JumpTable
 
 .Jumptable:
 	dw .ReadMail

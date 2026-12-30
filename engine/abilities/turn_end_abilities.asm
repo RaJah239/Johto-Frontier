@@ -43,7 +43,7 @@ TurnEndAbilityBothSides:
 ; turn, jump to de with hBattleTurn set to that side.
 	ldh a, [hSerialConnectionStatus]
 	cp USING_EXTERNAL_CLOCK
-	ld a, 0 ; player first
+	ld a, 0 ; no-optimize a = 0 (flags used): player first
 	jr nz, .got_first
 	inc a ; enemy first
 .got_first

@@ -55,11 +55,11 @@ Random::
 	srl a
 	ld l, a
 	ld a, c
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	or l
 	ld l, a
 	; h = (c >> 3) | (d << 5)
@@ -69,11 +69,11 @@ Random::
 	srl a
 	ld h, a
 	ld a, d
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	or h
 	ld h, a
 	; apply: e ^= h, d ^= l, c ^= (b << 5)
@@ -84,11 +84,11 @@ Random::
 	xor l
 	ld d, a
 	ld a, b
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	ld h, a
 	ld a, c
 	xor h
@@ -119,11 +119,11 @@ Random::
 	; neighbour is still its pre-transform value
 	; e ^= (e << 5) | (d >> 3)
 	ld a, e
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	ld h, a
 	ld a, d
 	srl a
@@ -136,11 +136,11 @@ Random::
 	ld e, a
 	; d ^= (d << 5) | (c >> 3)
 	ld a, d
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	ld h, a
 	ld a, c
 	srl a
@@ -153,11 +153,11 @@ Random::
 	ld d, a
 	; c ^= (c << 5) | (b >> 3)
 	ld a, c
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	ld h, a
 	ld a, b
 	srl a
@@ -170,11 +170,11 @@ Random::
 	ld c, a
 	; b ^= b << 5
 	ld a, b
-	sla a
-	sla a
-	sla a
-	sla a
-	sla a
+	add a
+	add a
+	add a
+	add a
+	add a
 	ld h, a
 	ld a, b
 	xor h

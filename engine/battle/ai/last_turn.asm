@@ -406,7 +406,7 @@ AI_EnemyAliveOthers:
 ; a = how many of the enemy's other mons have HP left. Preserves bc.
 	push bc
 	farcall FindAliveEnemyMons
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr c, .done
 	ld b, c
 	ld c, PARTY_LENGTH

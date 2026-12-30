@@ -12,7 +12,7 @@ LoadPoisonBGPals:
 	jr nz, .cgb
 	ld a, [wTimeOfDayPalset]
 	cp DARKNESS_PALSET
-	ld a, %00000000
+	ld a, %00000000 ; no-optimize a = 0 (flags used)
 	jr z, .convert_pals
 	ld a, %10101010
 

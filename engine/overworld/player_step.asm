@@ -1,10 +1,10 @@
 _HandlePlayerStep::
 	ld a, [wPlayerStepFlags]
-	add a, a
+	add a
 	jr c, .update_overworld_map ; starting step
-	add a, a
+	add a
 	jr c, .update_player_coords ; finishing step
-	add a, a
+	add a
 	jr c, .finish ; ongoing step
 	ret
 
@@ -238,7 +238,7 @@ UpdateOverworldMap:
 .ScrollMapDataLeft:
 	ld hl, wOverworldMapAnchor
 	ld a, [hl]
-	sub 1
+	sub 1 ; no-optimize a++|a-- (flags used)
 	ld [hli], a
 	ret nc
 	dec [hl]
@@ -265,7 +265,7 @@ UpdateOverworldMap:
 .ScrollMapDataRight:
 	ld hl, wOverworldMapAnchor
 	ld a, [hl]
-	add 1
+	add 1 ; no-optimize a++|a-- (flags used)
 	ld [hli], a
 	ret nc
 	inc [hl]

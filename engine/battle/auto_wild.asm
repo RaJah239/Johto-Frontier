@@ -312,8 +312,7 @@ AutoWild_BestMon:
 	ld hl, sp + 0
 	ld a, [hli]
 	cp b
-	jr nc, .not_better
-	jr .take
+	jr c, .take
 .not_better
 	ld a, [hl]
 	inc a

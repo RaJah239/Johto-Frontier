@@ -273,8 +273,8 @@ FollowerGreeting:
 	ld b, h
 	ld c, l
 	farcall CheckShininess
-	ld a, 0
-	adc a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
+	adc 0
 	ld [wPokepicShiny], a
 	pop hl
 	predef GetUnownLetter

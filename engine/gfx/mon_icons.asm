@@ -88,9 +88,8 @@ _ApplyMenuMonIconColor:
 GetMenuMonIconPalette:
 	ld a, [wPidgeotCallFlight]
 	and a
-	jr z, .check_shininess
+	jr nz, GetMenuMonIconPalette_PredeterminedShininess
 	; Pidgeot Call: Pidgeot is never shiny (and a clears the carry)
-	jr GetMenuMonIconPalette_PredeterminedShininess
 
 .check_shininess
 	ld c, l

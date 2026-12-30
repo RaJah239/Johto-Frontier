@@ -1309,8 +1309,7 @@ DebugGive_Draw:
 	ld [wNamedObjectIndex], a
 	and a
 	ld de, .None
-	jr z, .place
-	call GetItemName
+	call nz, GetItemName
 	jr .place
 
 .word

@@ -54,9 +54,9 @@ TryWildFleeBattle::
 	ld b, a
 	ldh a, [hEnemyMonSpeed + 1]
 	srl b
-	rr a
+	rra
 	srl b
-	rr a
+	rra
 	and a
 	jr z, .can
 	ldh [hDivisor], a

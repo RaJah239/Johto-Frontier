@@ -43,7 +43,7 @@ NeutralizingGasBits::
 	call .Strength
 	ld a, b
 	cp c
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	jr z, .done ; the same: nothing is suppressed
 	ld a, %10 ; the player's is stronger: the enemy's ability is suppressed
 	jr nc, .done

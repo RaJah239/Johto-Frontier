@@ -89,7 +89,7 @@ CheckForUsedObjPals::
 .weath_shift
 	dec b
 	jr z, .weath_mask_done
-	add a, a
+	add a
 	jr .weath_shift
 .weath_mask_done
 	ld [wUsedObjectPals], a

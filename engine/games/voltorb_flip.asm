@@ -111,12 +111,12 @@ VFInitLevel:
 	cp 5
 	jr nc, .highlevel
 	add a
-	add a, 7 ;calculate the "base"
+	add 7 ;calculate the "base"
 	ld c, a
 	jr .retry23
 
 .highlevel ;base is calculated differently starting at level 6
-	add a, 12
+	add 12
 	ld c, a
 .retry23
 	ld hl, $c400 ;card start
@@ -135,7 +135,7 @@ VFInitLevel:
 	ld a, 3
 	ld [hl], a
 	ld a, c
-	sub a, 3
+	sub 3
 	ld c, a
 	jr c, .done
 	jr z, .done
@@ -148,7 +148,7 @@ VFInitLevel:
 	ld a, 2
 	ld [hl], a
 	ld a, c
-	sub a, 2
+	sub 2
 	ld c, a
 	jr c, .done
 	jr z, .done
@@ -161,7 +161,7 @@ VFInitLevel:
 
 .done
 	ld a, [$c41a]
-	add a, 5 ;number of voltorb
+	add 5 ;number of voltorb
 	cp 10
 	ld c, a
 	jr nc, .retryv
@@ -203,7 +203,7 @@ VFInitLevel:
 	push bc
 	ld b, a
 	ld a, [hl]
-	add a, b
+	add b
 	ld [hl], a
 	pop bc
 	inc de
@@ -223,7 +223,7 @@ VFInitLevel:
 	push bc
 	ld b, a
 	ld a, [hl]
-	add a, b
+	add b
 	ldi [hl], a
 	pop bc
 	inc de
@@ -707,11 +707,11 @@ VFInitMap:
 	call VFRefreshScreen1
 	inc c
 	ld a, c
-	cp a, 6
+	cp 6
 	jr nz, .loopb
 	inc b
 	ld a, b
-	cp a, 7
+	cp 7
 	jr nz, .loopa
 	reti
 
@@ -750,7 +750,7 @@ VFInitMap:
 	ld [hl], a
 	ld de, $c44a ;$c440 is start of total numbers in row
 	ld a, e
-	sub a, b
+	sub b
 	ld e, a ;load the correct row
 	push bc
 	ld bc, $0102
@@ -759,10 +759,10 @@ VFInitMap:
 	dec hl
 	dec hl
 	ld a, [hl]
-	sub a, $90
+	sub $90
 	ldi [hl], a
 	ld a, [hl]
-	sub a, $90
+	sub $90
 	ld [hl], a
 	ld de, $0012
 	add hl, de
@@ -778,7 +778,7 @@ VFInitMap:
 	ldi [hl], a
 	ld de, $c45a ;$c450 is start of total voltorb in row
 	ld a, e
-	sub a, b
+	sub b
 	ld e, a ;load the correct row
 	ld a, [de]
 	add 102
@@ -817,7 +817,7 @@ VFInitMap:
 	ld [hl], a
 	ld de, $c44a ;$c440 is start of total numbers in row
 	ld a, e
-	sub a, b
+	sub b
 	ld e, a ;load the correct row
 	push bc
 	ld bc, $0102
@@ -839,7 +839,7 @@ VFInitMap:
 	ldi [hl], a
 	ld de, $c45a ;$c450 is start of total voltorb in row
 	ld a, e
-	sub a, b
+	sub b
 	ld e, a ;load the correct row
 	ld a, [de]
 	add $f6
@@ -859,10 +859,10 @@ VFRefreshMap:
 	ld c, a
 	add a
 	add a
-	add a, c
-	add a, b
+	add c
+	add b
 	pop bc
-	cp a, e
+	cp e
 	ld a, [de]
 	jr z, .highlighted
 	res 3, a
@@ -1023,7 +1023,7 @@ VFRefreshMap:
 .flipped
 	and $3
 	jr z, .voltorb
-	ld a, 0
+	xor a
 	ldi [hl], a
 	push bc
 	push hl
@@ -1060,7 +1060,7 @@ VFRefreshMap:
 	ldi [hl], a
 	ld a, [de]
 	and $3
-	add a, 37
+	add 37
 	ldi [hl], a
 	ld a, 18
 	ld [hl], a
@@ -1157,7 +1157,7 @@ VFRefreshScreen: ;bc is the coordinates to refresh (3x3 tiles)
 	add hl, hl
 	ld a, b
 	add a
-	add a, b
+	add b
 	ld b, 0
 	ld c, a
 	add hl, hl
@@ -1178,7 +1178,7 @@ VFRefreshScreen: ;bc is the coordinates to refresh (3x3 tiles)
 	add hl, hl
 	ld a, b
 	add a
-	add a, b
+	add b
 	ld b, 0
 	ld c, a
 	add hl, bc
@@ -1261,7 +1261,7 @@ VFRefreshScreen1: ;bc is the coordinates to refresh (3x3 tiles)
 	add hl, hl
 	ld a, b
 	add a
-	add a, b
+	add b
 	ld b, 0
 	ld c, a
 	add hl, hl
@@ -1282,7 +1282,7 @@ VFRefreshScreen1: ;bc is the coordinates to refresh (3x3 tiles)
 	add hl, hl
 	ld a, b
 	add a
-	add a, b
+	add b
 	ld b, 0
 	ld c, a
 	add hl, bc
@@ -1359,8 +1359,8 @@ VFFlipAnimation:
 	ld a, c
 	add a
 	add a
-	add a, c
-	add a, b
+	add c
+	add b
 	ld e, a
 	ld a, c
 	push bc
@@ -1370,7 +1370,7 @@ VFFlipAnimation:
 	ld l, a
 	ld a, b
 	add a
-	add a, b
+	add b
 	ld bc, wTilemap
 	add hl, bc
 	ld b, 0
@@ -1383,7 +1383,7 @@ VFFlipAnimation:
 	
 	pop de
 	ld a, 48
-	add a, d
+	add d
 	ldi [hl], a
 	push bc
 	push af
@@ -1412,7 +1412,7 @@ VFFlipAnimation:
 	ld [hl], a
 	add hl, bc
 	ld a, 64
-	add a, d
+	add d
 	ldi [hl], a
 	inc a
 	ldi [hl], a
@@ -1420,7 +1420,7 @@ VFFlipAnimation:
 	ld [hl], a
 	add hl, bc
 	ld a, 80
-	add a, d
+	add d
 	ldi [hl], a
 	inc a
 	ldi [hl], a
@@ -1431,11 +1431,11 @@ VFFlipAnimation:
 	call .finish
 	pop de
 	ld a, d
-	add a, e
+	add e
 	ld d, a
-	cp a, 12
+	cp 12
 	jr z, .switchdir
-	cp a, $fd
+	cp $fd
 	jr nz, .flipframe
 	pop de
 	ret

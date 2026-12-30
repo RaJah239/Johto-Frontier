@@ -1230,7 +1230,7 @@ GetMovementPermissions::
 	ld hl, .MovementPermissionsData
 	add l
 	ld l, a
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	adc h
 	ld h, a
 	ld a, [hl]

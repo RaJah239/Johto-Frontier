@@ -227,8 +227,7 @@ Place2DMenuItemStrings:
 	or h
 	ret z
 	ld a, [wMenuData_2DMenuFunctionBank]
-	call FarCall_hl
-	ret
+	jmp FarCall_hl
 
 Init2DMenuCursorPosition:
 	call GetMenuTextStartCoord

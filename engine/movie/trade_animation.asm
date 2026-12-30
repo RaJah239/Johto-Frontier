@@ -325,7 +325,7 @@ TradeAnim_TubeToOT1:
 ; starting position of sprite jumptable
 	ld b, 0
 ; let InitTubeAnim know we're starting from the top
-	ld a, 0
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	push af
 	jr TradeAnim_InitTubeAnim
 
