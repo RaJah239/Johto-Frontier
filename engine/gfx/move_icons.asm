@@ -98,9 +98,8 @@ GetMoveIconIndices:
 	ld a, CURSE_TYPE
 	jr z, .got_type
 	push de
-	farcall GetHiddenPowerTypeInB
+	farcall GetHiddenPowerType
 	pop de
-	ld a, b
 .got_type
 	cp TYPES_END
 	ld c, TYPE_ICON_UNKNOWN

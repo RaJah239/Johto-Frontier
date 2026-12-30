@@ -75,18 +75,18 @@ def test_generate_hidden_power_type_maps_all_17_non_normal_types(town_state):
 
 @pytest.mark.parametrize("hp_type", [FIGHTING, ICE, DARK, FAIRY])
 def test_get_hidden_power_type_reads_stored_byte_not_dvs(town_state, hp_type):
-    """GetHiddenPowerTypeInB returns MON_HIDDEN_POWER regardless of DVs."""
+    """GetHiddenPowerType returns MON_HIDDEN_POWER (in a) regardless of DVs."""
     with Game() as game:
         game.load_state(town_state)
         game.write("wCurPartyMon", b"\x00")
         game.write("wPartyMon1DVs", b"\x00\x00")
         game.write("wPartyMon1HiddenPowerType", bytes((hp_type,)))
-        call_rom_routine(game, "GetHiddenPowerTypeInB")
-        assert game.gb.register_file.B == hp_type
+        call_rom_routine(game, "GetHiddenPowerType")
+        assert game.gb.register_file.A == hp_type
         # Changing DVs must not affect the returned type.
         game.write("wPartyMon1DVs", b"\xff\xff")
-        call_rom_routine(game, "GetHiddenPowerTypeInB")
-        assert game.gb.register_file.B == hp_type
+        call_rom_routine(game, "GetHiddenPowerType")
+        assert game.gb.register_file.A == hp_type
 
 
 @pytest.mark.parametrize("turn, hp_type", [(0, FAIRY), (1, ICE)])

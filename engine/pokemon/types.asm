@@ -76,12 +76,6 @@ GetHiddenPowerType:
 	ld a, [hl]
 	ret
 
-GetHiddenPowerTypeInB:
-; For farcall, which keeps bc but not a.
-	call GetHiddenPowerType
-	ld b, a
-	ret
-
 PrintType:
 ; Print type b at hl.
 
