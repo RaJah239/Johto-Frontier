@@ -267,19 +267,18 @@ def test_safari_battle_options(game):
     base = game.read("wEnemyMonCatchRate")[0]
     party_exp = game.read("wPartyMon1Exp", 3)
 
-    # Rock: twice the catch rate, angry (1-5, this turn counted), not eating
+    # Rock: twice the catch rate, angry for 1-5 turns after this one, not eating
     battle.choose(ROCK)
     battle.wait_for_menu()
-    anger = game.read("wSafariMonAngerCount")[0]
-    assert anger <= 4 and game.read("wSafariMonEating")[0] == 0
-    assert game.read("wEnemyMonCatchRate")[0] == (min(base * 2, 255) if anger else base)
-    rate = game.read("wEnemyMonCatchRate")[0]
+    assert 1 <= game.read("wSafariMonAngerCount")[0] <= 5 and game.read("wSafariMonEating")[0] == 0
+    assert game.read("wEnemyMonCatchRate")[0] == min(base * 2, 255)
 
-    # Bait: half the catch rate, eating, not angry
+    # Bait: half the base catch rate (the anger it stops takes the Rock's
+    # doubling with it), eating for 1-5 turns after this one, not angry
     battle.choose(BAIT)
     battle.wait_for_menu()
-    assert game.read("wSafariMonEating")[0] <= 4 and game.read("wSafariMonAngerCount")[0] == 0
-    assert game.read("wEnemyMonCatchRate")[0] == max(rate // 2, 1)
+    assert 1 <= game.read("wSafariMonEating")[0] <= 5 and game.read("wSafariMonAngerCount")[0] == 0
+    assert game.read("wEnemyMonCatchRate")[0] == max(base // 2, 1)
 
     # Ball: caught, in a Safari Ball, with no Exp. for the party
     count = game.read("wPartyCount")[0]
@@ -294,6 +293,110 @@ def test_safari_battle_options(game):
     assert caught & CAUGHT_BALL_MASK == CAUGHT_SAFARI_BALL
     assert game.read("wPartyMon1Exp", 3) == party_exp
     assert in_game(game)  # the game goes on
+
+
+def patch_rom(game, name, code):
+    """Overwrite the start of routine name; returns a function that undoes it."""
+    bank, address = game.symbol(name)
+    old = list(game.gb.memory[bank, address:address + len(code)])
+    game.gb.memory[bank, address:address + len(code)] = list(code)
+
+    def undo():
+        game.gb.memory[bank, address:address + len(old)] = old
+    return undo
+
+
+@pytest.mark.parametrize("speed, eating, anger, roll, fled", [
+    (50, 0, 0, 99, True), (50, 0, 0, 100, False),     # 2 * Speed
+    (50, 1, 0, 24, True), (50, 1, 0, 25, False),      # a quarter while eating
+    (50, 0, 1, 199, True), (50, 0, 1, 200, False),    # twice while angry
+    (128, 0, 0, 0, True), (128, 0, 0, 255, True),     # 2 * Speed from 256: always
+    (200, 1, 0, 99, True), (200, 1, 0, 100, False),   # eating before that cap
+    (100, 0, 1, 255, True),                           # angry, past 255: always
+    (300, 0, 0, 255, True), (300, 1, 0, 149, True),   # the high byte counts
+    (300, 1, 0, 150, False),
+])
+def test_safari_flee_chance(game, speed, eating, anger, roll, fled):
+    undo = [patch_rom(game, "BattleRandom", (0x3E, roll, 0xC9)),  # ld a, roll / ret
+            patch_rom(game, "WildFled_EnemyFled_LinkBattleCanceled", (0x37, 0xC9))]  # scf / ret
+    try:
+        out = game.call("CheckSafariMonRan", writes={
+            "wSafariBallsRemaining": b"\x01", "wEnemyMonSpeed": speed.to_bytes(2, "big"),
+            "wSafariMonEating": bytes((eating,)), "wSafariMonAngerCount": bytes((anger,))})
+    finally:
+        for u in undo:
+            u()
+    assert out["carry"] == fled
+
+
+def test_safari_mon_always_flees_with_no_balls(game):
+    undo = [patch_rom(game, "BattleRandom", (0x3E, 0xFF, 0xC9)),
+            patch_rom(game, "WildFled_EnemyFled_LinkBattleCanceled", (0x37, 0xC9))]
+    try:
+        out = game.call("CheckSafariMonRan", writes={
+            "wSafariBallsRemaining": b"\x00", "wEnemyMonSpeed": b"\x00\x00",
+            "wSafariMonEating": b"\x00", "wSafariMonAngerCount": b"\x00"})
+    finally:
+        for u in undo:
+            u()
+    assert out["carry"]
+
+
+def test_bait_and_rock_turns_start_after_the_throw(game):
+    # The lowest roll is still a whole turn after the throw's own: the throw's
+    # flee check is eating or angry, and the next Ball gets a Rock's doubling.
+    # Bait after Rocks halves the base rate: the doubling ends with the anger.
+    start_game_in_area_1(game)
+    battle = SafariBattle(game)
+    base = game.read("wEnemyMonCatchRate")[0]
+    undo = patch_rom(game, "BattleRandom", (0xAF, 0xC9))  # xor a / ret: the lowest roll
+    seen = []
+    flee = game.symbol("CheckSafariMonRan")
+    game.gb.hook_register(*flee, lambda _: seen.append(
+        (game.read("wSafariMonEating")[0], game.read("wSafariMonAngerCount")[0])), None)
+    try:
+        battle.choose(ROCK)
+        battle.wait_for_menu()
+        assert seen[-1] == (0, 2)
+        assert game.read("wSafariMonAngerCount")[0] == 1
+        assert game.read("wEnemyMonCatchRate")[0] == min(base * 2, 255)
+
+        battle.choose(ROCK)
+        battle.wait_for_menu()
+        assert seen[-1] == (0, 3)
+        assert game.read("wEnemyMonCatchRate")[0] == min(base * 4, 255)
+
+        battle.choose(BAIT)
+        battle.wait_for_menu()
+        assert seen[-1] == (2, 0)
+        assert game.read("wSafariMonEating")[0] == 1
+        assert game.read("wEnemyMonCatchRate")[0] == max(base // 2, 1)
+    finally:
+        game.gb.hook_deregister(*flee)
+        undo()
+        battle.close()
+
+
+def test_safari_turn_count_down(game):
+    start_game_in_area_1(game)
+    battle = SafariBattle(game)
+    try:
+        base = game.read("wEnemyMonCatchRate")[0]
+        reads = (("wSafariMonEating", 1), ("wSafariMonAngerCount", 1), ("wEnemyMonCatchRate", 1))
+        # the last angry turn over: the base catch rate again
+        out = game.call("CountDownSafariAngerEating", reads=reads, writes={
+            "wSafariMonEating": b"\x00", "wSafariMonAngerCount": b"\x01", "wEnemyMonCatchRate": b"\x63"})
+        assert (out["wSafariMonAngerCount"][0], out["wEnemyMonCatchRate"][0]) == (0, base)
+        # angry turns left: the rate stays
+        out = game.call("CountDownSafariAngerEating", reads=reads, writes={
+            "wSafariMonEating": b"\x00", "wSafariMonAngerCount": b"\x02", "wEnemyMonCatchRate": b"\x63"})
+        assert (out["wSafariMonAngerCount"][0], out["wEnemyMonCatchRate"][0]) == (1, 0x63)
+        # eating: only it counts down, the rate stays
+        out = game.call("CountDownSafariAngerEating", reads=reads, writes={
+            "wSafariMonEating": b"\x01", "wSafariMonAngerCount": b"\x00", "wEnemyMonCatchRate": b"\x63"})
+        assert (out["wSafariMonEating"][0], out["wEnemyMonCatchRate"][0]) == (0, 0x63)
+    finally:
+        battle.close()
 
 
 @pytest.mark.parametrize("option", [BAIT, ROCK, RUN])
