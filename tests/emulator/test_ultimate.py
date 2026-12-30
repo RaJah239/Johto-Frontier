@@ -94,6 +94,9 @@ def test_knock_off_keeps_mewtwos_item(town_state):
     with Game() as game:
         begin(game, town_state, moves=(KNOCK_OFF,), enemy=MEWTWO)
         game.write("wEnemyMonItem", bytes((LEFTOVERS,)))
+        # survives a critical Knock Off: a KO would end the battle before the menu
+        game.write("wEnemyMonHP", (200).to_bytes(2, "big"))
+        game.write("wEnemyMonMaxHP", (200).to_bytes(2, "big"))
         game.hook("UltimateKeepsItem")
         take_turn(game)
         assert game.read("wEnemyMonItem") == bytes((LEFTOVERS,))
