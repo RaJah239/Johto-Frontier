@@ -160,3 +160,18 @@ def remove_wild_spawns(game):
         start = base + index * length
         if game.gb.memory[bank, start + sprite] and game.gb.memory[bank, start + objtype] & 0xF == 7:
             game.call("RemoveWildSpawn", A=index)  # OBJECTTYPE_WILDSPAWN
+
+
+def block_wild_spawns(game):
+    """No visible wild spawns, and none comes in: every free map object slot
+    holds a hidden (masked) object, so AddWildSpawn finds no slot. For tests of
+    grass encounters, where walking into a spawn would start its own battle."""
+    remove_wild_spawns(game)
+    bank, base = game.symbol("wMapObjects")
+    length = game.symbol("wMap1Object")[1] - base
+    masks = game.symbol("wObjectMasks")[1]
+    for index in range(1, 21):  # NUM_OBJECTS
+        start = base + index * length
+        if not game.gb.memory[bank, start + 1]:  # MAPOBJECT_SPRITE
+            game.gb.memory[bank, start + 1] = 1
+            game.gb.memory[bank, masks + index] = 0xFF  # masked: never shown

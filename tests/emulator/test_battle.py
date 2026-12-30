@@ -6,7 +6,7 @@ import re
 import pytest
 
 from battle_setup import (enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script,
-                          queue_warp, remove_wild_spawns, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
+                          queue_warp, block_wild_spawns, remove_wild_spawns, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
 from harness import MOVES, ROOT, SPECIES, Game, moves as move_list
 from opening import reach_town
 
@@ -110,6 +110,7 @@ def test_repel_checks_lead_level_against_wild(town_state, party_level, expect_en
         enter_route1_grass(game)
         game.write("wPartyMon1Level", bytes((party_level,)))
         game.write("wRepelEffect", b"\x64")
+        block_wild_spawns(game)  # grass encounters only (the player may walk into a spawn)
         assert traverse_route1_grass(game, expect_encounter=expect_encounter) is expect_encounter
 
 
