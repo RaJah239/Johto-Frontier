@@ -1,38 +1,83 @@
-ToggleRegisteredItem:
+AssignRegisteredItem:
+; Register [wCurItem] to slot e (0-3: Up, Right, Down, Left). The item already
+; there moves to [wCurItem]'s old slot, or is unregistered if it had none.
+; Choosing [wCurItem]'s own slot unregisters it instead: returns carry.
+	ld a, e
+	call GetRegisteredItemSlotAddress
+	push hl
 	ld a, [wCurItem]
-	push af
-	call ValidateRegisteredItems
-	pop af
 	ld c, a
-	call FindRegisteredItemSlot
-	jr c, .remove
-	call FindEmptyRegisteredItemSlot
-	jr c, .store
-
-; No empty slots remain, so keep the three newest entries and append this item.
-	ld a, [wRegisteredItemSlot2]
-	ld [wRegisteredItemSlot1], a
-	ld a, [wRegisteredItemSlot3]
-	ld [wRegisteredItemSlot2], a
-	ld a, [wRegisteredItemSlot4]
-	ld [wRegisteredItemSlot3], a
-	ld hl, wRegisteredItemSlot4
+	call FindRegisteredItemSlot ; hl = its current slot
+	pop de ; de = chosen slot
+	jr nc, .store
+	ld a, l
+	cp e
+	jr nz, .swap
+	ld a, h
+	cp d
+	jr z, .remove
+.swap
+	ld a, [de]
+	ld [hl], a
 .store
-	ld [hl], c
+	ld a, c
+	ld [de], a
 	and a
-	jr .done
+	ret
 
 .remove
 	xor a
 	ld [hl], a
-	push bc
-	call ValidateRegisteredItems
-	pop bc
 	scf
-.done
-	ld a, c
-	ld [wCurItem], a
 	ret
+
+ChooseRegisteredItemSlot:
+; The Pack's SEL option: show the Select wheel over the Pack and pick the
+; direction to register [wCurItem] to. Returns e = slot (0-3), or carry if
+; B was pressed. The wheel stays on screen: the Pack restores itself.
+	ld a, [wCurItem] ; the wheel's TM/HM icons overwrite it
+	push af
+	call ValidateRegisteredItems
+	xor a
+	ldh [hBGMapMode], a
+	call SelectWheel_DimOverworld
+	call SelectWheel_LoadGFX
+	call SelectWheel_DrawAllSlots
+	hlcoord 0, 15
+	lb bc, 1, SCREEN_WIDTH - 2
+	call Textbox
+	hlcoord 0, 15, wAttrmap
+	lb bc, 3, SCREEN_WIDTH
+	ld a, PAL_BG_TEXT
+	call FillBoxWithByte
+	hlcoord 1, 16
+	ld de, .PromptText
+	call PlaceString
+	call CopyTilemapAtOnce
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	pop af
+	ld [wCurItem], a
+	call DelayFrame
+	call ClearJoypad
+.loop
+	call DelayFrame
+	call GetJoypad
+	ldh a, [hJoyPressed]
+	ld c, a
+	bit B_BUTTON_F, c
+	jr nz, .cancel
+	call SelectWheel_GetPressedSlot
+	jr c, .loop
+	ret
+
+.cancel
+	call MenuClickSound
+	scf
+	ret
+
+.PromptText:
+	db "Which direction?@"
 
 DEF SELECT_WHEEL_ICON_TILE      EQU $80 ; 36 tiles in vTiles4 ($80-$a3), 9 per slot
 DEF SELECT_WHEEL_GFX_TILE       EQU $a4 ; 9 tiles in vTiles4 ($a4-$ac)
@@ -103,7 +148,12 @@ SelectRegisteredItem:
 	ret
 
 .single_item
-	ld a, [wStringBuffer2 + 1]
+; Use the only registered item, whichever direction it is on.
+	ld hl, wStringBuffer2 + 1
+.find_single
+	ld a, [hli]
+	and a
+	jr z, .find_single
 	call RegisteredItemIsInBag
 	jr nc, .no_registered
 	xor a
@@ -292,18 +342,19 @@ SelectWheel_DrawSlot:
 	ld bc, SCREEN_WIDTH + 1
 	add hl, bc ; 3x3 interior top-left in wTilemap
 	pop de ; e = slot index
-	ld a, [wStringBuffer2]
-	cp e
-	jr c, .blank
+	push hl
+	ld hl, wStringBuffer2 + 1
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	pop hl
+	and a
 	jr z, .blank
 
 	; Slot is occupied: load icon into vTiles4 & wBGPals2 palette (1 + e)
 	push hl
 	push de
-	ld hl, wStringBuffer2 + 1
-	ld d, 0
-	add hl, de
-	ld d, [hl] ; d = item id, e = slot index (0..3)
+	ld d, a ; d = item id, e = slot index (0..3)
 	farcall LoadSelectWheelItemIcon
 	pop de
 	pop hl
@@ -450,29 +501,14 @@ SelectWheel_InputLoop:
 	jr nz, .cancel
 	bit SELECT_F, c
 	jr nz, .select
-	bit D_UP_F, c
-	ld e, 0
-	jr nz, .try_slot
-	bit D_RIGHT_F, c
-	ld e, 1
-	jr nz, .try_slot
-	bit D_DOWN_F, c
-	ld e, 2
-	jr nz, .try_slot
-	bit D_LEFT_F, c
-	ld e, 3
-	jr nz, .try_slot
-	jr .loop
-
-.try_slot
-	ld a, [wStringBuffer2]
-	cp e
-	jr c, .empty_slot
-	jr z, .empty_slot
+	call SelectWheel_GetPressedSlot
+	jr c, .loop
 	ld d, 0
 	ld hl, wStringBuffer2 + 1
 	add hl, de
 	ld a, [hl]
+	and a
+	jr z, .empty_slot
 	push af
 	call MenuClickSound
 	pop af
@@ -495,6 +531,25 @@ SelectWheel_InputLoop:
 .cancel
 	call MenuClickSound
 	ld a, SELECT_WHEEL_CANCEL
+	scf
+	ret
+
+SelectWheel_GetPressedSlot:
+; c = buttons pressed. Returns e = the slot of the direction pressed
+; (0-3: Up, Right, Down, Left), or carry if none.
+	and a
+	ld e, 0
+	bit D_UP_F, c
+	ret nz
+	inc e
+	bit D_RIGHT_F, c
+	ret nz
+	inc e
+	bit D_DOWN_F, c
+	ret nz
+	inc e
+	bit D_LEFT_F, c
+	ret nz
 	scf
 	ret
 
@@ -575,109 +630,63 @@ SelectWheelGFX:
 	db %11110000, %11110000
 
 ValidateRegisteredItems:
+; Clear the registered slots whose item left the bag (or repeats an earlier
+; slot's), then fill wStringBuffer2 with the number of registered items and
+; the four slots' items (0 if empty). Returns carry if none are registered.
 	xor a
 	ld [wStringBuffer2], a
-	ld b, 0
+	ld b, a
 .loop
-	ld a, b
-	cp NUM_REGISTERED_ITEMS
-	jr z, .done
 	push bc
+	ld a, b
 	call GetRegisteredItemSlotAddress
 	ld a, [hl]
 	and a
-	jr z, .next
+	jr z, .store
 	push hl
 	call RegisteredItemIsInBag
 	pop hl
-	jr c, .add_to_menu
+	jr nc, .clear
+	pop bc
+	push bc
+	ld a, [wCurItem]
+	ld c, a
+	ld de, wStringBuffer2 + 1
+	inc b
+	jr .next_earlier
+.check_earlier
+	ld a, [de]
+	inc de
+	cp c
+	jr z, .clear
+.next_earlier
+	dec b
+	jr nz, .check_earlier
+	ld a, [wStringBuffer2]
+	inc a
+	ld [wStringBuffer2], a
+	ld a, c
+	jr .store
+
+.clear
 	xor a
 	ld [hl], a
-	jr .next
-
-.add_to_menu
-	ld a, [wCurItem]
-	call AddItemToRegisteredItemMenu
-.next
+.store
 	pop bc
-	inc b
-	jr .loop
-
-.done
-; Keep the stored queue packed in the same order as the menu buffer
-	call StoreRegisteredItemMenu
-	ld a, [wStringBuffer2]
-	ld c, a
-	ld b, 0
+	ld e, b
+	ld d, 0
 	ld hl, wStringBuffer2 + 1
-	add hl, bc
-	ld [hl], -1
+	add hl, de
+	ld [hl], a
+	inc b
+	ld a, b
+	cp NUM_REGISTERED_ITEMS
+	jr nz, .loop
 	ld a, [wStringBuffer2]
 	and a
-	jr z, .none
-	ld a, [wStringBuffer2 + 1]
-	call RegisteredItemIsInBag
-	and a
-	ret
-
-.none
+	ret nz
 	scf
 	ret
-
-AddItemToRegisteredItemMenu:
-	ld c, a
-	ld a, [wStringBuffer2]
-	and a
-	jr z, .append
-	ld b, a
-	ld hl, wStringBuffer2 + 1
-.dupe_loop
-	ld a, [hli]
-	cp c
-	ret z
-	dec b
-	jr nz, .dupe_loop
-.append
-	ld a, [wStringBuffer2]
-	ld e, a
-	ld d, 0
-	ld hl, wStringBuffer2 + 1
-	add hl, de
-	ld [hl], c
-	ld hl, wStringBuffer2
-	inc [hl]
-	ret
-
-StoreRegisteredItemMenu:
-	ld a, [wStringBuffer2]
-	ld c, a ; number of valid, unique items
-	ld b, 0 ; destination registered-item slot
-.loop
-	ld a, b
-	cp NUM_REGISTERED_ITEMS
-	ret z
-	push bc
-	call GetRegisteredItemSlotAddress
-	pop bc
-	ld a, b
-	cp c
-	jr nc, .clear_slot
-	ld e, a
-	ld d, 0
-	push hl
-	ld hl, wStringBuffer2 + 1
-	add hl, de
-	ld a, [hl]
-	pop hl
-	ld [hl], a
-	jr .next_slot
-
-.clear_slot
-	xor a
-	ld [hl], a
-.next_slot
-	inc b
-	jr .loop
 
 FindRegisteredItemSlot:
 	ld b, 0
@@ -688,27 +697,6 @@ FindRegisteredItemSlot:
 	call GetRegisteredItemSlotAddress
 	ld a, [hl]
 	cp c
-	jr z, .found
-	inc b
-	jr .loop
-
-.found
-	scf
-	ret
-
-.not_found
-	and a
-	ret
-
-FindEmptyRegisteredItemSlot:
-	ld b, 0
-.loop
-	ld a, b
-	cp NUM_REGISTERED_ITEMS
-	jr z, .not_found
-	call GetRegisteredItemSlotAddress
-	ld a, [hl]
-	and a
 	jr z, .found
 	inc b
 	jr .loop

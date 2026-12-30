@@ -1,4 +1,5 @@
-"""4-way Select wheel for registered items on the overworld."""
+"""4-way Select wheel for registered items on the overworld, and the Pack's
+SEL option that picks an item's direction on it."""
 
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
@@ -41,13 +42,25 @@ SLOT_GEOMETRY = [
 ]
 
 
-def setup_registered_items(game, items):
-    game.write("wKeyItems", bytes(items) + b"\xFF")
-    slots = (list(items) + [0, 0, 0, 0])[:4]
-    game.write("wRegisteredItemSlot1", bytes([slots[0]]))
-    game.write("wRegisteredItemSlot2", bytes([slots[1]]))
-    game.write("wRegisteredItemSlot3", bytes([slots[2]]))
-    game.write("wRegisteredItemSlot4", bytes([slots[3]]))
+SLOT_SYMBOLS = ("wRegisteredItemSlot1", "wRegisteredItemSlot2",
+                "wRegisteredItemSlot3", "wRegisteredItemSlot4")
+
+
+def set_slots(game, slots):
+    for symbol, item in zip(SLOT_SYMBOLS, slots):
+        game.write(symbol, bytes([item]))
+
+
+def read_slots(game):
+    return [game.read(symbol)[0] for symbol in SLOT_SYMBOLS]
+
+
+def setup_registered_items(game, items, slots=None):
+    """Key items `items` in the bag, registered in `slots` (by direction:
+    Up, Right, Down, Left), or in order from Up if not given."""
+    game.write("wNumKeyItems", bytes([len([i for i in items if i])]))
+    game.write("wKeyItems", bytes(i for i in items if i) + b"\xFF")
+    set_slots(game, slots if slots is not None else (list(items) + [0, 0, 0, 0])[:4])
 
 
 def set_pokegear(game, obtained):
@@ -248,3 +261,186 @@ def test_select_wheel_pauses_map_anims_so_down_slot_does_not_blink(town_state):
 
         game.press("b", 2, 30)
         assert game.gb.memory[map_anims_addr] == orig_map_anims
+
+
+def test_wheel_slots_keep_their_direction(town_state):
+    # Each slot is a fixed direction: an empty Up slot stays empty instead of
+    # the Right item moving up into it.
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE, ITEMFINDER], slots=[0, BICYCLE, 0, ITEMFINDER])
+
+        open_select_wheel(game)
+        assert read_slots(game) == [0, BICYCLE, 0, ITEMFINDER]
+        for slot in (0, 2):
+            ix, iy = SLOT_GEOMETRY[slot][:2]
+            assert tilemap_box(game, ix, iy, 3, 3) == [[SELECT_WHEEL_BLANK_TILE] * 3 for _ in range(3)]
+        for slot, item_id in ((1, BICYCLE), (3, ITEMFINDER)):
+            ix, iy = SLOT_GEOMETRY[slot][:2]
+            assert tilemap_box(game, ix, iy, 1, 1)[0][0] == SELECT_WHEEL_ICON_TILE + slot * 9
+            assert bg_pal2_colors(game, 1 + slot) == expected_icon_colors(game, item_id)
+
+        game.press("up", 2, 20)  # empty: the wheel stays open
+        assert game.read("wPlayerState")[0] != PLAYER_BIKE
+        game.press("right", 2, 60)
+        assert game.read("wPlayerState")[0] == PLAYER_BIKE
+
+
+def test_single_registered_item_off_the_up_slot_uses_directly(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE], slots=[0, 0, BICYCLE, 0])
+        game.press("select", 2, 60)
+        assert game.read("wPlayerState")[0] == PLAYER_BIKE
+
+
+def test_validate_clears_missing_and_repeated_items_in_place(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE, ITEMFINDER],
+                               slots=[OLD_ROD, BICYCLE, ITEMFINDER, BICYCLE])
+        out = game.call("ValidateRegisteredItems", reads=[("wStringBuffer2", 5)])
+        assert not out["carry"]
+        assert read_slots(game) == [0, BICYCLE, ITEMFINDER, 0]
+        assert list(out["wStringBuffer2"]) == [2, 0, BICYCLE, ITEMFINDER, 0]
+
+        set_slots(game, [OLD_ROD, 0, 0, 0])  # not in the bag
+        out = game.call("ValidateRegisteredItems")
+        assert out["carry"]
+        assert read_slots(game) == [0, 0, 0, 0]
+
+
+def assign(game, item, slot):
+    out = game.call("AssignRegisteredItem", E=slot, writes={"wCurItem": bytes([item])},
+                    reads=[("wCurItem", 1)])
+    assert out["wCurItem"] == bytes([item])
+    return out["carry"]
+
+
+def test_assign_registered_item_rules(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        setup_registered_items(game, [BICYCLE, ITEMFINDER, OLD_ROD], slots=[BICYCLE, 0, 0, 0])
+
+        assert not assign(game, ITEMFINDER, 2)  # to an empty slot
+        assert read_slots(game) == [BICYCLE, 0, ITEMFINDER, 0]
+        assert not assign(game, ITEMFINDER, 0)  # onto another item: they swap
+        assert read_slots(game) == [ITEMFINDER, 0, BICYCLE, 0]
+        assert not assign(game, ITEMFINDER, 1)  # to an empty slot: it moves
+        assert read_slots(game) == [0, ITEMFINDER, BICYCLE, 0]
+        assert not assign(game, OLD_ROD, 2)  # a new item replaces the old one
+        assert read_slots(game) == [0, ITEMFINDER, OLD_ROD, 0]
+        assert assign(game, ITEMFINDER, 1)  # its own slot unregisters it
+        assert read_slots(game) == [0, 0, OLD_ROD, 0]
+
+
+# Pack SEL option: the direction wheel
+
+KEY_ITEM_POCKET = 2
+STARTMENUITEM_PACK = 2
+TEXT_SEL = [0x92, 0x84, 0x8B]  # "SEL"
+TEXT_WHICH = [0x96, 0xA7, 0xA8, 0xA2, 0xA7]  # "Which"
+REGISTERED_ICON_TILE = 0x73
+
+
+def find_text(game, text):
+    tmap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+    for y in range(SCREEN_HEIGHT):
+        row = list(tmap[y * SCREEN_WIDTH:(y + 1) * SCREEN_WIDTH])
+        for x in range(SCREEN_WIDTH - len(text) + 1):
+            if row[x:x + len(text)] == text:
+                return x, y
+    return None
+
+
+def open_key_item_pocket(game, items, slots, cursor):
+    from test_start_menu_daytime import move_to_entry
+    setup_registered_items(game, items, slots)
+    game.write("wLastPocket", bytes((KEY_ITEM_POCKET,)))
+    game.write("wKeyItemsPocketCursor", b"\x00")
+    game.write("wKeyItemsPocketScrollPosition", b"\x00")
+    game.press("start", 2, 60)
+    move_to_entry(game, STARTMENUITEM_PACK)
+    game.press("a", 2, 150)
+    assert game.read("wCurPocket")[0] == KEY_ITEM_POCKET
+    for _ in range(cursor):
+        game.press("down", 2, 10)
+
+
+def open_register_wheel(game, item):
+    game.press("a", 2, 30)  # the item's submenu
+    assert game.read("wCurItem")[0] == item
+    assert find_text(game, TEXT_SEL), "no SEL option"
+    cursor = None
+    for _ in range(6):
+        cursor = find_text(game, [CHAR_RIGHT_ARROW] + TEXT_SEL)
+        if cursor:
+            break
+        game.press("down", 2, 8)
+    assert cursor, "cursor never reached SEL"
+    game.hook("ChooseRegisteredItemSlot")
+    game.press("a", 2, 30)
+    assert "ChooseRegisteredItemSlot" in game.hits
+    assert find_text(game, TEXT_WHICH) == (1, 16)
+
+
+def close_registered_text(game):
+    game.until(lambda: find_text(game, TEXT_WHICH) is None, limit=240)
+    game.tick(30)
+    game.press("a", 2, 30)  # the "registered" text
+
+
+def test_pack_register_picks_direction_and_restores_pack(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        # cursor on the Itemfinder (second row)
+        open_key_item_pocket(game, [BICYCLE, ITEMFINDER, OLD_ROD], [BICYCLE, 0, 0, 0], 1)
+        game.tick(10)
+        pack_tilemap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        pack_pals = game.read("wBGPals1", 64)
+        open_register_wheel(game, ITEMFINDER)
+
+        # the registered Bicycle is Up and the other slots are empty, in the
+        # same layout as on the overworld
+        ix, iy = SLOT_GEOMETRY[0][:2]
+        assert tilemap_box(game, ix, iy, 1, 1)[0][0] == SELECT_WHEEL_ICON_TILE
+        assert bg_pal2_colors(game, 1) == expected_icon_colors(game, BICYCLE)
+        for slot in (1, 2, 3):
+            ix, iy, ax, ay, arrow_tile, arrow_attr = SLOT_GEOMETRY[slot]
+            assert tilemap_box(game, ix, iy, 1, 1)[0][0] == SELECT_WHEEL_BLANK_TILE
+            assert tilemap_box(game, ax, ay, 1, 1)[0][0] == arrow_tile
+            assert attrmap_box(game, ax, ay, 1, 1)[0][0] == arrow_attr
+
+        game.press("left", 2, 60)
+        assert read_slots(game) == [BICYCLE, 0, 0, ITEMFINDER]
+        close_registered_text(game)
+        # the Pack is back in its colours, the Itemfinder marked as registered
+        assert game.read("wBGPals2", 56) == pack_pals[:56]
+        tmap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+        assert tmap[:SCREEN_WIDTH * 2] == pack_tilemap[:SCREEN_WIDTH * 2]
+        rows = [y for y in range(2, 12) if tmap[y * SCREEN_WIDTH + 5] == REGISTERED_ICON_TILE]
+        assert len(rows) == 2, rows  # Bicycle and Itemfinder
+
+
+def test_pack_register_swaps_cancels_and_removes(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        open_key_item_pocket(game, [BICYCLE, ITEMFINDER], [BICYCLE, 0, ITEMFINDER, 0], 1)
+
+        # the Itemfinder onto the Bicycle's Up slot: they swap
+        open_register_wheel(game, ITEMFINDER)
+        game.press("up", 2, 60)
+        assert read_slots(game) == [ITEMFINDER, 0, BICYCLE, 0]
+        close_registered_text(game)
+
+        # B leaves everything as it was
+        open_register_wheel(game, ITEMFINDER)
+        game.press("b", 2, 60)
+        game.until(lambda: find_text(game, TEXT_WHICH) is None, limit=240)
+        assert read_slots(game) == [ITEMFINDER, 0, BICYCLE, 0]
+        game.tick(30)
+
+        # its own direction unregisters it
+        open_register_wheel(game, ITEMFINDER)
+        game.press("up", 2, 60)
+        assert read_slots(game) == [0, 0, BICYCLE, 0]

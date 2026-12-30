@@ -549,7 +549,21 @@ RegisterItem:
 	ld a, [wItemAttributeValue]
 	and a
 	jr nz, .cant_register
-	farcall ToggleRegisteredItem
+	call LoadTilemapToTempTilemap
+	farcall ChooseRegisteredItemSlot ; e = slot, carry if canceled
+	push de
+	push af
+	; Restore the Pack behind a white screen. The wheel used the TM pocket's
+	; badge tiles in VRAM bank 1.
+	call ClearBGPalettes
+	call LoadTempTilemapToTilemap
+	call CopyTilemapAtOnce
+	farcall TMHM_MoveIcons_Init
+	call Pack_InitColors
+	pop af
+	pop de
+	ret c
+	farcall AssignRegisteredItem
 	ld hl, RegisteredItemText
 	jr nc, .print_registration
 	ld hl, UnregisteredItemText
