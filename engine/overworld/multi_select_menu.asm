@@ -31,10 +31,30 @@ AssignRegisteredItem:
 	scf
 	ret
 
+PackRegisterItemWheel:
+; The Pack's SEL option: register [wCurItem] to the direction picked on the
+; Select wheel (see AssignRegisteredItem). Puts the Pack's tilemap back behind
+; a white screen; the Pack then restores its colors (Pack_InitColors).
+; Returns carry if B was pressed, else z if registered, nz if unregistered.
+	call LoadTilemapToTempTilemap
+	call ChooseRegisteredItemSlot
+	push de
+	push af
+	call ClearBGPalettes
+	call LoadTempTilemapToTilemap
+	call CopyTilemapAtOnce
+	farcall TMHM_MoveIcons_Init ; the wheel used its badge tiles in VRAM bank 1
+	pop af
+	pop de
+	ret c
+	call AssignRegisteredItem
+	sbc a ; carry (unregistered) -> nz
+	and a
+	ret
+
 ChooseRegisteredItemSlot:
-; The Pack's SEL option: show the Select wheel over the Pack and pick the
-; direction to register [wCurItem] to. Returns e = slot (0-3), or carry if
-; B was pressed. The wheel stays on screen: the Pack restores itself.
+; Show the Select wheel over the Pack and pick the direction to register
+; [wCurItem] to. Returns e = slot (0-3), or carry if B was pressed.
 	ld a, [wCurItem] ; the wheel's TM/HM icons overwrite it
 	push af
 	call ValidateRegisteredItems
