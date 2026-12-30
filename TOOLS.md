@@ -48,3 +48,11 @@ make test-tools
 
 These tests use temporary fixture trees for validation errors, dry-run safety,
 application, formatting preservation and out-of-range/ambiguous input.
+
+## Code checks
+
+`tools/optimize.py` (ported from Polished Crystal) lists runs of code lines that match
+slow or long patterns: `python3 tools/optimize.py --summary engine home` counts each
+pattern, `--pattern NAME` lists one. A finding is a candidate: check that the flags or
+registers a fix changes are unused, or keep the code with a `; no-optimize <pattern>`
+comment on its line.
