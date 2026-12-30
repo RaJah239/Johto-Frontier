@@ -56,3 +56,19 @@ slow or long patterns: `python3 tools/optimize.py --summary engine home` counts 
 pattern, `--pattern NAME` lists one. A finding is a candidate: check that the flags or
 registers a fix changes are unused, or keep the code with a `; no-optimize <pattern>`
 comment on its line.
+
+From Polished Crystal too, run from the repository root after a build:
+
+- `tools/unreferenced.py johtofrontier.sym`: labels nothing in the source names (tests and
+  computed pointers can still use them: check before deleting).
+- `tools/farcheck.py johtofrontier.sym`: `call`/`jp`/`dw` across banks, `call`s of rst
+  routines, and `farcall`s of a routine in the same bank (a plain `call` is safe only if
+  `layout.link` pins both sections to that bank; add an `assert BANK(X) == BANK(@)`).
+  `; far-ok` on a line or label keeps it quiet.
+- `tools/used_space.py [johtofrontier.map] [used_space.png]` and `tools/coverage.py`: a
+  picture of the ROM's used space.
+- `tools/dupe_blocks.py`: identical blocks in each tileset.
+- `tools/find_unused_tiles.py`: each tileset's unused tiles and blocks.
+- `tools/dedup.py NAME...`: rewrites gfx/tilesets/NAME.png and its metatiles/attributes
+  without duplicate tiles. It changes those files in place: run it on a clean tree, then
+  build and check the maps.
