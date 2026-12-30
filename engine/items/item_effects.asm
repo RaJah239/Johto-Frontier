@@ -262,6 +262,8 @@ PokeBallEffect:
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	jmp z, .catch_without_fail
+	cp BATTLETYPE_SAFARI
+	jr z, .any_level ; a Safari Ball works at any level
 
 	push bc
 	call GetHighestPartyLevel
@@ -276,6 +278,7 @@ PokeBallEffect:
 
 .not_too_strong
 	pop bc
+.any_level
 
 IF DEF(_DEBUG)
 	; Hold B after selecting any Pokeball in the white screen
@@ -452,6 +455,17 @@ ENDC
 	jr nc, .max_2
 	ld a, $ff
 .max_2
+	; Safari Game: the bonus from the Balls that missed this battle
+	ld b, a
+	ld a, [wBattleType]
+	cp BATTLETYPE_SAFARI
+	ld a, b
+	jr nz, .max_3
+	ld hl, wSafariCatchBonus
+	add [hl]
+	jr nc, .max_3
+	ld a, $ff
+.max_3
 
 	ld [wFinalCatchRate], a
 	farcall CheckCriticalCapture
@@ -478,6 +492,8 @@ ENDC
 
 .fail_to_catch
 	ld [wWildMon], a
+	and a
+	call z, AddSafariMissBonus
 	ld a, [wThrownBallWobbleCount]
 	call .ThrowBallAnim
 
@@ -904,6 +920,26 @@ GetHighestPartyLevel:
 	dec d
 	jr nz, .next
 	ld a, e
+	ret
+
+AddSafariMissBonus:
+; Safari Game: each Ball that misses makes the next more likely to catch,
+; more so for a shiny
+	ld a, [wBattleType]
+	cp BATTLETYPE_SAFARI
+	ret nz
+	ld a, [wSafariMonShiny]
+	and a
+	ld a, SAFARI_MISS_BONUS
+	jr z, .got_bonus
+	ld a, SAFARI_SHINY_MISS_BONUS
+.got_bonus
+	ld hl, wSafariCatchBonus
+	add [hl]
+	jr nc, .got_total
+	ld a, $ff
+.got_total
+	ld [hl], a
 	ret
 
 BallMultiplierFunctionTable:

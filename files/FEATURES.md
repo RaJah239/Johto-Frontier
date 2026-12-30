@@ -191,6 +191,36 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - Any battle, wild or trainer, resets the 36-step count. The count isn't saved.
   - Shiny ones are never taken away.
 
+## Safari Zone battles
+In the Safari Game you don't send out a Pokémon. Each turn you pick Ball, Bait, Rock or Run. Wild Pokémon here never flee by luck: each one has **patience**, a number of turns it's willing to stay.
+
+- **Patience**
+  - A wild Pokémon starts with 12 patience. A shiny starts with 24.
+  - Every turn costs 1 patience, whatever you do. When it reaches 0, the Pokémon runs away.
+  - It also runs away once you're out of Safari Balls.
+  - The message after each turn shows how much is left:
+    - "is watching carefully": 4 or more turns left
+    - "is getting restless!": 2 or 3 turns left
+    - "looks ready to bolt!": this is your last turn
+
+- **What each action does**
+
+| Action | Catch rate | Patience |
+|---|---|---|
+| Ball | Tries to catch it. A miss makes the next Ball more likely to work | −1 (the turn) |
+| Rock | Doubles it for the rest of the battle (up to the maximum) | −3 (the turn and 2 more) |
+| Bait | Halves it for the rest of the battle. **A shiny's catch rate stays the same** | ±0 (the turn, then 1 back) |
+| Run | Always gets away | — |
+
+- **Missed Balls help**: each Safari Ball that misses adds about 1% to every later Ball's chance in that battle, or about 2% for a shiny. The bonus resets when the battle ends.
+- **Any level**: Safari Balls work on Pokémon of any level. The usual "too strong" rule, where a ball fails on a Pokémon above your highest-level party member, doesn't apply in the Safari Zone.
+
+**Strategy**
+- Throwing Balls every turn is the steady option: with a typical Pokémon (catch rate 45) each Ball starts at about 9%, and with the missed-Ball bonus you have about an 87% chance to catch it in its 12 turns. Rarer Pokémon with low catch rates are much harder.
+- Rocks spend patience to raise the catch rate quickly. They're best early, while there's patience to spare.
+- Bait buys time but makes it harder to catch. On a normal Pokémon it's rarely worth it. On a shiny it's free time.
+- Shinies are made to be caught: with 24 turns, missed-Ball bonuses and penalty-free Bait, throwing a Ball every turn catches well over 99% of them. The real limit is your Safari Balls, so don't spend them all before you find one.
+
 ## Randomness (RNG)
 Everything random in a battle comes from one random number generator that is saved with your game: damage rolls, critical hits, accuracy, extra effects, the AI's tie-breaks, its 10% "don't pivot" chance, which Pokémon Roar sends in, wild encounters, shinies and so on. Link battles are the exception: they use a separate generator shared by both Game Boys so the two stay in sync. Weather particles (falling rain, snow and so on) also have their own, but they're only for looks.
 

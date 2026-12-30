@@ -592,9 +592,9 @@ wWildMonPP:: ds NUM_MOVES
 wSomeoneIsRampaging:: db
 
 ; Safari Game battles (see SafariBattleTurn)
-wSafariMonAngerCount:: db
-wSafariMonEating:: db
-	ds 1
+wSafariMonPatience:: db ; turns left before it flees
+wSafariCatchBonus:: db ; added to the final catch rate (missed Balls)
+wSafariMonShiny:: db ; nonzero if it is shiny
 
 wBattleEnd::
 

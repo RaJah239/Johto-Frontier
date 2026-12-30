@@ -190,18 +190,20 @@ BattleText_WildMonIsWatching:
 	cont "carefully."
 	prompt
 
-BattleText_WildMonIsEating:
+BattleText_WildMonIsRestless:
 	text "Wild @"
 	text_ram wEnemyMonNickname
 	text_start
-	line "is eating!"
+	line "is getting"
+	cont "restless!"
 	prompt
 
-BattleText_WildMonIsAngry:
+BattleText_WildMonIsReadyToBolt:
 	text "Wild @"
 	text_ram wEnemyMonNickname
 	text_start
-	line "is angry!"
+	line "looks ready"
+	cont "to bolt!"
 	prompt
 
 BattleText_WildFled:

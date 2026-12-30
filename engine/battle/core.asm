@@ -494,111 +494,70 @@ CheckContestBattleOver:
 
 SafariBattleTurn:
 ; A Safari Game battle (from DoBattle): no Pokemon is sent out. Each turn the
-; player throws a Ball, Bait or a Rock, or runs; then the wild Pokemon eats, is
-; angry or watches, and may flee (CheckSafariMonRan). Eating and anger count
-; down at the start of a turn, so the throw's own turn is never one of them.
+; player throws a Ball, Bait or a Rock, or runs. There is no chance in fleeing:
+; each turn costs the wild Pokemon 1 patience and it flees at 0
+; (SafariTurnPassed). A shiny one has twice the patience, keeps its catch rate
+; on Bait and gains more from each missed Ball (AddSafariMissBonus).
+	call BattleCheckEnemyShininess
+	ld a, 0
+	ld b, SAFARI_PATIENCE
+	jr nc, .got_patience
+	inc a
+	ld b, SAFARI_SHINY_PATIENCE
+.got_patience
+	ld [wSafariMonShiny], a
+	ld a, b
+	ld [wSafariMonPatience], a
 	xor a
-	ld [wSafariMonAngerCount], a
-	ld [wSafariMonEating], a
+	ld [wSafariCatchBonus], a
 	ld a, 2 ; Ball
 	ld [wBattleMenuCursorPosition], a
 .loop
 	call CheckContestBattleOver
 	ret c
-	call CountDownSafariAngerEating
 	call BattleMenu
 	ret c
 	ld a, [wBattleEnded]
 	and a
 	ret nz
-	call PrintSafariAngerEatingStatus
-	call CheckSafariMonRan
+	call SafariTurnPassed
 	ld a, [wBattleEnded]
 	and a
 	jr z, .loop
 	ret
 
-CountDownSafariAngerEating:
-; A turn of eating, else of anger, is over; the catch rate is back to normal
-; when the anger is.
-	ld hl, wSafariMonEating
+SafariTurnPassed:
+; The turn costs 1 patience: the wild Pokemon flees at 0, and always once the
+; balls are gone. Else it shows how much patience is left.
+	ld a, [wSafariBallsRemaining]
+	and a
+	jr z, .flee
+	ld hl, wSafariMonPatience
 	ld a, [hl]
 	and a
-	jr z, .angry
-	dec [hl]
-	ret
-
-.angry
-	dec hl
-	assert wSafariMonEating - 1 == wSafariMonAngerCount
-	ld a, [hl]
-	and a
-	ret z
-	dec [hl]
-	ret nz
-	; fallthrough
-
-ResetSafariCatchRate:
-	ld a, [wEnemyMonSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
-	ld a, [wBaseCatchRate]
-	ld [wEnemyMonCatchRate], a
-	ret
-
-PrintSafariAngerEatingStatus:
-	ld hl, BattleText_WildMonIsEating
-	ld a, [wSafariMonEating]
-	and a
-	jr nz, .finish
-	ld hl, BattleText_WildMonIsAngry
-	ld a, [wSafariMonAngerCount]
-	and a
-	jr nz, .finish
+	jr z, .flee
+	dec a
+	ld [hl], a
+	jr z, .flee
+	ld hl, BattleText_WildMonIsReadyToBolt
+	dec a
+	jr z, .print ; 1 turn left
+	ld hl, BattleText_WildMonIsRestless
+	cp SAFARI_RESTLESS_PATIENCE
+	jr c, .print ; 2 to SAFARI_RESTLESS_PATIENCE turns left
 	ld hl, BattleText_WildMonIsWatching
-.finish
+.print
 	push hl
 	call SafeLoadTempTilemapToTilemap
 	pop hl
 	jmp StdBattleTextbox
 
-CheckSafariMonRan:
-; The wild Pokemon always flees once the balls are gone. Else as in Gen 1: it
-; flees if a random number is below 2 * its Speed (it always does from 256),
-; a quarter as likely while eating and twice as likely while angry. The full
-; 16-bit Speed counts, and eating lowers it before that cap.
-	ld a, [wSafariBallsRemaining]
-	and a
-	jr z, .flee
-	ld hl, wEnemyMonSpeed
-	ld a, [hli]
-	ld l, [hl]
-	ld h, a
-	add hl, hl
-	ld a, [wSafariMonEating]
-	and a
-	jr z, .not_eating
-	srl h
-	rr l
-	srl h
-	rr l
-.not_eating
-	ld a, [wSafariMonAngerCount]
-	and a
-	jr z, .roll
-	add hl, hl
-.roll
-	ld a, h
-	and a
-	jr nz, .flee
-	call BattleRandom
-	cp l
-	ret nc
 .flee
 	jmp WildFled_EnemyFled_LinkBattleCanceled
 
 BattleMenu_Rock:
-; doubles the catch rate, makes the wild Pokemon angry and stops it eating
+; doubles the catch rate (at most 255) for the rest of the battle, but costs
+; SAFARI_ROCK_PATIENCE_COST patience on top of the turn's own
 	ld hl, BattleText_ThrewRock
 	call StdBattleTextbox
 	ld hl, wEnemyMonCatchRate
@@ -610,18 +569,24 @@ BattleMenu_Rock:
 	ld [hl], a
 	ld de, ANIM_SAFARI_THROW_ROCK
 	call Call_PlayBattleAnim
-	ld hl, wSafariMonAngerCount
-	ld de, wSafariMonEating
-	jr BaitRockCommon
+	ld hl, wSafariMonPatience
+	ld a, [hl]
+	sub SAFARI_ROCK_PATIENCE_COST
+	jr nc, .got_patience
+	xor a
+.got_patience
+	ld [hl], a
+	and a
+	ret
 
 BattleMenu_Bait:
-; halves the catch rate (never to 0), makes the wild Pokemon eat and calms it;
-; a Rock's doubling ends with the anger it stops
+; gives back SAFARI_BAIT_PATIENCE patience, but halves the catch rate (never
+; to 0) for the rest of the battle; a shiny's catch rate stays
 	ld hl, BattleText_ThrewBait
 	call StdBattleTextbox
-	ld a, [wSafariMonAngerCount]
+	ld a, [wSafariMonShiny]
 	and a
-	call nz, ResetSafariCatchRate
+	jr nz, .got_rate
 	ld hl, wEnemyMonCatchRate
 	srl [hl]
 	jr nz, .got_rate
@@ -629,24 +594,12 @@ BattleMenu_Bait:
 .got_rate
 	ld de, ANIM_SAFARI_THROW_BAIT
 	call Call_PlayBattleAnim
-	ld hl, wSafariMonEating
-	ld de, wSafariMonAngerCount
-	; fallthrough
-
-BaitRockCommon:
-; [de] = 0; [hl] += 2-6 (at most $ff): this turn, then 1-5 more
-	xor a
-	ld [de], a
-.random
-	call BattleRandom
-	and 7
-	cp 5
-	jr nc, .random
-	add 2
-	add [hl]
-	jr nc, .got_count
+	ld hl, wSafariMonPatience
+	ld a, [hl]
+	add SAFARI_BAIT_PATIENCE
+	jr nc, .got_patience
 	ld a, $ff
-.got_count
+.got_patience
 	ld [hl], a
 	and a
 	ret

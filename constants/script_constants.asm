@@ -266,6 +266,14 @@ DEF NUM_BUG_CONTESTANTS EQU 10 ; not counting the player
 DEF SAFARI_ZONE_FEE EQU 500
 DEF SAFARI_ZONE_BALLS EQU 30
 DEF SAFARI_ZONE_STEPS EQU 500
+; Safari battles (SafariBattleTurn): patience is the turns the wild Pokemon stays
+DEF SAFARI_PATIENCE EQU 12
+DEF SAFARI_SHINY_PATIENCE EQU 24
+DEF SAFARI_ROCK_PATIENCE_COST EQU 2 ; on top of the turn's own
+DEF SAFARI_BAIT_PATIENCE EQU 1 ; given back: a Bait turn costs none
+DEF SAFARI_RESTLESS_PATIENCE EQU 3 ; at most this left: "getting restless"
+DEF SAFARI_MISS_BONUS EQU 3 ; added to the final catch rate per missed Ball (~1%)
+DEF SAFARI_SHINY_MISS_BONUS EQU 5 ; ~2%
 DEF BUG_CONTESTANT_SIZE EQU 4
 
 ; HealMachineAnim setval arguments
