@@ -1,21 +1,45 @@
 CopyBytes::
 ; copy bc bytes from hl to de
+; Copies 4 bytes per loop pass (Polished Crystal): about 7 cycles per byte
+; instead of 10. Returns bc = 0 and z, a = the last byte copied (unchanged
+; if bc = 0); carry is not kept.
 	inc b ; we bail the moment b hits 0, so include the last run
-	inc c ; same thing; include last byte
-	jr .HandleLoop
-.CopyByte:
+
+	srl c
+	jr nc, .skip1
 	ld a, [hli]
 	ld [de], a
 	inc de
-.HandleLoop:
+
+.skip1
+	srl c
+	jr nc, .skip2
+rept 2
+	ld a, [hli]
+	ld [de], a
+	inc de
+endr
+
+.skip2
+	jr z, .next
+.loop
+rept 4
+	ld a, [hli]
+	ld [de], a
+	inc de
+endr
 	dec c
-	jr nz, .CopyByte
+	jr nz, .loop
+
+.next
 	dec b
-	jr nz, .CopyByte
-	ret
+	ret z
+
+	ld c, $40 ; 256 bytes, 4 per pass
+	jr .loop
 
 CopyBytesInBlocksOfEight::
-; Same register and flag results as CopyBytes. The length in bc must be a multiple of eight.
+; Same register results as CopyBytes, and keeps carry. The length in bc must be a multiple of eight.
 	push af
 rept 3
 	srl b
