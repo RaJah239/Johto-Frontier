@@ -193,7 +193,7 @@ DoNPCTrade:
 	xor a
 	ld [wMonType], a ; PARTYMON
 	ld [wPokemonWithdrawDepositParameter], a ; REMOVE_PARTY
-	callfar RemoveMonFromParty
+	farcall RemoveMonFromParty
 	predef TryAddMonToParty
 
 	ld e, NPCTRADE_DIALOG
@@ -270,7 +270,7 @@ DoNPCTrade:
 	call Trade_GetAttributeOfLastPartymon
 	pop hl
 	ld a, [hl]
-	newfarcall CaughtBallItemToNumber
+	farcall CaughtBallItemToNumber
 	ld [de], a
 	ld [wOTTrademonCaughtBall], a
 

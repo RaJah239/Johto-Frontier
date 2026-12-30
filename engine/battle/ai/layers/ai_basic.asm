@@ -65,7 +65,7 @@ AI_Basic:
 ; === Ability: Magic Bounce ===
 ; ============================
 ; never aim a status move at a Magic Bounce player mon: it bounces back
-	newfarcall AI_MagicBounceBlocksMove ; engine/abilities/magic_bounce.asm
+	farcall AI_MagicBounceBlocksMove ; engine/abilities/magic_bounce.asm
 	jmp c, .discourage
 
 ; ========================
@@ -73,10 +73,10 @@ AI_Basic:
 ; ========================
 ; Powder moves don't affect an Overcoat player mon.
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	newfarcall IsOvercoatBlockedMove
+	farcall IsOvercoatBlockedMove
 	jr nc, .not_overcoat
 	ld a, [wBattleMonSpecies]
-	newfarcall IsOvercoatSpecies
+	farcall IsOvercoatSpecies
 	jmp c, .discourage
 .not_overcoat
 
@@ -105,7 +105,7 @@ AI_Basic:
 	call AI_IsSelfBoostEffect
 	jr nc, .not_self_boost
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	jmp c, .discourage
 .not_self_boost
 ; Never use a stat-lowering status move (or Sticky Web) on a Contrary
@@ -125,13 +125,13 @@ AI_Basic:
 	jr nc, .check_status_immunity
 .stat_lowering
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	jmp c, .discourage
 
 .check_status_immunity
 ; Dismiss status moves that would fail: types, Safeguard, Substitute, Serenity,
 ; Leaf Guard... (this also covers the player already having a status)
-	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
+	farcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jmp c, .discourage
 
 ; don't use if enemy is hydration mon and it is raining
@@ -273,7 +273,7 @@ AI_Basic:
 .check_accuracy
 ; encourage more accurate moves if they can kill
 ; (AI_EnemyMoveAccuracy: a sleeping foe, No Guard, always-hit abilities...)
-	newfarcall AI_EnemyMoveAccuracy
+	farcall AI_EnemyMoveAccuracy
 	cp 100 percent
 	jr c, .not_accurate
 

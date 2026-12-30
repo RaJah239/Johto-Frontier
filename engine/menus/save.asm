@@ -395,7 +395,7 @@ SavePlayerData:
 	ld [sRandomState + 2], a
 	ldh a, [hRandomState + 3]
 	ld [sRandomState + 3], a
-	callfar SaveMonPalOverridesToSRAM
+	farcall SaveMonPalOverridesToSRAM
 	ld hl, sBagCursors
 	call SaveBagCursors
 	ld a, BANK(sGGBagStash)
@@ -434,7 +434,7 @@ SavePokemonData:
 	ld bc, wPokemonDataEnd - wPokemonData
 	call CopyBytes
 	ld hl, sPokemonData
-	newfarcall PackSavedPokemonData
+	farcall PackSavedPokemonData
 	jmp CloseSRAM
 
 SaveChecksum:
@@ -490,7 +490,7 @@ SaveBackupPlayerData:
 	ld [sBackupRandomState + 2], a
 	ldh a, [hRandomState + 3]
 	ld [sBackupRandomState + 3], a
-	callfar SaveBackupMonPalOverridesToSRAM
+	farcall SaveBackupMonPalOverridesToSRAM
 	ld hl, sBackupBagCursors
 	call SaveBagCursors
 	ld a, BANK(sBackupGGBagStash)
@@ -507,7 +507,7 @@ SaveBackupPokemonData:
 	ld bc, wPokemonDataEnd - wPokemonData
 	call CopyBytes
 	ld hl, sBackupPokemonData
-	newfarcall PackSavedPokemonData
+	farcall PackSavedPokemonData
 	jmp CloseSRAM
 
 SaveBackupChecksum:
@@ -709,7 +709,7 @@ LoadPlayerData:
 	ldh [hRandomState + 2], a
 	ld a, [sRandomState + 3]
 	ldh [hRandomState + 3], a
-	callfar LoadMonPalOverridesFromSRAM
+	farcall LoadMonPalOverridesFromSRAM
 	ld hl, sBagCursors
 	call LoadBagCursors
 	ld a, BANK(sGGBagStash)
@@ -774,7 +774,7 @@ LoadBackupPlayerData:
 	ldh [hRandomState + 2], a
 	ld a, [sBackupRandomState + 3]
 	ldh [hRandomState + 3], a
-	callfar LoadBackupMonPalOverridesFromSRAM
+	farcall LoadBackupMonPalOverridesFromSRAM
 	ld hl, sBackupBagCursors
 	call LoadBagCursors
 	ld a, BANK(sBackupGGBagStash)

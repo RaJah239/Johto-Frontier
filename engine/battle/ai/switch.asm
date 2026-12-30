@@ -16,13 +16,13 @@ CheckPlayerMoveTypeMatchups:
 	jr z, .exit
 	push hl
 	ld c, a
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	and a
 	jr z, .next
 
 	ld a, c
 	ld hl, wEnemyMonType
-	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
+	farcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	jr nc, .super_effective

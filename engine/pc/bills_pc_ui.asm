@@ -45,7 +45,7 @@ _BillsPC:
 	ld a, 71
 	ldh [rLYC], a
 	; Hide the map in one frame before loading the PC screen.
-	newfarcall PrepareWeatherForFullScreen
+	farcall PrepareWeatherForFullScreen
 	call SetWhitePals
 	call ClearPalettes
 	call DelayFrame
@@ -233,9 +233,9 @@ BillsPC_RefreshTheme:
 UseBillsPC:
 	call ClearTilemap
 	call ClearPalettes
-	newfarcall WipeAttrmap
+	farcall WipeAttrmap
 	call ClearSprites
-	newfarcall ClearSpriteAnims
+	farcall ClearSpriteAnims
 	ld a, [wStateFlags]
 	res SPRITE_UPDATES_DISABLED_F, a
 	ld [wStateFlags], a
@@ -691,7 +691,7 @@ PCIconLoop:
 	pop de
 	push de
 	ld a, e
-	newfarcall GetStorageIcon_a
+	farcall GetStorageIcon_a
 	pop de
 	pop hl
 	jr .icon_next
@@ -790,7 +790,7 @@ WriteIconPaletteData:
 	push hl
 	push de
 	push bc
-	newfarcall GetStorageMonPalInBCDE
+	farcall GetStorageMonPalInBCDE
 	ld h, b
 	ld l, c
 	pop bc
@@ -835,7 +835,7 @@ BillsPC_UpdateCursorLocation:
 	ld de, wStringBuffer3
 	ld bc, 8
 	call CopyBytes
-	newfarcall PlaySpriteAnimations
+	farcall PlaySpriteAnimations
 	ld hl, wStringBuffer3
 	ld de, wShadowOAMSprite30
 	ld bc, 8
@@ -1067,7 +1067,7 @@ _GetCursorMon:
 	ld [wCurSpecies], a
 	call GetBaseData
 	ld de, vTiles2
-	newfarcall PrepareFrontpic
+	farcall PrepareFrontpic
 
 	push hl
 	ld a, "@"
@@ -1158,7 +1158,7 @@ _GetCursorMon:
 	; Colors
 	ld bc, wBufferMonDVs
 	ld a, [wBufferMonAltSpecies]
-	newfarcall GetMonNormalOrShinyPalettePointer
+	farcall GetMonNormalOrShinyPalettePointer
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1) ; wMonPalBuffer lives in this WRAM bank
@@ -1202,7 +1202,7 @@ _GetCursorMon:
 
 	; Poképic tilemap
 	hlcoord 0, 0
-	newfarcall PlaceFrontpicAtHL
+	farcall PlaceFrontpicAtHL
 
 	; Nickname
 	hlcoord 8, 0
@@ -1235,7 +1235,7 @@ _GetCursorMon:
 	; Gender
 	ld a, BUFFERMON
 	ld [wMonType], a
-	newfarcall GetGender
+	farcall GetGender
 	hlcoord 4, 8
 	jr c, .genderless
 	ld a, PC_GENDER_TILE
@@ -1250,7 +1250,7 @@ _GetCursorMon:
 	push hl
 	push bc
 	ld bc, wBufferMonDVs
-	newfarcall CheckShininess
+	farcall CheckShininess
 	pop bc
 	pop hl
 	inc hl
@@ -1633,7 +1633,7 @@ BillsPC_Stats:
 	call BillsPC_PrepareTransistion
 	ld a, BUFFERMON
 	ld [wMonType], a
-	newfarcall _OpenPartyStats
+	farcall _OpenPartyStats
 	jmp BillsPC_ReturnFromTransistion
 
 BillsPC_CursorPick1:
@@ -1684,7 +1684,7 @@ BillsPC_SetIcon:
 	pop bc
 	push bc
 	push hl
-	newfarcall GetStorageIcon
+	farcall GetStorageIcon
 	pop hl
 	pop bc
 	ld a, b
@@ -2273,7 +2273,7 @@ BillsPC_GetStorageSpace:
 	call YesNoBox
 	push af
 	jr c, .menutext_abort
-	newfarcall ForceGameSave
+	farcall ForceGameSave
 	ld hl, BillsPC_GameSaved
 	call PrintText
 	; fallthrough
@@ -2300,7 +2300,7 @@ BillsPC_GiveItem:
 
 .entries_not_full
 	call BillsPC_PrepareTransistion
-	newfarcall PCGiveItem
+	farcall PCGiveItem
 	; fallthrough
 
 BillsPC_ReturnFromTransistion:
@@ -2358,7 +2358,7 @@ BillsPC_TakeMail:
 	dec a
 	ld [wCurPartyMon], a
 	call BillsPC_HideCursorAndMode
-	newfarcall TakeMail
+	farcall TakeMail
 
 	; Preserve return flags.
 	push af
@@ -2373,7 +2373,7 @@ BillsPC_ReadMail:
 	dec a
 	ld [wCurPartyMon], a
 	call BillsPC_PrepareTransistion
-	newfarcall ReadPartyMonMail
+	farcall ReadPartyMonMail
 	jr BillsPC_ReturnFromTransistion
 
 BillsPC_MoveItem:
@@ -2386,7 +2386,7 @@ BillsPC_MoveItem:
 	jr nz, .not_on_pack
 
 	call BillsPC_PrepareTransistion
-	newfarcall GetItemToGive
+	farcall GetItemToGive
 	push af
 	call BillsPC_ReturnFromTransistion
 	pop af
@@ -2914,7 +2914,7 @@ BillsPC_Rename:
 	call BillsPC_PrepareTransistion
 	ld b, $4 ; box
 	ld de, wStringBuffer2
-	newfarcall NamingScreen
+	farcall NamingScreen
 	ld hl, wStringBuffer2
 
 	; Abort if no name was entered.
@@ -3133,7 +3133,7 @@ BillsPC_SwapStorage:
 	ld a, [wBufferMonSpecies]
 	ld [wCurPartySpecies], a
 	call BillsPC_PrepareTransistion
-	newfarcall ComposeMailMessage
+	farcall ComposeMailMessage
 	call BillsPC_ReturnFromTransistion
 
 	; reload cursor item icon
@@ -3274,7 +3274,7 @@ BillsPC_SwapStorage:
 	jr c, .menutext_abort
 
 	; Just re-run this function.
-	newfarcall ForceGameSave
+	farcall ForceGameSave
 	ld hl, BillsPC_GameSaved
 	call PrintText
 	call BillsPC_UpdateCursorLocation
@@ -3467,7 +3467,7 @@ BillsPC_ApplyPals:
 BillsPC_RestoreUI:
 	call ClearPalettes
 	call ClearSprites
-	newfarcall ClearSpriteAnims
+	farcall ClearSpriteAnims
 
 	; Load the UI first, then the icons: BillsPC_LoadUI starts
 	; with ClearVBank1, which wipes every tile in VRAM bank 1 -

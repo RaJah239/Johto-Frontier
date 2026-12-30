@@ -234,7 +234,7 @@ FindBallGFX:
 DEF TRADE_BALL_TILES EQU 6
 
 LoadTradeBall::
-; a = ball item, de = VRAM tile (newfarcall). The trade animation's ball as
+; a = ball item, de = VRAM tile (farcall). The trade animation's ball as
 ; that ball: its thrown-ball graphics, whose first 6 tiles (the closed ball's
 ; left half, then its 2x2 wobble frame) are laid out like gfx/trade/ball.png,
 ; in its Bag icon colors (colors 1-2 of OBJ palette 0).

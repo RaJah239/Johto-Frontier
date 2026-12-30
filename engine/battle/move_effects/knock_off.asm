@@ -30,7 +30,7 @@ BattleCommand_KnockOff:
 	ret nz
 
 	; Ultimate or Sticky Hold keeps it
-	newfarcall UltimateKeepsItem
+	farcall UltimateKeepsItem
 	ret c
 
 ; Remove enemy item
@@ -61,7 +61,7 @@ BattleCommand_KnockOff:
 	ret nz
 
 	; Ultimate or Sticky Hold keeps it
-	newfarcall UltimateKeepsItem
+	farcall UltimateKeepsItem
 	ret c
 
 ; Remove player item (it comes back after the battle)

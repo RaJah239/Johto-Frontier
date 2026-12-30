@@ -131,7 +131,7 @@ MagicBounceEnd::
 MagicBounceSecondary::
 ; A damaging move's side effect is about to give the target (hBattleTurn's
 ; foe) a status; hl = that BattleCommand_*Target (effect commands bank).
-; Carry if it doesn't land (the caller returns). Use with newfarcall.
+; Carry if it doesn't land (the caller returns). Use with farcall.
 ; A Magic Bounce target doesn't get it: the side effect runs again from the
 ; Magic Bounce mon at the user, so the user gets it if it can (that run does
 ; all the checks: no status yet, Substitute, types, Safeguard, Leaf
@@ -154,7 +154,7 @@ MagicBounceSecondary::
 	call GetBattleVar
 	and a
 	jr nz, .blocked
-	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
+	farcall UserHasSerenity ; engine/battle/effect_commands.asm
 	jr c, .blocked
 	push hl
 	ld hl, wEntryAbilitiesPending
@@ -189,7 +189,7 @@ MagicBounceSecondary::
 
 AI_PlayerHasMagicBounce::
 ; Carry if the player's mon has Magic Bounce and the enemy's mon doesn't have
-; Mold Breaker (a side effect would bounce back). Use with newfarcall;
+; Mold Breaker (a side effect would bounce back). Use with farcall;
 ; preserves bc, de and hl.
 	push hl
 	push de
@@ -208,7 +208,7 @@ AI_PlayerHasMagicBounce::
 AI_MagicBounceWelcome::
 ; Carry if enemy species a has Magic Bounce and the player's mon has a status
 ; move it would bounce (MagicBounceEffects, with PP left), and no Mold
-; Breaker. Use with newfarcall; preserves bc, de and hl.
+; Breaker. Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
@@ -286,7 +286,7 @@ AI_MagicBounceBlocksMove::
 ; Carry if the enemy's move (wEnemyMoveStruct) is a status move that would
 ; bounce off the player's Magic Bounce mon (not past Mold Breaker): the AI
 ; never uses one on it.
-; Use with newfarcall; preserves bc, de and hl.
+; Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc

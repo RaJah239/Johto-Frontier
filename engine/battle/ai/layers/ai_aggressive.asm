@@ -155,7 +155,7 @@ AI_ExpectedDamage:
 	ld a, c
 	ld [wCurDamage + 1], a
 .capped
-	newfarcall AI_EnemyMoveAccuracy
+	farcall AI_EnemyMoveAccuracy
 	inc a
 	jr z, .done ; 100%
 	ldh [hMultiplier], a
@@ -182,7 +182,7 @@ AI_ExpectedCritDamage:
 ; Slash Crits / Leaf Blade Crits always (AI_CritStage).
 	ld a, 1
 	ldh [hBattleTurn], a
-	newfarcall AI_CritStage
+	farcall AI_CritStage
 	cp 4
 	ret nc ; it can't crit
 	ld c, a

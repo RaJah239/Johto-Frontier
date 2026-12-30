@@ -659,7 +659,7 @@ DebugGiveBasicsMoves:
 	call GetMoveIDFromIndex
 	ld [de], a
 	push bc
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	call DebugMaxPP
 	pop bc
 	ld hl, wPartyMon1PP - wPartyMon1Moves
@@ -822,7 +822,7 @@ endr
 	jr z, .got_pp
 	push hl
 	push bc
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	pop bc
 	pop hl
 .got_pp

@@ -181,7 +181,7 @@ INCLUDE "data/abilities/attack_boosting_abilities/analytic_mons.asm"
 
 HandleSheerForceBoost:
 ; moves with a secondary effect do 1.3x (engine/abilities/sheer_force.asm)
-	newfarcall SheerForceApplies
+	farcall SheerForceApplies
 	ret nc
 	jmp ThirtyPercentBoost
 
@@ -193,7 +193,7 @@ HandleMultiscale:
 
 	farcall CheckOpponentFullHP
 	ret nz
-	newfarcall AttackerHasMoldBreaker ; (no popup)
+	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
 	ldh a, [hBattleTurn]
@@ -218,7 +218,7 @@ HandleThickFat:
 	call IsInSpeciesList
 	ret nc
 
-	newfarcall AttackerHasMoldBreaker ; (no popup)
+	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
 	ldh a, [hBattleTurn]
@@ -328,7 +328,7 @@ HandlePillowFort:
 	call IsInSpeciesList
 	ret nc
 
-	newfarcall AttackerHasMoldBreaker ; (no popup)
+	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
 	ldh a, [hBattleTurn]
@@ -350,7 +350,7 @@ HandleChrysalisHide:
 	call IsInAbilityList
 	ret nc
 
-	newfarcall AttackerHasMoldBreaker ; (no popup)
+	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	jmp FiftyPercentNerf
 

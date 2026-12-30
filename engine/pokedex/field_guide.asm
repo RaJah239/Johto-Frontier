@@ -117,7 +117,7 @@ FieldGuide::
 Guide_Close:
 ; White at once, minis included, then back to 8x8 sprites, no sprites and
 ; plain attributes for the screen the caller redraws.
-	newfarcall DexGrid_StopLCD
+	farcall DexGrid_StopLCD
 	call ClearPalettes
 	call DelayFrame
 	call ClearSprites
@@ -157,7 +157,7 @@ Guide_BuildLists:
 
 	call Guide_FindSafariArea
 	jmp c, Guide_AddSafariMons
-	newfarcall GrassWildmonsForGuide
+	farcall GrassWildmonsForGuide
 	jr nc, .no_grass
 	ld de, wGuideBuffer
 	ld bc, GRASS_WILDDATA_LENGTH
@@ -170,7 +170,7 @@ Guide_BuildLists:
 
 	call Guide_HasWater
 	jr nc, .no_water
-	newfarcall WaterWildmonsForGuide
+	farcall WaterWildmonsForGuide
 	jr nc, .no_surf
 	ld de, wGuideBuffer
 	ld bc, WATER_WILDDATA_LENGTH
@@ -184,16 +184,16 @@ Guide_BuildLists:
 .no_water
 
 	ld hl, TreeMonMaps
-	newfarcall GetTreeMonSet
+	farcall GetTreeMonSet
 	jr nc, .no_trees
-	newfarcall GetTreeMons
+	farcall GetTreeMons
 	ld b, GUIDE_TREE
 	call c, Guide_AddTreeMons
 .no_trees
 	ld hl, RockMonMaps
-	newfarcall GetTreeMonSet
+	farcall GetTreeMonSet
 	ret nc
-	newfarcall GetRockMons
+	farcall GetRockMons
 	ret nc
 	ld b, GUIDE_ROCK
 	assert BANK(RockSmashMons) == BANK(TreeMons)
@@ -979,7 +979,7 @@ Guide_InitScreen:
 	set rLCDC_SPRITES_ENABLE, a
 	ldh [rLCDC], a
 	ld b, 0 ; tiles and attributes, straight to the BG map (the LCD is off)
-	newfarcall _SafeCopyTilemapAtOnce
+	farcall _SafeCopyTilemapAtOnce
 	call Guide_StartLCD
 	jmp EnableLCD
 
@@ -1354,7 +1354,7 @@ Guide_Text:
 	ld de, wGuideLine
 	ld a, BANK(wDexGridIcons)
 	ldh [rSVBK], a
-	newfarcall PlaceVWFStringFast
+	farcall PlaceVWFStringFast
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
 	ret
@@ -1452,7 +1452,7 @@ Guide_GrassChances:
 ; GetTimeOfDayNotEve; a Safari Zone area's day list)
 	call Guide_FindSafariArea
 	jr c, .safari
-	newfarcall GrassWildmonsForGuide
+	farcall GrassWildmonsForGuide
 	ld de, wGuideBuffer
 	ld bc, GRASS_WILDDATA_LENGTH
 	ld a, BANK(JohtoGrassWildMons)
@@ -1551,7 +1551,7 @@ Guide_SurfChances:
 	jr Guide_AnyTime
 
 .not_safari
-	newfarcall WaterWildmonsForGuide
+	farcall WaterWildmonsForGuide
 	ld de, wGuideBuffer
 	ld bc, WATER_WILDDATA_LENGTH
 	ld a, BANK(JohtoWaterWildMons)
@@ -1570,14 +1570,14 @@ Guide_AnyTime:
 
 Guide_TreeChances:
 	ld hl, TreeMonMaps
-	newfarcall GetTreeMonSet
-	newfarcall GetTreeMons
+	farcall GetTreeMonSet
+	farcall GetTreeMons
 	jr Guide_SetChances
 
 Guide_RockChances:
 	ld hl, RockMonMaps
-	newfarcall GetTreeMonSet
-	newfarcall GetRockMons
+	farcall GetTreeMonSet
+	farcall GetRockMons
 	; fallthrough
 
 Guide_SetChances:
@@ -1970,7 +1970,7 @@ Guide_LoadMiniPals:
 	ld h, d
 	ld l, e
 	ld e, GUIDE_SCRATCH_PAL
-	newfarcall LoadDexMiniPalette
+	farcall LoadDexMiniPalette
 	ld a, BANK(wOBPals1)
 	ldh [rSVBK], a
 	jr .colors

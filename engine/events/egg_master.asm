@@ -126,7 +126,7 @@ GetRemindableEggMoves:
     ld de, wd002 + 1
     ld a, [wCurPartySpecies]
     push bc
-    newfarcall GetEggMovesPointer
+    farcall GetEggMovesPointer
 
 .loop_moves
     ld a, BANK("Egg Moves")

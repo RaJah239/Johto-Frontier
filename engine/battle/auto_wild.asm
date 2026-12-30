@@ -42,7 +42,7 @@ AutoWild_BattleStart::
 	dec a ; WILD_BATTLE
 	ret nz
 	ld a, MOD_DEX_LOCK
-	newfarcall CheckMod
+	farcall CheckMod
 	jr z, .check_option
 	ld hl, wLastKOWildSpecies
 	ld a, [hli]
@@ -50,7 +50,7 @@ AutoWild_BattleStart::
 	jr z, .arm_run
 	dec hl
 	ld a, [wTempEnemyMonSpecies]
-	newfarcall CompareSpeciesIndex
+	farcall CompareSpeciesIndex
 	jr z, .arm_fight
 .arm_run
 	ld a, AUTOWILD_RUN
@@ -265,7 +265,7 @@ AutoWild_ChooseSwitch:
 	jr z, .stay
 .can_survive
 	call SetPlayerTurn
-	newfarcall TeleportUserTrapped
+	farcall TeleportUserTrapped
 	jr c, .stay
 	call AutoWild_BestMon
 	inc a
@@ -420,7 +420,7 @@ AutoWild_Net:
 	ret
 
 .defence
-	newfarcall CheckTypeMatchup ; preserves bc, de, hl
+	farcall CheckTypeMatchup ; preserves bc, de, hl
 	ld a, [wTypeMatchup]
 	call AutoWild_Tier
 	cp c
@@ -432,15 +432,15 @@ AutoWild_MoveTier:
 ; In a = a move. Return its effectiveness tier on the foe, or -1 if it
 ; doesn't deal damage.
 	ld c, a
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	cp 2
 	ld a, -1
 	ret c
 	ld a, c
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	and TYPE_MASK
 	ld hl, wEnemyMonType1
-	newfarcall CheckTypeMatchup
+	farcall CheckTypeMatchup
 	ld a, [wTypeMatchup]
 	; fallthrough
 
@@ -552,7 +552,7 @@ AutoWild_ChooseMove:
 	and a
 	ld a, d
 	jr z, .score
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	and a
 	jr z, .next ; taunted: no 0 power moves
 .score

@@ -120,7 +120,7 @@ FindMonInOTPartyToSwitchIntoBattle:
 	sub l
 	ld h, a
 	ld a, [hl]
-	newfarcall IsBadEntryVsContrary
+	farcall IsBadEntryVsContrary
 	jr c, .discourage
 
 	call LookUpTheEffectivenessOfEveryEnemyMove ; does this mon have a SE move on the player?
@@ -151,7 +151,7 @@ LookUpTheEffectivenessOfEveryEnemyMove:
 	ld de, wEnemyMoveStruct
 	call AILoadMoveStruct
 	call SetEnemyTurn
-	callfar BattleCheckTypeMatchup
+	farcall BattleCheckTypeMatchup
 	pop bc
 	pop de
 	pop hl
@@ -197,7 +197,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	ld de, wPlayerMoveStruct
 	call AILoadMoveStruct
 	call SetPlayerTurn
-	callfar BattleCheckTypeMatchup ; consider type matchup
+	farcall BattleCheckTypeMatchup ; consider type matchup
 	pop de
 	pop hl
 	ld a, [wPlayerMoveStruct + MOVE_POWER]

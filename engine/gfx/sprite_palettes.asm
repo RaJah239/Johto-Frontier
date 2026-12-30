@@ -66,7 +66,7 @@ CopySpritePal::
 	jr nc, .skip_weather_tint
 .weather_tint
 	ld c, 1
-	newfarcall ApplyWeatherTint
+	farcall ApplyWeatherTint
 
 .skip_weather_tint
 	ld hl, wPalFlags
@@ -95,7 +95,7 @@ CopySpritePal::
 ; slot (SPRITE_SPAWN_1 + a), hl = the palette.
 LoadSpawnSpeciesColors:
 	push hl
-	newfarcall GetSpawnSlotSpecies ; hl = 16-bit index, bit 15 for a shiny
+	farcall GetSpawnSlotSpecies ; hl = 16-bit index, bit 15 for a shiny
 	pop de ; destination
 	ld a, h
 	or l
@@ -104,7 +104,7 @@ LoadSpawnSpeciesColors:
 	push af
 	res 7, h ; SPAWN_SHINY_F
 	push de
-	newfarcall GetMonPalettePointerByIndex ; preserves de
+	farcall GetMonPalettePointerByIndex ; preserves de
 	pop de
 	pop af
 	bit 7, a
@@ -217,13 +217,13 @@ LoadFollowerSpeciesColors:
 	push af
 	ld a, BANK(wPartyMon1)
 	ldh [rSVBK], a
-	newfarcall FindPartyFollower ; a = species, de = party struct
+	farcall FindPartyFollower ; a = species, de = party struct
 	jr z, .no_follower
 	ld hl, MON_DVS
 	add hl, de
 	ld b, h
 	ld c, l
-	newfarcall GetMonNormalOrShinyPalettePointer
+	farcall GetMonNormalOrShinyPalettePointer
 	; The colours are in the palette bank (wMonPalBuffer).
 	ld a, BANK(wOBPals1)
 	ldh [rSVBK], a

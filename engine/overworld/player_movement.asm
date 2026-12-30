@@ -717,7 +717,7 @@ ENDM
 	farcall IsNPCAtCoord
 	jr nc, .no_npc
 	push bc
-	newfarcall WildSpawnBumpCheck
+	farcall WildSpawnBumpCheck
 	pop bc
 	call .CheckStrengthBoulder
 	jr c, .no_bump

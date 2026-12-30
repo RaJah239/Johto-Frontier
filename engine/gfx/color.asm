@@ -18,7 +18,7 @@ LoadPokepicPalette:
 	jr nz, .shiny
 	ld a, [wCurPartySpecies]
 	ld hl, wPokepicWildSpecies
-	newfarcall CompareSpeciesIndex
+	farcall CompareSpeciesIndex
 	jr nz, LoadPokemonPalette
 	push de
 	ld bc, wPokepicWildDVs
@@ -854,7 +854,7 @@ _GetMonPalettePointer::
 FindMonPalOverride::
 ; in: a = species ID; WRAM bank BANK(wMonPalOverrideEntries) mapped
 ; out: nc and hl = its override entry, or carry if it has none (EGG never has)
-; Compares 16-bit indexes; preserves bc. From other banks, call with newfarcall.
+; Compares 16-bit indexes; preserves bc. From other banks, call with farcall.
 	push bc
 	call GetPokemonIndexFromID
 	pop bc

@@ -16,7 +16,7 @@ Dex_SafariFindRow:
 ; the row, with the rest as DexSafariRow returns it
 .loop
 	push af
-	newfarcall DexSafariRow
+	farcall DexSafariRow
 	jr c, .none
 	jr nz, .found
 	pop af

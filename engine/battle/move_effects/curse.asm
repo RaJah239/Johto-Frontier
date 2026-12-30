@@ -66,7 +66,7 @@ BattleCommand_Curse:
 
 	set SUBSTATUS_CURSE, [hl]
 	farcall AnimateCurrentMove
-	callfar GetHalfMaxHP
+	farcall GetHalfMaxHP
 	farcall SubtractHPFromUser
 	call UpdateUserInParty
 	ld hl, PutACurseText

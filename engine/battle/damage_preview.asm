@@ -111,22 +111,22 @@ DamagePreview_Compute:
 	cp 2
 	jr c, .unavailable ; status move (or 1-power placeholder)
 
-	callfar PlayerAttackDamage
+	farcall PlayerAttackDamage
 	jr .damage_calc
 
 .return
 	; damagestats, then power from happiness (in d), then damagecalc
-	callfar PlayerAttackDamage
-	callfar BattleCommand_HappinessPower
+	farcall PlayerAttackDamage
+	farcall BattleCommand_HappinessPower
 	jr .damage_calc
 
 .hidden_power
 	; sets Hidden Power's real type, then runs damagestats
-	callfar HiddenPowerDamage
+	farcall HiddenPowerDamage
 
 .damage_calc
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	farcall BattleCommand_DamageCalc
+	farcall BattleCommand_Stab
 	; DamageVariation skips the ability and roll only when the damage is
 	; already 0 or 1 before defensive abilities are applied.
 	ld a, [wCurDamage]
@@ -158,13 +158,13 @@ DamagePreview_Compute:
 	ret
 
 .flail
-	callfar BattleCommand_ConstantDamage
-	callfar BattleCommand_Stab
+	farcall BattleCommand_ConstantDamage
+	farcall BattleCommand_Stab
 	call DamagePreview_AbilityImmunity
 	jr .exact
 
 .constant
-	callfar BattleCommand_ConstantDamage
+	farcall BattleCommand_ConstantDamage
 	call DamagePreview_AbilityImmunity
 .exact
 	call DamagePreview_CapCurDamage

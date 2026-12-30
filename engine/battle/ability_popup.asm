@@ -636,7 +636,7 @@ AbilityPopup_DrawText:
 .PlaceString:
 ; Place the string at de into the tiles at hl from pixel c.
 	ld a, [de]
-	newfarcall PlaceNextVWFCharInverted
+	farcall PlaceNextVWFCharInverted
 	ret z
 	push de
 	push bc

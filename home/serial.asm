@@ -264,7 +264,7 @@ Serial_ExchangeSyncBytes::
 
 Serial_PlaceWaitingTextAndSyncAndExchangeNybble::
 	call LoadTilemapToTempTilemap
-	callfar PlaceWaitingText
+	farcall PlaceWaitingText
 	call WaitLinkTransfer
 	jmp SafeLoadTempTilemapToTilemap
 

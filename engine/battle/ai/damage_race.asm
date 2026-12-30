@@ -75,7 +75,7 @@ DamageRace_EnemyMaxDamage:
 	call DamageRace_LoadMove
 	jr z, .next
 	farcall AIDamageCalc
-	newfarcall MSim_TwoTurnDamage
+	farcall MSim_TwoTurnDamage
 	call DamageRace_KeepMax
 .next
 	pop bc
@@ -103,7 +103,7 @@ DamageRace_PlayerMaxDamage:
 	xor a
 	ldh [hBattleTurn], a
 	farcall AIPlayerDamageCalc
-	newfarcall MSim_TwoTurnDamage
+	farcall MSim_TwoTurnDamage
 	call DamageRace_KeepMax
 .next
 	pop bc
@@ -154,7 +154,7 @@ DamageRace_LoadMove:
 	ld a, b
 	cp EFFECT_EXPLOSION
 	ret z
-	newfarcall MSim_SkipsCharge
+	farcall MSim_SkipsCharge
 	ret z
 	or 1 ; nz
 	ret
@@ -310,7 +310,7 @@ DamageRace_CheckHealMove:
 ; a = a move of the defender. If it's a healing move that outpaces the
 ; attacker, set DAMAGE_RACE_CAN_HEAL_F and keep the biggest heal amount.
 	push af
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ld l, a ; effect
 	pop af
 	ld h, a ; move

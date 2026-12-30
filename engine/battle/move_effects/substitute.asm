@@ -61,7 +61,7 @@ BattleCommand_Substitute:
 	ld [wNumHits], a
 	ld [wBattleAnimParam], a
 	ldanim SUBSTITUTE
-	newfarcall LoadAnim
+	farcall LoadAnim
 	jr .finish
 
 .no_anim

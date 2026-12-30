@@ -848,7 +848,7 @@ EncodeBufferMon:
 	call CopyBytes
 
 	; Species and moves as indexes, their high bits in AltSpecies.
-	newfarcall EncodeBufferMonIndexes
+	farcall EncodeBufferMonIndexes
 
 	; Move name-related bytes.
 	ld hl, wBufferMonNickname
@@ -1033,7 +1033,7 @@ DecodeBufferMon:
 	jr nz, .pp_loop
 
 	; Species and moves back to IDs.
-	newfarcall DecodeBufferMonIndexes
+	farcall DecodeBufferMonIndexes
 	pop af
 	jr z, SetTempPartyMonData
 
@@ -1041,7 +1041,7 @@ DecodeBufferMon:
 	ld de, wBufferMon
 	ld bc, BadEggEnd - BadEgg
 	call CopyBytes
-	newfarcall DecodeBufferMonIndexes
+	farcall DecodeBufferMonIndexes
 	call SetTempPartyMonData
 	scf
 	ret
@@ -1085,7 +1085,7 @@ SetTempPartyMonData:
 .not_egg
 	ld hl, wBufferMonMoves
 	ld de, wBufferMonPP
-	newfarcall RestoreBufferPP
+	farcall RestoreBufferPP
 	or 1
 	ret
 
@@ -1445,7 +1445,7 @@ GetStorageIconMon:
 	call IsStorageUsed
 	jr z, .done ; entry not found (z)
 	call OpenPokeDB
-	newfarcall GetStorageIconSpecies
+	farcall GetStorageIconSpecies
 	ld de, SAVEMON_DVS - 1 ; the Unown form precedes the DVs
 	add hl, de
 	ld a, [hli]

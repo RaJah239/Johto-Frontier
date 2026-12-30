@@ -543,7 +543,7 @@ StepFunction_FromMovement:
 
 MovementFunction_WildSpawn:
 ; a wandering wild Pokémon (engine/overworld/wild_spawns.asm)
-	newfarcall WildSpawnBrain
+	farcall WildSpawnBrain
 	cp WILDSPAWN_WAIT_FAST
 	jmp z, RandomStepDuration_Fast
 	cp WILDSPAWN_WAIT_SLOW
@@ -2726,7 +2726,7 @@ _UpdateSprites::
 	ld a, 1
 	ldh [hOAMUpdate], a
 	call InitSprites
-	newfarcall FillUnusedOAMPreservingWeather
+	farcall FillUnusedOAMPreservingWeather
 	pop af
 	ldh [hOAMUpdate], a
 	ret
@@ -2778,7 +2778,7 @@ InitSprites:
 	ld a, [wFollowerEmote]
 	and a
 	jr z, .no_follower_emote
-	newfarcall DrawFollowerEmote
+	farcall DrawFollowerEmote
 .no_follower_emote
 	ld c, PRIORITY_HIGH
 	call .InitSpritesByPriority
@@ -2805,7 +2805,7 @@ InitSprites:
 	call .InitSprite
 	pop af
 	jr nz, .not_player
-	newfarcall DrawPartyFollower
+	farcall DrawPartyFollower
 .not_player
 	pop hl
 	pop bc

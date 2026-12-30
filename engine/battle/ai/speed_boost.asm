@@ -68,12 +68,12 @@ AI_UseSpeedBoostBeforeKO:
 
 	; how many Speed stages does it add?
 	ld a, b
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	; no status move while Taunted or holding an Assault Vest
 	cp EFFECT_SPEED_UP_HIT
 	jr z, .usable
 	ld d, a
-	newfarcall MSim_StatusMovesBlocked
+	farcall MSim_StatusMovesBlocked
 	jr c, .next
 	ld a, d
 .usable
@@ -188,7 +188,7 @@ AI_FasterAfterSpeedBoost:
 ; Contrary: they lower it.)
 	push bc
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	pop bc
 	ccf
 	ret nc
@@ -293,7 +293,7 @@ AI_WeatherMoveHelps:
 	ld [wBattleWeather], a
 	push bc
 	ld a, [wEnemyMonSpecies]
-	newfarcall HasWeatherSpeed
+	farcall HasWeatherSpeed
 	jr nc, .checked
 	farcall DoesAIOutSpeedPlayer
 	jr nc, .checked
@@ -309,7 +309,7 @@ AI_SpeedBoostProtects:
 ; Carry if the enemy's mon has Speed Boost, is slower than the player's now,
 ; and one boost (at the end of this turn) makes it faster. Preserves hl.
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsSpeedBoostSpecies ; engine/abilities/turn_end_abilities.asm
+	farcall IsSpeedBoostSpecies ; engine/abilities/turn_end_abilities.asm
 	ret nc
 	push hl
 	farcall DoesAIOutSpeedPlayer

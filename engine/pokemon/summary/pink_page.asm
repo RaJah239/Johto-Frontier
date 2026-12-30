@@ -152,7 +152,7 @@ SummaryScreen_PinkPage:
 
 .PrintNextLevel:
 	push hl
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	pop hl
 	ld b, a
 	ld a, [wTempMonLevel]
@@ -168,7 +168,7 @@ SummaryScreen_PinkPage:
 	ret
 
 .CalcExpToNextLevel:
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld b, a
 	ld a, [wTempMonLevel]
 	cp b

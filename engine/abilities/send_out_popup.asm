@@ -69,7 +69,7 @@ _ShowOncePerSendOutPopupOnSide::
 
 CheckSendOutPopupShown::
 ; Return nz if popup c (SEND_OUT_POPUP_*) has already been shown over the
-; acting side's HUD since its mon came in. Use with newfarcall.
+; acting side's HUD since its mon came in. Use with farcall.
 	ldh a, [hBattleTurn]
 	; fallthrough
 

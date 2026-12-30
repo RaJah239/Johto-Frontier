@@ -1,6 +1,6 @@
 ; Read one byte of a move's data (Moves) by the move's 16-bit index.
 ; in: a = move ID; out: a = the byte; preserves bc, de, hl
-; From other banks, call with newfarcall (it passes a in and out).
+; From other banks, call with farcall (it passes a in and out).
 
 MoveData_GetEffect::
 	push bc

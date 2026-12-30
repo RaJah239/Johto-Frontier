@@ -24,7 +24,7 @@ AI_Types:
 	push de
 	ld a, 1
 	ldh [hBattleTurn], a
-	callfar BattleCheckTypeMatchup
+	farcall BattleCheckTypeMatchup
 	pop de
 	pop bc
 	pop hl
@@ -99,7 +99,7 @@ AI_Types:
 	push hl
 	push de
 	push bc
-	callfar BattleCheckTypeMatchup
+	farcall BattleCheckTypeMatchup
 	pop bc
 	pop de
 	pop hl

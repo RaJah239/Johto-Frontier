@@ -73,7 +73,7 @@ BattleCommand_Encore:
 	ld a, b
 	ld [wCurPlayerMove], a
 	ld de, wPlayerMoveStruct
-	newfarcall GetMoveData
+	farcall GetMoveData
 	jr .finish_move
 
 .force_last_enemy_move

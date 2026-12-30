@@ -27,7 +27,7 @@ endr
 
 	; Angler Pro mod: every rod bites
 	ld a, MOD_ANGLER_PRO
-	newfarcall CheckMod
+	farcall CheckMod
 	jr nz, .bite
 
 	call Random

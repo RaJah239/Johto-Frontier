@@ -227,7 +227,7 @@ DoWonderTrade:
 	ld [hl], a
 
 ; shininess, which TryAddMonToParty rolled at the usual odds
-	newfarcall RollWonderTradeShininess
+	farcall RollWonderTradeShininess
 	push af
 	ld hl, wPartyMon1UnownForm
 	call WonderTrade_GetLastMonAttr

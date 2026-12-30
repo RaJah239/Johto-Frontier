@@ -1,6 +1,6 @@
 BattleCommand_PerishSong:
 	; an Ultimate target: only the user counts down
-	newfarcall UltimatePerishSong ; engine/abilities/ultimate.asm
+	farcall UltimatePerishSong ; engine/abilities/ultimate.asm
 	ret c
 	ld hl, wPlayerSubStatus1
 	ld de, wEnemySubStatus1

@@ -4,7 +4,7 @@
 ; item do to a side's strongest move (MSim_StoreKindContact).
 
 MSim_ComputeFreeHits::
-; (MSim_ComputeHits, newfarcall)
+; (MSim_ComputeHits, farcall)
 ; For a side locked into one move by a Choice item: its strongest hit and that
 ; hit's contact hits as if it were free to use any move and held no item (what
 ; it has once Knock Off takes the item). Fills wMSimFreeEnemy / wMSimFreePlayer
@@ -76,7 +76,7 @@ MSim_HoldsChoiceItem::
 	ret z
 	ld [wNamedObjectIndex], a
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_CHOICE_BAND
 	jr z, .yes
@@ -134,7 +134,7 @@ MSim_StoreKnockInfo::
 	ld a, e
 	push bc
 	push de
-	newfarcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
+	farcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
 	pop de
 	pop bc
 	ret c
@@ -142,7 +142,7 @@ MSim_StoreKnockInfo::
 	ld a, d
 	ld [wNamedObjectIndex], a
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	pop bc
 	cp HELD_ROCKY_HELMET
@@ -189,7 +189,7 @@ MSim_StoreChoiceInfo::
 	ld b, a
 	push de
 	push bc
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	pop bc
 	pop de
@@ -252,7 +252,7 @@ MSim_PlayerStatusFind::
 	ld b, a
 	xor a ; (the player's mon)
 	ldh [hBattleTurn], a
-	newfarcall InfiltratorBypass
+	farcall InfiltratorBypass
 	ld a, b
 	ldh [hBattleTurn], a
 	ret nc
@@ -272,9 +272,9 @@ MSim_PlayerStatusFind::
 	push af
 	ld a, 1 ; (the enemy's mon)
 	ldh [hBattleTurn], a
-	newfarcall UserHasSerenity
+	farcall UserHasSerenity
 	jr c, .done
-	newfarcall UserHasLeafGuardInSun
+	farcall UserHasLeafGuardInSun
 	jr c, .done
 	ld c, 0
 .loop
@@ -299,7 +299,7 @@ MSim_PlayerStatusFind::
 	push bc
 	ld a, b
 	ld de, wPlayerMoveStruct
-	newfarcall MSim_LoadMove ; (engine/battle/ai/matchup.asm)
+	farcall MSim_LoadMove ; (engine/battle/ai/matchup.asm)
 	pop bc
 	call .Kind
 	jr z, .next
@@ -320,7 +320,7 @@ MSim_PlayerStatusFind::
 	jr c, .immune
 	xor a
 	ldh [hBattleTurn], a
-	callfar BattleCheckTypeMatchup
+	farcall BattleCheckTypeMatchup
 	ld a, 1
 	ldh [hBattleTurn], a
 	pop bc ; b = the kind's bit
@@ -352,7 +352,7 @@ MSim_PlayerStatusFind::
 ; Carry if (wPlayerMoveStruct) is a powder move that a Grass type (not Spore)
 ; or Overcoat stops. Preserves bc, de.
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
-	newfarcall IsOvercoatBlockedMove
+	farcall IsOvercoatBlockedMove
 	ret nc
 	cpmove SPORE
 	jr z, .not_grass
@@ -362,7 +362,7 @@ MSim_PlayerStatusFind::
 	ret z
 .not_grass
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsOvercoatSpecies
+	farcall IsOvercoatSpecies
 	ret
 
 .Kind:
@@ -400,7 +400,7 @@ MSim_PlayerStatusFind::
 	ld a, STEEL
 	call .HasType
 	jr z, .none
-	newfarcall UserHasImmunity ; (hBattleTurn = 1)
+	farcall UserHasImmunity ; (hBattleTurn = 1)
 	jr c, .none
 	ld a, 1 << MSIM_PSTATUS_TOX_F
 	and a
@@ -601,14 +601,14 @@ MSim_FlailHit::
 	push de
 	push bc
 	push hl
-	newfarcall GetFlailPower ; (hl = HP, then max HP)
+	farcall GetFlailPower ; (hl = HP, then max HP)
 	pop hl
 	pop bc
 	push af ; the power then
 	call .SimHPIn
 	push de
 	push hl
-	newfarcall GetFlailPower
+	farcall GetFlailPower
 	pop hl
 	pop de
 	ld [hl], d
@@ -666,7 +666,7 @@ MSim_FlailHit::
 	call .LoadFlail
 	ld a, 1
 	ldh [hBattleTurn], a
-	newfarcall MSim_SureCrit
+	farcall MSim_SureCrit
 	farcall AIDamageCalc
 	jr .got_damage
 .player_damage
@@ -675,7 +675,7 @@ MSim_FlailHit::
 	call .LoadFlail
 	xor a
 	ldh [hBattleTurn], a
-	newfarcall MSim_SureCrit
+	farcall MSim_SureCrit
 	farcall AIPlayerDamageCalc
 .got_damage
 	ld a, [wCurDamage]
@@ -692,7 +692,7 @@ MSim_FlailHit::
 	push hl
 	push de
 	push bc
-	newfarcall MSim_LoadMove
+	farcall MSim_LoadMove
 	pop bc
 	pop de
 	pop hl
@@ -737,7 +737,7 @@ MSim_CandidateTakenShare::
 	jr nc, .lost
 	ld bc, 0
 .lost
-	newfarcall MSim_ShareOf
+	farcall MSim_ShareOf
 	cp 255
 	jr nz, .got_share
 	dec a
@@ -746,7 +746,7 @@ MSim_CandidateTakenShare::
 	ld b, a
 	ld a, [wEnemyMonSpecies]
 	ld c, 1
-	newfarcall KOAbilityGain_Far
+	farcall KOAbilityGain_Far
 	ld a, b
 	jr nc, .no_ko_bonus
 	sub 255 / 8
@@ -756,7 +756,7 @@ MSim_CandidateTakenShare::
 	; Chaotic Boost: a random +1 as it comes in, worth a little
 	ld b, a
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsChaoticBoostActive_Far ; engine/abilities/entry_sim.asm
+	farcall IsChaoticBoostActive_Far ; engine/abilities/entry_sim.asm
 	ld a, b
 	jr nc, .no_chaotic_bonus
 	sub 255 / 16
@@ -766,7 +766,7 @@ MSim_CandidateTakenShare::
 	; Magic Bounce against a status move user: worth 1/8 of its HP
 	ld b, a
 	ld a, [wEnemyMonSpecies]
-	newfarcall AI_MagicBounceWelcome ; engine/abilities/magic_bounce.asm
+	farcall AI_MagicBounceWelcome ; engine/abilities/magic_bounce.asm
 	ld a, b
 	ret nc
 	sub 255 / 8

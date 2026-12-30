@@ -358,7 +358,7 @@ TryToEvolve:
 
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
-	callfar UpdateUnownDex
+	farcall UpdateUnownDex
 
 .skip_unown
 	pop hl
@@ -626,7 +626,7 @@ FillMoves:
 	ld hl, MON_PP - MON_MOVES
 	add hl, de
 	push hl
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	pop hl
 	ld [hl], a
 	pop hl

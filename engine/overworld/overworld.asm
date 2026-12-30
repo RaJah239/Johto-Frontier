@@ -24,7 +24,7 @@ RefreshSprites::
 	xor a
 	ldh [hUsedSpriteIndex], a
 	call ReloadSpriteIndex
-	newfarcall LoadPartyFollower
+	farcall LoadPartyFollower
 	call LoadMiscTiles
 	pop bc
 	pop de
@@ -215,7 +215,7 @@ GetMonSprite:
 	call IsUnown
 	jr nz, .Mon
 	ld [wCurIcon], a
-	newfarcall GetUnownIcon
+	farcall GetUnownIcon
 	jr .LoadedMon
 
 .Mon:

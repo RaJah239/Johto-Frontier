@@ -30,7 +30,7 @@ MSim_PlayerHazards::
 	ret c
 	ld a, [wBattleMonItem]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_HEAVY_BOOTS
 	ret z
@@ -61,7 +61,7 @@ MSim_PlayerHazards::
 	jr c, .toxic_spikes
 	xor a
 	ldh [hBattleTurn], a
-	callfar CheckStealthRockTypeMatchup ; (the player's types)
+	farcall CheckStealthRockTypeMatchup ; (the player's types)
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	ld a, 2 ; super effective: 1/4
@@ -100,11 +100,11 @@ MSim_PlayerHazards::
 	jr nz, .sticky_web
 	xor a
 	ldh [hBattleTurn], a
-	newfarcall UserHasLeafGuardInSun
+	farcall UserHasLeafGuardInSun
 	jr c, .sticky_web
-	newfarcall UserHasSerenity
+	farcall UserHasSerenity
 	jr c, .sticky_web
-	newfarcall UserHasImmunity
+	farcall UserHasImmunity
 	jr c, .sticky_web
 	ld hl, wBattleMonStatus
 	set PSN, [hl]
@@ -120,7 +120,7 @@ MSim_PlayerHazards::
 	ret nc
 	; Contrary raises it; Resilience stops it
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	ld hl, wPlayerSpdLevel
 	jr nc, .web_lowers
 	inc [hl]

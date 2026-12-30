@@ -1,5 +1,5 @@
 AI_AdjustDamage::
-; (newfarcall) wCurDamage is the damage of the move in the move struct of the
+; (farcall) wCurDamage is the damage of the move in the move struct of the
 ; mon whose turn it is (hBattleTurn), a = its effect. Double it when the move
 ; would do so in battle; none if the target's ability makes it immune. Then
 ; the abilities BattleCommand_DamageVariation applies (Tinted Lens, Solid Rock,
@@ -123,7 +123,7 @@ AI_AdjustDamage::
 	ret
 
 AI_PlayerSlotUnusable::
-; (newfarcall) b = NUM_MOVES - slot. Carry if the player's mon can't use the
+; (farcall) b = NUM_MOVES - slot. Carry if the player's mon can't use the
 ; move there: out of PP, Disabled, or locked into another one (Encore, a
 ; Choice item, a rampage, Rollout, a charged move). Preserves bc, de, hl.
 	push hl

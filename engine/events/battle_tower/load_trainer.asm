@@ -517,7 +517,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, [wBT_OTTempMon1Level]
 	ld [wCurPartyLevel], a
 	ld d, a
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 	ldh a, [hMultiplicand]
 	ld [wBT_OTTempMon1Exp], a
 	ldh a, [hMultiplicand + 1]
@@ -554,7 +554,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, [wBT_OTTempMon1Away]
 	cp NUM_NATURES
 	jr c, .got_nature
-	newfarcall GenerateNature
+	farcall GenerateNature
 	jr .store_nature
 .got_nature
 	assert MON_NATURE_SHIFT == 1
@@ -565,7 +565,7 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, [wBT_OTTempMon1HiddenPowerType]
 	and a
 	jr nz, .got_hp_type
-	newfarcall GenerateHiddenPowerType
+	farcall GenerateHiddenPowerType
 	ld [wBT_OTTempMon1HiddenPowerType], a
 .got_hp_type
 

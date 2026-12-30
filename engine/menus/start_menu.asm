@@ -43,7 +43,7 @@ StartMenu_Reopen::
 endc
 
 StartMenu::
-	newfarcall PrepareWeatherForFullScreen
+	farcall PrepareWeatherForFullScreen
 	call ClearWindowData
 
 	ld de, SFX_MENU
@@ -603,7 +603,7 @@ endc
 	ret
 
 .SlotMods:
-	newfarcall AnyModOwned
+	farcall AnyModOwned
 	jr z, .locked
 	ld a, STARTMENUITEM_MODS
 	ret

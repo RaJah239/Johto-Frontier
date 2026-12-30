@@ -401,7 +401,7 @@ Pokedex_InitDexEntryScreenFromGrid:
 	ld a, [wCurPartySpecies]
 	ld [wPrevDexEntry], a
 	; the picture goes to SRAM for now: the grid shows these VRAM tiles
-	newfarcall DexGrid_PrepareEntryPic ; de = picture
+	farcall DexGrid_PrepareEntryPic ; de = picture
 	push de
 
 	call Pokedex_LoadCurrentFootprint
@@ -435,14 +435,14 @@ Pokedex_InitDexEntryScreenFromGrid:
 	ldh [hCGBPalUpdate], a ; (they go out with the tilemap)
 
 	pop de
-	newfarcall DexGrid_CommitEntryPic ; while the LCD is below the picture
+	farcall DexGrid_CommitEntryPic ; while the LCD is below the picture
 	ld a, POKEDEX_SCX
 	ldh [hSCX], a
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	; the grid's minis' palettes: stop setting them first (the tilemap goes
 	; out in HBlanks that the LCD interrupt would hold up)
-	newfarcall DexGrid_StopLCD
+	farcall DexGrid_StopLCD
 	ld b, 3 | 1 << 2 ; tiles, attributes, palettes, scroll and OAM in one frame
 	farcall _SafeCopyTilemapAtOnce
 	ldh a, [rLCDC]
@@ -852,7 +852,7 @@ Evos_Page:
  	ld [wCurPartySpecies], a
 	push af
 	farcall DisplayDexMonEvos
-	callfar PlaySpriteAnimations ; (the icons' OAM, shown with the page)
+	farcall PlaySpriteAnimations ; (the icons' OAM, shown with the page)
 	call Pokedex_ScreenOn
 	pop af
 	ld [wCurPartySpecies], a 
@@ -862,7 +862,7 @@ Evos_Page:
  	ld a, DEXENTRY_EVO
  	ld [wPokedexEntryType], a
  .evopage_loop
- 	callfar PlaySpriteAnimations
+ 	farcall PlaySpriteAnimations
  	call JoyTextDelay
  	ld hl, hJoyPressed
  	ld a, [hl]
@@ -997,7 +997,7 @@ Pics_Page_BackText:
 	call Pokedex_ScreenOff ; (was a black screen while the page was drawn)
  	call ClearSprites
  	call DisableSpriteUpdates
- 	callfar ClearSpriteAnims2
+ 	farcall ClearSpriteAnims2
  	xor a
  	ldh [hBGMapMode], a
  	ldh [hSCX], a
@@ -1069,7 +1069,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
 	ld de, Pics_Page_BackText
 	call PlaceTileString
  	farcall Pokedex_place_Mon_Icon
- 	callfar PlaySpriteAnimations
+ 	farcall PlaySpriteAnimations
 	call Pokedex_ScreenOn ; the whole page at once (the icon too)
 	; cry on opening the page, not on changing mon with up/down (-2)
 	ld a, [wLastDexMode]
@@ -1080,7 +1080,7 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
 	xor a
 	ld [wPokedexEntryType], a
  .spritepage_loop
- 	callfar PlaySpriteAnimations
+ 	farcall PlaySpriteAnimations
  	call JoyTextDelay
 	farcall Pokedex_IsPicsAnimRunning
 	jr c, .check_b ; (shiny and cry wait for the animation, as before)

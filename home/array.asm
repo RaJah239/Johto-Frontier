@@ -64,7 +64,7 @@ IsInSpeciesList::
 	jr _IsInIndexList.done
 .miss
 	; work out all its flags (c) for this decision; this once, search the list
-	newfarcall WorkOutAbilityFlags
+	farcall WorkOutAbilityFlags
 .search
 	ld a, c
 	call GetPokemonIndexFromID

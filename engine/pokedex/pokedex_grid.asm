@@ -227,7 +227,7 @@ Pokedex_UpdateGridScreen::
 .other_screen
 	push af
 	call DexGrid_Leave
-	newfarcall Pokedex_BlackOutBG
+	farcall Pokedex_BlackOutBG
 	pop af
 	ld [wJumptableIndex], a
 	xor a
@@ -481,7 +481,7 @@ DexGrid_GetListSpecies:
 	add hl, hl
 	ld de, wPokedexOrder
 	add hl, de
-	newfarcall Pokedex_ReadOrderEntry
+	farcall Pokedex_ReadOrderEntry
 	ret
 
 .none
@@ -515,7 +515,7 @@ DexGrid_GetCellIndex:
 	add hl, hl
 	ld de, wPokedexOrder
 	add hl, de
-	newfarcall Pokedex_ReadOrderIndex
+	farcall Pokedex_ReadOrderIndex
 .done
 	ld a, b
 	or c
@@ -672,7 +672,7 @@ DexGrid_SetMonPalettes:
 	jr z, .unseen
 	ld a, [wDexGridSpecies]
 	ld de, wBGPals1 palette PAL_DEXGRID_PIC
-	newfarcall LoadDexGridMonPalette
+	farcall LoadDexGridMonPalette
 
 	; types: white, type 1, type 2, black
 	ld hl, DexGridPalTypesBase
@@ -681,11 +681,11 @@ DexGrid_SetMonPalettes:
 	call DexGrid_GetTypeIndexes
 	push bc
 	ld de, wBGPals1 palette PAL_DEXGRID_TYPES + 2
-	newfarcall LoadMonBaseTypePal ; c = type 1
+	farcall LoadMonBaseTypePal ; c = type 1
 	pop bc
 	ld c, b
 	ld de, wBGPals1 palette PAL_DEXGRID_TYPES + 4
-	newfarcall LoadMonBaseTypePal ; type 2
+	farcall LoadMonBaseTypePal ; type 2
 	jr .pic_sprites
 
 .unseen
@@ -786,7 +786,7 @@ DexGrid_Redraw:
 	set rLCDC_SPRITE_SIZE, a
 	ldh [rLCDC], a
 	ld b, 3 | 1 << 2 ; tiles, attributes, palettes, scroll and OAM in one frame
-	newfarcall _SafeCopyTilemapAtOnce
+	farcall _SafeCopyTilemapAtOnce
 	xor a
 	ld [wDexGridFullTilemap], a
 	ret
@@ -972,7 +972,7 @@ DexGrid_PrepareFrontpic:
 	ld [wCurPartySpecies], a
 	ld a, [wFirstUnownSeen]
 	ld [wUnownLetter], a
-	newfarcall PrepareFrontpic
+	farcall PrepareFrontpic
 	call CloseSRAM
 	pop af
 	ldh [rSVBK], a
@@ -982,7 +982,7 @@ DexGrid_PrepareFrontpic:
 .question_mark
 	ld a, BANK(sScratch)
 	call OpenSRAM
-	newfarcall LoadQuestionMarkPic
+	farcall LoadQuestionMarkPic
 	call CloseSRAM
 	ld hl, sScratch
 .done
@@ -2838,7 +2838,7 @@ DexGrid_LoadIconPals:
 	ld h, d
 	ld l, e
 	ld e, DEXGRID_SCRATCH_OBJ_PAL
-	newfarcall LoadDexMiniPalette
+	farcall LoadDexMiniPalette
 	pop bc
 	bit DEXGRID_CAUGHT_F, c
 	jr nz, .caught

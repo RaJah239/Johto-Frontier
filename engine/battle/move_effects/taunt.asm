@@ -4,7 +4,7 @@ BattleCommand_Taunt:
 	and a
 	jr nz, .failed
 	; Oblivious can't be taunted
-	newfarcall ObliviousBlocks
+	farcall ObliviousBlocks
 	jr c, .failed
 
 ; are we dealing with enemy or player

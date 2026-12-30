@@ -58,14 +58,14 @@ PrerollWildPokepic::
 ; it's shiny. LoadEnemyMon then uses them. Species in wScriptVar.
 	ld a, [wScriptVar]
 	ld hl, wPokepicWildSpecies
-	newfarcall StoreSpeciesIndex
+	farcall StoreSpeciesIndex
 	ld a, [wBattleType]
 	cp BATTLETYPE_FORCESHINY
 	ld a, SHINY_MASK
 	lb bc, ATKDEFDV_SHINY, SPDSPCDV_SHINY
 	jr z, .got_dvs
 	ld a, [wScriptVar]
-	newfarcall RollWildShininess
+	farcall RollWildShininess
 	ld [wPokepicWildForm], a
 	farcall RollWildDVs
 	jr .store_dvs

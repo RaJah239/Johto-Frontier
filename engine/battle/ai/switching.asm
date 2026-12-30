@@ -102,7 +102,7 @@ AI_PlanSwitch::
 	ld a, [wAbilityCacheOn]
 	and a
 	jr nz, PlanAISwitch
-	newfarcall AbilityCacheOn
+	farcall AbilityCacheOn
 	call PlanAISwitch
 	xor a
 	ld [wAbilityCacheOn], a
@@ -426,7 +426,7 @@ AI_PivotInsteadOfSwitch:
 	ld a, [hl]
 	ld [wCurEnemyMove], a
 	call SetEnemyTurn
-	callfar UpdateMoveData
+	farcall UpdateMoveData
 	xor a
 	ld [wEnemyCharging], a
 	ld [wEnemyProtectCount], a
@@ -582,7 +582,7 @@ AI_Switch:
 	ld [wEnemyGoesFirst], a
 	xor a
 	ldh [hBattleTurn], a
-	callfar PursuitSwitch
+	farcall PursuitSwitch
 
 	push af
 	ld a, [wCurOTMon]
@@ -606,8 +606,8 @@ AI_Switch:
 .skiptext
 	ld a, 1
 	ld [wBattleHasJustStarted], a
-	callfar NewEnemyMonStatus
-	callfar ResetEnemyStatLevels
+	farcall NewEnemyMonStatus
+	farcall ResetEnemyStatLevels
 	ld hl, wPlayerSubStatus1
 	res SUBSTATUS_IN_LOVE, [hl]
 	farcall EnemySwitch

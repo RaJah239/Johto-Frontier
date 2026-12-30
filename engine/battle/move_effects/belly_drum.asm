@@ -2,7 +2,7 @@ BattleCommand_BellyDrum:
 ; Cut half the user's max HP to max out its Attack (Contrary: to -6). Fails at
 ; half HP or less, or when its Attack is already there.
 	call GetCurrentMon
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	ld b, MAX_STAT_LEVEL
 	jr nc, .got_limit
 	ldh a, [hBattleTurn]

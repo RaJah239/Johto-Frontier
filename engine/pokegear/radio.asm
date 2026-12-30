@@ -537,7 +537,7 @@ OaksPKMNTalk14:
 	dec [hl]
 	ret nz
 	ld e, MUSIC_POKEMON_TALK
-	callfar RadioMusicRestartDE
+	farcall RadioMusicRestartDE
 	ld hl, .terminator
 	call PrintText
 	ld a, OAKS_POKEMON_TALK_4
@@ -625,7 +625,7 @@ endc
 PokedexShow2:
 	ld a, [wCurPartySpecies]
 	ld b, a
-	newfarcall GetDexEntryPointer
+	farcall GetDexEntryPointer
 	; b = bank, hl = address
 	ld h, d
 	ld l, e

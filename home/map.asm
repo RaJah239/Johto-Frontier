@@ -1617,7 +1617,7 @@ CheckCurrentMapCoordEvents::
 	ret
 
 FadeToMenu::
-	newfarcall PrepareWeatherForFullScreen
+	farcall PrepareWeatherForFullScreen
 	xor a
 	ldh [hBGMapMode], a
 	call LoadStandardMenuHeader

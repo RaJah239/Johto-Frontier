@@ -292,12 +292,12 @@ DebugColor_InitScreen:
 .trainer
 	ld a, [wTextDecimalByte]
 	ld [wTrainerClass], a
-	callfar GetTrainerAttributes
+	farcall GetTrainerAttributes
 	ld de, wStringBuffer1
 	hlcoord 4, 0
 	call PlaceString
 	ld de, vTiles2
-	callfar GetTrainerPic
+	farcall GetTrainerPic
 	xor a
 	ld [wTempEnemyMonSpecies], a
 	ldh [hGraphicStartTile], a
@@ -930,7 +930,7 @@ MonPalEdit_EnsureEntry:
 	ld e, l
 	push bc
 	ld a, b
-	newfarcall GetMonROMPalettePointer
+	farcall GetMonROMPalettePointer
 	ld b, 2 * PAL_COLOR_SIZE * 2 ; normal and shiny
 .rom_loop
 	ld a, BANK(PokemonPalettes)

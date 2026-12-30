@@ -125,7 +125,7 @@ GetMoveIDFromIndex::
 endc
 
 ; Locks (_LockPokemonID, wPokemonIndexTableLockedEntries) have no home stubs:
-; none is used yet, and ROM0 is full. Call _LockPokemonID with newfarcall.
+; none is used yet, and ROM0 is full. Call _LockPokemonID with farcall.
 
 ; in: a = 8-bit species ID, de = table of entries for indexes 1 and up, bc = entry size
 ; out: hl = the species' entry; preserves bc, de
@@ -306,7 +306,7 @@ PUSHS
 SECTION "Species Index Words", ROMX
 
 ; Saved species fields hold the species' 16-bit index (little-endian; 0: none),
-; never its 8-bit ID. From other banks, call these with newfarcall.
+; never its 8-bit ID. From other banks, call these with farcall.
 
 StoreSpeciesIndex::
 ; [hl] = species ID a's 16-bit index. Preserves bc, de, hl.

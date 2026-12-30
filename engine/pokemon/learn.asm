@@ -70,7 +70,7 @@ LearnMove:
 
 	push hl
 	push de
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	pop de
 	pop hl
 

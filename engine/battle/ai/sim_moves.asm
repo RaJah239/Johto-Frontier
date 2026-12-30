@@ -6,7 +6,7 @@ DEF MSIM_ENCORE_TURNS  EQU 3 ; the shortest Encore (3-6 turns)
 DEF MSIM_DISABLE_TURNS EQU 2 ; Disable lasts 1-7 of the player's turns: 2 or more 6 times in 7 (a safe estimate)
 
 MSim_SimMoveExtra::
-; (newfarcall, MSim_EvalSlotFree's 2nd pass) c = the effect of the enemy's
+; (farcall, MSim_EvalSlotFree's 2nd pass) c = the effect of the enemy's
 ; status move (wEnemyMoveStruct). nz if it's played out here, with carry if
 ; it wins (the run's HP stay, for MSim_EvalKey); z if it isn't.
 	ld a, c
@@ -33,7 +33,7 @@ MSim_TauntWins:
 	and a
 	jr nz, MSim_NotPlayedOut
 	ld a, [wBattleMonSpecies]
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	jr c, MSim_NotPlayedOut
 	call MSim_HandicapLands
 	jr nc, MSim_NotPlayedOut
@@ -109,7 +109,7 @@ MSim_DisableWins:
 MSim_HandicapDone:
 ; (af pushed: the run's result) The player's mon's hits as they are again.
 ; nz, with carry if it won.
-	newfarcall MSim_ComputeHits
+	farcall MSim_ComputeHits
 	pop af
 	ld a, 1
 	jr c, .won
@@ -126,7 +126,7 @@ MSim_HandicapLands:
 	ld a, [wMSimFlags]
 	and 1 << MSIM_E_FASTER_F
 	ret z
-	newfarcall AI_MagicBounceBlocksMove
+	farcall AI_MagicBounceBlocksMove
 	ccf
 	ret
 
@@ -134,12 +134,12 @@ MSim_HandicapRun:
 ; The enemy's mon spends its first turn on the move, then the fight plays out
 ; with the player's mon handicapped. Carry if it wins within b turns.
 	push bc
-	newfarcall MSim_ComputeDamages
+	farcall MSim_ComputeDamages
 	ld a, MSIM_T1_STATUS
 	ld [wMSimT1Kind], a
 	xor a
 	ld [wMSimT1Effect], a
-	newfarcall MSim_RunVsSetup
+	farcall MSim_RunVsSetup
 	pop bc
 	ret nc
 	ld a, MSIM_MAX_TURNS + 1
@@ -169,17 +169,17 @@ MSim_ProtectWins:
 	call .raise2
 	ld a, 1
 	ldh [hBattleTurn], a
-	callfar CalcEnemyStats
+	farcall CalcEnemyStats
 .run
-	newfarcall MSim_ComputeDamages
+	farcall MSim_ComputeDamages
 	ld a, MSIM_T1_STATUS | 1 << MSIM_T1_PRIO_F
 	ld [wMSimT1Kind], a
 	ld a, MSIM_FIELD_PROTECT
 	ld [wMSimT1Effect], a
-	newfarcall MSim_RunVsSetup
+	farcall MSim_RunVsSetup
 	push af
 	; (its stages and stats as before)
-	newfarcall MSim_RestoreEnemyLevels
+	farcall MSim_RestoreEnemyLevels
 	jr MSim_HandicapDone
 
 .raise2
@@ -206,7 +206,7 @@ MSim_TrickWins:
 	or [hl]
 	jmp z, MSim_NotPlayedOut
 	ld a, [wBattleMonSpecies]
-	newfarcall IsStickyHoldSpecies
+	farcall IsStickyHoldSpecies
 	jmp c, MSim_NotPlayedOut
 	call MSim_HandicapLands
 	jmp nc, MSim_NotPlayedOut
@@ -220,7 +220,7 @@ MSim_TrickWins:
 	ld a, [wPlayerTauntCount]
 	push af
 	ld a, [wBattleMonItem]
-	newfarcall MSim_HoldsChoiceItem
+	farcall MSim_HoldsChoiceItem
 	jr nc, .no_lock
 	ld a, $ff
 	ld [wPlayerTauntCount], a
@@ -255,7 +255,7 @@ MSim_ApplyProtect::
 	ret
 
 MSim_ExplosionShare::
-; (newfarcall, MSim_EvalSlotFree's 1st pass) Explosion (wEnemyMoveStruct): its
+; (farcall, MSim_EvalSlotFree's 1st pass) Explosion (wEnemyMoveStruct): its
 ; mon faints, so it never wins. a = what it's worth as a losing move: 255 (a
 ; KO as it goes down, like Destiny Bond) when it knocks the player's mon out
 ; before that mon knocks it out, else the share of the player's max HP it
@@ -273,13 +273,13 @@ MSim_ExplosionShare::
 	ld b, a
 	farcall AI_IsPlayerImmuneByAbility
 	jr c, .zero
-	newfarcall MSim_LowestRoll
+	farcall MSim_LowestRoll
 	; the player's hit first (it's faster, or uses priority)?
 	ld a, MSIM_T1_STATUS
 	ld [wMSimT1Kind], a
 	xor a
 	ld [wMSimT1Effect], a
-	newfarcall MSim_ChooseActions
+	farcall MSim_ChooseActions
 	xor a
 	ld [wMSimT1Kind], a
 	ld a, [wMSimFlags]
@@ -292,7 +292,7 @@ MSim_ExplosionShare::
 	ld b, a
 	ld a, [wMSimPlayerHit + 1]
 	ld c, a
-	newfarcall MSim_EnemyEndures
+	farcall MSim_EnemyEndures
 	ld hl, wMSimEnemyHP
 	call .bc_ge
 	jr c, .zero ; it goes down first
@@ -303,7 +303,7 @@ MSim_ExplosionShare::
 	ld c, a
 	or b
 	jr z, .zero
-	newfarcall MSim_PlayerEndures
+	farcall MSim_PlayerEndures
 	ld hl, wMSimPlayerHP
 	call .bc_ge
 	ld a, 255
@@ -312,7 +312,7 @@ MSim_ExplosionShare::
 	ld d, a
 	ld a, [wBattleMonMaxHP + 1]
 	ld e, a
-	newfarcall MSim_ShareOf
+	farcall MSim_ShareOf
 	ret
 .bc_ge
 ; carry if bc >= the big-endian word at hl
@@ -444,7 +444,7 @@ AI_PursuitSwitch::
 ; +1.
 	farcall AI_PlayerLikelySwitches
 	ret nc
-	newfarcall AI_PlayerHealthyOthers
+	farcall AI_PlayerHealthyOthers
 	and a
 	ret z
 	; its Pursuit slot (usable: a score below 80)
@@ -466,7 +466,7 @@ AI_PursuitSwitch::
 	push de
 	ldmove PURSUIT
 	ld de, wEnemyMoveStruct
-	newfarcall MSim_LoadMove
+	farcall MSim_LoadMove
 	ld hl, wEnemyMoveStruct + MOVE_POWER
 	sla [hl]
 	jr nc, .doubled
@@ -478,7 +478,7 @@ AI_PursuitSwitch::
 	ld b, a
 	farcall AI_IsPlayerImmuneByAbility
 	jr c, .no
-	newfarcall MSim_LowestRoll
+	farcall MSim_LowestRoll
 	; a KO?
 	ld a, [wCurDamage + 1]
 	ld hl, wBattleMonHP + 1
@@ -596,7 +596,7 @@ AI_LastingValue::
 	cp b
 	ret z
 	ld a, b
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ld hl, .Hazards
 .hazard_loop
 	ld b, a
@@ -614,11 +614,11 @@ AI_LastingValue::
 	and b
 	ret nz
 	push bc
-	newfarcall AI_PlayerHasMagicBounce
+	farcall AI_PlayerHasMagicBounce
 	pop bc
 	jr c, .none
 	push bc
-	newfarcall AI_PlayerHazardVictims ; (not Ultimate mons)
+	farcall AI_PlayerHazardVictims ; (not Ultimate mons)
 	pop bc
 	ld d, AI_LASTING_PER_MON
 	bit SCREENS_STICKY_WEB, b
@@ -657,10 +657,10 @@ AI_LastingValue::
 	ld a, [wEnemyScreens]
 	and b
 	jr nz, .none
-	newfarcall MSim_PlayerHitsSpecial
+	farcall MSim_PlayerHitsSpecial
 	cp e
 	jr nz, .none
-	newfarcall AI_EnemyAliveOthers
+	farcall AI_EnemyAliveOthers
 	cp 3
 	jr c, .got_mons
 	ld a, 2
@@ -710,7 +710,7 @@ AI_LastingValue::
 	and a
 	jr nz, .none
 	push bc
-	newfarcall GetBattleSpeeds
+	farcall GetBattleSpeeds
 	ld bc, 0
 	call .Mates
 	pop bc
@@ -721,13 +721,13 @@ AI_LastingValue::
 	and a
 	jr nz, .none
 	ld a, SPEED
-	newfarcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
+	farcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
 	jr c, .none
 	farcall AI_PlayerLikelySwitches
 	jr c, .none
 	push bc
 	; mons faster than 2/3 of its Speed (-1), not faster than it now
-	newfarcall GetBattleSpeeds
+	farcall GetBattleSpeeds
 	push de
 	sla e
 	rl d
@@ -788,11 +788,11 @@ AI_LastingValue::
 	add hl, bc
 	ld a, [hl]
 	ld de, wEnemyMoveStruct
-	newfarcall MSim_LoadMove
+	farcall MSim_LoadMove
 	pop bc
 	push bc
 	ld c, b
-	newfarcall MSim_T1Inflict
+	farcall MSim_T1Inflict
 	pop bc
 	jr z, .status_none
 	ld d, AI_LASTING_PER_MON
@@ -803,21 +803,21 @@ AI_LastingValue::
 	jr z, .status_mons
 	push bc
 	push de
-	newfarcall MSim_PlayerHitsSpecial
+	farcall MSim_PlayerHitsSpecial
 	pop de
 	pop bc
 	and a
 	jr nz, .status_half
 	; (a burn doesn't weaken Resilience's hits)
 	ld a, [wBattleMonSpecies]
-	newfarcall DoesPokemonHaveResilience
+	farcall DoesPokemonHaveResilience
 	jr nc, .status_mons
 .status_half
 	srl d
 .status_mons
 	push bc
 	push de
-	newfarcall AI_EnemyAliveOthers
+	farcall AI_EnemyAliveOthers
 	pop de
 	pop bc
 	cp 3
@@ -829,7 +829,7 @@ AI_LastingValue::
 	; times its hit chance (a * chance / 256)
 	push bc
 	ld e, a
-	newfarcall AI_EnemyMoveAccuracy
+	farcall AI_EnemyMoveAccuracy
 	inc a
 	jr z, .status_sure
 	ld d, a
@@ -917,14 +917,14 @@ AI_LastingValue::
 	add hl, bc
 	ld a, [hl]
 	ld de, wEnemyMoveStruct
-	newfarcall MSim_LoadMove
+	farcall MSim_LoadMove
 	farcall AIDamageCalc
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	ld b, a
 	farcall AI_IsPlayerImmuneByAbility
 	jr c, .dealt_none
-	newfarcall MSim_LowestRoll
+	farcall MSim_LowestRoll
 	ld a, [wCurDamage]
 	ld b, a
 	ld a, [wCurDamage + 1]
@@ -942,7 +942,7 @@ AI_LastingValue::
 	pop bc
 	ret
 .dealt_share
-	newfarcall MSim_ShareOf
+	farcall MSim_ShareOf
 	pop bc
 	ret
 .dealt_none
@@ -1056,7 +1056,7 @@ AI_LastingValue::
 	db -1
 
 MSim_StatDropValue::
-; (newfarcall, MSim_TeamValue) The candidate's entry ability lowered the
+; (farcall, MSim_TeamValue) The candidate's entry ability lowered the
 ; player's mon's stat as it came in (Intimidate: Attack, Infernal Howl: Sp.
 ; Atk, the one it attacks with; Stifling Aura and Menace: Speed): +1/16, since the drop
 ; stays for the next mons it faces, and the candidate can switch out and come
@@ -1065,9 +1065,9 @@ MSim_StatDropValue::
 	and 1
 	ret z
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	jr c, .none
-	newfarcall MSim_PlayerHitsSpecial
+	farcall MSim_PlayerHitsSpecial
 	ld c, a ; 1: special
 	ld hl, .Lists
 .loop
@@ -1112,11 +1112,11 @@ MSim_StatDropValue::
 	db -1
 
 AI_LockedMoveWalled::
-; (newfarcall, AI_Smart_Switch) Its mon is locked into its move (a Choice
+; (farcall, AI_Smart_Switch) Its mon is locked into its move (a Choice
 ; item, Encore): carry if the player will likely switch out
 ; (AI_PlayerLikelySwitches) to a healthy mon it has seen that resists that
 ; move or is immune to it (by type). It would then be stuck: switch now.
-	newfarcall AI_PlayerLikelySwitches
+	farcall AI_PlayerLikelySwitches
 	ret nc
 	ld a, [wCurEnemyMoveNum]
 	ld c, a
@@ -1133,7 +1133,7 @@ AI_LockedMoveWalled::
 	push af
 	ld a, 1
 	ldh [hBattleTurn], a
-	newfarcall AI_FindSwitchIn
+	farcall AI_FindSwitchIn
 	pop af
 	ldh [hBattleTurn], a
 	ld a, e
@@ -1144,7 +1144,7 @@ AI_LockedMoveWalled::
 	ret ; carry: resisted or immune
 
 MSim_TwoTurnDamage::
-; (newfarcall) wCurDamage is the damage of the move of the mon whose turn it
+; (farcall) wCurDamage is the damage of the move of the mon whose turn it
 ; is (hBattleTurn): half for Fly and Dig, which take a turn to go up, unless
 ; it's up already. wCriticalHit = 0 (after MSim_SureCrit).
 	xor a
@@ -1168,7 +1168,7 @@ MSim_TwoTurnDamage::
 	ret
 
 MSim_SkipsCharge::
-; (newfarcall) a = the effect of the move in the struct hl points into. z if
+; (farcall) a = the effect of the move in the struct hl points into. z if
 ; it's Solar Beam and has to charge first: not in the sun, nor charged.
 ; Preserves a, bc, de, hl.
 	cp EFFECT_SOLARBEAM
@@ -1200,7 +1200,7 @@ MSim_SkipsCharge::
 	ret
 
 MSim_StoreBestCategory::
-; (newfarcall, MSim_KeepBest: a new strongest move for side wMSimSide)
+; (farcall, MSim_KeepBest: a new strongest move for side wMSimSide)
 ; wMSimDrainRates = whether it's special, and Flail / Reversal.
 	ld a, [wMSimSide]
 	cp MSIM_E_BEST_DRAIN_F
@@ -1233,7 +1233,7 @@ MSim_StoreBestCategory::
 	ret
 
 MSim_StatusMovesBlocked::
-; (newfarcall) Carry if the enemy's mon can't use status moves: Taunted, or
+; (farcall) Carry if the enemy's mon can't use status moves: Taunted, or
 ; holding an Assault Vest.
 	ld a, [wEnemyMonItem]
 	cp ASSAULT_VEST
@@ -1244,7 +1244,7 @@ MSim_StatusMovesBlocked::
 	ret
 
 MSim_SideIsGhost::
-; (newfarcall) Carry if side wMSimSide's mon is a Ghost type. Preserves bc, de.
+; (farcall) Carry if side wMSimSide's mon is a Ghost type. Preserves bc, de.
 	ld hl, wEnemyMonType1
 	ld a, [wMSimSide]
 	and a
@@ -1264,7 +1264,7 @@ MSim_SideIsGhost::
 	ret
 
 MSim_SideMoveDisabled::
-; (newfarcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
+; (farcall) z if move c of side wMSimSide's mon is Disabled. Preserves bc,
 ; de, hl.
 	ld a, [wMSimSide]
 	and a
@@ -1278,8 +1278,8 @@ MSim_SideMoveDisabled::
 MSim_SureCrit:
 ; (hBattleTurn = the attacker, its move struct loaded) wCriticalHit = 1 if
 ; the move always lands a critical hit (AI_CritStage 3: Slash Crits / Leaf
-; Blade Crits, or +3 stages), else 0. Use with newfarcall.
-	newfarcall AI_CritStage
+; Blade Crits, or +3 stages), else 0. Use with farcall.
+	farcall AI_CritStage
 	cp 3
 	ld a, 1
 	jr z, .set
@@ -1301,7 +1301,7 @@ MSim_LuckReplays:
 	push bc
 	ld a, [wBattleMonItem]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	ld c, 1 << MSIM_LUCK_FIRST_F
 	cp HELD_QUICK_CLAW
@@ -1327,15 +1327,15 @@ MSim_LuckReplays:
 	ld d, a
 	ld e, [hl]
 	push de
-	newfarcall MSim_ResetActive
-	newfarcall MSim_KeepChoiceLock
+	farcall MSim_ResetActive
+	farcall MSim_KeepChoiceLock
 	ld hl, sp + 4
 	ld a, [hl] ; c: the luck bits
 	ld [wMSimLuckNext], a
 	ld hl, sp + 7
 	ld a, [hl] ; b: the first-turn kind
 	ld [wMSimT1Kind], a
-	newfarcall MSim_Run
+	farcall MSim_Run
 	jr c, .holds
 	xor a
 	ld [wMSimCritRobust], a
@@ -1372,7 +1372,7 @@ MSim_LuckyWin:
 	ld a, [wMSimBestDealt]
 	inc a
 	ret z
-	newfarcall AI_EnemyAliveOthers
+	farcall AI_EnemyAliveOthers
 	and a
 	ld e, 1 ; (stages below this don't count: +1, a 1/8 chance)
 	jr nz, .got_floor
@@ -1395,7 +1395,7 @@ MSim_LuckyWin:
 	jr nc, .next
 	push bc
 	push de
-	newfarcall MSim_EvalSlot
+	farcall MSim_EvalSlot
 	pop de
 	pop bc
 	jr nc, .next
@@ -1407,10 +1407,10 @@ MSim_LuckyWin:
 	add hl, bc
 	ld a, [hl]
 	ld de, wEnemyMoveStruct
-	newfarcall MSim_LoadMove
+	farcall MSim_LoadMove
 	ld a, 1
 	ldh [hBattleTurn], a
-	newfarcall AI_CritStage
+	farcall AI_CritStage
 	pop de
 	pop bc
 	cp 3
@@ -1420,7 +1420,7 @@ MSim_LuckyWin:
 	inc a
 	ld e, a
 	ld a, c
-	newfarcall MSim_CandidateBit
+	farcall MSim_CandidateBit
 	ld [wMSimLuckyMask], a
 .next
 	inc c
@@ -1443,7 +1443,7 @@ MSim_T1MissesInAir:
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
 	ret z
 	ld b, a
-	newfarcall NoGuardCheck
+	farcall NoGuardCheck
 	jr c, .no
 	ld a, [wMSimT1Kind]
 	bit MSIM_T1_PRIO_F, a

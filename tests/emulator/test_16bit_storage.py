@@ -296,7 +296,7 @@ def test_static_storage_sites():
     # Every copy of the saved party goes through the pack/unpack routines.
     save = source("engine/menus/save.asm")
     for copy in ("sPokemonData", "sBackupPokemonData"):
-        store = re.findall(rf"ld de, {copy}\n(?:\t.*\n){{2}}\tld hl, {copy}\n\tnewfarcall PackSavedPokemonData", save)
+        store = re.findall(rf"ld de, {copy}\n(?:\t.*\n){{2}}\tld hl, {copy}\n\tfarcall PackSavedPokemonData", save)
         load = re.findall(rf"ld hl, {copy}\n\tld de, wPokemonData\n(?:\t.*\n){{2}}\tcall CloseSRAM\n\tfarjp UnpackSavedPokemonData", save)
         assert len(store) == 1 and len(load) == 1, copy
     names = ("sPokemonData", "sBackupPokemonData", "sBattleFactoryTeam", "sBattleFactoryOffers",
@@ -321,7 +321,7 @@ def test_static_storage_sites():
     assert "GetHallOfFameParty:" not in hof
     # Factory rentals: saved through PackPartyImage, loaded through UnpackPartyImage.
     factory = source("engine/events/battle_tower/factory.asm")
-    assert "newfarcall PackPartyImage" in factory and "farjp UnpackPartyImage" in factory
+    assert "farcall PackPartyImage" in factory and "farjp UnpackPartyImage" in factory
     # the exchange screen reads the offers whole, through the same loader
     assert "UnpackMonIndexes" not in factory
     exchange = factory[factory.index("BattleFactory_LoadExchange::"):]
@@ -329,7 +329,7 @@ def test_static_storage_sites():
     # The save version moved past the 8-bit layout (127), so old saves read as missing.
     assert re.search(r"DEF SAVE_CHECK_VALUE_2 EQU (\d+)", source("constants/misc_constants.asm")).group(1) != "127"
     # Odd eggs and the Bad Egg are stored-form images.
-    assert "newfarcall UnpackMonIndexes" in source("engine/events/odd_egg.asm")
+    assert "farcall UnpackMonIndexes" in source("engine/events/odd_egg.asm")
     odd = source("data/events/odd_eggs.asm")
     assert odd.count("\todd_egg_ids ") == 14 and not re.search(r"\tdb [A-Z_]+\n\tdb NO_ITEM", odd)
     bad = source("data/pc/bad_egg.asm")

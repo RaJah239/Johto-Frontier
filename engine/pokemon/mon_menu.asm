@@ -146,7 +146,7 @@ PokemonActionSubmenu:
 	dbw MONMENUITEM_POKEDEX,    MonMenu_Pokedex
 
 MonMenu_Pokedex:
-	newfarcall PrepareWeatherForFullScreen
+	farcall PrepareWeatherForFullScreen
 	xor a
 	ldh [hBGMapMode], a
 	call LoadStandardMenuHeader
@@ -327,7 +327,7 @@ PCGiveItem:
 	; Ensure that we aren't trying to give Mail to a Pokémon in storage.
 	ld a, [wCurItem]
 	ld d, a
-	newfarcall ItemIsMail
+	farcall ItemIsMail
 	jr nc, .item_ok
 
 	ld a, [wBufferMonBox]
@@ -356,7 +356,7 @@ PCGiveItem:
 	ld de, wCurItem
 	ld a, [de]
 	ld [wBufferMonItem], a
-	newfarcall UpdateStorageBoxMonFromTemp
+	farcall UpdateStorageBoxMonFromTemp
 
 	; We know that if we're dealing with Mail, then we're giving to a partymon.
 	; Thus, there's no harm in using party-specific code.
@@ -365,7 +365,7 @@ PCGiveItem:
 	ld [wCurPartyMon], a
 	ld a, [wCurItem]
 	ld d, a
-	newfarcall ItemIsMail
+	farcall ItemIsMail
 	ret nc
 	jmp ComposeMailMessage
 
@@ -1253,7 +1253,7 @@ PlaceMoveData:
 
 ; Print move effect chance
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetChance
+	farcall MoveData_GetChance
 	cp 1
 	jr c, .if_null_chance
 	call ConvertPercentages
@@ -1276,15 +1276,15 @@ PlaceMoveData:
 
 ; Print move accuracy
 	ld a, [wTempMonSpecies]
-	newfarcall SpeciesHasNoGuard
+	farcall SpeciesHasNoGuard
 	jr c, .perfect_accuracy
 	ld a, [wCurSpecies]
 	ld b, a
 	ld a, [wTempMonSpecies]
-	newfarcall SpeciesHasSureHitAbility
+	farcall SpeciesHasSureHitAbility
 	jr c, .perfect_accuracy
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -1299,7 +1299,7 @@ PlaceMoveData:
 
 .imperfect
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetAccuracy
+	farcall MoveData_GetAccuracy
 
 	Call ConvertPercentages
 	ld [wBuffer1], a
@@ -1326,7 +1326,7 @@ PlaceMoveData:
 
 ; Print move power
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power

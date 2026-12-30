@@ -32,7 +32,7 @@ TryTalkToFollower::
 	ld hl, wFollowerDirection
 	cp [hl]
 	jr nz, .no
-	newfarcall FindPartyFollower
+	farcall FindPartyFollower
 	jr z, .no
 	ld hl, wFollowerSpecies
 	cp [hl]
@@ -132,7 +132,7 @@ TryTalkToFollower::
 ; Set carry if the follower is at its home landmark (see GetMonHomeLandmark)
 ; having been away from it since.
 FollowerCaughtHere:
-	newfarcall FindPartyFollower
+	farcall FindPartyFollower
 	ld hl, MON_AWAY
 	add hl, de
 	bit MON_AWAY_F, [hl]
@@ -294,7 +294,7 @@ ShowFollowerEmote:
 	and PALETTE_MASK
 	inc a
 	ld [wFollowerEmote], a
-	newfarcall CheckForUsedObjPals ; use the emote palette if a slot is free
+	farcall CheckForUsedObjPals ; use the emote palette if a slot is free
 	call UpdateSprites
 	ld c, 40
 	call DelayFrames
@@ -525,7 +525,7 @@ FollowerPickupRoll:
 ; Pick an item from the Pickup table by the follower's level.
 ; Each 5-level band starts one item further along FollowerPickupItems.
 GetFollowerPickupItem:
-	newfarcall FindPartyFollower
+	farcall FindPartyFollower
 	ld hl, MON_LEVEL
 	add hl, de
 	ld a, [hl]
@@ -694,7 +694,7 @@ FollowerPickGenericText:
 	jr .got_pointer
 
 .friendship
-	newfarcall FindPartyFollower
+	farcall FindPartyFollower
 	ld hl, MON_HAPPINESS
 	add hl, de
 	ld a, [hl]

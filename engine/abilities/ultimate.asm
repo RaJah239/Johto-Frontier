@@ -34,7 +34,7 @@ NeutralizingGasBits::
 ; a = wNeutralizingGas for the mons out now: bit 1 = the enemy's ability is
 ; suppressed, bit 0 = the player's. Ultimate beats Neutralizing Gas, which
 ; beats any other ability; two of the same suppress nothing. Use with
-; newfarcall; preserves bc, de, hl.
+; farcall; preserves bc, de, hl.
 	push bc
 	ld a, [wEnemyMonSpecies]
 	call .Strength
@@ -58,7 +58,7 @@ NeutralizingGasBits::
 	call IsUltimateSpecies
 	ret c
 	dec b
-	newfarcall IsNeutralizingGasSpecies
+	farcall IsNeutralizingGasSpecies
 	ret c
 	dec b
 	ret
@@ -87,7 +87,7 @@ UltimateTargetActive:
 
 UltimateBlocksTarget::
 ; Carry if the target (hBattleTurn's foe) has Ultimate: its popup slides in
-; over it. Use with newfarcall; preserves bc, de, hl.
+; over it. Use with farcall; preserves bc, de, hl.
 	call UltimateTargetActive
 	ret nc
 	push hl
@@ -101,7 +101,7 @@ UltimateBlocksTarget::
 
 UltimateBlocksUser::
 ; Carry if the mon whose turn it is (hBattleTurn) has Ultimate: its popup
-; slides in over it. Use with newfarcall; preserves bc, de, hl.
+; slides in over it. Use with farcall; preserves bc, de, hl.
 	push hl
 	push de
 	push bc
@@ -213,14 +213,14 @@ UltimateStatusSecondary::
 ; hl = the BattleCommand_*Target about to give the target a status (a
 ; damaging move's side effect). Carry if it doesn't land: the target has
 ; Ultimate (its popup slides in), or Magic Bounce sends it back. Use with
-; newfarcall.
+; farcall.
 	call UltimateBlocksTarget
 	ret c
 	farjp MagicBounceSecondary ; engine/abilities/magic_bounce.asm
 
 UltimateKeepsItem::
 ; Knock Off, Thief and Bug Bite: carry if the target keeps its item, as it
-; has Ultimate or Sticky Hold (their popup slides in). Use with newfarcall;
+; has Ultimate or Sticky Hold (their popup slides in). Use with farcall;
 ; preserves bc, de, hl.
 	call UltimateBlocksTarget
 	ret c
@@ -229,7 +229,7 @@ UltimateKeepsItem::
 UltimateFixedDamage::
 ; (BattleCommand_ConstantDamage) a:b = the fixed damage; 0 against an Ultimate
 ; target. Silent: the move itself fails at UltimateMoveCheck (this is for the
-; AI's and the move info's damage). Use with newfarcall.
+; AI's and the move info's damage). Use with farcall.
 	ld c, a ; (UltimateTargetActive doesn't keep a)
 	call UltimateTargetActive
 	ld a, c
@@ -242,7 +242,7 @@ UltimateQueueEntry::
 ; (SpikesDamage) The hBattleTurn side sent out a mon: its entry abilities are
 ; queued. An Ultimate mon ignores the entry hazards on its side: they're
 ; skipped (wEntryHazardSkipMask), and its popup slides in if there are any
-; (once: it's its send-out popup). Use with newfarcall.
+; (once: it's its send-out popup). Use with farcall.
 	farcall QueueEntryAbilities ; engine/abilities/entry_abilities.asm
 	call GetCurrentMon
 	call IsUltimateSpecies
@@ -310,7 +310,7 @@ HazeResetStats::
 UltimatePerishSong::
 ; (BattleCommand_PerishSong) Carry if the target has Ultimate: the song only
 ; counts the user down (it fails if the user is perishing already). Its popup
-; slides in. Use with newfarcall.
+; slides in. Use with farcall.
 	call UltimateTargetActive
 	ret nc
 	ld a, BATTLE_VARS_SUBSTATUS1
@@ -348,7 +348,7 @@ AI_UltimateBlocksMove::
 ; (wEnemyMoveStruct) can't affect it: one UltimateMoveCheck fails, a Ghost
 ; type's Curse, Perish Song (it would only count the enemy's own mon down) or
 ; Haze (unless it would reset the enemy's own lowered stages). Then Magic
-; Bounce's check (AI_MagicBounceBlocksMove). Use with newfarcall; preserves
+; Bounce's check (AI_MagicBounceBlocksMove). Use with farcall; preserves
 ; bc, de, hl.
 	call .Ultimate
 	ret c
@@ -399,7 +399,7 @@ AI_UltimateBlocksMove::
 AI_UltimateEnemyImmune::
 ; Carry if the enemy's mon has Ultimate and the player's move
 ; (wPlayerMoveStruct) is one UltimateMoveCheck makes fail. Use with
-; newfarcall; preserves bc, de, hl.
+; farcall; preserves bc, de, hl.
 	ld a, [wEnemyMonSpecies]
 	call IsUltimateSpecies
 	ret nc
@@ -413,7 +413,7 @@ AI_UltimateEnemyImmune::
 
 IsSandImmuneSpecies::
 ; Carry if species a takes no sandstorm damage by its ability: Overcoat or
-; Ultimate (for the AI's sim). Use with newfarcall; preserves bc, de, hl.
+; Ultimate (for the AI's sim). Use with farcall; preserves bc, de, hl.
 	call IsUltimateSpecies
 	ret c
 	farjp IsOvercoatSpecies ; engine/abilities/overcoat.asm

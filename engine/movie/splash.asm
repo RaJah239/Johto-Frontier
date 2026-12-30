@@ -21,7 +21,7 @@ SplashScreen:
 	call GetSGBLayout
 
 ; Draw copyright screen
-	callfar Copyright
+	farcall Copyright
 ; Stop here if not in GBC mode
 	farcall GBCOnlyScreen
 

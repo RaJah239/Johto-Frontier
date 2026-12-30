@@ -564,8 +564,8 @@ DayCare_InitBreeding:
 
 .GotMother:
 	ld [wCurPartySpecies], a
-	callfar GetPreEvolution
-	callfar GetPreEvolution
+	farcall GetPreEvolution
+	farcall GetPreEvolution
 	ld a, EGG_LEVEL
 	ld [wCurPartyLevel], a
 	ld a, [wCurPartySpecies] ; the mother's base form
@@ -597,7 +597,7 @@ DayCare_InitBreeding:
 	ld [hl], a
 	ld a, [wCurPartyLevel]
 	ld d, a
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 	ld hl, wEggMonExp
 	ldh a, [hMultiplicand]
 	ld [hli], a
@@ -614,11 +614,11 @@ DayCare_InitBreeding:
 	jr nz, .loop2
 	; Shininess is rolled for each egg, boosted by shiny parents; letter A.
 	; Hidden Power type and nature are rolled independently of DVs.
-	newfarcall RollEggShininess
+	farcall RollEggShininess
 	ld [wEggMonUnownForm], a
-	newfarcall GenerateHiddenPowerType
+	farcall GenerateHiddenPowerType
 	ld [wEggMonHiddenPowerType], a
-	newfarcall GenerateNature
+	farcall GenerateNature
 	ld [wEggMonAway], a
 	ld hl, wEggMonDVs
 	call Random
@@ -743,7 +743,7 @@ DayCareXPBonus::
 	ret
 
 .DayCareDailyLevelInc
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld d, a
 	ld a, e ; The cur level of the Pokémon.
 	cp d

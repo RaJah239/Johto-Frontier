@@ -36,7 +36,7 @@ DoTurn:
 ; ==========================================
 ; === Ability popups when a move is used ===
 ; ==========================================
-	newfarcall PriorityAbilityPopup ; engine/battle/effect_commands_far.asm
+	farcall PriorityAbilityPopup ; engine/battle/effect_commands_far.asm
 	call TypeSyncMessage
 	farcall MoveUseAbilityPopups ; engine/abilities/send_out_popup.asm
 	call DoMove
@@ -1003,7 +1003,7 @@ BattleCommand_Stab:
 	inc c
 .get_type_chart
 	call GetTypeChart
-	newfarcall StabTypeScan ; engine/battle/type_chart_scan.asm (sets wTypeMatchup too)
+	farcall StabTypeScan ; engine/battle/type_chart_scan.asm (sets wTypeMatchup too)
 
 	ld a, [wTypeMatchup]
 	ld b, a
@@ -1078,7 +1078,7 @@ CheckIgnoreGhostImmunity:
 	call GetBattleVar
 	bit SUBSTATUS_IDENTIFIED, a
 	ret nz
-	newfarcall AttackerHasScrappy
+	farcall AttackerHasScrappy
 	sbc a ; nz if Scrappy
 	ret
 
@@ -1122,17 +1122,17 @@ BattleCheckTypeMatchup:
 
 CheckMoveTypeMatchup::
 ; wTypeMatchup = how move a's type hits the types at hl, Crystal Bolt's Ground
-; matchup included (for the AI's type-only checks). Use with newfarcall;
+; matchup included (for the AI's type-only checks). Use with farcall;
 ; preserves bc, de, hl.
 	push hl
 	push de
 	push bc
 	ld c, a
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	and TYPE_MASK
 	ld d, a
 	ld a, c
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ld e, 0 ; (no Ghost bypass)
 	ld b, [hl]
 	inc hl
@@ -1183,7 +1183,7 @@ CheckTypeMatchupWithGhostBypass:
 	call GetTypeChart
 	ld e, c
 	pop bc
-	newfarcall TypeMatchupScan ; engine/battle/type_chart_scan.asm
+	farcall TypeMatchupScan ; engine/battle/type_chart_scan.asm
 	jmp PopBCDEHL
 
 GetTypeChart:
@@ -1248,7 +1248,7 @@ BattleCommand_Burn:
 	jmp c, Serenity
 
 	; Leaf Guard in the sun (popup)
-	newfarcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
 	jmp c, LeafGuard
 
 	ld hl, DidntAffect1Text
@@ -1362,7 +1362,7 @@ BattleCommand_EffectChance:
 	call CheckSubstituteOpp
 	jr nz, .failed
 	; Sheer Force removes secondary effects
-	newfarcall SheerForceApplies
+	farcall SheerForceApplies
 	jr c, .failed
 
 	push hl
@@ -1639,9 +1639,9 @@ BattleCommand_ApplyDamage:
 	ld hl, SturdyPokemon
 	call IsInSpeciesList
 	jr nc, .no_sturdy
-	newfarcall NGIgnoresSturdy ; (Neutralizing Gas)
+	farcall NGIgnoresSturdy ; (Neutralizing Gas)
 	jr c, .no_sturdy
-	newfarcall MoldBreakerIgnoresSturdy
+	farcall MoldBreakerIgnoresSturdy
 	jr c, .no_sturdy
 	farcall CheckOpponentFullHP
 	jr nz, .no_sturdy
@@ -2005,7 +2005,7 @@ BattleCommand_CheckFaint:
 	call GetBattleVar
 	bit SUBSTATUS_DESTINY_BOND, a
 	jr z, .no_dbond
-	newfarcall UltimateBlocksUser ; (Destiny Bond can't take it down)
+	farcall UltimateBlocksUser ; (Destiny Bond can't take it down)
 	jr c, .no_dbond
 
 	ld hl, TookDownWithItText
@@ -2112,7 +2112,7 @@ UnevolvedEviolite:
 ; check if the defender has any evolutions
 	push hl
 ; hl := the species' entry from EvosAttacksPointers (by its 16-bit index)
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 ; a := the first byte of the species' *EvosAttacks data
 	ldh a, [hEvosAttacksBank]
 	call GetFarByte
@@ -2431,7 +2431,7 @@ IsTargetUnaware:
 	call GetOpposingMon
 	call IsUnaware
 	ret nc
-	newfarcall AttackerHasMoldBreaker
+	farcall AttackerHasMoldBreaker
 	ccf
 	ret
 
@@ -2519,10 +2519,10 @@ UnawareRedoStatus:
 	bit BRN, c
 	jr z, .done
 	ld a, b
-	newfarcall DoesMonHaveResilience
+	farcall DoesMonHaveResilience
 	jr c, .done
 	ld a, b
-	newfarcall DoesMonHaveGuts
+	farcall DoesMonHaveGuts
 	jr c, .done
 	jr .halve
 
@@ -2530,7 +2530,7 @@ UnawareRedoStatus:
 	bit FRZ, c
 	jr z, .done
 	ld a, b
-	newfarcall DoesMonHaveResilience
+	farcall DoesMonHaveResilience
 	jr c, .done
 .halve
 	srl h
@@ -2579,7 +2579,7 @@ PolarFangorLightBallBoost:
 	push hl
 	call GetCurrentMon
 	pop hl
-	newfarcall IsHugePowerSpecies
+	farcall IsHugePowerSpecies
 	jr nc, .no_huge_power
 	add hl, hl
 .no_huge_power
@@ -2873,14 +2873,14 @@ BattleCommand_DamageCalc:
 ; Grass Knot's from its target's weight.
 	cp EFFECT_GRASS_KNOT
 	jr nz, .not_grass_knot
-	newfarcall GrassKnotPower
+	farcall GrassKnotPower
 	jr .not_dream_eater
 
 .not_grass_knot
 ; Gyro Ball's from the Speeds.
 	cp EFFECT_GYRO_BALL
 	jr nz, .not_gyro_ball
-	newfarcall GyroBallPower
+	farcall GyroBallPower
 	jr .not_dream_eater
 
 .not_gyro_ball
@@ -3300,7 +3300,7 @@ BattleCommand_ConstantDamage:
 	ld b, 1
 
 .got_power
-	newfarcall UltimateFixedDamage ; (none to an Ultimate mon)
+	farcall UltimateFixedDamage ; (none to an Ultimate mon)
 	ld hl, wCurDamage
 	ld [hli], a
 	ld [hl], b
@@ -3656,7 +3656,7 @@ BattleCommand_SleepTarget:
 	jr c, Serenity
 
 	; Leaf Guard in the sun (popup)
-	newfarcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
 	jr c, LeafGuard
 
 	call CheckForStatusIfAlreadyHasAny
@@ -3707,7 +3707,7 @@ AbilitySlideIn_SerenityText: db "Serenity@"
 UserHasSerenity::
 ; Carry if the mon whose turn it is (hBattleTurn) has Serenity: Toxic Spikes
 ; and Flame / Toxic Orb can't give it a status (silently). Neutralizing Gas:
-; no. Use with newfarcall; preserves bc, de and hl.
+; no. Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
@@ -3753,11 +3753,11 @@ BattleCommand_PoisonTarget:
 	call SafeCheckSafeguard
 	ret nz
 	; Leaf Guard in the sun (silently)
-	newfarcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_PoisonTarget
-	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
+	farcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 
 	call PoisonOpponent
@@ -3806,7 +3806,7 @@ BattleCommand_Poison:
 	jmp c, Serenity
 
 	; Leaf Guard in the sun (popup)
-	newfarcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
 	jmp c, LeafGuard
 
 	ld hl, DidntAffect1Text
@@ -4052,11 +4052,11 @@ BattleCommand_BurnTarget:
 	call SafeCheckSafeguard
 	ret nz
 	; Leaf Guard in the sun (silently)
-	newfarcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_BurnTarget
-	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
+	farcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -4141,11 +4141,11 @@ BattleCommand_FreezeTarget:
 	call SafeCheckSafeguard
 	ret nz
 	; Leaf Guard in the sun (silently)
-	newfarcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_FreezeTarget
-	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
+	farcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -4221,11 +4221,11 @@ BattleCommand_ParalyzeTarget:
 	call SafeCheckSafeguard
 	ret nz
 	; Leaf Guard in the sun (silently)
-	newfarcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardBlocksSecondary ; engine/abilities/leaf_guard.asm
 	ret c
 	; Magic Bounce: the status bounces back at the user (if it can take it)
 	ld hl, BattleCommand_ParalyzeTarget
-	newfarcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
+	farcall UltimateStatusSecondary ; engine/abilities/ultimate.asm
 	ret c
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -4317,10 +4317,10 @@ RaiseStat:
 	or c
 	jr nz, RaiseStat_NoContrary ; it fails anyway
 	call GetCurrentMon
-	newfarcall ContraryApplies
+	farcall ContraryApplies
 	jr nc, RaiseStat_NoContrary
 	ldh a, [hBattleTurn]
-	newfarcall ShowContraryPopupOnSide
+	farcall ShowContraryPopupOnSide
 	ld a, b
 	call LowerStat_NoContrary
 	; can't go lower: "won't drop anymore" (BattleCommand_StatDownFailText)
@@ -4501,11 +4501,11 @@ BattleCommand_StatDown:
 	call CheckHiddenOpponent
 	jr nz, .not_contrary
 	call GetOpposingMon
-	newfarcall ContraryApplies
+	farcall ContraryApplies
 	jr nc, .not_contrary
 	ldh a, [hBattleTurn]
 	xor 1
-	newfarcall ShowContraryPopupOnSide
+	farcall ShowContraryPopupOnSide
 	call BattleCommand_SwitchTurn
 	ld a, [wLoweredStat]
 	ld b, a
@@ -4570,7 +4570,7 @@ BattleCommand_StatDown:
 	jr nz, .Failed
 
 	; Ultimate: the foe can't lower its stats
-	newfarcall UltimateBlocksTarget ; engine/abilities/ultimate.asm
+	farcall UltimateBlocksTarget ; engine/abilities/ultimate.asm
 	jr c, .Mist ; (it fails as against Mist)
 
 ; Accuracy/Evasion reduction don't involve stats.
@@ -4983,10 +4983,10 @@ LowerStat:
 	xor a
 	ld [wContraryInverted], a
 	call GetCurrentMon
-	newfarcall ContraryApplies
+	farcall ContraryApplies
 	jr nc, .not_contrary
 	ldh a, [hBattleTurn]
-	newfarcall ShowContraryPopupOnSide
+	farcall ShowContraryPopupOnSide
 	; like LowerStat, regardless of the move's effect chance / miss flags
 	xor a
 	ld [wEffectFailed], a
@@ -5374,7 +5374,7 @@ BattleCommand_ForceSwitch:
 	ld a, [wAttackMissed]
 	and a
 	jr nz, .no_suction_cups
-	newfarcall SuctionCupsBlocksForceSwitch
+	farcall SuctionCupsBlocksForceSwitch
 	jmp c, .fail
 .no_suction_cups
 	ldh a, [hBattleTurn]
@@ -5416,7 +5416,7 @@ BattleCommand_ForceSwitch:
 	jmp .succeed
 
 .trainer
-	newfarcall FindAliveEnemyMons
+	farcall FindAliveEnemyMons
 	jr c, .switch_fail
 	ld a, [wEnemyGoesFirst]
 	and a
@@ -5457,7 +5457,7 @@ BattleCommand_ForceSwitch:
 	ld a, d
 	inc a
 	ld [wEnemySwitchMonIndex], a
-	callfar ForceEnemySwitch
+	farcall ForceEnemySwitch
 
 	; skip dragged out text
 	ld a, [wOptions4]
@@ -5738,7 +5738,7 @@ BattleCommand_FlinchTarget:
 	ret nz
 
 	; Ultimate: it can't be made to flinch
-	newfarcall UltimateBlocksTarget ; engine/abilities/ultimate.asm
+	farcall UltimateBlocksTarget ; engine/abilities/ultimate.asm
 	ret c
 
 ; =========================
@@ -5797,7 +5797,7 @@ BattleCommand_HeldFlinch:
 	call BattleRandom
 	cp c
 	ret nc
-	newfarcall UltimateBlocksTarget ; (it can't be made to flinch)
+	farcall UltimateBlocksTarget ; (it can't be made to flinch)
 	ret c
 	call GetOpposingMon
 	ld hl, UnshakenPokemon
@@ -5959,7 +5959,7 @@ BattleCommand_TrapTarget:
 	ret nz
 	call CheckSubstituteOpp
 	ret nz
-	newfarcall UltimateBlocksTarget ; (Ultimate: it can't be trapped)
+	farcall UltimateBlocksTarget ; (Ultimate: it can't be trapped)
 	ret c
 
 	; here we check for Grip Claw
@@ -6154,7 +6154,7 @@ BattleCommand_ConfuseTarget:
 	ret nz
 	call CheckSubstituteOpp
 	ret nz
-	newfarcall UltimateBlocksTarget ; (Ultimate: it can't be confused)
+	farcall UltimateBlocksTarget ; (Ultimate: it can't be confused)
 	ret c
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVarAddr
@@ -6258,7 +6258,7 @@ BattleCommand_Paralyze:
 	jmp c, Serenity
 
 	; Leaf Guard in the sun (popup)
-	newfarcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardStatusMove ; engine/abilities/leaf_guard.asm
 	jmp c, LeafGuard
 
 	ld a, [wAttackMissed]
@@ -6390,7 +6390,7 @@ BattleCommand_Heal:
 	jr nz, .not_rest
 
 	; Leaf Guard: no Rest in the sun (popup)
-	newfarcall LeafGuardRest ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardRest ; engine/abilities/leaf_guard.asm
 	jmp c, BattleEffect_ButItFailed
 	ld a, b
 	cpmove REST ; (z for .not_rest below)
@@ -6609,7 +6609,7 @@ CheckSubstituteOpp:
 InfiltratorIgnoresBarrier:
 ; Called with nz when the target's barrier is up: z instead if the user's
 ; Infiltrator gets past it.
-	newfarcall InfiltratorBypass
+	farcall InfiltratorBypass
 	jr c, .bypass
 	or 1 ; nz
 	ret
@@ -6803,7 +6803,7 @@ BattleCommand_WeatherBasedHeal:
 
 	call BattleCommand_SwitchTurn
 
-	callfar RestoreHP
+	farcall RestoreHP
 
 	call BattleCommand_SwitchTurn
 	call UpdateUserInParty
@@ -6949,7 +6949,7 @@ PlayUserBattleAnim:
 	push hl
 	push de
 	push bc
-	callfar PlayBattleAnim
+	farcall PlayBattleAnim
 	jmp PopBCDEHL
 
 PlayOpponentBattleAnim:
@@ -6965,7 +6965,7 @@ PlayOpponentBattleAnim:
 	push bc
 	call BattleCommand_SwitchTurn
 
-	callfar PlayBattleAnim
+	farcall PlayBattleAnim
 
 	call BattleCommand_SwitchTurn
 	jmp PopBCDEHL
@@ -7041,11 +7041,11 @@ BattleCommand_CheckPowder:
 ; Overcoat blocks every powder move (Spore included)
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	newfarcall IsOvercoatBlockedMove
+	farcall IsOvercoatBlockedMove
 	jr nc, .not_overcoat_move
-	newfarcall TargetHasOvercoat
+	farcall TargetHasOvercoat
 	jr nc, .not_overcoat_move
-	newfarcall ShowOvercoatPopupOnTarget
+	farcall ShowOvercoatPopupOnTarget
 	jr nc, .Immune
 .not_overcoat_move
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -7270,7 +7270,7 @@ TypeSyncMessage:
 	call IsSideSuppressed
 	ret c
 	ld c, SEND_OUT_POPUP_TYPE_SYNC
-	newfarcall CheckSendOutPopupShown
+	farcall CheckSendOutPopupShown
 	ret nz
 	ld a, c
 	or [hl]

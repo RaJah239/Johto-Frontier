@@ -14,7 +14,7 @@ TryWildFleeBattle::
 	ld a, h
 	cp HIGH(wBattleMonSpeed)
 	jr nz, .plain_speeds
-	newfarcall GetBattleSpeeds ; de = the player's, hl = the enemy's
+	farcall GetBattleSpeeds ; de = the player's, hl = the enemy's
 	ld a, d
 	ldh [hMultiplicand + 1], a
 	ld a, e

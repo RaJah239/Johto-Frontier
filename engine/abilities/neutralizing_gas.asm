@@ -60,7 +60,7 @@ UpdateNeutralizingGas::
 ; Work out wNeutralizingGas for the mons now out (Ultimate suppresses too:
 ; NeutralizingGasBits). A side that was suppressed and isn't anymore gets its
 ; entry abilities queued (they couldn't act while the gas was out).
-	newfarcall NeutralizingGasBits ; engine/abilities/ultimate.asm
+	farcall NeutralizingGasBits ; engine/abilities/ultimate.asm
 	ld b, a
 	ld a, [wNeutralizingGas]
 	ld c, a

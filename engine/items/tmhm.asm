@@ -29,7 +29,7 @@ TMHMPocket:
 .ConvertItemToTMHMNumber:
 	ld a, [wCurItem]
 	ld c, a
-	callfar GetNumberedTMHM
+	farcall GetNumberedTMHM
 	ld a, c
 	ld [wCurItem], a
 	ret
@@ -37,7 +37,7 @@ TMHMPocket:
 ConvertCurItemIntoCurTMHM:
 	ld a, [wCurItem]
 	ld c, a
-	callfar GetTMHMNumber
+	farcall GetTMHMNumber
 	ld a, c
 	ld [wTempTMHM], a
 	ret
@@ -140,7 +140,7 @@ TeachTMHM:
 	jr .nope
 
 .compatible
-	callfar KnowsMove
+	farcall KnowsMove
 	jr c, .nope
 
 	predef LearnMove
@@ -153,7 +153,7 @@ TeachTMHM:
 	ret c
 
 	ld c, HAPPINESS_LEARNMOVE
-	callfar ChangeHappiness
+	farcall ChangeHappiness
 	call ConsumeTM
 	jr .learned_move
 
@@ -271,7 +271,7 @@ TMHM_ShowTMMoveDescription:
 
 ; Print move effect chance
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetChance
+	farcall MoveData_GetChance
 	cp 1
 	jr c, .if_null_chance
 	call ConvertPercentages
@@ -293,7 +293,7 @@ TMHM_ShowTMMoveDescription:
 .skip_null_chance
 ; Print move accuracy
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -307,7 +307,7 @@ TMHM_ShowTMMoveDescription:
 
 .imperfect
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetAccuracy
+	farcall MoveData_GetAccuracy
 
 	Call ConvertPercentages
 	ld [wBuffer1], a
@@ -327,7 +327,7 @@ TMHM_ShowTMMoveDescription:
 
 ; Print move power
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power

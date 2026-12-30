@@ -30,16 +30,16 @@ StartBattleEntryAbilities::
 	; Unburden: which mons hold an item
 	xor a
 	ldh [hBattleTurn], a
-	newfarcall UnburdenRecordSide ; engine/abilities/unburden.asm
+	farcall UnburdenRecordSide ; engine/abilities/unburden.asm
 	ld a, 1
 	ldh [hBattleTurn], a
-	newfarcall UnburdenRecordSide
+	farcall UnburdenRecordSide
 	call RunPendingEntryAbilities
 	jmp RunPendingEntryItems.run
 
 QueueEntryAbilities::
 ; The hBattleTurn side has just sent out a mon.
-	newfarcall UnburdenRecordSide ; engine/abilities/unburden.asm
+	farcall UnburdenRecordSide ; engine/abilities/unburden.asm
 	ld hl, wEntryAbilitiesPending
 	ldh a, [hBattleTurn]
 	and a
@@ -194,7 +194,7 @@ RunEntryItems:
 	farcall UseHeldHasteHerb
 	; Unburden, if it used its shard or herb
 	ldh a, [hBattleTurn]
-	newfarcall CheckUnburdenSide ; engine/abilities/unburden.asm
+	farcall CheckUnburdenSide ; engine/abilities/unburden.asm
 	; the player's HUD hid its shard until now (PrintPlayerHUD): show it
 	; if it kept it
 	ldh a, [hBattleTurn]
@@ -634,7 +634,7 @@ SnowCloakReady::
 	call IsInSpeciesList
 	ret nc
 	ld c, SEND_OUT_POPUP_SNOW_CLOAK
-	newfarcall CheckSendOutPopupShown
+	farcall CheckSendOutPopupShown
 	ret nz ; (nc)
 	scf
 	ret
@@ -992,10 +992,10 @@ HandleIntimidate:
 	ld de, IntimidatePopupText
 	call ShowEntryAbilityPopup
 	; Scrappy isn't affected: its popup shows over the target instead
-	newfarcall TargetHasScrappy
+	farcall TargetHasScrappy
 	jr c, .scrappy
 	; nor is Oblivious: its popup shows over the target
-	newfarcall ObliviousBlocks
+	farcall ObliviousBlocks
 	ret c
 	ld de, LEER
 	call PlayEntryAbilityAnim
@@ -1005,7 +1005,7 @@ HandleIntimidate:
 .scrappy
 	ldh a, [hBattleTurn]
 	xor 1
-	newfarcall ShowScrappyPopupOnSide
+	farcall ShowScrappyPopupOnSide
 	ret nc
 	; Scrappy is suppressed by Neutralizing Gas: Intimidate works
 	ld de, LEER
@@ -1026,7 +1026,7 @@ IsBadEntryVsContrary::
 	push bc
 	push af
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	jr nc, .no
 	pop af
 	push af
@@ -1069,7 +1069,7 @@ IsBadEntryVsContrary::
 
 HandleScrappy:
 ; just its popup when it comes in (engine/abilities/scrappy.asm)
-	newfarcall AttackerHasScrappyRaw
+	farcall AttackerHasScrappyRaw
 	ret nc
 	ldh a, [hBattleTurn]
 	farjp ShowScrappyPopupOnSide
@@ -1086,16 +1086,16 @@ HandleMenace:
 	call ShowEntryAbilityPopup
 	ld de, LEER
 	call PlayEntryAbilityAnim
-	newfarcall TargetHasScrappy
+	farcall TargetHasScrappy
 	jr nc, .not_scrappy
 	ldh a, [hBattleTurn]
 	xor 1
-	newfarcall ShowScrappyPopupOnSide
+	farcall ShowScrappyPopupOnSide
 	jr c, .attack ; (Scrappy is suppressed by Neutralizing Gas)
 	jr .speed
 
 .not_scrappy
-	newfarcall ObliviousBlocks
+	farcall ObliviousBlocks
 	jr c, .speed
 .attack
 	farcall EntryAttackDown

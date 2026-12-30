@@ -110,7 +110,7 @@ AI_AddedEffectTiebreak:
 	jr nc, .not_status
 	inc hl
 	ld e, [hl] ; the statuses it can give
-	newfarcall AI_PlayerHasMagicBounce
+	farcall AI_PlayerHasMagicBounce
 	jr c, .zero ; it would bounce back
 	ld d, 1
 .status_loop

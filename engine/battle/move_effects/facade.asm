@@ -26,11 +26,11 @@ BattleCommand_Facade:
 	ld a, [wEnemyMonSpecies]
 .got_species
 	push af
-	newfarcall DoesMonHaveGuts
+	farcall DoesMonHaveGuts
 	pop bc ; b = species
 	jr c, DoubleDamageEffCmds2
 	ld a, b
-	newfarcall DoesMonHaveResilience
+	farcall DoesMonHaveResilience
 	jr c, DoubleDamageEffCmds2
 
 	; first doubling

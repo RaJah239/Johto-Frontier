@@ -139,7 +139,7 @@ DEF DEX_SAFARI_ROW_RODS EQU 2
 DEF NUM_DEX_SAFARI_ROWS_PER_AREA EQU 3
 
 DexSafariRow::
-; For the Pokedex's area page (newfarcall): row a of SafariZoneMons, three per
+; For the Pokedex's area page (farcall): row a of SafariZoneMons, three per
 ; area (DEX_SAFARI_ROW_*: its land, surf and rod lists). Carry past the last
 ; row; else c = the row's kind, hl = the area's map_id (l group, h number),
 ; b, e, d = the chances (%) of [wCurSpecies] in the row's lists (morning, day,

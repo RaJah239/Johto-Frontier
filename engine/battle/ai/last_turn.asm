@@ -130,7 +130,7 @@ AI_LastTurn:
 
 .MoveEffect:
 ; a = move: a = its effect. Preserves bc, de, hl.
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ret
 
 .Effects:
@@ -165,7 +165,7 @@ AI_LastTurn:
 	ld a, [wPlayerScreens]
 	and b
 	ret nz ; (carry clear)
-	newfarcall AI_PlayerHasMagicBounce
+	farcall AI_PlayerHasMagicBounce
 	ccf
 	ret nc
 	call AICheckLastPlayerMon
@@ -195,10 +195,10 @@ AI_LastTurn:
 	add hl, bc
 	ld a, [hl]
 	ld de, wEnemyMoveStruct
-	newfarcall MSim_LoadMove
+	farcall MSim_LoadMove
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld c, a
-	newfarcall MSim_T1Inflict
+	farcall MSim_T1Inflict
 	ret z ; (carry clear)
 	scf
 	ret
@@ -216,7 +216,7 @@ AI_FreeLastingMove:
 	ld a, [wEnemyTauntCount]
 	and a
 	ret nz
-	newfarcall AI_PlayerHasMagicBounce
+	farcall AI_PlayerHasMagicBounce
 	ret c
 	call AI_PlayerLikelyProtects
 	jr c, .vs_protect
@@ -240,7 +240,7 @@ AI_FreeLastingMove:
 .check
 	; (a free first turn is the same for each of them)
 	push bc
-	newfarcall MSim_FreeTurnWins
+	farcall MSim_FreeTurnWins
 	pop bc
 	ret nc
 .pick
@@ -453,7 +453,7 @@ AI_HazardRemoval:
 	and a
 	jr z, .losing
 	push bc
-	newfarcall MSim_FreeTurnWins
+	farcall MSim_FreeTurnWins
 	pop bc
 	ret nc
 .demote_others

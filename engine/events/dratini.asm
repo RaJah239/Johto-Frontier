@@ -50,7 +50,7 @@ GiveDratini:
 	ld [de], a ; give the Pokémon the new move
 
 	; get the PP of the new move
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 
 	; get the address of the move's PP and update the PP
 	ld hl, MON_PP - MON_MOVES

@@ -17,7 +17,7 @@ HandleWaterproof:
 	ld hl, WaterproofPokemon
 	call IsInSpeciesList
 	ret nc
-	newfarcall MoldBreakerBypass
+	farcall MoldBreakerBypass
 	ret c
 
 	showdefensiveability AbilityPopup_WaterproofText
@@ -44,7 +44,7 @@ HandleFlameWard:
 	ld hl, FlameWardPokemon
 	call IsInSpeciesList
 	ret nc
-	newfarcall MoldBreakerBypass
+	farcall MoldBreakerBypass
 	ret c
 
 	showdefensiveability AbilityPopup_FlameWardText
@@ -71,7 +71,7 @@ HandleGrounded:
 	ld hl, GroundedPokemon
 	call IsInSpeciesList
 	ret nc
-	newfarcall MoldBreakerBypass
+	farcall MoldBreakerBypass
 	ret c
 
 	showdefensiveability AbilityPopup_GroundedText
@@ -98,7 +98,7 @@ HandleImmunity:
 	ld hl, ImmunityPokemon
 	call IsInSpeciesList
 	ret nc
-	newfarcall MoldBreakerBypass
+	farcall MoldBreakerBypass
 	ret c
 
 	showdefensiveability AbilityPopup_ImmunityText
@@ -112,7 +112,7 @@ AbilityPopup_ImmunityText:
 UserHasImmunity::
 ; Carry if the mon whose turn it is (hBattleTurn) has Immunity: Toxic Spikes
 ; and Toxic Orb can't poison it (silently). Neutralizing Gas: no.
-; Use with newfarcall; preserves bc, de and hl.
+; Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
@@ -137,7 +137,7 @@ HandleLevitate:
 	ld hl, LevitatePokemon
 	call IsInSpeciesList
 	ret nc
-	newfarcall MoldBreakerBypass
+	farcall MoldBreakerBypass
 	ret c
 
 	showdefensiveability AbilityPopup_LevitateText

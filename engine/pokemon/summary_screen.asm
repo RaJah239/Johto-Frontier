@@ -299,12 +299,12 @@ SummaryScreenLoop:
 	jr .load_mon
 
 .prev_storage
-	newfarcall PrevStorageBoxMon
+	farcall PrevStorageBoxMon
 	ret z
 	jr .load_storage_mon
 
 .next_storage
-	newfarcall NextStorageBoxMon
+	farcall NextStorageBoxMon
 	ret z
 .load_storage_mon
 	ld a, [wBufferMonAltSpecies]

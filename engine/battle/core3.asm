@@ -79,7 +79,7 @@ _MoveInfoBox:
 	ld [wCurPartyMon], a
 	ld a, WILDMON
 	ld [wMonType], a
-	callfar GetMaxPPOfMove
+	farcall GetMaxPPOfMove
 
 	ld hl, wMenuCursorY
 	ld c, [hl]
@@ -236,7 +236,7 @@ _MoveInfoBox:
 	jr z, .sun_accuracy
 .check_perfect_accuracy
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
@@ -250,7 +250,7 @@ _MoveInfoBox:
 
 .imperfect
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetAccuracy
+	farcall MoveData_GetAccuracy
 
 	call ConvertPercentages
 	jr .print_accuracy
@@ -497,7 +497,7 @@ HandleWeather:
 	call IsInAbilityList
 	ret c
 	; nor do Overcoat pokemon
-	newfarcall UserHasOvercoat
+	farcall UserHasOvercoat
 	ret c
 
 	ld a, BATTLE_VARS_SUBSTATUS3

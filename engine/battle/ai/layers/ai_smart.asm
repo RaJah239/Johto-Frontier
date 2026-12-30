@@ -351,7 +351,7 @@ AI_ProtectGetsRecovery:
 	jr nz, .not_healing
 	ld a, [wEnemyMonItem]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_LEFTOVERS
 	jr z, .yes
@@ -408,7 +408,7 @@ AI_Smart_StaticDamage:
 
 	; unless it has Scrappy
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsScrappyActiveSpecies
+	farcall IsScrappyActiveSpecies
 	ret c
 
 	ld a, [wBattleMonType1]
@@ -526,7 +526,7 @@ AI_Smart_KnockOff:
 	and a
 	jr z, .no_harvest
 	xor a ; the player
-	newfarcall HarvestHasBerry
+	farcall HarvestHasBerry
 	jr nc, .no_harvest
 	dec [hl]
 	dec [hl]
@@ -546,7 +546,7 @@ AI_Smart_KnockOff:
 	jr c, .discourage
 	ld a, [wBattleMonSpecies]
 	push hl
-	newfarcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
+	farcall IsStickyHoldSpecies ; engine/abilities/sticky_hold.asm
 	pop hl
 	jr c, .discourage
 
@@ -709,7 +709,7 @@ AI_Smart_Taunt:
 
 ; Oblivious can't be taunted
 	ld a, [wBattleMonSpecies]
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	jmp c, AIDiscourageMove
 ; (Safeguard doesn't stop Taunt)
 
@@ -815,7 +815,7 @@ AI_PlayerHasGuts:
 
 AI_Smart_Burn:
 ; discourage if it would fail
-	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
+	farcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jr c, .discourage
 	call AI_PlayerHasGuts
 	jr c, .discourage
@@ -1502,7 +1502,7 @@ AI_Smart_BurnTarget:
 
 ; against Magic Bounce the status can't land on the player (it may bounce
 ; back: AI_Smart_MagicBounceSecondary scores that)
-	newfarcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
+	farcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
 	ret c
 
 ; the player already has a status, a Substitute or Safeguard
@@ -1531,7 +1531,7 @@ AI_Smart_BurnTarget:
 	call IsInAbilityList
 	pop hl
 	ret c
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	farcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
 	ret c
 
 	dec [hl]
@@ -1542,7 +1542,7 @@ AI_Smart_BurnTarget:
 AI_Smart_ParalyzeTarget:
 ; against Magic Bounce the status can't land on the player (it may bounce
 ; back: AI_Smart_MagicBounceSecondary scores that)
-	newfarcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
+	farcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
 	ret c
 
 ; if enemy is already statused - discourage
@@ -1568,7 +1568,7 @@ AI_Smart_ParalyzeTarget:
 	pop hl
 	jr c, .discourage
 ; or Leaf Guard pokemon in the sun
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	farcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
 	jr c, .discourage
 	ld a, [wBattleMonType1]
 	cp ELECTRIC
@@ -1717,7 +1717,7 @@ AI_Smart_Sleep:
 	pop hl
 	jr c, .discourage
 ; or Leaf Guard pokemon in the sun
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	farcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
 	jr c, .discourage
 
 ; check if the move is Lovely Kiss
@@ -1761,7 +1761,7 @@ AI_Smart_Explosion:
 ; explosion
 ; never use against ghost types (unless it has Scrappy)
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsScrappyActiveSpecies
+	farcall IsScrappyActiveSpecies
 	jr c, .not_ghost
 	ld a, [wBattleMonType1]
 	cp GHOST
@@ -2058,7 +2058,7 @@ AI_Smart_ForceSwitch:
 
 ; never use on a Suction Cups mon
 	ld a, [wBattleMonSpecies]
-	newfarcall IsSuctionCupsSpecies
+	farcall IsSuctionCupsSpecies
 	jmp c, AIDiscourageMove
 
 ; don't use if player has only one pokemon left
@@ -2263,7 +2263,7 @@ AI_HealMovesFirst:
 
 AI_Smart_Toxic:
 ; discourage if it would fail
-	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
+	farcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jr c, .discourage
 
 ; never use if it would help the player
@@ -2541,7 +2541,7 @@ AI_Smart_Paralyze:
 ; thunder wave, stun spore
 
 ; discourage if it would fail
-	newfarcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
+	farcall AI_StatusMoveFails ; engine/battle/ai/immune_moves.asm
 	jr c, .discourage
 
 ; never use while in trick room
@@ -2623,7 +2623,7 @@ AI_Smart_SpeedDownHit:
 
 ; the guaranteed Speed drop would raise a Contrary mon's Speed instead
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	jmp c, StandardDiscourage
 
 ; never use while in trick room
@@ -2635,7 +2635,7 @@ AI_Smart_SpeedDownHit:
 	ret c
 
 	ld a, SPEED
-	newfarcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
+	farcall AI_StatDropFails ; engine/battle/ai/immune_moves.asm
 	jmp c, StandardDiscourage
 
 	jmp StandardEncourage
@@ -2822,7 +2822,7 @@ AI_Smart_Encore:
 	ld a, [wPlayerMoveStruct + MOVE_ANIM] ; the move
 	ld hl, wEnemyMonType1
 	; (not predef: that would pass the predef id as the type)
-	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
+	farcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop af
 	ldh [hBattleTurn], a
 
@@ -3130,7 +3130,7 @@ AI_Smart_GaleWings:
 	ld d, a
 	ld e, 1 ; enemy
 	ld b, 0
-	newfarcall GaleWingsPriority_Far ; engine/abilities/gale_wings.asm
+	farcall GaleWingsPriority_Far ; engine/abilities/gale_wings.asm
 	pop hl
 	ld a, b
 	and a
@@ -3148,7 +3148,7 @@ AI_Smart_GaleWingsHeal:
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_HEAL
 	jr nz, .no
-	newfarcall GaleWingsEnemyHasFlyingAttack_Far ; engine/abilities/gale_wings.asm
+	farcall GaleWingsEnemyHasFlyingAttack_Far ; engine/abilities/gale_wings.asm
 	jr nc, .no
 	call AICheckEnemyHalfHP
 	jr nc, .no
@@ -3181,7 +3181,7 @@ AI_LeafGuardWantsSun:
 	and a
 	ret nz
 	ld a, [wEnemyMonSpecies]
-	newfarcall LeafGuardSpecies_Far ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardSpecies_Far ; engine/abilities/leaf_guard.asm
 	ret nc
 	push hl
 	ld hl, PlayerHasMoveEffect
@@ -3196,7 +3196,7 @@ AI_LeafGuardBlocksOurStatus:
 	ld a, [wBattleMonStatus]
 	and a
 	ret nz
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	farcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
 	ret nc
 	push hl
 	ld hl, AIHasMoveEffect
@@ -3255,7 +3255,7 @@ AI_Smart_MagicBounceSecondary:
 	inc hl
 	ld e, [hl] ; the statuses it can give
 	pop hl
-	newfarcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
+	farcall AI_PlayerHasMagicBounce ; engine/abilities/magic_bounce.asm
 	ret nc
 	; would one land on the player (and so bounce onto the enemy's mon)?
 	ld d, 1
@@ -3394,7 +3394,7 @@ AI_SideCanGetStatus:
 	pop bc
 	jr c, .no
 	ld a, b
-	newfarcall LeafGuardActive_Far ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardActive_Far ; engine/abilities/leaf_guard.asm
 	jr c, .no
 	scf
 	jr .done
@@ -3582,7 +3582,7 @@ AI_Smart_MeanLook:
 
 ; Otherwise, discourage this move unless the player only has not very effective moves against the enemy.
 	push hl
-	callfar CheckPlayerMoveTypeMatchups
+	farcall CheckPlayerMoveTypeMatchups
 	ld a, [wEnemyAISwitchScore]
 	cp BASE_AI_SWITCH_SCORE + 1 ; not very effective
 	pop hl
@@ -3820,7 +3820,7 @@ AI_Smart_Protect:
 	jr nz, .encourage
 
 ; Speed Boost: protect for a free Speed boost that makes it outspeed
-	newfarcall AI_SpeedBoostProtects ; engine/battle/ai/speed_boost.asm
+	farcall AI_SpeedBoostProtects ; engine/battle/ai/speed_boost.asm
 	jr c, .use
 
 ; otherwise it only stalls: worth it for HP it regains at the turn's end
@@ -3895,7 +3895,7 @@ AI_Smart_AquaRing:
 	call CanPlayerKO
 	jmp c, StandardDiscourage
 	push hl
-	callfar CheckPlayerMoveTypeMatchups
+	farcall CheckPlayerMoveTypeMatchups
 	pop hl
 	ld a, [wEnemyAISwitchScore]
 	cp BASE_AI_SWITCH_SCORE
@@ -3904,7 +3904,7 @@ AI_Smart_AquaRing:
 
 AI_Smart_PerishSong:
 	push hl
-	callfar FindAliveEnemyMons
+	farcall FindAliveEnemyMons
 	pop hl
 	jr c, .discourage ; if this is the last enemy mon don't use
 
@@ -3949,7 +3949,7 @@ AI_Smart_Sandstorm:
 
 ; Overcoat (or Ultimate) takes no Sandstorm damage: only use it if we benefit
 	ld a, [wBattleMonSpecies]
-	newfarcall IsSandImmuneSpecies
+	farcall IsSandImmuneSpecies
 	jr nc, .no_overcoat
 	call .EnemyBenefits
 	jmp nc, AIDiscourageMove
@@ -4033,7 +4033,7 @@ AI_Smart_Sandstorm:
 	pop hl
 	jr c, .we_are_immune
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsSandImmuneSpecies
+	farcall IsSandImmuneSpecies
 	ret nc
 
 .we_are_immune
@@ -4235,7 +4235,7 @@ AI_Smart_Trick:
 
 ; Trick fails against Sticky Hold
 	ld a, [wBattleMonSpecies]
-	newfarcall IsStickyHoldSpecies
+	farcall IsStickyHoldSpecies
 	jmp c, AIDiscourageMove
 
 ; never give a Toxic Orb to a Poison Heal mon: it would heal from it
@@ -4243,7 +4243,7 @@ AI_Smart_Trick:
 	cp TOXIC_ORB
 	jr nz, .not_toxic_orb_to_poison_heal
 	ld a, [wBattleMonSpecies]
-	newfarcall IsPoisonHealSpecies
+	farcall IsPoisonHealSpecies
 	jmp c, AIDiscourageMove
 
 .not_toxic_orb_to_poison_heal
@@ -4256,7 +4256,7 @@ AI_Smart_Trick:
 	and a
 	jr z, .not_unburden
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsUnburdenSpecies
+	farcall IsUnburdenSpecies
 	jmp c, DoIt
 .not_unburden
 ; encourage using the move when the enemy has any of these items held, but
@@ -4302,7 +4302,7 @@ AI_Smart_Attract:
 
 ; Oblivious can't be infatuated
 	ld a, [wBattleMonSpecies]
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	jmp c, AIDiscourageMove
 
 	ld a, [wPlayerTurnsTaken]
@@ -4450,8 +4450,8 @@ AI_Smart_HiddenPower:
 	ldh [hBattleTurn], a
 
 ; Calculate Hidden Power's type based on enemy's DVs
-	callfar HiddenPowerDamage
-	callfar BattleCheckTypeMatchup
+	farcall HiddenPowerDamage
+	farcall BattleCheckTypeMatchup
 	pop hl
 
 ; Discourage Hidden Power if not very effective, encourage it if super-effective. 
@@ -4486,7 +4486,7 @@ AI_PlayerLikesSun:
 	call AI_PlayerInAbilityList
 	jr c, AI_PlayerLikes_Done
 	xor a ; the player
-	newfarcall HarvestHasBerry ; (the sun regrows its Berry every turn)
+	farcall HarvestHasBerry ; (the sun regrows its Berry every turn)
 	jr c, AI_PlayerLikes_Done
 	ld hl, ChlorophyllPokemon_AI
 	jr AI_PlayerLikes_Last
@@ -4529,7 +4529,7 @@ AI_SnowCloakReady:
 	ld b, a
 	ld a, c
 	ldh [hBattleTurn], a
-	newfarcall SnowCloakReady
+	farcall SnowCloakReady
 	ld a, b
 	ldh [hBattleTurn], a ; (keeps the flags)
 	pop bc
@@ -4688,7 +4688,7 @@ AI_Smart_SunnyDay:
 
 ; encourage if enemy has Harvest and a Berry: the sun regrows it every turn
 	ld a, 1 ; the enemy
-	newfarcall HarvestHasBerry ; engine/abilities/turn_end_abilities.asm
+	farcall HarvestHasBerry ; engine/abilities/turn_end_abilities.asm
 	jr c, .encourage
 
 ; encourage if enemy has leaf guard and the player has status moves: in the

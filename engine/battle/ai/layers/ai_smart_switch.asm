@@ -31,7 +31,7 @@ AI_Smart_Switch:
 	farcall AI_IsPlayerImmuneByAbility
 	jmp c, .switch
 	push hl
-	callfar BattleCheckTypeMatchup
+	farcall BattleCheckTypeMatchup
 	pop hl
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE
@@ -50,7 +50,7 @@ AI_Smart_Switch:
 	jmp z, .switch
 
 ; switch if the player will likely switch to a mon that walls the move
-	newfarcall AI_LockedMoveWalled
+	farcall AI_LockedMoveWalled
 	jmp c, .switch
 .not_encored
 

@@ -136,7 +136,7 @@ ChangeHiddenPowerType::
 	cp -1
 	jr z, .print_cancel
 	ld b, a
-	newfarcall PrintType
+	farcall PrintType
 	pop de
 	ret
 

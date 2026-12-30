@@ -106,7 +106,7 @@ HandleMap:
 	call CheckPlayerState
 	; Keep CheckPlayerState's return flags.
 	push af
-	newfarcall UpdateOverworldWeatherFrame
+	farcall UpdateOverworldWeatherFrame
 	pop af
 	ret
 
@@ -187,7 +187,7 @@ PlayerEvents:
 	call CheckTrainerEvent
 	jr c, .ok
 
-	newfarcall CheckWildSpawnEvent
+	farcall CheckWildSpawnEvent
 	jr c, .ok
 
 	call CheckTileEvent
@@ -238,7 +238,7 @@ PlayerEvents:
 	ret
 
 CheckTrainerEvent:
-	newfarcall CheckTrainerBattle
+	farcall CheckTrainerBattle
 	jr nc, .nope
 
 	ld a, PLAYEREVENT_SEENBYTRAINER
@@ -445,7 +445,7 @@ CheckAPressOW:
 .pressed
 	call TryObjectEvent
 	ret c
-	newfarcall TryTalkToFollower
+	farcall TryTalkToFollower
 	ret c
 	call TryBGEvent
 	ret c

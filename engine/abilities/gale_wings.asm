@@ -13,7 +13,7 @@ MovePriorityAbilities::
 	jr PranksterPriority
 
 GaleWingsPriority_Far::
-; GaleWingsPriority for newfarcall (the AI's priority helpers).
+; GaleWingsPriority for farcall (the AI's priority helpers).
 GaleWingsPriority:
 ; Add 1 to b if move c is Flying-type, species d has Gale Wings and the mon
 ; on side e is at full HP. Preserves c, d and e.
@@ -57,14 +57,14 @@ GaleWingsSideHP:
 
 GaleWingsIsFlyingMove:
 ; z if move a is Flying-type. Preserves bc, de and hl.
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	and TYPE_MASK
 	cp FLYING
 	ret
 
 GaleWingsIsDamagingMove:
 ; nz if move a has power. Preserves bc, de and hl.
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	and a
 	ret
 
@@ -85,7 +85,7 @@ GaleWingsIsFullHP:
 	pop de
 	ret
 
-; --- for the AI (newfarcall: they preserve bc, de and hl) ---
+; --- for the AI (farcall: they preserve bc, de and hl) ---
 GaleWingsSimCheck_Far::
 ; For the matchup simulation: c = move, d = species, e = side. Carry if
 ; Gale Wings gives the move priority when the mon is at full HP; then a = 1

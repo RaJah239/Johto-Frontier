@@ -62,7 +62,7 @@ BattleCommand_Sketch:
 	ld [hl], a
 ; Copy the base PP from that move.
 	push bc
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	ld bc, wBattleMonPP - wBattleMonMoves
 	add hl, bc
 	ld [hl], a

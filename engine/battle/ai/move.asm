@@ -4,7 +4,7 @@ AIChooseMove:
 	ld a, [wAbilityCacheOn]
 	and a
 	jr nz, ChooseAIMove
-	newfarcall AbilityCacheOn
+	farcall AbilityCacheOn
 	call ChooseAIMove
 	xor a
 	ld [wAbilityCacheOn], a

@@ -79,7 +79,7 @@ MSim_EntryShard:
 	and a
 	ret z
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	ld c, WEATHER_RAIN
 	cp HELD_SET_RAIN
@@ -108,7 +108,7 @@ MSim_EntryShard:
 	and %10
 	ret nz
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsUnburdenSpecies
+	farcall IsUnburdenSpecies
 	ret nc
 	ld hl, wEnemyStatLevels
 	lb bc, MSIM_SPD, 2
@@ -116,7 +116,7 @@ MSim_EntryShard:
 
 MSim_EntryAbilities:
 	; Neutralizing Gas (and Ultimate) for this pair (as UpdateNeutralizingGas)
-	newfarcall NeutralizingGasBits ; engine/abilities/ultimate.asm
+	farcall NeutralizingGasBits ; engine/abilities/ultimate.asm
 	ld [wNeutralizingGas], a
 	and %10
 	ret nz ; the candidate's ability is suppressed: nothing happens
@@ -220,11 +220,11 @@ MSim_EntryAbilities:
 	push af
 	call IsSpeciesSuppressed
 	jr c, .intimidate_works
-	newfarcall IsScrappySpecies
+	farcall IsScrappySpecies
 	jr c, .intimidate_blocked
 .intimidate_works
 	pop af
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	lb bc, MSIM_ATK, 1
 	call nc, .lower_player
 	jr .no_intimidate
@@ -239,12 +239,12 @@ MSim_EntryAbilities:
 	push af
 	call IsSpeciesSuppressed
 	jr c, .menace_attack
-	newfarcall IsScrappySpecies
+	farcall IsScrappySpecies
 	jr c, .menace_speed
 .menace_attack
 	pop af
 	push af
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	lb bc, MSIM_ATK, 1
 	call nc, .lower_player
 .menace_speed
@@ -357,7 +357,7 @@ MSim_EntryAbilities:
 	ld [wBattleMonItem], a
 	; Unburden: losing it makes the player's mon faster
 	ld a, [wBattleMonSpecies]
-	newfarcall IsUnburdenSpecies
+	farcall IsUnburdenSpecies
 	jr nc, .no_disarm
 	ld hl, wPlayerStatLevels
 	lb bc, MSIM_SPD, 2
@@ -396,7 +396,7 @@ MSim_EntryAbilities:
 
 .allure
 	ld a, [wBattleMonSpecies]
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	ret c
 	; CheckOppositeGender compares the player's mon with wTempEnemyMonSpecies
 	; and wEnemyMonDVs: the candidate's for a moment
@@ -429,7 +429,7 @@ MSim_EntryAbilities:
 	jr z, .copy
 	ld a, 1
 	ldh [hBattleTurn], a
-	newfarcall InfiltratorBypass ; engine/abilities/infiltrator.asm
+	farcall InfiltratorBypass ; engine/abilities/infiltrator.asm
 	ret nc
 .copy
 	; species, moves (with PP), DVs, types, stats and stat stages
@@ -487,7 +487,7 @@ MSim_EntryAbilities:
 .raise_own
 ; Raise the candidate's stat b by c stages (lowered if it has Contrary).
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	ld hl, wEnemyStatLevels
 	jr nc, MSim_RaiseLevel
 	jr MSim_LowerLevel
@@ -508,7 +508,7 @@ MSim_EntryAbilities:
 	ld a, 1
 	ld [wMSimEntryPlayerStats], a
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	ld hl, wPlayerStatLevels
 	jr c, MSim_RaiseLevel
 	ld a, [wPlayerScreens]
@@ -564,7 +564,7 @@ MSim_PlayerEntryAbilities::
 	xor a
 	ld [wMSimEntryPlayerStats], a
 	; Neutralizing Gas (and Ultimate) for this pair (as UpdateNeutralizingGas)
-	newfarcall NeutralizingGasBits ; engine/abilities/ultimate.asm
+	farcall NeutralizingGasBits ; engine/abilities/ultimate.asm
 	ld [wNeutralizingGas], a
 	and %01
 	ret nz ; (the enemy's Neutralizing Gas or Ultimate)
@@ -660,11 +660,11 @@ MSim_PlayerEntryAbilities::
 	push af
 	call IsSpeciesSuppressed
 	jr c, .intimidate_works
-	newfarcall IsScrappySpecies
+	farcall IsScrappySpecies
 	jr c, .intimidate_blocked
 .intimidate_works
 	pop af
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	lb bc, MSIM_ATK, 1
 	call nc, .lower_enemy
 	jr .no_intimidate
@@ -679,12 +679,12 @@ MSim_PlayerEntryAbilities::
 	push af
 	call IsSpeciesSuppressed
 	jr c, .menace_attack
-	newfarcall IsScrappySpecies
+	farcall IsScrappySpecies
 	jr c, .menace_speed
 .menace_attack
 	pop af
 	push af
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	lb bc, MSIM_ATK, 1
 	call nc, .lower_enemy
 .menace_speed
@@ -814,7 +814,7 @@ MSim_PlayerEntryAbilities::
 	or %01
 	ld [wMSimEntryPlayerStats], a
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	ld hl, wPlayerStatLevels
 	jmp nc, MSim_RaiseLevel
 	jmp MSim_LowerLevel
@@ -836,7 +836,7 @@ MSim_PlayerEntryAbilities::
 	or %10
 	ld [wMSimEntryPlayerStats], a
 	ld a, [wEnemyMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	ld hl, wEnemyStatLevels
 	jmp c, MSim_RaiseLevel
 	ld a, [wEnemyScreens]

@@ -212,7 +212,7 @@ AI_Redundant:
 	cpmove REST
 	jr nz, .heal_not_rest
 	ld a, [wEnemyMonSpecies]
-	newfarcall LeafGuardActive_Far ; engine/abilities/leaf_guard.asm
+	farcall LeafGuardActive_Far ; engine/abilities/leaf_guard.asm
 	jr c, .Redundant
 .heal_not_rest
 	farcall AICheckEnemyMaxHP

@@ -81,7 +81,7 @@ DisplayDexMonMoves::
 
 Pokedex_Calc_LvlMovesPtr:
 	ld a, [wTempSpecies]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	call SkipEvolutions
 .CalcPageoffset
 	call Pokedex_PrintPageNum ; page num is also returned in a
@@ -351,10 +351,10 @@ Pokedex_Calc_EggMovesPtr:
 	push bc
 ; Step 4: Get First byte of learnset
 	; push af ; preserve current species or else move sets will be messed up for stage2+ mons
-	callfar GetPreEvolution ; changes wCurPartyMon
-	callfar GetPreEvolution ; changes wCurPartyMon
+	farcall GetPreEvolution ; changes wCurPartyMon
+	farcall GetPreEvolution ; changes wCurPartyMon
 	ld a, [wCurPartySpecies]
-	newfarcall GetEggMovesPointer ; by the species' 16-bit index
+	farcall GetEggMovesPointer ; by the species' 16-bit index
 	ld a, [wCurSpecies]
 	ld [wCurPartySpecies], a
 	ld [wTempSpecies], a

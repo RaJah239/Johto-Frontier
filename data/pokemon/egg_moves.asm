@@ -15,7 +15,7 @@ INCLUDE "data/pokemon/egg_move_pointers.asm"
 GetEggMovesPointer::
 ; in: a = species ID; out: hl = its egg move list in this bank, found by
 ; the species' 16-bit index; preserves bc, de
-; From other banks, call with newfarcall.
+; From other banks, call with farcall.
 	push de
 	push bc
 	ld de, EggMovePointers

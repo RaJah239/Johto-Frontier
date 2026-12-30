@@ -1,6 +1,6 @@
 GyroBallPower::
 ; d = Gyro Ball's power: 25 x the target's Speed / the user's, + 1, at most 150.
-; Preserves bc, e and hl. Use with newfarcall.
+; Preserves bc, e and hl. Use with farcall.
 	push hl
 	push bc
 	push de

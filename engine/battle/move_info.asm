@@ -16,7 +16,7 @@ ShowBattleMoveInfo:
 	farcall BattleMoveStatEffBadge_Show
 
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetChance
+	farcall MoveData_GetChance
 	cp 1
 	jr c, .no_eff
 	call ConvertPercentages

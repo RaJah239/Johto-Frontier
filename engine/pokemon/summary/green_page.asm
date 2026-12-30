@@ -174,7 +174,7 @@ SummaryScreen_ShowMove:
 	call SummaryScreen_PlaceTypeOBJ
 
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power
@@ -185,20 +185,20 @@ SummaryScreen_ShowMove:
 .accuracy
 	; as the move details screen outside battle: --- for sure hits
 	ld a, [wTempMonSpecies]
-	newfarcall SpeciesHasNoGuard
+	farcall SpeciesHasNoGuard
 	jr c, .no_accuracy
 	ld a, [wCurSpecies]
 	ld b, a
 	ld a, [wTempMonSpecies]
-	newfarcall SpeciesHasSureHitAbility
+	farcall SpeciesHasSureHitAbility
 	jr c, .no_accuracy
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr c, .no_accuracy
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetAccuracy
+	farcall MoveData_GetAccuracy
 	call ConvertPercentages
 	hlcoord 5, 14
 	call .PrintByte
@@ -209,7 +209,7 @@ SummaryScreen_ShowMove:
 	call .PlaceDashes
 .effect_chance
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetChance
+	farcall MoveData_GetChance
 	and a
 	jr z, .no_chance
 	call ConvertPercentages

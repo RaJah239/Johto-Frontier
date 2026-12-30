@@ -1,5 +1,5 @@
 ReanchorMap::
-	newfarcall PrepareWeatherForFullScreen
+	farcall PrepareWeatherForFullScreen
 	call ClearWindowData
 	ldh a, [hROMBank]
 	push af
@@ -27,8 +27,8 @@ CloseText::
 	ld hl, wStateFlags
 	res TEXT_STATE_F, [hl]
 	push af
-	newfarcall ResumeWeather
-	newfarcall PrepareWeatherForFullScreen
+	farcall ResumeWeather
+	farcall PrepareWeatherForFullScreen
 	pop af
 	ret
 
@@ -49,7 +49,7 @@ CloseText::
 	farjp LoadOverworldFont
 
 OpenText::
-	newfarcall PauseWeather
+	farcall PauseWeather
 	call ClearWindowData
 	ldh a, [hROMBank]
 	push af

@@ -288,7 +288,7 @@ ClearBattleRAM:
 	call ByteFill
 	call InitBattleTypeTrickRoom
 
-	callfar ResetEnemyStatLevels
+	farcall ResetEnemyStatLevels
 
 	call ClearWindowData
 

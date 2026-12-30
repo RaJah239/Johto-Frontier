@@ -34,7 +34,7 @@ LinkCommunications:
 Gen2ToGen2LinkComms:
 	call ClearLinkData
 	call Link_PrepPartyData_Gen2
-	newfarcall PackLinkParty
+	farcall PackLinkParty
 	call FixDataForLinkTransfer
 	call CheckLinkTimeout_Gen2
 	ld a, [wScriptVar]
@@ -249,7 +249,7 @@ Gen2ToGen2LinkComms:
 	ld de, wOTPartyMons
 	ld bc, wOTPartyDataEnd - wOTPartyMons
 	call CopyBytes
-	newfarcall UnpackLinkParty
+	farcall UnpackLinkParty
 
 	ld e, MUSIC_NONE
 	call PlayMusic
@@ -1270,7 +1270,7 @@ LinkTrade:
 	add hl, bc
 	ld a, [hl]
 	ld [wOTTrademonSpecies], a
-	newfarcall GetLinkTradeCheckByte
+	farcall GetLinkTradeCheckByte
 	push bc
 ; OT name
 	ld a, [wCurOTTradePartyMon]
@@ -1324,7 +1324,7 @@ LinkTrade:
 
 	xor a ; REMOVE_PARTY
 	ld [wPokemonWithdrawDepositParameter], a
-	callfar RemoveMonFromParty
+	farcall RemoveMonFromParty
 	ld a, [wPartyCount]
 	dec a
 	ld [wCurPartyMon], a
@@ -1374,7 +1374,7 @@ LinkTrade:
 	ld a, [wPartyCount]
 	dec a
 	ld [wCurPartyMon], a
-	callfar EvolvePokemon
+	farcall EvolvePokemon
 	call ClearScreen
 	call LoadTradeScreenBorderGFX
 	call SetTradeRoomBGPals

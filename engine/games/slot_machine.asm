@@ -512,7 +512,7 @@ ENDM
 	call ByteFill
 	ld b, SCGB_SLOT_MACHINE
 	call GetSGBLayout
-	callfar ClearSpriteAnims
+	farcall ClearSpriteAnims
 	ld hl, wSlots
 	ld bc, wSlotsDataEnd - wSlots
 	xor a
@@ -577,7 +577,7 @@ ENDM
 	ret nz
 	ld a, TRUE
 	ld [wKeepSevenBiasChance], a ; 12.5% chance
-	callfar DoNextFrameForFirst16Sprites
+	farcall DoNextFrameForFirst16Sprites
 	ret
 
 Slots_AddTopCoverSprites:
@@ -657,7 +657,7 @@ SlotsLoop:
 	call Slots_SpinReels
 	xor a
 	ld [wCurSpriteOAMAddr], a
-	callfar DoNextFrameForFirst16Sprites
+	farcall DoNextFrameForFirst16Sprites
 	call .PrintCoinsAndPayout
 	call DelayFrame
 	and a
@@ -1603,7 +1603,7 @@ ReelAction_InitGolem:
 	call Slots_RemoveBottomCoverSprites
 	xor a
 	ld [wCurSpriteOAMAddr], a
-	callfar DoNextFrameForFirst16Sprites
+	farcall DoNextFrameForFirst16Sprites
 	depixel 12, 13
 	ld a, SPRITE_ANIM_OBJ_SLOTS_GOLEM
 	call InitSpriteAnimStruct
@@ -1667,7 +1667,7 @@ ReelAction_InitChansey:
 	call Slots_RemoveBottomCoverSprites
 	xor a
 	ld [wCurSpriteOAMAddr], a
-	callfar DoNextFrameForFirst16Sprites
+	farcall DoNextFrameForFirst16Sprites
 	depixel 12, 0
 	ld a, SPRITE_ANIM_OBJ_SLOTS_CHANSEY
 	call InitSpriteAnimStruct

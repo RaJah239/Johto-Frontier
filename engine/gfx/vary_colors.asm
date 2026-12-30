@@ -23,7 +23,7 @@ _GetMonNormalOrShinyPalettePointer::
 	ld e, [hl] ; Spe, Spc
 	ld b, a
 	push bc
-	newfarcall _GetMonPalettePointer ; hl = normal colours, then shiny; preserves de
+	farcall _GetMonPalettePointer ; hl = normal colours, then shiny; preserves de
 	pop bc
 	bit MON_SHINY_F, c
 	jr z, .got_colors

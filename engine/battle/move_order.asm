@@ -26,7 +26,7 @@ DetermineMoveOrder:
 	jmp .player_first
 
 .switch
-	callfar AI_Switch
+	farcall AI_Switch
 	call SetEnemyTurn
 	farcall SpikesDamage
 	jmp .enemy_first

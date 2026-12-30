@@ -29,6 +29,6 @@ INCLUDE "data/abilities/accuracy_abilities/no_guard_mons.asm"
 
 SpeciesHasNoGuard::
 ; a = species. Carry if it has No Guard, without battle suppression.
-; Use with newfarcall for party move screens.
+; Use with farcall for party move screens.
 	ld hl, NoGuardPokemon
 	jmp IsInSpeciesList

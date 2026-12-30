@@ -1,5 +1,5 @@
 RunMapSetupScript::
-	newfarcall InitPartyFollower
+	farcall InitPartyFollower
 	ldh a, [hMapEntryMethod]
 	and $f
 	dec a
@@ -78,15 +78,15 @@ SuspendMapAnims:
 LoadMapObjects:
 	farcall RegrowItemsIfReady ; before the object masks read the tree flags
 	call HandleAutoBicycle
-	newfarcall ClearWildSpawns
+	farcall ClearWildSpawns
 	ld a, MAPCALLBACK_OBJECTS
 	call RunMapCallback
 	farcall LoadObjectMasks
-	newfarcall SpawnWildMons
+	farcall SpawnWildMons
 	farcall InitializeVisibleSprites
 	; Map callbacks can override the default weather.
-	newfarcall SetCurrentWeather
-	newfarcall SelectWeatherObjPalette
+	farcall SetCurrentWeather
+	farcall SelectWeatherObjPalette
 	farjp LoadWeatherGraphics
 
 GetTableMapWeather:

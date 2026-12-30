@@ -53,7 +53,7 @@ _GiveOddEgg:
 	add hl, bc
 	ld a, [hl]
 	ld hl, wOddEgg
-	newfarcall UnpackMonIndexes
+	farcall UnpackMonIndexes
 
 	ld hl, wPartyCount
 	ld a, [hl]

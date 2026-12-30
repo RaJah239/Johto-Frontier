@@ -221,7 +221,7 @@ UseHeldStatUpItem:
 	push de
 	ld a, [bc]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	pop hl
 .loop
 	ld a, [hli]
@@ -312,7 +312,7 @@ HandleWeatherItem:
 	push bc
 	ld a, [bc]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld hl, HeldWeatherItems
 .loop
 	ld a, [hli]
@@ -445,7 +445,7 @@ HandleMysteryberry:
 .do_it
 	call SentOutThisTurn
 	ret nz
-	callfar GetUserItem
+	farcall GetUserItem
 	ld a, b
 	cp HELD_RESTORE_PP
 	ret nz
@@ -542,7 +542,7 @@ HandleMysteryberry:
 	add b
 	ld [de], a
 .skip_checks
-	callfar GetUserItem
+	farcall GetUserItem
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
 	xor a
@@ -693,7 +693,7 @@ HandleFlameOrb:
 	jmp TurnEndForBothSides
 
 .Side:
-	callfar GetUserItem
+	farcall GetUserItem
 	ld a, b
 	cp HELD_FLAME_ORB
 	ret nz
@@ -701,9 +701,9 @@ HandleFlameOrb:
 	ret nc
 	call IsUltimateSpecies ; (N16: an Ultimate mon's own orb doesn't status it)
 	ret c
-	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
+	farcall UserHasSerenity ; engine/battle/effect_commands.asm
 	ret c
-	newfarcall UserHasLeafGuardInSun ; Leaf Guard: not in the sun
+	farcall UserHasLeafGuardInSun ; Leaf Guard: not in the sun
 	ret c
 	ld a, FIRE
 	cp b
@@ -727,7 +727,7 @@ HandleToxicOrb:
 	jmp TurnEndForBothSides
 
 .Side:
-	callfar GetUserItem
+	farcall GetUserItem
 	ld a, b
 	cp HELD_TOXIC_ORB
 	ret nz
@@ -735,11 +735,11 @@ HandleToxicOrb:
 	ret nc
 	call IsUltimateSpecies ; (N16)
 	ret c
-	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
+	farcall UserHasSerenity ; engine/battle/effect_commands.asm
 	ret c
-	newfarcall UserHasImmunity ; engine/abilities/defensive_abilities.asm
+	farcall UserHasImmunity ; engine/abilities/defensive_abilities.asm
 	ret c
-	newfarcall UserHasLeafGuardInSun ; Leaf Guard: not in the sun
+	farcall UserHasLeafGuardInSun ; Leaf Guard: not in the sun
 	ret c
 	ld a, POISON
 	cp b

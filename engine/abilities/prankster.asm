@@ -25,7 +25,7 @@ PranksterPriority::
 
 PranksterIsStatusMove:
 ; z if move a is a status move. Preserves bc.
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	and ~TYPE_MASK
 	cp STATUS
 	ret

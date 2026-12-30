@@ -14,7 +14,7 @@ EvolveDuringBattle::
 	ld [wEvolutionOldSpecies], a
 	ld [wCurSpecies], a
 	call GetBaseData
-	newfarcall CheckHowToEvolve
+	farcall CheckHowToEvolve
 	ret z
 
 	ldh a, [hBattleTurn]
@@ -26,7 +26,7 @@ EvolveDuringBattle::
 	ld a, [wCurPartyMon]
 	push af
 	call .SaveScene
-	newfarcall TryToEvolve
+	farcall TryToEvolve
 	pop bc
 	ld a, b
 	ld [wCurPartyMon], a

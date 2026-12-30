@@ -1,6 +1,6 @@
 GrassKnotPower::
 ; d = Grass Knot's power, from the target's weight (lb x10, as its Pokedex
-; entry stores it): 20 up to 120. Preserves bc, e and hl. Use with newfarcall.
+; entry stores it): 20 up to 120. Preserves bc, e and hl. Use with farcall.
 	push hl
 	push bc
 	push de
@@ -11,7 +11,7 @@ GrassKnotPower::
 	ld a, [wBattleMonSpecies]
 .got_species
 	ld b, a
-	newfarcall GetDexEntryPointer ; b:de
+	farcall GetDexEntryPointer ; b:de
 	ld h, d
 	ld l, e
 .skip_name

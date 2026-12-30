@@ -357,11 +357,11 @@ FactoryMenu_Exchange:
 	pop bc
 	push bc
 	ld a, c
-	newfarcall FactoryLoadOfferMini
+	farcall FactoryLoadOfferMini
 	pop bc
 	push bc
 	ld a, b
-	newfarcall FactoryReloadMonIcon ; applies both palettes
+	farcall FactoryReloadMonIcon ; applies both palettes
 	pop bc
 	; their names and items go with them
 	ld a, c
@@ -447,11 +447,11 @@ FactoryMenu_Select:
 .marks_done
 	push bc
 	ld a, b
-	newfarcall FactoryReloadMonIcon
+	farcall FactoryReloadMonIcon
 	pop bc
 	push bc
 	ld a, c
-	newfarcall FactoryReloadMonIcon
+	farcall FactoryReloadMonIcon
 	pop bc
 	call FactoryMenu_SwapBlocks
 	ld de, SFX_SWITCH_POKEMON
@@ -587,7 +587,7 @@ FactoryMenu_LoadScreen:
 	farcall LoadPartyMenuPalsOnly
 	xor a
 	ld [wMenuCursorY], a
-	newfarcall FactoryInitMonIcons
+	farcall FactoryInitMonIcons
 	farcall PlaySpriteAnimations
 	call FactoryMenu_LoadNames
 	call FactoryMenu_LoadStart
@@ -612,7 +612,7 @@ FactoryMenu_DrawScreen:
 	ld de, FactoryMenu_YoursText
 	call PlaceString
 	ld hl, sFactoryOfferKind
-	newfarcall BattleFactory_ReadByte
+	farcall BattleFactory_ReadByte
 	and a
 	ld de, FactoryMenu_RentalsText
 	jr z, .offers_title
@@ -935,13 +935,13 @@ FactoryMenu_LoadTypeIcons:
 	push hl
 	ld a, h
 	ld b, 1
-	newfarcall FactoryLoadTypeIcon
+	farcall FactoryLoadTypeIcon
 	pop hl
 	ld a, l
 	cp h
 	jr z, .done
 	ld b, 2
-	newfarcall FactoryLoadTypeIcon
+	farcall FactoryLoadTypeIcon
 .done
 	pop af
 	ldh [rSVBK], a

@@ -12,7 +12,7 @@ TreeMonEncounter:
 
 	; Tree Shaker mod: every tree holds a mon
 	ld a, MOD_TREE_SHAKER
-	newfarcall CheckMod
+	farcall CheckMod
 	jr nz, .shake
 
 	ld a, 100
@@ -49,7 +49,7 @@ RockMonEncounter:
 
 	; Rock Breaker mod: every rock holds a mon
 	ld a, MOD_ROCK_BREAKER
-	newfarcall CheckMod
+	farcall CheckMod
 	jr nz, .smash
 
 	ld a, 100

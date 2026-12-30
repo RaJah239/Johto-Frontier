@@ -928,7 +928,7 @@ PokegearMap_InitSwarmIcon:
 	ld a, d
 	ld [wCurIcon], a
 	ld a, POKEGEAR_SWARM_ICON_TILE
-	newfarcall GetMini_a
+	farcall GetMini_a
 ; create the sprite
 	depixel 0, 0
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
@@ -955,7 +955,7 @@ PokegearMap_InitSwarmIcon:
 	pop de
 	ld a, d
 	ld e, POKEGEAR_SWARM_OBJ_PAL
-	newfarcall SetDexMiniPalette_NoShiny
+	farcall SetDexMiniPalette_NoShiny
 	ld a, POKEGEAR_SWARM_OBJ_PAL
 	ld hl, wShadowOAMSprite08Attributes
 	ld c, 4
@@ -3244,9 +3244,9 @@ TownMapMon:
 	call GetPartyParamLocation
 	ld a, $08 ; starting tile in VRAM
 	ld [wCurIconTile], a
-	newfarcall GetMiniGFXWithDVs
+	farcall GetMiniGFXWithDVs
 	ld a, $18
-	newfarcall GetMiniMask_a
+	farcall GetMiniMask_a
 ; Animation: the mini, then the mask behind it
 	depixel 0, 0
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
@@ -3280,7 +3280,7 @@ FlyMap_SetMiniPalettes:
 	ld b, h
 	ld a, [wTempIconSpecies]
 	ld e, 4
-	newfarcall SetMiniPalette
+	farcall SetMiniPalette
 	ld e, 5
 	farcall SetMiniMaskPalette
 	ld hl, wShadowOAMSprite00Attributes

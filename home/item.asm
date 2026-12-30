@@ -48,7 +48,7 @@ ItemIsMail_a::
 	push de
 	push bc
 	ld d, a
-	newfarcall ItemIsMail
+	farcall ItemIsMail
 	jmp PopBCDEHL
 
 CheckItem::

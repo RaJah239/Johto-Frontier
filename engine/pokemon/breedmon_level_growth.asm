@@ -3,7 +3,7 @@ GetBreedMon1LevelGrowth:
 	ld de, wTempMon
 	ld bc, BOXMON_STRUCT_LENGTH
 	call CopyBytes
-	callfar CalcLevel
+	farcall CalcLevel
 	ld a, [wBreedMon1Level]
 	jr GetBreedMon2LevelGrowth.end
 
@@ -12,7 +12,7 @@ GetBreedMon2LevelGrowth:
 	ld de, wTempMon
 	ld bc, BOXMON_STRUCT_LENGTH
 	call CopyBytes
-	callfar CalcLevel
+	farcall CalcLevel
 	ld a, [wBreedMon2Level]
 .end
 	ld b, a

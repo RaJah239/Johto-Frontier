@@ -158,7 +158,7 @@ RunTradeAnimScript:
 	call DisableLCD
 	call LoadFontsBattleExtra
 	farcall LoadBattleGenderIcons
-	callfar ClearSpriteAnims
+	farcall ClearSpriteAnims
 	ldh a, [hCGB]
 	and a
 	jr z, .NotCGB
@@ -220,7 +220,7 @@ DoTradeAnimation:
 	bit 7, a
 	jr nz, .finished
 	call .DoTradeAnimCommand
-	callfar PlaySpriteAnimations
+	farcall PlaySpriteAnimations
 	ld hl, wFrameCounter2
 	inc [hl]
 	call DelayFrame
@@ -372,7 +372,7 @@ TradeAnim_InitTubeAnim:
 	ld de, vTiles2 tile $30
 	call Decompress
 
-	callfar ClearSpriteAnims
+	farcall ClearSpriteAnims
 
 	call EnableLCD
 	pop hl
@@ -602,7 +602,7 @@ TradeAnim_TubeToPlayer8:
 	call ClearTilemap
 	call ClearSprites
 	call DisableLCD
-	callfar ClearSpriteAnims
+	farcall ClearSpriteAnims
 	hlbgcoord 0, 0
 	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vBGMap0
 	ld a, " "
@@ -1104,7 +1104,7 @@ TradeAnim_DropBall:
 TradeAnim_LoadBall:
 ; a = CaughtBall byte: its graphics as the trade ball's tiles and its Bag icon
 ; colors in OBJ palette 0 (anything that isn't a ball: a Poke Ball)
-	newfarcall CaughtBallNumberToItem
+	farcall CaughtBallNumberToItem
 	ld de, vTiles0 tile $62
 	farjp LoadTradeBall
 

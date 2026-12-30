@@ -66,7 +66,7 @@ GetMoveIconIndices:
 ; b = move. Returns c = type icon index, e = category icon index.
 	ld a, b
 	push af
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	ld d, a
 	pop af
 	ld b, a ; move
@@ -1244,10 +1244,10 @@ MoveIcons_IsContact:
 ; b = move. Carry if it makes contact.
 	ld a, b
 	push af
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	pop bc ; b = move
 	ld c, b
-	newfarcall ContactMoveCheck ; a = type byte (with the category), c = move
+	farcall ContactMoveCheck ; a = type byte (with the category), c = move
 	ret
 
 BattleMoveIcons_Hide::

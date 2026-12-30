@@ -13,7 +13,7 @@ LeafGuardStatusMove::
 ; A status move is used on the target (hBattleTurn's foe). Carry if Leaf
 ; Guard stops it: its popup has shown over the target (the caller prints the
 ; text). With Neutralizing Gas or Mold Breaker, their popup shows instead
-; and there's no carry. Use with newfarcall; preserves bc, de and hl.
+; and there's no carry. Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
@@ -38,7 +38,7 @@ LeafGuardStatusMove::
 LeafGuardRest::
 ; The user (hBattleTurn) uses Rest: carry if Leaf Guard makes it fail. Its
 ; popup has shown over the user. (Neutralizing Gas: its popup, no carry.)
-; Use with newfarcall; preserves bc, de and hl.
+; Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
@@ -70,7 +70,7 @@ LeafGuardRest::
 LeafGuardBlocksSecondary::
 ; A move's secondary effect would give the target (hBattleTurn's foe) a
 ; status: carry if Leaf Guard stops it, silently. Mold Breaker ignores it
-; (also silently). Use with newfarcall; preserves bc, de and hl.
+; (also silently). Use with farcall; preserves bc, de and hl.
 	call GetOpposingMon
 	call LeafGuardActive_Far
 	ret nc
@@ -81,7 +81,7 @@ LeafGuardBlocksSecondary::
 UserHasLeafGuardInSun::
 ; Carry if the mon whose turn it is (hBattleTurn) has Leaf Guard and the sun
 ; is out: Toxic Spikes and Flame / Toxic Orb fail on it, silently.
-; Use with newfarcall; preserves bc, de and hl.
+; Use with farcall; preserves bc, de and hl.
 	push hl
 	call GetCurrentMon
 	pop hl
@@ -124,7 +124,7 @@ LeafGuardSunIsOut:
 AI_PlayerHasLeafGuard::
 ; Carry if the player's mon can't be statused right now because of Leaf
 ; Guard (the sun is out), and the enemy's mon doesn't have Mold Breaker.
-; Use with newfarcall; preserves bc, de and hl.
+; Use with farcall; preserves bc, de and hl.
 	ld a, [wBattleMonSpecies]
 	call LeafGuardActive_Far
 	ret nc

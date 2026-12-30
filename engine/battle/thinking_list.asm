@@ -52,7 +52,7 @@ PrepareThinkingMoveList::
 	ret nz
 
 	; a move to pick, or Struggle? (CheckPlayerHasUsableMoves)
-	newfarcall PlayerHasPickableMove
+	farcall PlayerHasPickableMove
 	ret z
 
 	ld hl, wBattleMonMoves
@@ -244,7 +244,7 @@ MoveListKeepBox:
 MoveListPrepareScreen:
 ; What is the same for every move: the weather, the info box's attributes, and
 ; the contact icon (its OBJ tile is free in battle).
-	newfarcall GetBattleTintIndex
+	farcall GetBattleTintIndex
 	ld c, a
 	ldh a, [rSVBK]
 	push af
@@ -252,7 +252,7 @@ MoveListPrepareScreen:
 	ldh [rSVBK], a
 	ld a, c
 	ld [wMoveListTint], a
-	newfarcall GetWeatherImageGFX
+	farcall GetWeatherImageGFX
 	ld a, $ff
 	jr nz, .got_weather
 	ld a, b
@@ -330,7 +330,7 @@ MoveListPrepareMove:
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
 	ld b, a
 	push bc
-	newfarcall GetMoveIconIndices ; c = type, e = category
+	farcall GetMoveIconIndices ; c = type, e = category
 	ld b, e
 	pop de ; d = move, e = slot
 	push de
@@ -341,7 +341,7 @@ MoveListPrepareMove:
 	push de
 	call .Tiles
 	pop bc
-	newfarcall MoveIcons_IsContact ; b = move
+	farcall MoveIcons_IsContact ; b = move
 	pop bc
 	ld d, 1 << MOVE_LIST_ICONS_F
 	jr nc, .got_icons
@@ -376,7 +376,7 @@ MoveListPrepareMove:
 	push de
 	ld e, b
 	ld hl, wMoveIconSavedPalette
-	newfarcall LoadMoveIconPalette
+	farcall LoadMoveIconPalette
 	pop de
 	ld a, e
 	add a
@@ -421,7 +421,7 @@ MoveListPrepareMove:
 	push hl
 	push bc
 	ld e, b
-	newfarcall GetCategoryIconGFX
+	farcall GetCategoryIconGFX
 	ld a, d
 	ld b, e
 	pop de ; e = type
@@ -436,7 +436,7 @@ MoveListPrepareMove:
 	call FarCopyBytes ; leaves de after them
 	pop bc
 	push de
-	newfarcall GetTypeIconGFX
+	farcall GetTypeIconGFX
 	ld h, d
 	ld l, e
 	pop de

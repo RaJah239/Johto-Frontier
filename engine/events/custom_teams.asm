@@ -905,7 +905,7 @@ endr
 	ld a, [wBT_OTTempMon1Level]
 	ld [wCurPartyLevel], a
 	ld d, a
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 	ldh a, [hMultiplicand]
 	ld [wBT_OTTempMon1Exp], a
 	ldh a, [hMultiplicand + 1]

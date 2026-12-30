@@ -24,7 +24,7 @@ HallOfFame::
 	inc [hl]
 .ok
 	farcall SaveGameData
-	newfarcall GetHallOfFameParty
+	farcall GetHallOfFameParty
 	farcall AddHallOfFameEntry
 
 	xor a

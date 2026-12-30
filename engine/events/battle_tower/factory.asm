@@ -119,7 +119,7 @@ BattleFactory_SaveParty:
 	ld a, BANK(wPartyCount)
 	call FarCopyWRAM
 	pop hl
-	newfarcall PackPartyImage
+	farcall PackPartyImage
 	jmp CloseSRAM
 
 BattleFactory_LoadExchange::
@@ -145,12 +145,12 @@ BattleFactory_LoadExchange::
 	and $ff ^ ((1 << PARTY_LENGTH) - 1)
 	jr nz, .reset
 	ld a, b
-	newfarcall FactoryMenu_CountBits
+	farcall FactoryMenu_CountBits
 	cp BATTLE_FACTORY_MAX_EXCHANGES + 1
 	jr nc, .reset
 	ld d, a
 	ld a, c
-	newfarcall FactoryMenu_CountBits
+	farcall FactoryMenu_CountBits
 	cp d
 	jr z, .store
 .reset

@@ -261,7 +261,7 @@ endr
 	ld bc, STRING_BUFFER_LENGTH
 	call CopyBytes
 	ld de, wStringBuffer4 + STRLEN("TM##")
-	callfar AppendTMHMMoveName
+	farcall AppendTMHMMoveName
 	ld de, wStringBuffer4
 .place_string:
 	pop hl
@@ -402,7 +402,7 @@ DrawMoveInfoBox::
 
 ; ...its effect chance...
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetChance
+	farcall MoveData_GetChance
 	cp 1
 	jr c, .null_chance
 	call ConvertPercentages
@@ -422,7 +422,7 @@ DrawMoveInfoBox::
 
 ; ...its accuracy, or --- for the perfect-accuracy effects...
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr nc, .imperfect
@@ -434,7 +434,7 @@ DrawMoveInfoBox::
 
 .imperfect
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetAccuracy
+	farcall MoveData_GetAccuracy
 	call ConvertPercentages
 	ld [wBuffer1], a
 	ld de, wBuffer1
@@ -446,7 +446,7 @@ DrawMoveInfoBox::
 .printed_accuracy
 ; ...its power (status moves have none)...
 	ld a, [wCurSpecies]
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	hlcoord 5, 13
 	cp 2
 	jr c, .no_power

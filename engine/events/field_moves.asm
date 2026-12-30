@@ -376,8 +376,8 @@ FlyToAnim:
 	pop af
 	ld [wStateFlags], a
 	; the objects' palettes back (the mini and its mask used OBJ palettes 0-1)
-	newfarcall ClearSavedObjPals
-	newfarcall CheckForUsedObjPals
+	farcall ClearSavedObjPals
+	farcall CheckForUsedObjPals
 	; fallthrough
 
 .RestorePlayerSprite_DespawnLeaves:

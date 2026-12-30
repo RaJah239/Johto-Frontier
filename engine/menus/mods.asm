@@ -152,7 +152,7 @@ Mods_DrawSlot:
 	pop af
 	push af
 	push de
-	newfarcall LoadModIcon
+	farcall LoadModIcon
 	ld c, MODS_ICON_X
 	ld a, [wModsTargetSlot]
 	call Mods_SlotRow
@@ -754,16 +754,16 @@ DexTrackerKO::
 ; DEX_TRACKER_MAX_CHAIN), and any other species starts a new chain.
 	ld a, [wTempEnemyMonSpecies]
 	ld hl, wLastKOWildSpecies
-	newfarcall StoreSpeciesIndex
+	farcall StoreSpeciesIndex
 	ld a, MOD_DEX_TRACKER
 	call CheckMod
 	ret z
 	ld hl, wDexTrackerSpecies
 	ld a, [wTempEnemyMonSpecies]
-	newfarcall CompareSpeciesIndex
+	farcall CompareSpeciesIndex
 	ld a, [wTempEnemyMonSpecies]
 	jr z, .same
-	newfarcall StoreSpeciesIndex
+	farcall StoreSpeciesIndex
 	ld hl, wDexTrackerChain
 	ld [hl], 1
 	ret
@@ -824,7 +824,7 @@ DexTracker_PrepareBox::
 	call DexTracker_GetSpecies
 	jr z, .give_back ; no chain yet: no mini, the bar in the text palette
 	ld hl, vTiles1 tile (DEX_TRACKER_ICON_TILE - $80)
-	newfarcall LoadDexTrackerMini
+	farcall LoadDexTrackerMini
 	; the box's cells to the text palette, for the search to skip them
 	hlcoord DEX_TRACKER_BOX_X, DEX_TRACKER_BOX_Y
 	call DexTracker_OffsetContestY
@@ -859,7 +859,7 @@ DexTracker_PrepareBox::
 	pop af
 	ldh [rSVBK], a
 	call DexTracker_GetSpecies
-	newfarcall LoadDexTrackerPalette
+	farcall LoadDexTrackerPalette
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	ret

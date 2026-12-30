@@ -22,7 +22,7 @@ AI_IsEnemyImmuneByAbility:
 ; Same as AI_IsPlayerImmuneByAbility, for the opponent's active mon. Also
 ; carry for an attack Ultimate makes fail (wPlayerMoveStruct: Explosion,
 ; Counter, fixed damage...).
-	newfarcall AI_UltimateEnemyImmune ; engine/abilities/ultimate.asm
+	farcall AI_UltimateEnemyImmune ; engine/abilities/ultimate.asm
 	ret c
 	ld a, [wBattleMonSpecies]
 	call IsMoldBreakerSpecies

@@ -48,7 +48,7 @@ AI_PredictSwitchIn:
 	push bc
 	push de
 	call .SlotMove
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	pop de
 	pop bc
 	and a
@@ -81,7 +81,7 @@ AI_PredictSwitchIn:
 	; e = the tied attacks that hit that mon for less than the best one
 	; (played out: its stats, abilities and types)
 	ld c, a
-	newfarcall MSim_SwitchInDamages
+	farcall MSim_SwitchInDamages
 	ld a, e
 	and a
 	jr z, .done
@@ -154,7 +154,7 @@ AI_PredictSwitchIn:
 	push de
 	call .SlotMove
 	ld hl, wAIPredictTypes
-	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
+	farcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop de
 	pop bc
 	ld a, [wTypeMatchup]
@@ -261,7 +261,7 @@ AI_WallingSwitchIn::
 	jr z, .next_move
 	push bc
 	push de
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	pop de
 	pop bc
 	and a

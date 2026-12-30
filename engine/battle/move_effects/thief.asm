@@ -29,7 +29,7 @@ BattleCommand_Thief:
 	ret nz
 
 	; Ultimate or Sticky Hold keeps it
-	newfarcall UltimateKeepsItem
+	farcall UltimateKeepsItem
 	ret c
 
 	ld a, [wLinkMode]
@@ -83,7 +83,7 @@ BattleCommand_Thief:
 	ret nz
 
 	; Ultimate or Sticky Hold keeps it
-	newfarcall UltimateKeepsItem
+	farcall UltimateKeepsItem
 	ret c
 
 ; If the enemy steals your item, it comes back after the battle.

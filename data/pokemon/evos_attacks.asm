@@ -45,7 +45,7 @@ INCLUDE "data/pokemon/evos_attacks_pointers.asm"
 GetEvosAttacksPointer::
 ; in: a = species ID; out: a:hl = its EvosAttacks data, found by the species'
 ; 16-bit index, and hEvosAttacksBank = a; preserves bc, de
-; From other banks, call with newfarcall.
+; From other banks, call with farcall.
 	push de
 	push bc
 	ld de, EvosAttacksPointers

@@ -1,6 +1,6 @@
 ; Effect command code moved out of the "Effect Commands" bank to make room.
 ; The BattleCommand_* entry points stay in effect_commands.asm (DoMove jumps to
-; them in that bank) and farjp here; calls back into that bank use newfarcall /
+; them in that bank) and farjp here; calls back into that bank use farcall /
 ; farjp, which pass a, bc, de, hl and flags through both ways.
 
 ; =============================
@@ -38,7 +38,7 @@ PriorityAbilityPopup:
 	ret nc
 	; the text and popup, once per send-out
 	ld c, SEND_OUT_POPUP_IRON_HEAD
-	newfarcall CheckSendOutPopupShown
+	farcall CheckSendOutPopupShown
 	ret nz
 	ShowOncePerSendOutPopup SEND_OUT_POPUP_IRON_HEAD, PreemptText
 	jr PriorityBattleText_Call
@@ -53,7 +53,7 @@ PriorityAbilityPopup:
 
 	; the text and popup, once per send-out
 	ld c, SEND_OUT_POPUP_ZEN_HEADBUTT
-	newfarcall CheckSendOutPopupShown
+	farcall CheckSendOutPopupShown
 	ret nz
 	ShowOncePerSendOutPopup SEND_OUT_POPUP_ZEN_HEADBUTT, PreemptText
 	; fallthrough
@@ -196,7 +196,7 @@ _BattleCommand_Critical:
 
 .ScopeLens:
 	push bc
-	newfarcall GetUserItem
+	farcall GetUserItem
 	ld a, b
 	cp HELD_CRITICAL_UP ; Increased critical chance. Only Scope Lens has this.
 	pop bc
@@ -550,7 +550,7 @@ _BattleCommand_CheckHit:
 	bit HIT_CUE_NO_BRIGHTPOWDER_F, a
 	ret nz
 	push bc
-	newfarcall GetOpponentItem
+	farcall GetOpponentItem
 	ld a, b
 	cp HELD_BRIGHTPOWDER
 	ld a, c ; % miss
@@ -582,7 +582,7 @@ _BattleCommand_CheckHit:
 	bit HIT_CUE_NO_LENS_F, a
 	ret nz
 	push bc
-	newfarcall GetUserItem
+	farcall GetUserItem
 	pop bc
 	ld a, [hl]
 	cp ZOOM_LENS
@@ -593,7 +593,7 @@ _BattleCommand_CheckHit:
 
 .zoom_lens
 ; Only works if user goes second
-	newfarcall CheckOpponentWentFirst
+	farcall CheckOpponentWentFirst
 	ret z
 	jmp Add20PercentToB
 
@@ -757,7 +757,7 @@ AI_EnemyMoveAccuracy::
 ; Toxic from a Poison type, X Accuracy, a sleeping target, moves that can't
 ; miss, the always-hit abilities (True Horn, Stormbound...), then accuracy /
 ; evasion stages, Keen Eye, Wide / Zoom Lens and Bright Powder. Immunities,
-; Protect and Fly / Dig are left to the callers. Use with newfarcall;
+; Protect and Fly / Dig are left to the callers. Use with farcall;
 ; preserves bc, de, hl.
 	push hl
 	push de
@@ -781,7 +781,7 @@ AI_EnemyMoveAccuracy::
 	ret
 
 .chance
-	newfarcall NoGuardCheck
+	farcall NoGuardCheck
 	jr c, .sure
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_TOXIC
@@ -845,7 +845,7 @@ BattleHasSureHitAbility::
 
 SpeciesHasSureHitAbility::
 ; a = species, b = move. Carry if its ability makes this move never miss.
-; Ignores battle suppression for party move screens. Use with newfarcall.
+; Ignores battle suppression for party move screens. Use with farcall.
 	push bc
 	push de
 	push af
@@ -892,7 +892,7 @@ AI_CritStage::
 ; 0 the player's, 1 the enemy's), as _BattleCommand_Critical works it out
 ; before its roll: a = 0, 1, 2 or 3 (3: it always crits: +3 or more, or Slash
 ; Crits / Leaf Blade Crits); a = $ff if it can't crit (no power, or the
-; target has Crit Guard). Use with newfarcall; preserves bc, de, hl.
+; target has Crit Guard). Use with farcall; preserves bc, de, hl.
 	push hl
 	push de
 	push bc
@@ -973,7 +973,7 @@ AI_CritStage::
 	inc c
 .lens
 	push bc
-	newfarcall GetUserItem
+	farcall GetUserItem
 	ld a, b
 	pop bc
 	cp HELD_CRITICAL_UP

@@ -476,7 +476,7 @@ InitEggMoves:
 GetEggMove:
 	push bc
 	ld a, [wEggMonSpecies]
-	newfarcall GetEggMovesPointer
+	farcall GetEggMovesPointer
 .loop
 	ld a, BANK("Egg Moves")
 	call GetFarMoveID ; index -1 ends the list: ID -1
@@ -504,7 +504,7 @@ GetEggMove:
 
 .found_eggmove
 	ld a, [wEggMonSpecies]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	call SkipEvolutions
 .loop4
 	ldh a, [hEvosAttacksBank]
@@ -695,7 +695,7 @@ EggHatch_DoAnimFrame:
 	push hl
 	push de
 	push bc
-	callfar PlaySpriteAnimations
+	farcall PlaySpriteAnimations
 	call DelayFrame
 	jmp PopBCDEHL
 

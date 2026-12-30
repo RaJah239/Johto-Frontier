@@ -151,7 +151,7 @@ GetItemName::
 	call GetName
 	jr .Copied
 .TM:
-	newfarcall _GetTMHMName
+	farcall _GetTMHMName
 .Copied:
 	ld de, wStringBuffer1
 	pop bc

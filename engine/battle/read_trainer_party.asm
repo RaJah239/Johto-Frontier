@@ -332,7 +332,7 @@ rept NUM_MOVES
 	jr .store_pp\@
 .got_move\@
 	push hl
-	newfarcall MoveData_GetPP ; a = base PP
+	farcall MoveData_GetPP ; a = base PP
 	pop hl
 	ld c, a ; c = base PP
 ; each PP-Up adds base/5 PP (per-up amount capped at 7), as in ComputeMaxPP
@@ -447,7 +447,7 @@ ReadTrainerPartyPieces:
 	call IsTrainerScalingExcluded
 	ld a, FALSE
 	jr c, .got_species
-	newfarcall ScaledTrainerEvolve
+	farcall ScaledTrainerEvolve
 	sbc a ; TRUE ($ff) if it evolved, FALSE (0) if not
 .got_species
 	ld [wScaledMonEvolved], a
@@ -697,7 +697,7 @@ ReadTrainerPartyPieces:
 	call GetPartyLocation
 	ld d, h
 	ld e, l
-	newfarcall TrainerLimitStatusMoves
+	farcall TrainerLimitStatusMoves
 	pop hl
 	jr .no_moves
 
@@ -743,7 +743,7 @@ ReadTrainerPartyPieces:
 
 	push hl
 	push bc
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	pop bc
 	pop hl
 
@@ -2237,11 +2237,11 @@ SetDynamicLevel:
 	add b
 	jr c, .clamp_cap
 	ld b, a
-	newfarcall GetAreaLevelBonus
+	farcall GetAreaLevelBonus
 	add b
 	jr c, .clamp_cap
 	ld b, a
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	cp b
 	jr c, .done ; cap < scaled -> return cap (already in a)
 	ld a, b
@@ -2250,7 +2250,7 @@ SetDynamicLevel:
 	ret
 
 .clamp_cap
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	pop bc
 	ret
 

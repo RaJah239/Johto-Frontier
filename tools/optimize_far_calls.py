@@ -7,9 +7,6 @@ Transforms:
     farcall SomeRoutine
     ret
 
-    callfar SomeRoutine
-    ret
-
 Into:
     farjp SomeRoutine
 
@@ -24,7 +21,7 @@ EXTENSIONS = {".asm", ".inc", ".mac"}
 
 # Match direct far-call instructions.
 CALL_RE = re.compile(
-    r"^(?P<indent>[ \t]*)(?:farcall|callfar)[ \t]+"
+    r"^(?P<indent>[ \t]*)farcall[ \t]+"
     r"(?P<target>[A-Za-z_.$@][\w.$@]*)"
     r"(?P<tail>[ \t]*(?:;.*)?)$",
     re.IGNORECASE,
@@ -123,7 +120,9 @@ def main():
     root = Path(args.path).resolve()
 
     excluded_dirs = {
+        ".claude",  # worktrees of other branches
         ".git",
+        ".venv",
         ".hg",
         ".svn",
         "build",
@@ -153,7 +152,7 @@ def main():
             action = "Replaced" if args.write else "Would replace"
             print(
                 f"{path.relative_to(root)}:{line_number}: "
-                f"{action}: farcall/callfar {target} + ret -> farjp {target}"
+                f"{action}: farcall {target} + ret -> farjp {target}"
             )
 
     print()

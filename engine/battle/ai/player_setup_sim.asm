@@ -14,7 +14,7 @@ MSim_RunVsSetup:
 ; win by giving the enemy's mon a status with its first action (then a =
 ; MSIM_PLAYER_WINS, the enemy's HP are those of that run, and the player's mon
 ; counts as untouched: what it took on the way doesn't make it a near win).
-	newfarcall MSim_PlayerStatusFind ; (engine/battle/ai/matchup_far.asm)
+	farcall MSim_PlayerStatusFind ; (engine/battle/ai/matchup_far.asm)
 	call MSim_PlayerSetupFind
 	jr c, .setup
 	ld a, [wMSimPStatusPlans]
@@ -68,7 +68,7 @@ MSim_BoostVsPlayerSetup:
 	call MSim_FromSaveBank
 	ld a, 1
 	ldh [hBattleTurn], a
-	callfar CalcEnemyStats
+	farcall CalcEnemyStats
 	pop hl
 	push hl
 	call MSim_RunBoost
@@ -159,7 +159,7 @@ MSim_PlayerSetupFind:
 	cp 2
 	jr nc, .no
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies
+	farcall IsContrarySpecies
 	jr c, .no
 	ld a, [wEnemyMonSpecies]
 	ld hl, UnawarePokemon
@@ -177,7 +177,7 @@ MSim_PlayerSetupFind:
 	jr nz, .got_boost
 	ld de, wBattleMonHP
 	ld bc, wBattleMonMaxHP
-	newfarcall MSim_CanPayHalf
+	farcall MSim_CanPayHalf
 	ret nc
 .got_boost
 	ld a, l
@@ -270,7 +270,7 @@ MSim_PlayerBoost:
 	push bc
 	ld de, wMSimPlayerHP
 	ld bc, wBattleMonMaxHP
-	newfarcall MSim_CanPayHalf
+	farcall MSim_CanPayHalf
 	jr nc, .paid_pop ; (it would fail: count the boost anyway)
 	ld a, 1
 	call MSim_PlayerMaxShare
@@ -359,7 +359,7 @@ MSim_PlayerBoost:
 	call .Multipliers
 	; (wCurDamage: free scratch while a run is played out)
 	push de
-	newfarcall GetBattleSpeeds
+	farcall GetBattleSpeeds
 	ld a, d
 	ld [wCurDamage], a
 	ld a, e
@@ -571,7 +571,7 @@ MSim_PlayerStatusTurn:
 	ld a, [wMSimFieldTurns]
 	and MSIM_FIELD_TR_MASK
 	ret nz
-	newfarcall GetBattleSpeeds
+	farcall GetBattleSpeeds
 	srl h
 	rr l
 	srl h

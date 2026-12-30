@@ -96,11 +96,11 @@ AIPlayerDamageCalc:
 	res SCREENS_REFLECT, [hl]
 	res SCREENS_LIGHT_SCREEN, [hl]
 .screens_up
-	callfar PlayerAttackDamage
+	farcall PlayerAttackDamage
 	pop af
 	ld [wEnemyScreens], a
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	farcall BattleCommand_DamageCalc
+	farcall BattleCommand_Stab
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	jr AI_ApplyDoubleHit.effect
 
@@ -125,11 +125,11 @@ AIDamageCalc:
 	res SCREENS_REFLECT, [hl]
 	res SCREENS_LIGHT_SCREEN, [hl]
 .screens_up
-	callfar EnemyAttackDamage
+	farcall EnemyAttackDamage
 	pop af
 	ld [wPlayerScreens], a
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	farcall BattleCommand_DamageCalc
+	farcall BattleCommand_Stab
 	; fallthrough
 
 AI_ApplyDoubleHit:
@@ -140,7 +140,7 @@ AI_ApplyDoubleHit:
 ; AIPlayerDamageCalc.
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 .effect
-	newfarcall AI_AdjustDamage ; engine/battle/ai/ko_checks.asm
+	farcall AI_AdjustDamage ; engine/battle/ai/ko_checks.asm
 	cp EFFECT_DOUBLE_FLINCH_HIT
 	jr z, .double
 	cp EFFECT_POISON_MULTI_HIT
@@ -435,7 +435,7 @@ DoesAIOutSpeedPlayer:
 ; them: weather speed abilities (Swift Swim...) double Speed. Preserves bc, de, hl.
 	push hl
 	push de
-	newfarcall GetBattleSpeeds ; de = the player's, hl = the enemy's
+	farcall GetBattleSpeeds ; de = the player's, hl = the enemy's
 	ld a, [wTrickRoomCount]
 	and a
 	jr nz, .trick_room
@@ -712,7 +712,7 @@ DoesEnemyHaveChoiceItem:
 	ld a, [wEnemyMonItem]
 	ld [wNamedObjectIndex], a
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_CHOICE_BAND
 	jr z, .yes
@@ -742,7 +742,7 @@ DoesEnemyHaveIntactFocusSashOrSturdy:
 	ld a, [wEnemyMonItem]
 	ld [wNamedObjectIndex], a
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_FOCUS_SASH
 	pop de
@@ -802,7 +802,7 @@ CanPlayerKO:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_KO_moves ; skip moves with 0 power
-	newfarcall AI_PlayerSlotUnusable
+	farcall AI_PlayerSlotUnusable
 	jr c, .loop_player_KO_moves
 	ld a, 0
 	ldh [hBattleTurn], a
@@ -860,7 +860,7 @@ CanPlayer2HKO:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_2HKO_moves ; skip moves with 0 power
-	newfarcall AI_PlayerSlotUnusable
+	farcall AI_PlayerSlotUnusable
 	jr c, .loop_player_2HKO_moves
 	ld a, 0
 	ldh [hBattleTurn], a
@@ -934,7 +934,7 @@ CanPlayer2HKOMaxHP:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_2HKO_max_HP_moves ; skip moves with 0 power
-	newfarcall AI_PlayerSlotUnusable
+	farcall AI_PlayerSlotUnusable
 	jr c, .loop_player_2HKO_max_HP_moves
 	ld a, 0
 	ldh [hBattleTurn], a
@@ -1006,7 +1006,7 @@ CanPlayer3HKOMaxHP:
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_player_3HKO_max_HP_moves ; skip moves with 0 power
-	newfarcall AI_PlayerSlotUnusable
+	farcall AI_PlayerSlotUnusable
 	jr c, .loop_player_3HKO_max_HP_moves
 	ld a, 0
 	ldh [hBattleTurn], a
@@ -1080,7 +1080,7 @@ CanAIKO:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_AI_KO_moves ; skip moves with 0 power
-	newfarcall AI_EnemySlotUnusable
+	farcall AI_EnemySlotUnusable
 	jr c, .loop_AI_KO_moves
 
 	call CanAIMoveKO
@@ -1140,7 +1140,7 @@ CanAI2HKO:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_moves ; skip moves with 0 power
-	newfarcall AI_EnemySlotUnusable
+	farcall AI_EnemySlotUnusable
 	jr c, .loop_moves
 
 	push hl
@@ -1210,7 +1210,7 @@ CanAI2HKOMaxHP:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .loop_moves ; skip moves with 0 power
-	newfarcall AI_EnemySlotUnusable
+	farcall AI_EnemySlotUnusable
 	jr c, .loop_moves
 
 	push hl
@@ -1276,7 +1276,7 @@ DoesPlayerHaveIntactFocusSashOrSturdy:
 	ld a, [wBattleMonItem]
 	ld [wNamedObjectIndex], a
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_FOCUS_SASH
 	pop de

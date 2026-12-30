@@ -27,7 +27,7 @@ SetDexMonMiniColor_NoShiny:
 	inc a
 	ld e, a
 	ld a, [wTempIconSpecies]
-	newfarcall SetDexMiniPalette_NoShiny
+	farcall SetDexMiniPalette_NoShiny
 	jr SetDexMonMiniOAMPalette
 
 SetDexMonMiniColor_SpritePage:
@@ -36,7 +36,7 @@ SetDexMonMiniColor_SpritePage:
 	inc a
 	ld e, a
 	ld a, [wTempIconSpecies]
-	newfarcall SetDexMiniPalette
+	farcall SetDexMiniPalette
 	; fallthrough
 
 SetDexMonMiniOAMPalette:
@@ -263,7 +263,7 @@ FactoryLoadOfferMini::
 	push de
 	inc e
 	ld a, [wCurIcon]
-	newfarcall LoadMiniBGPalette
+	farcall LoadMiniBGPalette
 	pop de
 	ld a, e
 	add a
@@ -313,7 +313,7 @@ FactoryReloadMonIcon::
 	inc e
 	inc e ; OBJ palette slot + 2 (InitPartyMenuMonPals)
 	push bc
-	newfarcall SetMiniPalette
+	farcall SetMiniPalette
 	pop hl
 	pop af
 	jmp GetMiniGFXWithDVs
@@ -354,7 +354,7 @@ NamingScreen_InitAnimatedMonIcon:
 	ld bc, wTempMonDVs
 	ld a, [wTempIconSpecies]
 	ld e, 4 ; OBJ palette 4
-	newfarcall SetMiniPalette
+	farcall SetMiniPalette
 	ld a, 4
 	call SetMenuMonMiniColor
 	ld a, [wTempIconSpecies]
@@ -377,7 +377,7 @@ MoveList_InitAnimatedMonIcon:
 	ld c, l
 	ld a, [wTempIconSpecies]
 	ld e, 1 ; OBJ palette 1
-	newfarcall SetMiniPalette
+	farcall SetMiniPalette
 	ld a, 1
 	call SetMenuMonMiniColor
 	ld a, MON_DVS
@@ -451,7 +451,7 @@ Trade_LoadMonIconGFX:
 	ld [wCurIcon], a
 	push bc
 	ld e, 1 ; OBJ palette 1
-	newfarcall SetMiniPalette
+	farcall SetMiniPalette
 	ld e, 6 ; the mask's palette: all white
 	farcall SetMiniMaskPalette
 	pop hl
@@ -484,7 +484,7 @@ SetOWFlyMonColor:
 	ld e, 0
 	ld a, [wTempIconSpecies]
 	jr z, .party_mon
-	newfarcall SetDexMiniPalette_NoShiny
+	farcall SetDexMiniPalette_NoShiny
 	jr .mask
 .party_mon
 	push af
@@ -493,7 +493,7 @@ SetOWFlyMonColor:
 	ld c, l
 	ld b, h
 	pop af
-	newfarcall SetMiniPalette
+	farcall SetMiniPalette
 .mask
 	ld e, 1
 	farjp SetMiniMaskPalette
@@ -709,7 +709,7 @@ LoadPagerMonIcon:
 	push af
 	ld e, a
 	ld a, [wTempIconSpecies]
-	newfarcall SetDexMiniPalette_NoShiny
+	farcall SetDexMiniPalette_NoShiny
 	pop af
 	pop de
 	ld e, a ; palette

@@ -11,7 +11,7 @@ BattleCommand_Trick:
 	jr nz, .failed
 
 	; Sticky Hold keeps the target's item
-	newfarcall StickyHoldBlocks
+	farcall StickyHoldBlocks
 	jr c, .failed
 
 	ld hl, wBattleMonItem

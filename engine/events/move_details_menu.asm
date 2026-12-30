@@ -281,7 +281,7 @@ MoveDetailsMenu_PrintPP:
 	push de
 
 	ld a, [wMenuSelection]
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	ld [wBuffer1], a
 	ld hl, wStringBuffer1 + 9
 	ld de, wBuffer1
@@ -342,7 +342,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	farcall MoveStatBadges_ContactPalette
 
 	ld a, [wMenuSelection]
-	newfarcall MoveData_GetChance
+	farcall MoveData_GetChance
 	cp 1
 	jr c, .print_null_chance
 	call ConvertPercentages
@@ -366,16 +366,16 @@ MoveDetailsMenu_PrintMoveDetails:
 	bit SCROLLINGMENU_ENABLE_LEFT, a
 	jr nz, .base_accuracy
 	ld a, [wTempMonSpecies]
-	newfarcall SpeciesHasNoGuard
+	farcall SpeciesHasNoGuard
 	jr c, .print_null_accuracy
 	ld a, [wMenuSelection]
 	ld b, a
 	ld a, [wTempMonSpecies]
-	newfarcall SpeciesHasSureHitAbility
+	farcall SpeciesHasSureHitAbility
 	jr c, .print_null_accuracy
 .base_accuracy
 	ld a, [wMenuSelection]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	cp EFFECT_THUNDER
 	jr z, .rainsunaccuracy
 	cp EFFECT_HURRICANE
@@ -397,14 +397,14 @@ MoveDetailsMenu_PrintMoveDetails:
 
 .check_perfect_accuracy
 	ld a, [wMenuSelection]
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 
 	ld hl, PerfectAccuracyEffects
 	call IsInByteArray
 	jr c, .print_null_accuracy
 
 	ld a, [wMenuSelection]
-	newfarcall MoveData_GetAccuracy
+	farcall MoveData_GetAccuracy
 	call ConvertPercentages
 .print_accuracy_value
 	ld [wBuffer1], a
@@ -423,7 +423,7 @@ MoveDetailsMenu_PrintMoveDetails:
 
 .print_power
 	ld a, [wMenuSelection]
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	cp 2
 	jr c, .print_null_power
 	ld [wBuffer1], a

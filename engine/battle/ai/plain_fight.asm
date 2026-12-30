@@ -15,7 +15,7 @@ DEF PLAIN_E_HEALS_F EQU 0
 DEF PLAIN_P_HEALS_F EQU 1
 
 MSim_PlainFight::
-; (newfarcall; MSim_RunOn, at the start of a turn) If the fight is plain from
+; (farcall; MSim_RunOn, at the start of a turn) If the fight is plain from
 ; here on, play it to its end: carry, a = the winner, or 0 if it's out of
 ; turns. Otherwise no carry, and nothing has changed.
 	call .Special

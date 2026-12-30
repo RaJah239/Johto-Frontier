@@ -25,7 +25,7 @@ BattleCommand_Transform:
 	farcall CheckUserIsCharging
 	jr nz, .mimic_substitute
 	ldanim SUBSTITUTE
-	newfarcall LoadAnim
+	farcall LoadAnim
 .mimic_substitute
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVarAddr

@@ -355,7 +355,7 @@ AICopyMoveStruct::
 	jr z, .got_hp
 	ld hl, wEnemyMonHP
 .got_hp
-	newfarcall GetFlailPower
+	farcall GetFlailPower
 	pop hl
 	pop de
 	ld [hl], a

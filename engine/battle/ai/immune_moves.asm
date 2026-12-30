@@ -182,12 +182,12 @@ AI_StatusMoveFails::
 	ld a, [wBattleMonStatus]
 	and a
 	jr nz, .fails
-	newfarcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
+	farcall AI_PlayerHasLeafGuard ; engine/abilities/leaf_guard.asm
 	ret c
 .check_serenity
 	xor a
 	ldh [hBattleTurn], a
-	newfarcall UserHasSerenity
+	farcall UserHasSerenity
 	ld a, 1
 	ldh [hBattleTurn], a
 	ret c
@@ -202,7 +202,7 @@ AI_StatusMoveFails::
 	ret z
 .barrier
 ; up, unless the enemy's Infiltrator gets past every one
-	newfarcall InfiltratorBypass ; engine/abilities/infiltrator.asm
+	farcall InfiltratorBypass ; engine/abilities/infiltrator.asm
 	ccf
 	ret
 
@@ -246,7 +246,7 @@ AI_StatusMoveFails::
 	dec a
 	jr z, .fails
 	ld a, [wBattleMonSpecies]
-	newfarcall IsContrarySpecies ; engine/abilities/contrary.asm
+	farcall IsContrarySpecies ; engine/abilities/contrary.asm
 	ret c
 	ld e, a
 	call IsSpeciesSuppressed
@@ -323,7 +323,7 @@ EnemyMoveSlotHasNoEffect:
 ; the moves Ultimate blocks fail on an Ultimate player mon (Haze and Perish
 ; Song would only hit the enemy's own mon); status moves aimed at a Magic
 ; Bounce player mon bounce back
-	newfarcall AI_UltimateBlocksMove ; engine/abilities/ultimate.asm
+	farcall AI_UltimateBlocksMove ; engine/abilities/ultimate.asm
 	ret c
 
 ; Attract and Taunt don't affect an Oblivious player mon
@@ -334,16 +334,16 @@ EnemyMoveSlotHasNoEffect:
 	jr nz, .not_oblivious
 .check_oblivious
 	ld a, [wBattleMonSpecies]
-	newfarcall IsObliviousSpecies
+	farcall IsObliviousSpecies
 	ret c
 
 .not_oblivious
 ; powder moves don't affect an Overcoat player mon
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
-	newfarcall IsOvercoatBlockedMove
+	farcall IsOvercoatBlockedMove
 	jr nc, .not_overcoat
 	ld a, [wBattleMonSpecies]
-	newfarcall IsOvercoatSpecies
+	farcall IsOvercoatSpecies
 	ret c
 
 .not_overcoat

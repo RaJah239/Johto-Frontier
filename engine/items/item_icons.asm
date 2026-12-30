@@ -345,7 +345,7 @@ GetItemIconColors:
 
 GetMoveTypeIconColors:
 ; a = move; returns hl = the TM/HM disc colors of its type.
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	and TYPE_MASK
 	cp TYPES_END
 	jr c, .got_type
@@ -476,7 +476,7 @@ CheckLastPartyMonShiny:
 	call AddNTimes
 	ld b, h
 	ld c, l
-	newfarcall CheckShininess
+	farcall CheckShininess
 	ret
 
 EggIconColors:
@@ -697,7 +697,7 @@ LoadSummaryCaughtBall::
 ; SUMMARY_PAL_OAM_BALL in wOBPals1.
 	ld hl, vTiles0 tile SUMMARY_TILE_OAM_BALL
 	call LoadCaughtBallTiles
-	newfarcall CaughtBallNumberToItem
+	farcall CaughtBallNumberToItem
 	call GetItemIconColors
 	ldh a, [rSVBK]
 	push af

@@ -224,7 +224,7 @@ GetRemindableMoves:
 	; list of evolutions and learnset of every Pokémon.
 	ld a, [wCurPartySpecies]
 	push bc
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 
 ; Skips the evolution data to start at the learnset for the
 ; currently selected Pokémon in the "EvosAttacksPointers"

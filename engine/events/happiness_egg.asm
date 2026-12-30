@@ -146,7 +146,7 @@ DayCareStep::
 	bit DAYCAREMAN_HAS_MON_F, a
 	jr z, .day_care_lady
 
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld b, a
 	ld a, [wBreedMon1Level] ; level
 	cp b
@@ -180,7 +180,7 @@ DayCareStep::
 	bit DAYCARELADY_HAS_MON_F, a
 	jr z, .check_egg
 
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld b, a
 	ld a, [wBreedMon2Level] ; level
 	cp b

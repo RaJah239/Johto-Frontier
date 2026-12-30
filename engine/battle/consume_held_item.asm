@@ -32,7 +32,7 @@ ConsumeHeldItem:
 .ok
 	; remember a used Berry for Harvest
 	ld a, [de]
-	newfarcall RecordHarvestBerry
+	farcall RecordHarvestBerry
 	xor a
 	ld [de], a
 	pop af

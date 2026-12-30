@@ -156,7 +156,7 @@ CheckWildSpawnsAllowed:
 	ld a, [wStatusFlags2]
 	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
 	jr nz, .no ; not during the Bug-Catching Contest or the Safari Game
-	newfarcall CheckNomadSigil
+	farcall CheckNomadSigil
 	jr nz, .no ; the Nomad Sigil mod: no wild battles
 	ld a, [wEnvironment]
 	cp TOWN
@@ -331,7 +331,7 @@ ChooseSpawnMon:
 	jr z, .next ; Unown letters aren't spawned
 	push bc
 	ld a, [wTempWildMonSpecies]
-	newfarcall RollWildShininess
+	farcall RollWildShininess
 	push af
 	ld a, [wTempWildMonSpecies]
 	call GetPokemonIndexFromID

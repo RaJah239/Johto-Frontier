@@ -170,15 +170,15 @@ MSim_LoadPlayerMon:
 	ld [wEnemyWrapCount], a
 	; as it comes in: its entry ability, the hazards on its side, its weather
 	; shard
-	newfarcall MSim_PlayerEntryAbilities ; engine/abilities/entry_sim.asm
-	newfarcall MSim_PlayerHazards
+	farcall MSim_PlayerEntryAbilities ; engine/abilities/entry_sim.asm
+	farcall MSim_PlayerHazards
 	call MSim_PlayerShard
 	ld a, [wMSimEntryPlayerStats]
 	bit 1, a
 	jr z, .player_stats
 	ld a, 1
 	ldh [hBattleTurn], a
-	callfar CalcEnemyStats ; (status included)
+	farcall CalcEnemyStats ; (status included)
 .player_stats
 	ld a, [wMSimEntryPlayerStats]
 	bit 0, a
@@ -198,7 +198,7 @@ MSim_PlayerShard:
 	and a
 	ret z
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	ld c, WEATHER_RAIN
 	cp HELD_SET_RAIN
@@ -226,7 +226,7 @@ MSim_PlayerShard:
 	and %01
 	ret nz
 	ld a, [wBattleMonSpecies]
-	newfarcall IsUnburdenSpecies
+	farcall IsUnburdenSpecies
 	ret nc
 	ld hl, wPlayerSpdLevel
 	ld a, [hl]
@@ -476,7 +476,7 @@ MSim_AnswerKept:
 	ret
 
 MSim_SwitchInDamages::
-; (AI_PredictSwitchIn; use with newfarcall) c = the player's likely switch-in
+; (AI_PredictSwitchIn; use with farcall) c = the player's likely switch-in
 ; (party index), wAIPredictMoves = the enemy's tied attacks (bit = slot).
 ; e = the tied attacks that do less damage to that mon (as it comes in, its
 ; stat stages reset) than the best of them. Preserves hBattleTurn.
@@ -586,7 +586,7 @@ MSim_SwitchInDamages::
 	ret
 
 MSim_FreeTurnWins::
-; (AI_FreeLastingMove; use with newfarcall) Carry if the enemy's mon that's out
+; (AI_FreeLastingMove; use with farcall) Carry if the enemy's mon that's out
 ; still wins the 1-on-1 when it spends its first action on a move that does
 ; nothing in it (entry hazards, a screen for later, a status move that misses).
 	call MSim_Begin

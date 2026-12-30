@@ -171,7 +171,7 @@ TrainerLimitStatusMoves::
 
 ; Locate the species' learnset in bank [hEvosAttacksBank]
 	ld a, [wCurPartySpecies]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	call SkipEvolutions
 	push hl ; save start of learnset
 
@@ -288,7 +288,7 @@ TrainerLimitStatusMoves::
 ; Returns z if move a is a non-zero STATUS move. Preserves bc, de, hl.
 	and a
 	jr z, .not_a_status
-	newfarcall MoveData_GetType
+	farcall MoveData_GetType
 	and ~TYPE_MASK
 	cp STATUS
 	ret

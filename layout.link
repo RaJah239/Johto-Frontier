@@ -318,8 +318,7 @@ ROMX $7e
 	"Move Animations"
 ROMX $7f
 	"Battle Core"
-; Banks $80-$ff need an MBC30 (see engine/movie/mbc30_check.asm), and hold no
-; farjp or newfarcall targets (see macros/farcall.asm). $85-$fe are free.
+; Banks $80-$ff need an MBC30 (see engine/movie/mbc30_check.asm). $85-$fe are free.
 ROMX $80
 	"Tileset GFX 1"
 ROMX $81

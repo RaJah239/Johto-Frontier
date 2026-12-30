@@ -145,7 +145,7 @@ OW_CheckLvlUpMoves:
 ; move looking for in a
 	ld d, a
 	ld a, [wCurPartySpecies]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	call SkipEvolutions
 .find_move
 	ldh a, [hEvosAttacksBank]

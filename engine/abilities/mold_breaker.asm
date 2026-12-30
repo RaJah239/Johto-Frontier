@@ -6,7 +6,7 @@
 ; Pillow Fort and Chrysalis Hide. Its popup shows every time it ignores
 ; one of them.
 ; Those abilities call MoldBreakerBypass (or AttackerHasMoldBreaker, where
-; no popup should show, e.g. in the AI's damage estimates) with newfarcall
+; no popup should show, e.g. in the AI's damage estimates) with farcall
 ; once they know they'd apply.
 
 AttackerHasMoldBreaker::

@@ -1374,7 +1374,7 @@ ENDM
 MACRO ShowOncePerSendOutPopupOnSide
 	lb bc, BANK(\2), \1
 	ld de, \2
-	newfarcall _ShowOncePerSendOutPopupOnSide
+	farcall _ShowOncePerSendOutPopupOnSide
 	IF _NARG < 3
 	ret c ; suppressed by Neutralizing Gas
 	ENDC

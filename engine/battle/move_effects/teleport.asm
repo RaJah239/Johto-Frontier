@@ -17,7 +17,7 @@ BattleCommand_Teleport:
 	cp BATTLETYPE_SUICUNE
 	jr z, .failed
 
-	newfarcall TeleportUserTrapped ; engine/battle/core.asm
+	farcall TeleportUserTrapped ; engine/battle/core.asm
 	jr c, .failed
 
 	ld a, [wBattleMode]

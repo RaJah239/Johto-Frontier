@@ -29,7 +29,7 @@ _TryDropWildItemCore::
 _TryPickupLoot::
 ; Pickup Loot mod: 10% chance to pick up a bonus item after knocking out a wild #mon.
 	ld a, MOD_PICKUP_LOOT
-	newfarcall CheckMod
+	farcall CheckMod
 	ret z
 	ld a, 10
 	call RandomRange

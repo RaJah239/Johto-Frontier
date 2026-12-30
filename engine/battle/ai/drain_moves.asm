@@ -90,7 +90,7 @@ AIDrain_HasDrainMove:
 	ld a, [hli]
 	and a
 	ret z ; no more moves (carry clear)
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	cp EFFECT_LEECH_HIT
 	jr z, .yes
 	cp EFFECT_SACRED_FIRE
@@ -212,9 +212,9 @@ AIDrain_CheckSlot:
 	push de
 	ld a, 1
 	ldh [hBattleTurn], a
-	callfar EnemyAttackDamage
-	callfar BattleCommand_DamageCalc
-	callfar BattleCommand_Stab
+	farcall EnemyAttackDamage
+	farcall BattleCommand_DamageCalc
+	farcall BattleCommand_Stab
 	call AIDrain_MinRoll
 	ld a, b
 	ld [wAIDrainHit], a

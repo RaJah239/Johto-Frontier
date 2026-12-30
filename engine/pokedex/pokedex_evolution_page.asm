@@ -2,7 +2,7 @@ DisplayDexMonEvos:
 	ld a, DEXENTRY_EVO
 	ld [wPokedexEntryType], a
 	call DisableSpriteUpdates
-	callfar ClearSpriteAnims2
+	farcall ClearSpriteAnims2
 	farcall Pokedex_GetSelectedMon
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
@@ -15,8 +15,8 @@ DisplayDexMonEvos:
 
 	ld a, [wTempSpecies]
 	ld [wCurDamage + 2], a
-	callfar GetPreEvolution
-	callfar GetPreEvolution
+	farcall GetPreEvolution
+	farcall GetPreEvolution
 	ld a, [wCurPartySpecies]
 	ld [wTempSpecies], a
 	ld [wCurSpecies], a
@@ -70,7 +70,7 @@ ENDC
 	ld [wStatsScreenFlags], a
 	
 	ld a, [wCurPartySpecies]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; if zero, no evos
 	and a
@@ -260,7 +260,7 @@ IF DEF(EVOLVE_HELD)
 	jmp z, .exit_early_print_cont2
 	push bc ; count and stage
 	ld a, [wCurPartySpecies] ; stage 1 evo
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 	cp EVOLVE_STAT
@@ -277,7 +277,7 @@ IF DEF(EVOLVE_HELD)
 	inc hl ; 16-bit species
 	ldh a, [hEvosAttacksBank]
 	call GetFarSpeciesID ; stage 2 species
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 
@@ -954,7 +954,7 @@ EVO_set_multi_page_ptr:
 .start
 	push bc
 	ld a, [wCurPartySpecies] ; stage 1 evo
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	ld a, [wCurDamage + 1]
 	and a 
 	call nz, .get_stage2

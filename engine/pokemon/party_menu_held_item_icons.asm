@@ -46,7 +46,7 @@ PlacePartyMenuHeldItemIcons:
 	jr z, .next
 
 	ld d, a
-	callfar ItemIsMail
+	farcall ItemIsMail
 	ld a, PARTY_MENU_MAIL_TILE
 	jr c, .got_tile
 	ld a, PARTY_MENU_ITEM_TILE

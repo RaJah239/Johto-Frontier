@@ -233,7 +233,7 @@ PokeBallEffect:
 	cp PARTY_LENGTH
 	jr nz, .room_in_party
 
-	newfarcall NewStorageBoxPointer
+	farcall NewStorageBoxPointer
 	jmp c, Ball_BoxIsFullMessage
 
 .room_in_party
@@ -668,7 +668,7 @@ ENDC
 	ld hl, wPartyMon1CaughtBall
 	call GetPartyLocation
 	ld a, [wCurItem]
-	newfarcall CaughtBallItemToNumber
+	farcall CaughtBallItemToNumber
 	ld [hl], a
 
 	ld a, [wCurItem]
@@ -731,11 +731,11 @@ ENDC
 	predef SendMonIntoBox
 
 	ld a, [wCurItem]
-	newfarcall CaughtBallItemToNumber
+	farcall CaughtBallItemToNumber
 	ld [wBufferMonCaughtBall], a
 	farcall SetBoxMonCaughtData
 
-	newfarcall NewStorageBoxPointer
+	farcall NewStorageBoxPointer
 	jr nc, .BoxNotFullYet
 	ld hl, wBattleResult
 	set BATTLERESULT_BOX_FULL, [hl]
@@ -785,7 +785,7 @@ ENDC
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
 
-	newfarcall UpdateStorageBoxMonFromTemp
+	farcall UpdateStorageBoxMonFromTemp
 
 	; Switch current Box if it was full. We can check this by checking if
 	; the buffermon's box location matches the current box.
@@ -798,7 +798,7 @@ ENDC
 
 	push bc
 	ld b, a
-	newfarcall GetBoxName
+	farcall GetBoxName
 	ld hl, CurBoxFullText
 	call PrintText
 	pop bc
@@ -812,7 +812,7 @@ ENDC
 	ld a, [wCurBox]
 	inc a
 	ld b, a
-	newfarcall GetBoxName
+	farcall GetBoxName
 
 	ld hl, BallSentToPCText
 	call PrintText
@@ -998,7 +998,7 @@ HeavyBallMultiplier:
 	push bc
 	ld a, [wEnemyMonSpecies]
 	ld b, a
-	newfarcall GetDexEntryPointer
+	farcall GetDexEntryPointer
 	; d = bank, hl = address
 	ld h, d
 	ld l, e
@@ -1107,7 +1107,7 @@ LureBallMultiplier:
 MoonBallMultiplier:
 	push bc
 	ld a, [wTempEnemyMonSpecies]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	pop bc
 
 	push bc
@@ -1468,7 +1468,7 @@ RareCandyEffect:
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
 
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld b, a
 	ld a, [hl]
 	cp b
@@ -1494,7 +1494,7 @@ RareCandyEffect:
 
 	ld a, MON_MAXHP
 	call GetPartyParamLocation
-	newfarcall SaveLevelUpOldStats
+	farcall SaveLevelUpOldStats
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
@@ -1552,7 +1552,7 @@ ExpCandyEffect:
 	call RareCandy_StatBooster_GetParameters ; nickname in wStringBuffer1
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld b, a
 	ld a, [hl]
 	cp b
@@ -1572,7 +1572,7 @@ ExpCandyEffect:
 	ld [wStringBuffer2 + 1], a
 
 	; wStringBuffer2 + 2 = the Exp. at the current level cap
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld d, a
 	farcall CalcExpAtLevel
 	ldh a, [hProduct + 1]
@@ -1647,7 +1647,7 @@ ExpCandyEffect:
 	; stats, and the max HP it gains as HP too (as Rare Candy)
 	ld a, MON_MAXHP
 	call GetPartyParamLocation
-	newfarcall SaveLevelUpOldStats
+	farcall SaveLevelUpOldStats
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
@@ -3142,7 +3142,7 @@ GetMaxPPOfMove:
 	ld a, [hl]
 
 	push hl
-	newfarcall MoveData_GetPP
+	farcall MoveData_GetPP
 	ld b, a
 	ld de, wStringBuffer1
 	ld [de], a

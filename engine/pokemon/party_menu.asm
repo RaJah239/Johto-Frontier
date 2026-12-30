@@ -543,7 +543,7 @@ PlacePartyMonEvoStoneCompatibility:
 	ld hl, wPartyMon1Species
 	call AddNTimes
 	ld a, [hl]
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	call .DetermineCompatibility
 	pop hl
 	call PlaceString

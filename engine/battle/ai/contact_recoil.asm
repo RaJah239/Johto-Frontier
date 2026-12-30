@@ -15,7 +15,7 @@ AI_ContactPunishCount:
 	ld [wNamedObjectIndex], a
 	ld b, a
 	push de
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	pop de
 	ld a, b
 	cp HELD_PROTECT_PADS
@@ -51,7 +51,7 @@ AI_ContactPunishCount:
 	ld [wNamedObjectIndex], a
 	ld b, a
 	push de
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	pop de
 	ld a, b
 	cp HELD_ROCKY_HELMET
@@ -75,7 +75,7 @@ AI_Smart_ContactRecoil:
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	ld c, a
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	newfarcall ContactMoveCheck ; engine/battle/contact_recoil.asm
+	farcall ContactMoveCheck ; engine/battle/contact_recoil.asm
 	pop hl
 	ret nc
 	push hl

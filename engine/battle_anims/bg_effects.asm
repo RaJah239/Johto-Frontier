@@ -2481,12 +2481,12 @@ BGEffect_CheckFlyDigStatus:
 
 BattleBGEffects_Sine:
 	ld e, a
-	callfar BattleAnim_Sine_e
+	farcall BattleAnim_Sine_e
 	ld a, e
 	ret
 
 BattleBGEffects_Cosine:
 	ld e, a
-	callfar BattleAnim_Cosine_e
+	farcall BattleAnim_Cosine_e
 	ld a, e
 	ret

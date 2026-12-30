@@ -149,7 +149,7 @@ AI_PlayerLockedIntoWeakMove:
 	ldh [hBattleTurn], a
 	ld a, b
 	ld hl, wEnemyMonType1
-	newfarcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
+	farcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop af
 	ldh [hBattleTurn], a
 	ld a, [wTypeMatchup]

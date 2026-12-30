@@ -81,7 +81,7 @@ AbilityCacheOn::
 	ret
 
 WorkOutAbilityFlags::
-; (IsInSpeciesList, newfarcall) c = species ID: its bit for every list of
+; (IsInSpeciesList, farcall) c = species ID: its bit for every list of
 ; AbilityFlagLists, from the lists themselves, then marked worked out on every
 ; page. Preserves a, bc, de, hl.
 	push af

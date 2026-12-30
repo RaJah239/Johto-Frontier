@@ -234,7 +234,7 @@ AI_Think:
 ; The enemy's whole decision for this turn. It never depends on the player's
 ; input: BattleMenu may be open meanwhile. Both parts share the ability flags
 ; worked out for it (engine/battle/ai/ability_flags.asm).
-	newfarcall AbilityCacheOn
+	farcall AbilityCacheOn
 	farcall AIChooseMove
 	; and whether it switches out, before the player's choice is known
 	farcall AI_PlanSwitch
@@ -342,7 +342,7 @@ HandleLeftovers:
 	pop af
 	ldh [hBattleTurn], a ; (.heal may switch it to word the text)
 .item
-	callfar GetUserItem
+	farcall GetUserItem
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -643,7 +643,7 @@ ParsePlayerAction:
 
 .encored
 	call SetPlayerTurn
-	callfar UpdateMoveData
+	farcall UpdateMoveData
 	xor a
 	ld [wPlayerCharging], a
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
@@ -783,7 +783,7 @@ GetMovePriority_Far:
 	ld b, a
 	pop af
 	ld c, a
-	newfarcall MovePriorityAbilities ; engine/abilities/gale_wings.asm
+	farcall MovePriorityAbilities ; engine/abilities/gale_wings.asm
 	pop de
 	ret
 
@@ -899,7 +899,7 @@ INCLUDE "data/abilities/speed_abilities/preempt_zen_headbutt_mons.asm"
 
 GetMoveEffect:
 	ld a, b
-	newfarcall MoveData_GetEffect
+	farcall MoveData_GetEffect
 	ld b, a
 	ret
 
@@ -1044,7 +1044,7 @@ TryEnemySwitch:
 	inc b
 	ld a, b
 	ld [wEnemySwitchMonIndex], a
-	callfar AI_TrySwitch
+	farcall AI_TrySwitch
 	ret c
 .no_switch
 	and a
@@ -1069,7 +1069,7 @@ EnemySwitchSpikes:
 PlayerTurn_EndOpponentProtectEndureDestinyBond:
 	call SetPlayerTurn
 	call EndUserDestinyBond
-	callfar DoPlayerTurn
+	farcall DoPlayerTurn
 	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	farcall CheckUnburden ; engine/abilities/unburden.asm
 	; fallthrough
@@ -1086,7 +1086,7 @@ EndOpponentProtectEndureDestinyBond:
 EnemyTurn_EndOpponentProtectEndureDestinyBond:
 	call SetEnemyTurn
 	call EndUserDestinyBond
-	callfar DoEnemyTurn
+	farcall DoEnemyTurn
 	farcall CheckHasteHerbs ; engine/battle/turn_end_effects.asm
 	farcall CheckUnburden ; engine/abilities/unburden.asm
 	jr EndOpponentProtectEndureDestinyBond
@@ -2004,7 +2004,7 @@ WinTrainerBattle:
 
 .full_reward
 	ld a, MOD_AMULET_COIN
-	newfarcall CheckMod
+	farcall CheckMod
 	call nz, .DoubleReward
 	call .CheckMaxedOutMomMoney
 	push af
@@ -2118,7 +2118,7 @@ CheckPayDay::
 	or [hl]
 	ret z
 	ld a, MOD_AMULET_COIN
-	newfarcall CheckMod
+	farcall CheckMod
 	call nz, WinTrainerBattle.DoubleMoney ; hl = wPayDayMoney + 2
 	ld hl, wPayDayMoney + 2
 	ld de, wMoney + 2
@@ -2291,7 +2291,7 @@ UpdateFaintedPlayerMon:
 .got_param
 	ld a, [wCurBattleMon]
 	ld [wCurPartyMon], a
-	callfar ChangeHappiness
+	farcall ChangeHappiness
 	ld a, [wBattleResult]
 	and BATTLERESULT_BITMASK
 	add LOSE
@@ -3374,7 +3374,7 @@ TryToRunAwayFromBattle:
 	jr c, .shiny_cant_escape
 
 	ld a, MOD_SMOKE_BALL
-	newfarcall CheckMod
+	farcall CheckMod
 	jr nz, .can_escape
 
 	ld a, [wBattleType]
@@ -3398,7 +3398,7 @@ TryToRunAwayFromBattle:
 	ld a, [wPlayerSubStatus5] ; rooted by its Aqua Ring
 	bit SUBSTATUS_AQUA_RING, a
 	jr nz, .cant_escape
-	newfarcall TryWildFleeBattle
+	farcall TryWildFleeBattle
 	jr c, .can_escape
 	and a
 	ret
@@ -3762,7 +3762,7 @@ SpikesDamage:
 	; the hBattleTurn side sent out a mon: its entry abilities go off
 	; once both sides have a mon out (engine/abilities/entry_abilities.asm);
 	; an Ultimate mon skips the hazards (engine/abilities/ultimate.asm)
-	newfarcall UltimateQueueEntry
+	farcall UltimateQueueEntry
 	call .Hazards
 	; then its entry items (weather shards), after any hazard damage
 	farjp RunPendingEntryItems
@@ -3872,7 +3872,7 @@ SpikesDamage:
 	call StdBattleTextbox
 
 .skip_stealth_rock_text
-	callfar CheckStealthRockTypeMatchup
+	farcall CheckStealthRockTypeMatchup
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	jr nc, .doubleDamage
@@ -3942,13 +3942,13 @@ SpikesDamage:
 	push de
 
 ; Leaf Guard: no Toxic Spikes poisoning in the sun
-	newfarcall UserHasLeafGuardInSun ; engine/abilities/leaf_guard.asm
+	farcall UserHasLeafGuardInSun ; engine/abilities/leaf_guard.asm
 	jr c, .pop
 
 ; Serenity and Immunity: no Toxic Spikes poisoning
-	newfarcall UserHasSerenity ; engine/battle/effect_commands.asm
+	farcall UserHasSerenity ; engine/battle/effect_commands.asm
 	jr c, .pop
-	newfarcall UserHasImmunity ; engine/abilities/defensive_abilities.asm
+	farcall UserHasImmunity ; engine/abilities/defensive_abilities.asm
 	jr c, .pop
 
 ; Toxic Spikes can't poison a Pokemon that already has a status condition
@@ -4307,7 +4307,7 @@ UseOpponentItem:
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
 	call GetItemName
-	callfar ConsumeHeldItem
+	farcall ConsumeHeldItem
 	ld hl, RecoveredUsingText
 	jmp StdBattleTextbox
 
@@ -4338,7 +4338,7 @@ ItemAnim_Play:
 	push af
 	ld a, b
 	ld [wCurItem], a
-	callfar CheckItemPocket
+	farcall CheckItemPocket
 	pop af
 	ld [wCurItem], a
 ; Select the eating animation only for berries.
@@ -4464,7 +4464,7 @@ UseConfusionHealingItem:
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
 	; used up: remember it for Harvest, as ConsumeHeldItem does (F75)
-	newfarcall RecordHarvestBerry ; engine/abilities/turn_end_abilities.asm
+	farcall RecordHarvestBerry ; engine/abilities/turn_end_abilities.asm
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVarAddr
 	res SUBSTATUS_CONFUSED, [hl]
@@ -4663,7 +4663,7 @@ PrintPlayerHUD:
 
 	ld a, TEMPMON
 	ld [wMonType], a
-	callfar GetGender
+	farcall GetGender
 	ld a, " "
 	jr c, .got_gender_char
 	ld a, BATTLE_GENDER_TILE
@@ -4732,7 +4732,7 @@ DrawEnemyHUD:
 .not_shiny
 	ld a, TEMPMON
 	ld [wMonType], a
-	callfar GetGender
+	farcall GetGender
 	ld a, " "
 	jr c, .got_gender
 	ld a, BATTLE_GENDER_TILE
@@ -5063,7 +5063,7 @@ BattleMenu_Pack:
 	ld a, [wWildMon]
 	and a
 	jr nz, .run
-	callfar CheckItemPocket
+	farcall CheckItemPocket
 	ld a, [wItemAttributeValue]
 	cp BALL
 	call nz, ClearBGPalettes
@@ -5307,7 +5307,7 @@ TeleportUserTrapped::
 ; like the battle menu's switch check: the other mon trapped it (Mean Look,
 ; Spider Web, a trapping ability: its SUBSTATUS_CANT_RUN) or it's bound
 ; (Wrap, Fire Spin...). Run Away escapes both. Its own Aqua Ring roots it
-; (Run Away or not). Use with newfarcall; preserves bc, de and hl.
+; (Run Away or not). Use with farcall; preserves bc, de and hl.
 	push hl
 	push de
 	push bc
@@ -5340,7 +5340,7 @@ TeleportUserTrapped::
 	jmp PopBCDEHL
 
 EnemyMonEntrance:
-	callfar AI_Switch
+	farcall AI_Switch
 	call SetEnemyTurn
 	jmp SpikesDamage
 
@@ -5608,7 +5608,7 @@ MoveSelectionScreen:
 	push hl
 	push bc
 	ld a, b
-	newfarcall GetMovePower
+	farcall GetMovePower
 	pop bc
 	pop hl
 	and a
@@ -5855,7 +5855,7 @@ PlayerHasPickableMove::
 	jr nz, .found
 .status_blocked
 	ld a, [bc]
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	and a
 	ret nz
 .next
@@ -5980,7 +5980,7 @@ ParseEnemyAction:
 	ld [wCurEnemyMove], a
 .skip_load
 	call SetEnemyTurn
-	callfar UpdateMoveData
+	farcall UpdateMoveData
 	xor a
 	ld [wEnemyCharging], a
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
@@ -6152,11 +6152,11 @@ endr
 	inc hl
 	inc hl
 	push hl
-	newfarcall GenerateNature
+	farcall GenerateNature
 	ld [wEnemyMonAway], a
-	newfarcall GenerateHiddenPowerType
+	farcall GenerateHiddenPowerType
 	ld [wEnemyMonHiddenPowerType], a
-	newfarcall GenerateUnownForm
+	farcall GenerateUnownForm
 	ld [wEnemyMonUnownForm], a
 	pop hl
 
@@ -6169,9 +6169,9 @@ endr
 .WildDVs:
 ; Wild DVs
 ; Here's where the fun starts
-	newfarcall GenerateNature
+	farcall GenerateNature
 	ld [wEnemyMonAway], a
-	newfarcall GenerateHiddenPowerType
+	farcall GenerateHiddenPowerType
 	ld [wEnemyMonHiddenPowerType], a
 
 ; Shininess goes in wEnemyMonUnownForm now; the Unown letter is added to it
@@ -6185,7 +6185,7 @@ endr
 	jr z, .no_pokepic_dvs
 	dec hl
 	ld a, [wTempEnemyMonSpecies]
-	newfarcall CompareSpeciesIndex
+	farcall CompareSpeciesIndex
 	ld [hl], 0 ; used up (ld leaves the flags alone)
 	inc hl
 	ld [hl], 0
@@ -6214,7 +6214,7 @@ endr
 
 .RollShininess:
 	ld a, [wTempEnemyMonSpecies]
-	newfarcall RollWildShininess
+	farcall RollWildShininess
 	ld [wEnemyMonUnownForm], a
 
 .GenerateDVs:
@@ -6274,7 +6274,7 @@ endr
 ; Get Magikarp's length
 	ld de, wEnemyMonDVs
 	ld bc, wPlayerID
-	callfar CalcMagikarpLength
+	farcall CalcMagikarpLength
 
 ; No reason to keep going if length > 1536 mm (i.e. if HIGH(length) > 6 feet)
 	ld a, [wMagikarpLength]
@@ -6605,7 +6605,7 @@ BattleWinSlideInEnemyTrainerFrontpic:
 	ld a, [wOtherTrainerClass]
 	ld [wTrainerClass], a
 	ld de, vTiles2
-	callfar GetTrainerPic
+	farcall GetTrainerPic
 	hlcoord 19, 0
 	ld c, 0
 
@@ -6777,7 +6777,7 @@ ApplyChoiceScarfEffectOnSpeed:
 
 	ld a, [wBattleMonItem]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_CHOICE_SCARF
 	ret nz
@@ -6787,7 +6787,7 @@ ApplyChoiceScarfEffectOnSpeed:
 .enemy
 	ld a, [wEnemyMonItem]
 	ld b, a
-	callfar GetItemHeldEffect
+	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_CHOICE_SCARF
 	ret nz
@@ -7231,7 +7231,7 @@ GiveExperiencePoints:
 	set 0, e
 .no_pokerus
 	ld a, MOD_POWER_BELT
-	newfarcall CheckMod
+	farcall CheckMod
 	jr z, .no_power_belt
 	set 1, e
 .no_power_belt
@@ -7281,7 +7281,7 @@ GiveExperiencePoints:
 	pop bc
 	ld hl, MON_LEVEL
 	add hl, bc
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld d, a
 	ld a, [hl]
 	cp d
@@ -7509,9 +7509,9 @@ GiveExperiencePoints:
 	ld [wCurSpecies], a
 	call GetBaseData
 	push bc
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld d, a
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 	pop bc
 	ld hl, MON_EXP + 2
 	add hl, bc
@@ -7541,11 +7541,11 @@ GiveExperiencePoints:
 	xor a ; PARTYMON
 	ld [wMonType], a
 	predef CopyMonToTempMon
-	callfar CalcLevel
+	farcall CalcLevel
 	pop bc
 	ld hl, MON_LEVEL
 	add hl, bc
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld e, a
 	ld a, [hl]
 	cp e
@@ -7841,7 +7841,7 @@ AnimateExpBar:
 	cp [hl]
 	jmp nz, .finish
 
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld b, a
 	ld a, [wBattleMonLevel]
 	cp b
@@ -7881,9 +7881,9 @@ AnimateExpBar:
 	ld [hl], a
 
 .NoOverflow:
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	ld d, a
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 	ldh a, [hProduct + 1]
 	ld b, a
 	ldh a, [hProduct + 2]
@@ -7906,7 +7906,7 @@ AnimateExpBar:
 	ld [hld], a
 
 .AlreadyAtMaxExp:
-	callfar CalcLevel
+	farcall CalcLevel
 	ld a, d
 	pop bc
 	pop de
@@ -7917,7 +7917,7 @@ AnimateExpBar:
 	ld d, a
 
 .LoopLevels:
-	newfarcall GetLevelCap
+	farcall GetLevelCap
 	cp e
 	jr z, .FinishExpBar
 	jr c, .FinishExpBar
@@ -8214,7 +8214,7 @@ CalcExpBar:
 	push de
 	ld d, b
 	push de
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 	pop de
 ; exp at current level gets pushed to the stack
 	ld hl, hMultiplicand
@@ -8226,7 +8226,7 @@ CalcExpBar:
 	push af
 ; next level
 	inc d
-	callfar CalcExpAtLevel
+	farcall CalcExpAtLevel
 ; back up the next level exp, and subtract the two levels
 	ld hl, hMultiplicand + 2
 	ld a, [hl]
@@ -8490,7 +8490,7 @@ InitEnemyTrainer:
 	ld [wTrainerClass], a
 	xor a
 	ld [wTempEnemyMonSpecies], a
-	callfar GetTrainerAttributes
+	farcall GetTrainerAttributes
 	
 	ld a, [wLinkMode]
 	and a
@@ -8502,14 +8502,14 @@ InitEnemyTrainer:
 	cp CAL_F
 	jr nz, .notCal
 .self
-	callfar ReadPlayerPartyAsTrainerParty
+	farcall ReadPlayerPartyAsTrainerParty
 	jr .ok
 
 .notCal
-	callfar ReadTrainerParty
+	farcall ReadTrainerParty
 .ok
 	ld de, vTiles2
-	callfar GetBattleTrainerPic
+	farcall GetBattleTrainerPic
 	xor a
 	ldh [hGraphicStartTile], a
 	hlcoord 12, 0
@@ -8534,7 +8534,7 @@ InitEnemyTrainer:
 	or [hl]
 	jr z, .skipfaintedmon
 	ld c, HAPPINESS_GYMBATTLE
-	callfar ChangeHappiness
+	farcall ChangeHappiness
 .skipfaintedmon
 	pop bc
 	dec b

@@ -152,7 +152,7 @@ GetTrainerBackpicToDE:
 
 GetMovePower:
 	ld a, b
-	newfarcall MoveData_GetPower
+	farcall MoveData_GetPower
 	ld b, a
 	ret
 
@@ -893,7 +893,7 @@ StatsInfoBox:
 	pop de
 
 	ld a, d
-	newfarcall IsHugePowerSpecies
+	farcall IsHugePowerSpecies
 	jr nc, .no_huge_power
 	ld hl, wStringBuffer1 + 3 ; Attack, low byte
 	sla [hl]
@@ -902,7 +902,7 @@ StatsInfoBox:
 .no_huge_power
 
 	ld a, d
-	newfarcall HasWeatherSpeed
+	farcall HasWeatherSpeed
 	jr nc, .no_weather_speed
 	ld hl, wStringBuffer1 + 7 ; Speed, low byte
 	sla [hl]
@@ -1039,7 +1039,7 @@ StatsInfoBox:
 .CanEvolve:
 ; nz if species d has an evolution (like UnevolvedEviolite).
 	ld a, d
-	newfarcall GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	and a
@@ -1341,7 +1341,7 @@ PartyInfoBox:
 	call CoordsBCtoHL
 	pop af
 	ld c, a
-	newfarcall PlacePartyStatusIconAt
+	farcall PlacePartyStatusIconAt
 	pop de
 	pop bc
 	push bc
