@@ -49,7 +49,7 @@ test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
 `test_hit_cues.py`, `test_ultimate.py` and `test_ai_budget.py` (the AI's thinking-time budget, about 25
 seconds). The list is `BATTLE_TESTS` in the Makefile.
-About 14 minutes on 4 cores (2206 tests). It runs with `--dist loadgroup`: each file
+About 12 minutes on 4 cores (2209 tests). It runs with `--dist loadgroup`: each file
 stays on one worker, except `test_battle.py`, whose tests are spread over all of them
 (about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
 files spread this way; their tests must not depend on each other.
@@ -111,7 +111,7 @@ checks `GetIndexedTableEntry` with indexes above 255 and reserved indexes, and `
 `test_16bit_decorations.py` checks `GetDecorationName` for every poster and doll, whose
 16-bit species indexes in `DecorationAttributes` reach past 255.
 `test_16bit_move_data.py` checks every `MoveData_Get*` field for every move against `Moves`, and `FillPP`.
-`test_16bit_evos_pointers.py` checks `GetEvosAttacksPointer` and `GetEggMovesPointer` for every species, and `GetPreEvolution` against the evolutions parsed from the ROM.
+`test_16bit_evos_pointers.py` checks `GetEvosAttacksPointer` (bank and address of each species' `dba` entry, and `hEvosAttacksBank`) and `GetEggMovesPointer` for every species, that the evos/attacks data spans more than one section bank, and `GetPreEvolution` against the evolutions parsed from the ROM. `test_16bit_learnsets.py` starts its readers with a stale `hEvosAttacksBank`, so each must find the data's own bank.
 `test_16bit_cries.py` checks `GetCryIndex` (with 0, EGG and `$ff` rejected) and `LoadCry` for every species.
 `test_16bit_dex_entries.py` checks `GetDexEntryPointer` for every species.
 `test_16bit_pics_palettes.py` checks `GetMonROMPalettePointer` (0 to `NUM_POKEMON`, EGG, `$ff`) and `GetFrontpicPointer`.

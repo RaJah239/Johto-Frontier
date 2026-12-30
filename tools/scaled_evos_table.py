@@ -51,7 +51,7 @@ def load_species(repo):
 def load_evolutions(repo, names):
     """Return {species: [(method, param, target), ...]}."""
     ptrs = read(repo, "data/pokemon/evos_attacks_pointers.asm")
-    labels = re.findall(r"^\s*dw\s+(\w+)", ptrs, re.M)
+    labels = re.findall(r"^\s*dba\s+(\w+)", ptrs, re.M)
     assert len(labels) == len(names), f"pointer count {len(labels)} != species count {len(names)}"
 
     text = read(repo, "data/pokemon/evos_attacks.asm")

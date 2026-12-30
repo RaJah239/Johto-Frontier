@@ -507,12 +507,12 @@ GetEggMove:
 	newfarcall GetEvosAttacksPointer
 	call SkipEvolutions
 .loop4
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	and a
 	jr z, .inherit_tmhm
 	inc hl
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarMoveID
 	ld b, a
 	ld a, [de]

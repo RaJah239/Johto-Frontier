@@ -130,7 +130,7 @@ hSPBuffer::  dw
 hBGMapUpdate::    db
 hBGMapTileCount:: db
 
-	ds 1
+hEvosAttacksBank:: db ; bank of the EvosAttacks data GetEvosAttacksPointer last found
 
 hMapAnims::      db
 hTileAnimFrame:: db

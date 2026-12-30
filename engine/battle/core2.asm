@@ -1040,7 +1040,7 @@ StatsInfoBox:
 ; nz if species d has an evolution (like UnevolvedEviolite).
 	ld a, d
 	newfarcall GetEvosAttacksPointer
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	and a
 	ret

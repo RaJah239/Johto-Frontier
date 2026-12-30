@@ -13,12 +13,15 @@ EVOLVE_LEVEL, EVOLVE_ITEM, EVOLVE_TRADE, EVOLVE_HAPPINESS, EVOLVE_STAT = 1, 2, 3
 
 
 def parse(game):
+    """(the tables' bank, {species: its data, with its bank})."""
     mem = game.gb.memory
-    bank, table = game.symbol("EvosAttacksPointers")
-    word = lambda a: mem[bank, a] | mem[bank, a + 1] << 8
+    table_bank, table = game.symbol("EvosAttacksPointers")
     mons = {}
     for species in range(1, NUM_POKEMON + 1):
-        start = q = word(table + 2 * (species - 1))
+        entry = table + 3 * (species - 1)  # dba: bank, address
+        bank = mem[table_bank, entry]
+        word = lambda a, bank=bank: mem[bank, a] | mem[bank, a + 1] << 8
+        start = q = mem[table_bank, entry + 1] | mem[table_bank, entry + 2] << 8
         evos = []
         while mem[bank, q]:
             method, params = mem[bank, q], [mem[bank, q + 1]]
@@ -34,9 +37,9 @@ def parse(game):
         while mem[bank, q]:
             learnset.append((mem[bank, q], word(q + 1)))
             q += 3
-        mons[species] = dict(start=start, evos=evos, learnset_start=learnset_start,
+        mons[species] = dict(bank=bank, start=start, evos=evos, learnset_start=learnset_start,
                              learnset=learnset)
-    return bank, mons
+    return table_bank, mons
 
 
 @pytest.fixture(scope="module")
@@ -66,7 +69,8 @@ def data(game):
 def test_skip_evolutions_lands_on_learnset(game, data):
     _, mons = data
     for species, m in mons.items():
-        regs = game.call("SkipEvolutions", HL=m["start"])
+        regs = game.call("SkipEvolutions", HL=m["start"],
+                         writes={"hEvosAttacksBank": bytes([m["bank"]])})
         assert regs["HL"] == m["learnset_start"], species
 
 
@@ -91,7 +95,7 @@ def evo_state(method, params):
 
 @pytest.mark.parametrize("meets", [True, False])
 def test_check_how_to_evolve_returns_target(game, data, meets):
-    _, mons = data
+    stale, mons = data  # the tables' bank: each routine must find the data's own
     for species, m in mons.items():
         if not m["evos"]:
             continue
@@ -107,6 +111,7 @@ def test_check_how_to_evolve_returns_target(game, data, meets):
             else:
                 happiness = 0
         w.update({"wCurPartyMon": bytes([0]), "wMonType": bytes([0]),
+                  "hEvosAttacksBank": bytes([stale]),
                   "wEvolutionOldSpecies": [species],
                   "wPartyMon1Species": [species], "wPartyMon1Item": bytes([item]),
                   "wPartyMon1Level": bytes([level]), "wPartyMon1Happiness": bytes([happiness])})
@@ -146,32 +151,34 @@ def expected_moves(learnset, level):
 
 @pytest.mark.parametrize("level", [1, 16, 31, 50])
 def test_fill_moves(game, data, level):
-    _, mons = data
+    stale, mons = data  # the tables' bank: each routine must find the data's own
     _, de = game.symbol("wTempMonMoves")
     for species, m in mons.items():
         regs = game.call("FillMoves", D=de >> 8, E=de & 0xFF,
                          writes={"wTempMonMoves": bytes(4), "wCurPartySpecies": [species],
                                  "wCurPartyLevel": bytes([level]),
-                                 "wSkipMovesBeforeLevelUp": bytes([0])},
+                                 "wSkipMovesBeforeLevelUp": bytes([0]),
+                                 "hEvosAttacksBank": bytes([stale])},
                          reads=[("wTempMonMoves", 4)])
         assert list(regs["wTempMonMoves"]) == expected_moves(m["learnset"], level), species
 
 
 @pytest.mark.parametrize("routine", ["OW_CheckLvlUpMoves", "CheckLvlUpMoves"])
 def test_level_up_move_check(game, booted, data, routine):
-    _, mons = data
+    stale, mons = data  # the tables' bank: each routine must find the data's own
     for species, m in mons.items():
         game.load_state(booted)  # fresh ID tables: a full one would collect a probe's ID
         learnable = {mv for _, mv in m["learnset"]}
         other = next(mv for mv in range(1, 0xFE) if mv not in learnable)
         for move in sorted(learnable) + [other]:
-            regs = game.call(routine, A=game.move_id(move), writes={"wCurPartySpecies": [species]})
+            regs = game.call(routine, A=game.move_id(move),
+                             writes={"wCurPartySpecies": [species], "hEvosAttacksBank": bytes([stale])})
             assert regs["carry"] == (move not in learnable), (species, move)
 
 
 @pytest.mark.parametrize("level", [1, 20, 50])
 def test_remindable_moves(game, booted, data, level):
-    _, mons = data
+    stale, mons = data  # the tables' bank: each routine must find the data's own
     for species, m in mons.items():
         game.load_state(booted)  # fresh ID tables: a full one would collect a probe's ID
         known = expected_moves(m["learnset"], level)[:2] + [0, 0]
@@ -182,7 +189,8 @@ def test_remindable_moves(game, booted, data, level):
         regs = game.call("GetRemindableMoves", reads=[("wd002", len(want) + 2)],
                          writes={"wCurPartyMon": bytes([0]), "wPartyMon1Species": [species],
                                  "wPartyMon1Level": bytes([level]),
-                                 "wPartyMon1Moves": list(known)})
+                                 "wPartyMon1Moves": list(known),
+                                 "hEvosAttacksBank": bytes([stale])})
         raw = regs["wd002"]
         got = [game.move_index(m) for m in raw[1:1 + len(want)]] if raw[0] == len(want) else None
         assert got == want, species

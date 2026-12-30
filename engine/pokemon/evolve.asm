@@ -76,7 +76,7 @@ CheckHowToEvolve:
 	pop hl
 
 .loop
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	and a
 	ret z
 
@@ -91,7 +91,7 @@ CheckHowToEvolve:
 
 	ld a, b
 	cp EVOLVE_ITEM
-	jr z, .item
+	jmp z, .item
 
 	ld a, [wForceEvolution]
 	and a
@@ -105,8 +105,10 @@ CheckHowToEvolve:
 	jr z, .happiness
 
 ; EVOLVE_STAT
+	call GetEvosAttacksByte
+	ld c, a
 	ld a, [wTempMonLevel]
-	cp [hl]
+	cp c
 	jmp c, .dont_evolve_1
 
 	call IsMonHoldingEverstone
@@ -126,7 +128,9 @@ CheckHowToEvolve:
 	pop hl
 
 	inc hl
-	cp [hl]
+	ld c, a
+	call GetEvosAttacksByte
+	cp c
 	jr nz, .dont_evolve_2
 
 	inc hl
@@ -140,7 +144,7 @@ CheckHowToEvolve:
 	call IsMonHoldingEverstone
 	jr z, .dont_evolve_2
 
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	cp TR_ANYTIME
 	jr z, .proceed
 	cp TR_MORNDAY
@@ -166,7 +170,7 @@ CheckHowToEvolve:
 	call IsMonHoldingEverstone
 	jr z, .dont_evolve_2
 
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	ld b, a
 	inc a
 	jr z, .proceed
@@ -180,7 +184,7 @@ CheckHowToEvolve:
 	jr .proceed
 
 .item
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	ld b, a
 	ld a, [wCurItem]
 	cp b
@@ -195,7 +199,7 @@ CheckHowToEvolve:
 	jr .proceed
 
 .level
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	ld b, a
 	ld a, [wTempMonLevel]
 	cp b
@@ -216,6 +220,17 @@ CheckHowToEvolve:
 	inc hl
 	jmp .loop
 
+GetEvosAttacksByteInc:
+; a = the byte at hl in bank [hEvosAttacksBank], and hl++; preserves bc, de
+	call GetEvosAttacksByte
+	inc hl
+	ret
+
+GetEvosAttacksByte:
+; a = the byte at hl in bank [hEvosAttacksBank]; preserves bc, de, hl
+	ldh a, [hEvosAttacksBank]
+	jmp GetFarByte
+
 TryToEvolve:
 ; CheckHowToEvolve prepared wTempMon and hl. Return carry if cancelled.
 	ld a, [wTempMonLevel]
@@ -225,7 +240,8 @@ TryToEvolve:
 
 	push hl
 
-	call GetSpeciesIDFromHL
+	ldh a, [hEvosAttacksBank]
+	call GetFarSpeciesID
 	ld [wEvolutionNewSpecies], a
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
@@ -264,7 +280,8 @@ TryToEvolve:
 
 	pop hl
 
-	call GetSpeciesIDFromHL
+	ldh a, [hEvosAttacksBank]
+	call GetFarSpeciesID
 	ld [wCurSpecies], a
 	ld [wTempMonSpecies], a
 	ld [wEvolutionNewSpecies], a
@@ -467,17 +484,22 @@ LearnLevelMoves:
 	call SkipEvolutions
 
 .find_move
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	and a
 	jr z, .done
 
 	ld b, a
 	ld a, [wCurPartyLevel]
 	cp b
-	ld a, [hli]
+	jr z, .level_match
+	inc hl ; the move is 2 bytes
+	inc hl
+	jr .find_move
+
+.level_match
+	call GetEvosAttacksByteInc
 	ld c, a
-	ld a, [hli]
-	jr nz, .find_move
+	call GetEvosAttacksByteInc
 
 	push hl
 	ld h, a
@@ -534,7 +556,7 @@ FillMoves:
 	inc hl ; the move is 2 bytes
 	inc hl
 .GetLevel:
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	and a
 	jr z, .done
 	ld b, a
@@ -550,7 +572,8 @@ FillMoves:
 
 .CheckMove:
 	push de
-	call GetMoveIDFromHL
+	ldh a, [hEvosAttacksBank]
+	call GetFarMoveID
 	ld b, a
 	ld c, NUM_MOVES
 .CheckRepeat:
@@ -591,13 +614,15 @@ FillMoves:
 	pop hl
 
 .LearnMove:
-	call GetMoveIDFromHL
+	ldh a, [hEvosAttacksBank]
+	call GetFarMoveID
 	ld [de], a
 	ld a, [wEvolutionOldSpecies]
 	and a
 	jr z, .NextMove
 	push hl
-	call GetMoveIDFromHL
+	ldh a, [hEvosAttacksBank]
+	call GetFarMoveID
 	ld hl, MON_PP - MON_MOVES
 	add hl, de
 	push hl
@@ -639,8 +664,12 @@ GetPreEvolution:
 	call GetPokemonIndexFromID
 	ld d, h
 	ld e, l ; de = index to find
+	assert BANK(EvosAttacksPointers) == BANK(@)
 	ld bc, EvosAttacksPointers
 .loop ; For each Pokemon...
+	ld a, [bc] ; dba: bank, then address
+	inc bc
+	ldh [hEvosAttacksBank], a
 	ld a, [bc]
 	inc bc
 	ld l, a
@@ -648,7 +677,7 @@ GetPreEvolution:
 	inc bc
 	ld h, a
 .loop2 ; For each evolution...
-	ld a, [hli]
+	call GetEvosAttacksByteInc
 	and a
 	jr z, .no_evolve ; If we jump, this Pokemon does not evolve into wCurPartySpecies.
 	cp EVOLVE_STAT ; This evolution type has the extra parameter of stat comparison.
@@ -657,28 +686,40 @@ GetPreEvolution:
 
 .not_tyrogue
 	inc hl
-	ld a, [hli] ; the species is 2 bytes
+	call GetEvosAttacksByteInc ; the species is 2 bytes
 	cp e
-	ld a, [hli]
-	jr nz, .loop2
+	jr nz, .skip_high
+	call GetEvosAttacksByteInc
 	cp d
 	jr nz, .loop2
-	; bc is past the entry, so (bc - EvosAttacksPointers) / 2 is the index
+	; bc is past the entry, so (bc - EvosAttacksPointers) / 3 is the index
 	ld hl, -EvosAttacksPointers
 	add hl, bc
-	srl h
-	rr l
+	ld bc, -3
+	ld de, 0
+.divide
+	inc de
+	add hl, bc
+	ld a, h
+	or l
+	jr nz, .divide
+	ld h, d
+	ld l, e
 	call GetPokemonIDFromIndex
 	ld [wCurPartySpecies], a
 	scf
 	ret
 
+.skip_high
+	inc hl
+	jr .loop2
+
 .no_evolve
 	ld a, c
-	cp LOW(EvosAttacksPointers + 2 * NUM_POKEMON)
+	cp LOW(EvosAttacksPointers + 3 * NUM_POKEMON)
 	jr nz, .loop
 	ld a, b
-	cp HIGH(EvosAttacksPointers + 2 * NUM_POKEMON)
+	cp HIGH(EvosAttacksPointers + 3 * NUM_POKEMON)
 	jr nz, .loop
 	and a
 	ret

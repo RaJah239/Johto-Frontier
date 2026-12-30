@@ -543,9 +543,7 @@ PlacePartyMonEvoStoneCompatibility:
 	ld hl, wPartyMon1Species
 	call AddNTimes
 	ld a, [hl]
-	ld de, EvosAttacksPointers
-	ld bc, 2
-	call GetSpeciesTableEntry
+	newfarcall GetEvosAttacksPointer
 	call .DetermineCompatibility
 	pop hl
 	call PlaceString
@@ -561,15 +559,7 @@ PlacePartyMonEvoStoneCompatibility:
 
 .DetermineCompatibility:
 	ld de, wStringBuffer1
-	ld a, BANK(EvosAttacksPointers)
-	ld bc, 2
-	call FarCopyBytes
-	ld hl, wStringBuffer1
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld de, wStringBuffer1
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	ld bc, STRING_BUFFER_LENGTH
 	call FarCopyBytes
 	ld hl, wStringBuffer1

@@ -241,7 +241,7 @@ GetRemindableMoves:
 ; if the Pokémon's level is higher, it will
 ; attempt to add the move to the move list.
 .loop_moves
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	inc hl
 	and a
@@ -250,7 +250,7 @@ GetRemindableMoves:
 	ld a, [wCurPartyLevel]
 	cp c
 	jr c, .skip_move
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarMoveID
 	inc hl
 	inc hl

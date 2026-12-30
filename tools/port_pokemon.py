@@ -466,7 +466,7 @@ def main():
         "BaseData": [f'INCLUDE "data/pokemon/base_stats/{low}.asm"{nl}'],
         "PokemonNames": [f'\tdb "{name.ljust(10, "@")}"{nl}'],
         "PokemonCries": [cry_line],
-        "EvosAttacksPointers": [f"\tdw {label}EvosAttacks{nl}"],
+        "EvosAttacksPointers": [f"\tdba {label}EvosAttacks{nl}"],
         "EggMovePointers": [f"\tdw {label + 'EggMoves' if eggs else 'NoEggMoves'}{nl}"],
         "EvolutionMoves": [f"   dw {(evo_move or 'NO_MOVE').ljust(12)} ; {const}{nl}"],
         "PokedexDataPointerTable": [f"\tdba {label}PokedexEntry{nl}"],

@@ -2114,7 +2114,7 @@ UnevolvedEviolite:
 ; hl := the species' entry from EvosAttacksPointers (by its 16-bit index)
 	newfarcall GetEvosAttacksPointer
 ; a := the first byte of the species' *EvosAttacks data
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 ; if a == 0, there are no evolutions, so don't boost stats
 	and a

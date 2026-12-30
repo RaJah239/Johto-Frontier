@@ -64,7 +64,7 @@ TABLES = [
     (BASE_STATS, "BaseData", r'INCLUDE "data/pokemon/base_stats/', 0),
     ("data/pokemon/names.asm", "PokemonNames", r'db "', 0),
     ("data/pokemon/cries.asm", "PokemonCries", r"mon_cry\b", 0),
-    ("data/pokemon/evos_attacks_pointers.asm", "EvosAttacksPointers", r"dw\b", 0),
+    ("data/pokemon/evos_attacks_pointers.asm", "EvosAttacksPointers", r"dba\b", 0),
     ("data/pokemon/egg_move_pointers.asm", "EggMovePointers", r"dw\b", 0),
     ("data/pokemon/evolution_moves.asm", "EvolutionMoves", r"dw\b", 0),
     ("data/pokemon/dex_entry_pointers.asm", "PokedexDataPointerTable", r"dba\b", 0),

@@ -1,5 +1,6 @@
-"""EvosAttacksPointers and EggMovePointers read by 16-bit species index
-(GetEvosAttacksPointer, GetEggMovesPointer) and GetPreEvolution's search."""
+"""EvosAttacksPointers (dba: each mon's data bank) and EggMovePointers read by
+16-bit species index (GetEvosAttacksPointer, GetEggMovesPointer) and
+GetPreEvolution's search."""
 
 import pytest
 
@@ -22,22 +23,49 @@ def pointer_table(game, label):
                   for i in range(NUM_POKEMON)]
 
 
-@pytest.mark.parametrize("routine,table", [("GetEvosAttacksPointer", "EvosAttacksPointers"),
-                                           ("GetEggMovesPointer", "EggMovePointers")])
-def test_pointer_helpers(game, routine, table):
-    _, want = pointer_table(game, table)
+def evos_pointers(game):
+    """EvosAttacksPointers as (bank, address) per species: dba entries."""
+    mem = game.gb.memory
+    bank, table = game.symbol("EvosAttacksPointers")
+    return [(mem[bank, table + 3 * i], mem[bank, table + 3 * i + 1] | mem[bank, table + 3 * i + 2] << 8)
+            for i in range(NUM_POKEMON)]
+
+
+def test_get_evos_attacks_pointer(game):
+    want = evos_pointers(game)
     for species in range(1, NUM_POKEMON + 1):
-        regs = game.call(routine, A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78)
-        assert regs["HL"] == want[species - 1], (routine, species)
+        regs = game.call("GetEvosAttacksPointer", A=game.mon_id(species), B=0x12, C=0x34, D=0x56,
+                         E=0x78, writes={"hEvosAttacksBank": bytes([0])},
+                         reads=[("hEvosAttacksBank", 1)])
+        bank, addr = want[species - 1]
+        assert (regs["A"], regs["HL"]) == (bank, addr), species
+        assert regs["hEvosAttacksBank"][0] == bank, species
+        assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
+
+
+def test_evos_attacks_data_in_its_sections(game):
+    # The data is split over several "Evolutions and Attacks N" sections in their
+    # own banks: each pointer's bank must be its data's, and not the tables' bank
+    table_bank, _ = game.symbol("EvosAttacksPointers")
+    banks = {bank for bank, _ in evos_pointers(game)}
+    assert len(banks) >= 2 and table_bank not in banks
+    for bank, addr in evos_pointers(game):
+        assert 0x4000 <= addr < 0x8000
+
+
+def test_get_egg_moves_pointer(game):
+    _, want = pointer_table(game, "EggMovePointers")
+    for species in range(1, NUM_POKEMON + 1):
+        regs = game.call("GetEggMovesPointer", A=game.mon_id(species), B=0x12, C=0x34, D=0x56, E=0x78)
+        assert regs["HL"] == want[species - 1], species
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (0x12, 0x34, 0x56, 0x78)
 
 
 def evolutions(game):
     """species -> list of species it evolves into, parsed from the ROM."""
     mem = game.gb.memory
-    bank, pointers = pointer_table(game, "EvosAttacksPointers")
     evos = {}
-    for species, addr in enumerate(pointers, 1):
+    for species, (bank, addr) in enumerate(evos_pointers(game), 1):
         targets = []
         while (method := mem[bank, addr]) != 0:
             addr += 2 if method == EVOLVE_STAT else 1

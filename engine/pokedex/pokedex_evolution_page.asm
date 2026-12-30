@@ -71,7 +71,7 @@ ENDC
 	
 	ld a, [wCurPartySpecies]
 	newfarcall GetEvosAttacksPointer
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; if zero, no evos
 	and a
 	jr nz, .does_evo
@@ -144,7 +144,7 @@ ENDC
 	inc hl
 .no_extra_1
 	inc hl ; 16-bit species
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarSpeciesID
 	ld [wNamedObjectIndex], a
 
@@ -230,7 +230,7 @@ IF DEF(EVOLVE_HELD)
 	inc hl ; 16-bit species
 	inc hl
 	inc hl ; points to next evo manner or 0
-	ld a, BANK(EvosAttacksPointers)
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	pop bc ; previous count
 	inc c ; current count
@@ -261,7 +261,7 @@ IF DEF(EVOLVE_HELD)
 	push bc ; count and stage
 	ld a, [wCurPartySpecies] ; stage 1 evo
 	newfarcall GetEvosAttacksPointer
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 	cp EVOLVE_STAT
 	jr z, .extra_byte_3
@@ -275,10 +275,10 @@ IF DEF(EVOLVE_HELD)
 .no_extra_3
 	inc hl
 	inc hl ; 16-bit species
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarSpeciesID ; stage 2 species
 	newfarcall GetEvosAttacksPointer
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; manner of stage 1 evo ; if zero, no evos
 
 	pop bc
@@ -384,7 +384,7 @@ EVO_level:
 	ld [hl], "<DEX_LV_VRAM1>" ; lvl icon
 
 	pop hl ; pointing to lvl byte
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	ld [wTextDecimalByte], a
 	ld de, wTextDecimalByte
@@ -395,7 +395,7 @@ EVO_level:
 	jr EVO_inchlcoord	
 
 EVO_item:
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	call EVO_inchlcoord
 	push af ; item index
@@ -413,7 +413,7 @@ EVO_item:
 	db "Item@"
 
 EVO_trade:
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	push af ; item index or -1 for no item
 	call EVO_gethlcoord
@@ -446,7 +446,7 @@ EVO_trade:
 EVO_happiness:
 	push hl ; time of day byte
 	pop hl ; time of day byte
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	
 	ld de, .anytime_text
@@ -478,7 +478,7 @@ EVO_stats:
 	ld [hl], "<DEX_LV_VRAM1>" ; for vram1 side
 
 	pop hl ; level needed byte
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; stats needed
 	
 	inc hl ; stats const needed byte
@@ -492,7 +492,7 @@ EVO_stats:
 	call PrintNum
 	
 	pop hl ; stats const needed byte
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; Stats Const, ATK >= DEF etc
 
 	ld de, .atk_eq_def_text
@@ -516,7 +516,7 @@ EVO_stats:
 
 IF DEF(EVOLVE_HELD)
  EVO_held:
- 	ld a, BANK("Evolutions and Attacks")
+ 	ldh a, [hEvosAttacksBank]
  	call GetFarByte
  	push af ; item index or -1 for no item
  	call EVO_gethlcoord
@@ -538,12 +538,12 @@ IF DEF(EVOLVE_HELD)
  IF DEF(EVOLVE_HELD_LEVEL)
  EVO_held_level:
  	; push hl ; pointing to item byte
- 	ld a, BANK("Evolutions and Attacks")
+ 	ldh a, [hEvosAttacksBank]
  	call GetFarByte
  	push af ; item index
  
  	inc hl ; pointing to lvl byte
- 	ld a, BANK("Evolutions and Attacks")
+ 	ldh a, [hEvosAttacksBank]
  	call GetFarByte
  	ld [wTextDecimalByte], a
  	call EVO_gethlcoord
@@ -959,7 +959,7 @@ EVO_set_multi_page_ptr:
 	and a 
 	call nz, .get_stage2
 .loop
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; manner of evo ; if zero, no evos
 	ld d, a
 	pop bc ; 4th entry, 8th entry, etc 
@@ -986,7 +986,7 @@ EVO_set_multi_page_ptr:
 	inc hl ; next EVO manner byte
 	jr .loop
 .get_stage2:
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte ; manner of evo ; if zero, no evos
 	; check for 0? shouldnt encounter 0
 	cp EVOLVE_STAT
@@ -1001,7 +1001,7 @@ EVO_set_multi_page_ptr:
 .no_extra_5
 	inc hl
 	inc hl ; 16-bit species
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarSpeciesID ; stage 2 species
 	farjp GetEvosAttacksPointer
 

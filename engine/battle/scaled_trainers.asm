@@ -169,7 +169,7 @@ TrainerLimitStatusMoves::
 	cp 2
 	jr c, .done ; 0 or 1 status moves: already fine
 
-; Locate the species' learnset in BANK(EvosAttacks)
+; Locate the species' learnset in bank [hEvosAttacksBank]
 	ld a, [wCurPartySpecies]
 	newfarcall GetEvosAttacksPointer
 	call SkipEvolutions
@@ -177,7 +177,7 @@ TrainerLimitStatusMoves::
 
 ; Walk forward to the end of entries with level <= [wCurPartyLevel]
 .scan_forward
-	ld a, BANK(EvosAttacks)
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	and a
 	jr z, .scan_back
@@ -207,7 +207,7 @@ TrainerLimitStatusMoves::
 	push bc
 	push hl
 	inc hl ; point to 16-bit move index
-	ld a, BANK(EvosAttacks)
+	ldh a, [hEvosAttacksBank]
 	call GetFarMoveID ; a = 8-bit move ID
 	pop hl
 	pop bc

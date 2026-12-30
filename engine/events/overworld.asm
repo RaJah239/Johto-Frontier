@@ -148,12 +148,12 @@ OW_CheckLvlUpMoves:
 	newfarcall GetEvosAttacksPointer
 	call SkipEvolutions
 .find_move
-	ld a, BANK(EvosAttacks)
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	inc hl
 	and a
 	jr z, .notfound ; end of mon's lvl up learnset
-	ld a, BANK(EvosAttacks)
+	ldh a, [hEvosAttacksBank]
 	call GetFarMoveID
 	inc hl ; the move is 2 bytes
 	inc hl

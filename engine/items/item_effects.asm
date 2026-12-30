@@ -1075,7 +1075,7 @@ MoonBallMultiplier:
 	pop bc
 
 	push bc
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	cp EVOLVE_ITEM
 	pop bc
@@ -1084,7 +1084,7 @@ MoonBallMultiplier:
 	inc hl ; the evolution item (+3 read past the whole 8-bit entry)
 
 	push bc
-	ld a, BANK("Evolutions and Attacks")
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	cp MOON_STONE
 	pop bc

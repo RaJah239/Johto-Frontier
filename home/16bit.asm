@@ -235,11 +235,11 @@ GetFarMoveID::
 	pop hl
 	ret
 
-; in: hl = a mon's evolutions in BANK(EvosAttacks)
+; in: hl = a mon's evolutions in bank [hEvosAttacksBank] (see GetEvosAttacksPointer)
 ; out: hl = its learnset; preserves bc, de
 ; Steps entry by entry (4 bytes, 5 for EVOLVE_STAT): species index bytes may be 0.
 SkipEvolutions::
-	ld a, BANK(EvosAttacks)
+	ldh a, [hEvosAttacksBank]
 	call GetFarByte
 	inc hl
 	and a

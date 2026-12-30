@@ -1,4 +1,10 @@
 SECTION "Evolutions and Attacks", ROMX
+; The tables and GetEvosAttacksPointer stay in one bank with
+; engine/pokemon/evolve.asm (see layout.link), which reads the tables directly.
+; Each mon's data is in one of the "Evolutions and Attacks N" sections below,
+; and its EvosAttacksPointers entry (dba) holds its bank: read it with that bank
+; (hEvosAttacksBank, set by GetEvosAttacksPointer). When a section is full, start
+; a new one just before a mon's label (never between labels that share data).
 
 ; Evos+attacks data structure:
 ; - Evolution methods (species is a 16-bit index, so a 4-byte entry; 5 for EVOLVE_STAT):
@@ -37,20 +43,26 @@ INCLUDE "data/pokemon/evolution_moves.asm"
 INCLUDE "data/pokemon/evos_attacks_pointers.asm"
 
 GetEvosAttacksPointer::
-; in: a = species ID; out: hl = its EvosAttacks data in this bank, found by
-; the species' 16-bit index; preserves bc, de
+; in: a = species ID; out: a:hl = its EvosAttacks data, found by the species'
+; 16-bit index, and hEvosAttacksBank = a; preserves bc, de
 ; From other banks, call with newfarcall.
 	push de
 	push bc
 	ld de, EvosAttacksPointers
-	ld bc, 2
+	ld bc, 3
 	call GetSpeciesTableEntry
+	ld a, [hli]
+	ldh [hEvosAttacksBank], a
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	ldh a, [hEvosAttacksBank]
 	pop bc
 	pop de
 	ret
+
+
+SECTION "Evolutions and Attacks 1", ROMX
 
 EvosAttacks::
 
@@ -424,10 +436,6 @@ DragonairEvosAttacks:
 	learnset 41, SAFEGUARD
 	learnset 47, DRAGON_PULSE
 	db 0 ; no more level-up moves
-
-MagikarpEvosAttacks:
-	evo EVOLVE_LEVEL, 20, GYARADOS
-GyaradosEvosAttacks:
 
 PorygonZEvosAttacks:
 BlisseyEvosAttacks:
@@ -1398,6 +1406,9 @@ NidoranMEvosAttacks:
 	learnset 45, SLUDGE_BOMB
 	learnset 48, THRASH
 	db 0 ; no more level-up moves
+
+
+SECTION "Evolutions and Attacks 2", ROMX
 
 NidorinoEvosAttacks:
 	evo EVOLVE_ITEM, MOON_STONE, NIDOKING
@@ -2831,6 +2842,9 @@ AmauraEvosAttacks:
 	learnset 47, BLIZZARD
 	db 0 ; no more level-up moves
 
+MagikarpEvosAttacks:
+	evo EVOLVE_LEVEL, 20, GYARADOS
+GyaradosEvosAttacks:
 PinsirEvosAttacks:
 	db 0 ; no more evolutions
 	learnset 1, FOCUS_ENERGY
