@@ -550,9 +550,6 @@ RegisterItem:
 	and a
 	jr nz, .cant_register
 	farcall PackRegisterItemWheel ; carry if canceled, z if registered
-	push af
-	call Pack_InitColors
-	pop af
 	ret c
 	ld hl, RegisteredItemText
 	jr z, .print_registration

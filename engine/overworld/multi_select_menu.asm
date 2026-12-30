@@ -33,9 +33,9 @@ AssignRegisteredItem:
 
 PackRegisterItemWheel:
 ; The Pack's SEL option: register [wCurItem] to the direction picked on the
-; Select wheel (see AssignRegisteredItem). Puts the Pack's tilemap back behind
-; a white screen; the Pack then restores its colors (Pack_InitColors).
-; Returns carry if B was pressed, else z if registered, nz if unregistered.
+; Select wheel (see AssignRegisteredItem), then put the Pack back behind a
+; white screen. Returns carry if B was pressed, else z if registered, nz if
+; unregistered.
 	call LoadTilemapToTempTilemap
 	call ChooseRegisteredItemSlot
 	push de
@@ -44,6 +44,8 @@ PackRegisterItemWheel:
 	call LoadTempTilemapToTilemap
 	call CopyTilemapAtOnce
 	farcall TMHM_MoveIcons_Init ; the wheel used its badge tiles in VRAM bank 1
+	farcall Pack_InitColors
+	farcall LoadPackItemIconPalette ; the layout reset its palette
 	pop af
 	pop de
 	ret c
@@ -62,6 +64,16 @@ ChooseRegisteredItemSlot:
 	ldh [hBGMapMode], a
 	call SelectWheel_DimOverworld
 	call SelectWheel_LoadGFX
+	; Clear the Pack's description box (rows 12-14 show around the Down slot):
+	; the Pack's background left of the list, blank below it.
+	hlcoord 0, 12
+	ld bc, 3 * SCREEN_WIDTH
+	ld a, " "
+	call ByteFill
+	hlcoord 0, 12
+	lb bc, 3, 5
+	ld a, $24 ; see ReInitBG_PackPocket
+	call FillBoxWithByte
 	call SelectWheel_DrawAllSlots
 	hlcoord 0, 15
 	lb bc, 1, SCREEN_WIDTH - 2

@@ -2871,10 +2871,8 @@ wPokegearFlags::
 wRadioTuningKnob:: db
 wLastDexMode:: db
 wPagerFlags:: flag_array 8 ; PPS rows 0-7 (PAGER_*_F; was the Pokedex color option)
-wRegisteredItemSlot1::
-wWhichRegisteredItem:: db
-wRegisteredItemSlot2::
-wRegisteredItem:: db
+wRegisteredItemSlot1:: db
+wRegisteredItemSlot2:: db
 
 wPlayerState:: db
 

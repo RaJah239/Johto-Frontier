@@ -288,6 +288,14 @@ LoadItemIconPalette:
 	pop de
 	ret
 
+LoadPackItemIconPalette::
+; Recolor the Pack's item icon for [wCurItem] after a CGB layout reset its
+; palette (only key items, which can be registered, come here).
+	ld a, [wCurItem]
+	call GetItemIconColors
+	ld e, PACK_ITEM_ICON_PAL
+	jr LoadItemIconPalette
+
 LoadSummaryItemIcon::
 ; wTempMonItem's icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
 ; wSummaryScreenPals palette SUMMARY_PAL_ITEM. (farcall can't pass it in a.)

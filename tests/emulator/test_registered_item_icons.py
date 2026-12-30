@@ -341,6 +341,9 @@ STARTMENUITEM_PACK = 2
 TEXT_SEL = [0x92, 0x84, 0x8B]  # "SEL"
 TEXT_WHICH = [0x96, 0xA7, 0xA8, 0xA2, 0xA7]  # "Which"
 REGISTERED_ICON_TILE = 0x73
+PACK_BG_TILE = 0x24
+BLANK_TILE = 0x7F  # " "
+PACK_ITEM_ICON_PAL = 7
 
 
 def find_text(game, text):
@@ -410,9 +413,18 @@ def test_pack_register_picks_direction_and_restores_pack(town_state):
             assert tilemap_box(game, ix, iy, 1, 1)[0][0] == SELECT_WHEEL_BLANK_TILE
             assert tilemap_box(game, ax, ay, 1, 1)[0][0] == arrow_tile
             assert attrmap_box(game, ax, ay, 1, 1)[0][0] == arrow_attr
+        # the description box is cleared around the Down slot (cols 7-11)
+        for y in (12, 13, 14):
+            row = tilemap_box(game, 0, y, SCREEN_WIDTH, 1)[0]
+            assert row[:5] == [PACK_BG_TILE] * 5
+            assert row[5:7] + row[12:] == [BLANK_TILE] * 10
 
         game.press("left", 2, 60)
         assert read_slots(game) == [BICYCLE, 0, 0, ITEMFINDER]
+        # regression: the layout reset the icon's palette until the text closed
+        game.until(lambda: find_text(game, TEXT_WHICH) is None, limit=240)
+        game.tick(30)
+        assert bg_pal2_colors(game, PACK_ITEM_ICON_PAL) == expected_icon_colors(game, ITEMFINDER)
         close_registered_text(game)
         # the Pack is back in its colours, the Itemfinder marked as registered
         assert game.read("wBGPals2", 56) == pack_pals[:56]
