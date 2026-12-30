@@ -510,7 +510,7 @@ TMHM_DisplayPocketItems:
 	call TMHM_CountPocketItems
 	and a
 	ld d, TMHM_POCKET_ROWS
-	jmp z, .NotTMHM
+	jr z, .NotTMHM
 	call TMHM_GetCurrentPocketPosition
 	ld d, TMHM_POCKET_ROWS
 .loop2

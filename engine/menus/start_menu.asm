@@ -789,11 +789,11 @@ DEF START_MENU_ICON_WIDTH EQU 3
 
 .DrawDrawer:
 	call .DrawDrawerBody
-	jmp .PlaceSolidCursor
+	jr .PlaceSolidCursor
 
 .DrawDrawerHollow:
 	call .DrawDrawerBody
-	jmp .PlaceHollowCursor
+	jr .PlaceHollowCursor
 
 .DrawDrawerBody:
 ; Draw the bottom-anchored 2-column drawer box, version label, and all entries.

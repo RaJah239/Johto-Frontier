@@ -124,7 +124,7 @@ MemberCardRightPress:
 .jump_to_page_2:
 	call IncreaseMemberCardPage
 	call UpdateMemberCardPageText
-	jmp BattleTowerRandomModeStreakCard
+	jr BattleTowerRandomModeStreakCard
 	
 ; ========================
 ; Page counter functions

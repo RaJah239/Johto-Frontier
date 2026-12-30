@@ -1392,7 +1392,7 @@ TMHM_MoveIcons_Init::
 
 TMHM_MoveStatBadges_Show::
 ; Fixed graphics/palette were loaded with the pack; just place nine sprites.
-	jmp TMHM_MoveStatBadges_DrawSprites
+	jr TMHM_MoveStatBadges_DrawSprites
 
 MoveStatBadges_PrepareSprites:
 ; Caller selected the badge state/backup WRAM bank.
@@ -1848,7 +1848,7 @@ SummaryScreen_LoadMoveInfoGFX::
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_BADGES
 	call SummaryScreen_SetPanelColor0
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_EFF_BADGE
-	jmp SummaryScreen_SetPanelColor0
+	jr SummaryScreen_SetPanelColor0
 
 .Badge:
 ; hl = a badge's 3 staged tiles; b = 1 for the lettering in color 3, 0 color 1

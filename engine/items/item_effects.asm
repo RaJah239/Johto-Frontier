@@ -652,7 +652,7 @@ ENDC
 .not_celebi
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH
-	jmp z, .SendToPC
+	jr z, .SendToPC
 
 	xor a ; PARTYMON
 	ld [wMonType], a

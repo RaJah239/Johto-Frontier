@@ -114,7 +114,7 @@ LearnMove:
 ; NO: straight back to the move screen
 	push de
 	call ForgetMove.loop
-	jmp .chose
+	jr .chose
 
 .stop
 	ld b, 0

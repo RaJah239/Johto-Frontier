@@ -20,7 +20,7 @@ GGDungeonBag_Enter::
 	ldh [rSVBK], a
 	ld a, [wGGBagStashCheck]
 	cp SAVE_CHECK_VALUE_1
-	jmp z, .done
+	jr z, .done
 
 	ld hl, wTMsHMs
 	ld de, wGGBagStashBag

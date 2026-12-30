@@ -70,7 +70,7 @@ _NameRater:
 .egg
 	ld hl, NameRaterEggText
 	call PrintText
-	jmp .loop_party_menu
+	jr .loop_party_menu
 
 .done
 	jmp PrintText

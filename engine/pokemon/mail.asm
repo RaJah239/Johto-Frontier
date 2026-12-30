@@ -110,7 +110,7 @@ MoveMailFromPCToParty:
 	ld [hl], d
 	call CloseSRAM
 	pop bc
-	jmp DeleteMailFromPC
+	jr DeleteMailFromPC
 
 GetMailboxCount:
 	ld a, BANK(sMailboxCount)
