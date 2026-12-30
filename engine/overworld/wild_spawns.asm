@@ -131,6 +131,7 @@ SpawnWildMons::
 ; (WildSpawnStep), so the map loads sooner.
 	xor a
 	ld [wWildSpawnSteps], a
+	ld [wWildSpawnStepPending], a ; not the last map's step
 	call CheckWildSpawnsAllowed
 	ret c
 	ldh a, [hMapEntryMethod]
