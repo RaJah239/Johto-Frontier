@@ -1473,47 +1473,24 @@ FoeAbilityPageInfoBox:
 	hlcoord 1, 1
 	rst PlaceString
 
-	call CountFoeMonsRemaining   ; A = 1–6
-
-	dec a                        ; 0–5
-	add a                        ; *2
-	ld e, a
-	ld d, 0
-	ld hl, .RemainingStringTable
-	add hl, de
-
-	ld a, [hli]
-	ld e, a
-	ld a, [hl]
-	ld d, a
-
-	hlcoord 12, 1                ; SAFE here
-	jmp _PlaceString
-
-.RemainingStringTable:
-	dw .1RemainsString
-	dw .2RemainsString
-	dw .3RemainsString
-	dw .4RemainsString
-	dw .5RemainsString
-	dw .6RemainsString
+	call CountFoeMonsRemaining ; a = 0-6 (0 if none is left, or the party is empty)
+	add "0"
+	hlcoord 12, 1
+	ld [hl], a
+	ret
 
 .FoeString: db "Foe:@"
 .RemainingString: db "Foe Count:@"
 .AbilitiesString: db "Foe's Abilities:@"
 .TurnCountString: db "Turn Count: @"
 .MaxTurnCountString: db "9999<+>@"
-.1RemainsString: db "1@"
-.2RemainsString: db "2@"
-.3RemainsString: db "3@"
-.4RemainsString: db "4@"
-.5RemainsString: db "5@"
-.6RemainsString: db "6@"
 
 CountFoeMonsRemaining:
 	xor a
 	ld b, a
 	ld a, [wOTPartyCount]
+	and a
+	ret z ; no party: none (not 256 passes)
 	ld c, a
 	ld hl, wOTPartyMon1HP
 
@@ -1539,6 +1516,8 @@ CountPlayerMonsRemaining:
 	xor a
 	ld b, a
 	ld a, [wPartyCount]
+	and a
+	ret z ; no party: none (not 256 passes)
 	ld c, a
 	ld hl, wPartyMon1HP
 

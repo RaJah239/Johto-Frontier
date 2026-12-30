@@ -81,6 +81,10 @@ def test_battle_info_party_pages_show_levels(town_state):
         game.press("select", MENU_PRESS_FRAMES, 20)
         game.press("select", MENU_PRESS_FRAMES, 30)
 
+        # The Foe Count (page 4, view 1) of a party with no HP left is "0": its
+        # old string table was read out of range, and the string ran past the
+        # tilemap into wCurOTMon.
+        assert game.read("wCurOTMon")[0] == 0
         # Row 3: active enemy mon Lv57 at cols 13..15
         assert _bg_tiles(game, 13, 3, 3) == _lv_tiles(57)
         # Row 5: second seen enemy mon Lv7 at cols 13..15
