@@ -24,9 +24,9 @@ PLAYER_NAME_LENGTH = 8
 EGG = 0xFE
 LEGENDS = ("ARTICUNO", "LUGIA", "HO_OH", "SUICUNE", "RAYQUAZA", "REGIGIGAS",
            "DARKRAI", "VOLCANION", "MELMETAL", "CELEBI", "MEW", "MEWTWO")
-# CAUGHT_* numbers a Wonder Trade can use: Poke, Great, Ultra, Level, Lure,
-# Moon, Friend, Fast, Heavy, Love, Premier (never Master, Park, Shiny, Gauntlet
-# or Safari)
+# CAUGHT_* numbers a Wonder Trade can use, each as likely: Poke, Great, Ultra,
+# Level, Lure, Moon, Friend, Fast, Heavy, Love, Premier (never Master, Park,
+# Shiny, Gauntlet or Safari)
 BALLS = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 14}
 
 
@@ -154,6 +154,23 @@ def test_trade_gives_a_valid_mon(town_state, level):
             hp, max_hp = mon_field(game, "HP", 2), mon_field(game, "MaxHP", 2)
             assert hp == max_hp and int.from_bytes(max_hp, "big") > 0
         assert len(got) > 10  # random species
+
+
+def test_trade_balls_are_equally_likely(town_state):
+    """The ball is one RandomRange pick from the 11 balls: no Poke Ball bias."""
+    with Game() as game:
+        game.load_state(town_state)
+        bank, address = game.symbol("WonderTradeBalls")
+        assert set(game.gb.memory[bank, address:address + len(BALLS)]) == BALLS
+        counts = dict.fromkeys(BALLS, 0)
+        trades = 11 * 12
+        for seed in range(1, trades + 1):
+            wonder_trade(game, 30, seed * 0x9E3779B1 & 0xFFFFFFFF)
+            counts[mon_field(game, "CaughtBall")[0] & CAUGHT_BALL_MASK] += 1
+        assert sum(counts.values()) == trades
+        # 12 each on average; the old 2/3 Poke Ball split gave it about 88
+        assert all(counts.values()), counts
+        assert max(counts.values()) <= 24, counts
 
 
 def test_trade_skips_legends_and_the_given_species(town_state):

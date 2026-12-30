@@ -3,7 +3,7 @@
 ; from a random OT, in a random ball, shiny at 1/256 (1/128 with the Shiny Charm).
 
 DEF NUM_WONDER_TRADE_OTS EQU 64 ; a power of 2: half boys, then half girls
-DEF NUM_WONDER_TRADE_BALLS EQU 10
+DEF NUM_WONDER_TRADE_BALLS EQU 11
 
 ; the smallest power of 2 above NUM_POKEMON, for the random index
 DEF NUM_POKEMON_POW2 = 1
@@ -211,12 +211,7 @@ DoWonderTrade:
 	ld [wOTTrademonCaughtData], a
 	farcall SetGiftPartyMonCaughtData
 
-; random ball: 2/3 a Poke Ball
-	ld a, 3
-	call RandomRange
-	and a
-	ld a, CAUGHT_POKE_BALL
-	jr nz, .got_ball
+; random ball, each as likely
 	ld a, NUM_WONDER_TRADE_BALLS
 	call RandomRange
 	ld c, a
@@ -224,7 +219,6 @@ DoWonderTrade:
 	ld hl, WonderTradeBalls
 	add hl, bc
 	ld a, [hl]
-.got_ball
 	ld [wOTTrademonCaughtBall], a
 	push af
 	ld hl, wPartyMon1CaughtBall
@@ -309,6 +303,7 @@ WonderTrade_GetMonName:
 	jmp CopyBytes
 
 WonderTradeBalls:
+	db CAUGHT_POKE_BALL
 	db CAUGHT_GREAT_BALL
 	db CAUGHT_ULTRA_BALL
 	db CAUGHT_LEVEL_BALL

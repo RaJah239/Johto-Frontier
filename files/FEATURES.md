@@ -136,7 +136,7 @@ A Wonder Trade desk stands on the left of every Pokémon Centre's 2F. Send one o
 - You never get back the species you sent, and never a legendary or mythical Pokémon
 - The new Pokémon is shiny 1 in 256, or 1 in 128 with the Shiny Charm mod equipped
 - Its original trainer is random: one of 64 names, with a matching boy or girl trainer, and a random ID number
-- It comes in a Poké Ball 2 times in 3. Otherwise it comes in a Great, Ultra, Level, Lure, Moon, Friend, Fast, Heavy, Love or Premier Ball
+- It comes in one of 11 balls, each as likely (1 in 11): Poké, Great, Ultra, Level, Lure, Moon, Friend, Fast, Heavy, Love or Premier Ball
 - Its nature, Hidden Power type and stats are random, as for any gift Pokémon. It comes with full HP and no held item
 - Eggs and Pokémon holding Mail can't be Wonder Traded. Any other held item leaves with the Pokémon you send
 - A Wonder Trade doesn't trigger trade evolutions: use the Trade Back NPC in Mahogany Town for those

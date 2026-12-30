@@ -240,7 +240,8 @@ ends). `RollWonderTradeShininess` is shiny below 256 of 65536 (512 with the Shin
 and keeps bc, de and hl. `DoWonderTrade` at levels 5, 40, 70 and 100 gives a species
 whose range holds the level, never the given species or a legend, with a table OT name
 and gender, a random ID, a gift landmark, an allowed ball, full HP, the steered shiny bit,
-and matching trade buffers. Through the real NPC: Yes, Yes trades the lead (the others
+and matching trade buffers. 132 seeded trades give all 11 balls, none more than twice its
+share. Through the real NPC: Yes, Yes trades the lead (the others
 move up), No at either box and an Egg change nothing. The texts and the trade animation
 were checked by eye. Not tested: the mail refusal.
 `test_custom_teams.py` checks that a registered team keeps its form byte.
