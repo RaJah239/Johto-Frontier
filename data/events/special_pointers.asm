@@ -149,6 +149,7 @@ SpecialsPointers::
 	add_special WildAreaSpecialMovesMenu
 	add_special TogglePlayerGender
 	add_special PlaceBPTopRight
+	add_special WonderTrade
 
 if DEF(_DEBUG)
 	add_special SetAllUnownCaught

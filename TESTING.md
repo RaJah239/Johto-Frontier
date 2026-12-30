@@ -233,6 +233,16 @@ first.
 Yes swaps Chris and Kris: `wPlayerGender`, the player sprite, the palette index (red to
 blue) and the loaded OBJ palette slot all follow, the player stays put, and a second
 visit swaps back. No changes nothing. The spin animation is checked by eye only.
+`test_wonder_trade.py` (part of `make test`, about 50 seconds) covers the Pokecenter 2F
+Wonder Trade desk. `data/events/wonder_trade_levels.asm` matches
+`tools/wonder_trade_table.py` and its ranges (legends 0, 0; level evolutions bound both
+ends). `RollWonderTradeShininess` is shiny below 256 of 65536 (512 with the Shiny Charm)
+and keeps bc, de and hl. `DoWonderTrade` at levels 5, 40, 70 and 100 gives a species
+whose range holds the level, never the given species or a legend, with a table OT name
+and gender, a random ID, a gift landmark, an allowed ball, full HP, the steered shiny bit,
+and matching trade buffers. Through the real NPC: Yes, Yes trades the lead (the others
+move up), No at either box and an Egg change nothing. The texts and the trade animation
+were checked by eye. Not tested: the mail refusal.
 `test_custom_teams.py` checks that a registered team keeps its form byte.
 `test_follower_palette.py` checks that the follower's colours follow the bit. The trainer AI case
 uses the final-attack scoring layer and a fixed tie-break to verify it chooses

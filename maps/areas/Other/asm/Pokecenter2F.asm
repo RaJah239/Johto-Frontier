@@ -14,12 +14,14 @@ Pokecenter2F_MapEvents:
 	object_event  9,  2, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, LinkReceptionistScript_Battle, -1
 	object_event  1,  1, SPRITE_OFFICER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Pokecenter2FOfficerScript, EVENT_MYSTERY_GIFT_DELIVERY_GUY
 	object_event 11,  4, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Pokecenter2FGenderChangerScript, -1
+	object_event  0,  4, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, Pokecenter2FWonderTradeScript, -1
 
 	object_const_def
 	const POKECENTER2F_TRADE_RECEPTIONIST
 	const POKECENTER2F_BATTLE_RECEPTIONIST
 	const POKECENTER2F_OFFICER
 	const POKECENTER2F_GENDER_CHANGER
+	const POKECENTER2F_WONDER_TRADE
 
 Pokecenter2F_MapScripts:
 	def_scene_scripts
@@ -313,6 +315,31 @@ Pokecenter2FGenderChangerScript:
 	jumpthisopenedtext
 		text "Come back if you"
 		line "change your mind."
+		done
+
+Pokecenter2FWonderTradeScript:
+	faceplayeropentext
+	writethistext
+		text "Welcome to the"
+		line "Wonder Trade desk!"
+
+		para "Send a #MON and"
+		line "get a random one"
+		cont "of the same level"
+		cont "from far away."
+		done
+	promptbutton
+	special WonderTrade
+	iffalse .NoTrade
+	jumpthisopenedtext
+		text "Take good care of"
+		line "your new partner!"
+		done
+
+.NoTrade:
+	jumpthisopenedtext
+		text "Come back any"
+		line "time!"
 		done
 
 Pokecenter2FMovementData_ReceptionistWalksUpAndLeft_LookRight:

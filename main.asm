@@ -524,6 +524,10 @@ INCLUDE "engine/events/mom_phone.asm"
 INCLUDE "engine/events/tradeback_npc.asm"
 INCLUDE "engine/events/crystals_tm_trader.asm"
 
+
+SECTION "Wonder Trade", ROMX
+INCLUDE "engine/events/wonder_trade.asm"
+
 SECTION "bank41", ROMX
 INCLUDE "engine/gfx/dma_transfer.asm"
 INCLUDE "gfx/emotes.asm"

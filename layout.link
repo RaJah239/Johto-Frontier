@@ -292,6 +292,7 @@ ROMX $74
 ROMX $75
 	"The End"
 	"MBC30 Check"
+	"Wonder Trade"
 ROMX $76
 	"Base Data"
 ROMX $77

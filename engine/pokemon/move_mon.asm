@@ -1212,6 +1212,16 @@ RollShininess::
 	pop hl
 	ret
 
+RollWonderTradeShininess::
+; Return a = SHINY_MASK if a Wonder Trade mon is shiny, else 0: as
+; RollShininess, but 1/256, or 1/128 with the Shiny Charm. Preserves bc, de
+; and hl.
+	push hl
+	push de
+	push bc
+	ld hl, WONDER_TRADE_SHINY_NUMERATOR
+	jr RollShininess.got_numerator
+
 CheckShinyMod:
 ; nz if wModSlots value c (a MOD_* + 1) is in a slot: CheckMod is in another
 ; bank. Preserves bc and hl.
