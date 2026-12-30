@@ -4,6 +4,7 @@
 SECTION "Item Icons 1", ROMX
 
 ItemIconPanelGFX:: INCBIN "gfx/pack/item_icon_panel.2bpp"
+RegisteredIconGFX:: INCBIN "gfx/pack/registered_arrows.2bpp" ; Up, Right, Down, Left
 
 AntidoteIcon:: INCBIN "gfx/items/antidote.2bpp.lz"
 ApricornIcon:: INCBIN "gfx/items/apricorn.2bpp.lz"

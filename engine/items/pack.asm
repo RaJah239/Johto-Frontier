@@ -551,6 +551,9 @@ RegisterItem:
 	jr nz, .cant_register
 	farcall PackRegisterItemWheel ; carry if canceled, z if registered
 	ret c
+	push af
+	call Pack_RedrawRegisteredIcons
+	pop af
 	ld hl, RegisteredItemText
 	jr z, .print_registration
 	ld hl, UnregisteredItemText
@@ -1644,22 +1647,24 @@ Pack_GetItemName:
 	call GetItemName
 	jmp CopyName1
 
-; "REG" icon left of the cursor column (cols 5-6) for registered key items.
-; BG palette 4 (the Key Item tab's: white and blue) colours those cells, see
-; _CGB_PackPals; tiles $73-$74 are free in the Pack.
-DEF REGISTERED_ICON_TILE EQU $73
+; Registered key items show the direction they are registered to on the
+; Select wheel: an arrow badge left of the cursor column (column 5). BG
+; palette 4 (the Key Item tab's: white and blue) colours that column, see
+; _CGB_PackPals; tiles $73-$76 are free in the Pack.
+DEF REGISTERED_ICON_TILE EQU $73 ; Up, Right, Down, Left
 DEF REGISTERED_ICON_X    EQU 5
 DEF PACK_LIST_TOP_Y      EQU 2
+DEF PACK_LIST_ROWS       EQU 5
 
 LoadRegisteredIconGFX:
 	ld de, RegisteredIconGFX
 	ld hl, vTiles2 tile REGISTERED_ICON_TILE
-	lb bc, BANK(RegisteredIconGFX), 2
+	lb bc, BANK(RegisteredIconGFX), NUM_REGISTERED_ITEMS
 	jmp Get2bpp
 
 PlaceKeyItemName:
-; The Key Items pocket's row function: the item's name at de, plus the
-; "REG" icon if the item is registered.
+; The Key Items pocket's row function: the item's name at de, plus its
+; direction arrow if the item is registered.
 	ld h, d
 	ld l, e
 	ld bc, REGISTERED_ICON_X - 8 ; the names start at column 8
@@ -1674,46 +1679,76 @@ PlaceKeyItemName:
 	pop hl
 	call z, .ClearIcons
 	ld a, [wMenuSelection]
-	push hl
-	ld hl, wRegisteredItemSlot1
-	cp [hl]
-	jr z, .checked
-	inc hl ; wRegisteredItemSlot2
-	cp [hl]
-	jr z, .checked
-	ld hl, wRegisteredItemSlot3
-	cp [hl]
-	jr z, .checked
-	inc hl ; wRegisteredItemSlot4
-	cp [hl]
-.checked
-	pop hl
-	jr nz, .name
-	ld a, REGISTERED_ICON_TILE
-	ld [hli], a
-	inc a
-	ld [hl], a
-.name
+	call Pack_PlaceRegisteredIcon
 	farjp PlaceMenuItemName
 
 .ClearIcons:
 	push hl
-	push de
-	ld de, SCREEN_WIDTH - 1
-	ld b, 10 ; rows 2-11
+	ld bc, SCREEN_WIDTH
+	ld a, PACK_LIST_ROWS * 2 ; rows 2-11
 .clear
-	ld a, " "
-	ld [hli], a
-	ld [hl], a
-	add hl, de
-	dec b
+	ld [hl], " "
+	add hl, bc
+	dec a
 	jr nz, .clear
-	pop de
 	pop hl
 	ret
 
-RegisteredIconGFX:
-INCBIN "gfx/pack/registered_icon.2bpp"
+Pack_RedrawRegisteredIcons:
+; SEL: show the new arrows now, not once the list is redrawn after the text.
+	ld a, [wCurPocket]
+	cp KEY_ITEM_POCKET
+	ret nz
+	ld a, [wKeyItemsPocketScrollPosition]
+	ld e, a
+	ld d, 0
+	ld hl, wKeyItems
+	add hl, de
+	ld d, h
+	ld e, l
+	hlcoord REGISTERED_ICON_X, PACK_LIST_TOP_Y
+	ld b, PACK_LIST_ROWS
+.row
+	ld a, [de]
+	cp -1
+	jr z, .next ; the list's end: stay on it
+	inc de
+	call Pack_PlaceRegisteredIcon
+.next
+	ld a, l
+	add 2 * SCREEN_WIDTH
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	dec b
+	jr nz, .row
+	ret
+
+Pack_PlaceRegisteredIcon:
+; Place at hl the arrow of the direction item a is registered to, or a blank.
+	push hl
+	ld c, REGISTERED_ICON_TILE
+	ld hl, wRegisteredItemSlot1
+	cp [hl]
+	jr z, .got_tile
+	inc c
+	inc hl ; wRegisteredItemSlot2
+	cp [hl]
+	jr z, .got_tile
+	inc c
+	ld hl, wRegisteredItemSlot3
+	cp [hl]
+	jr z, .got_tile
+	inc c
+	inc hl ; wRegisteredItemSlot4
+	cp [hl]
+	jr z, .got_tile
+	ld c, " "
+.got_tile
+	pop hl
+	ld [hl], c
+	ret
 
 ClearPocketList:
 	hlcoord 5, 2

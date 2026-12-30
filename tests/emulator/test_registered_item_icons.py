@@ -340,7 +340,8 @@ KEY_ITEM_POCKET = 2
 STARTMENUITEM_PACK = 2
 TEXT_SEL = [0x92, 0x84, 0x8B]  # "SEL"
 TEXT_WHICH = [0x96, 0xA7, 0xA8, 0xA2, 0xA7]  # "Which"
-REGISTERED_ICON_TILE = 0x73
+REGISTERED_ICON_TILE = 0x73  # arrows: Up, Right, Down, Left
+UP_ARROW, RIGHT_ARROW, DOWN_ARROW, LEFT_ARROW = range(REGISTERED_ICON_TILE, REGISTERED_ICON_TILE + 4)
 PACK_BG_TILE = 0x24
 BLANK_TILE = 0x7F  # " "
 PACK_ITEM_ICON_PAL = 7
@@ -387,6 +388,12 @@ def open_register_wheel(game, item):
     assert find_text(game, TEXT_WHICH) == (1, 16)
 
 
+def list_arrows(game, rows):
+    """The direction arrows (column 5) of the Pack's first `rows` list rows."""
+    tmap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
+    return [tmap[(2 + 2 * row) * SCREEN_WIDTH + 5] for row in range(rows)]
+
+
 def close_registered_text(game):
     game.until(lambda: find_text(game, TEXT_WHICH) is None, limit=240)
     game.tick(30)
@@ -425,24 +432,28 @@ def test_pack_register_picks_direction_and_restores_pack(town_state):
         game.until(lambda: find_text(game, TEXT_WHICH) is None, limit=240)
         game.tick(30)
         assert bg_pal2_colors(game, PACK_ITEM_ICON_PAL) == expected_icon_colors(game, ITEMFINDER)
+        # each registered item shows its direction, already with the text up
+        assert list_arrows(game, 3) == [UP_ARROW, LEFT_ARROW, BLANK_TILE]
         close_registered_text(game)
-        # the Pack is back in its colours, the Itemfinder marked as registered
+        # the Pack is back in its colours
         assert game.read("wBGPals2", 56) == pack_pals[:56]
         tmap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
         assert tmap[:SCREEN_WIDTH * 2] == pack_tilemap[:SCREEN_WIDTH * 2]
-        rows = [y for y in range(2, 12) if tmap[y * SCREEN_WIDTH + 5] == REGISTERED_ICON_TILE]
-        assert len(rows) == 2, rows  # Bicycle and Itemfinder
+        assert list_arrows(game, 3) == [UP_ARROW, LEFT_ARROW, BLANK_TILE]
 
 
 def test_pack_register_swaps_cancels_and_removes(town_state):
     with Game() as game:
         game.load_state(town_state)
         open_key_item_pocket(game, [BICYCLE, ITEMFINDER], [BICYCLE, 0, ITEMFINDER, 0], 1)
+        game.tick(10)
+        assert list_arrows(game, 2) == [UP_ARROW, DOWN_ARROW]
 
         # the Itemfinder onto the Bicycle's Up slot: they swap
         open_register_wheel(game, ITEMFINDER)
         game.press("up", 2, 60)
         assert read_slots(game) == [ITEMFINDER, 0, BICYCLE, 0]
+        assert list_arrows(game, 2) == [DOWN_ARROW, UP_ARROW]
         close_registered_text(game)
 
         # B leaves everything as it was
@@ -456,3 +467,4 @@ def test_pack_register_swaps_cancels_and_removes(town_state):
         open_register_wheel(game, ITEMFINDER)
         game.press("up", 2, 60)
         assert read_slots(game) == [0, 0, BICYCLE, 0]
+        assert list_arrows(game, 2) == [DOWN_ARROW, BLANK_TILE]

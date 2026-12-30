@@ -14,7 +14,7 @@ DEF PAL_MODS_SLOT1     EQU 1 ; BG palettes 1-4: the slots' icons
 	assert PAL_MODS_SLOT1 + MAX_MOD_SLOTS <= PAL_BG_TEXT
 
 ; the mod list's "Mods" label, where the Pack shows the pocket names
-DEF MODS_LABEL_TILE    EQU $73 ; 5 tiles, the Pack's "REG" icon tiles and after
+DEF MODS_LABEL_TILE    EQU $73 ; 5 tiles, the Pack's registered arrow tiles and after
 DEF MODS_LABEL_WIDTH   EQU 5
 DEF PAL_MODS_LABEL     EQU 2 ; the Pack's first pocket name ribbon
 
