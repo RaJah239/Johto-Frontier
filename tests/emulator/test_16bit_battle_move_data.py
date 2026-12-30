@@ -123,7 +123,7 @@ def test_no_moves_table_reads_by_id():
 
 def test_move_data_copies_take_the_id():
     """GetMoveData and GetMoveDataEffCmd2 take the move ID itself, not ID - 1."""
-    call = re.compile(r"\b(call|newfarcall|farcall)\s+(GetMoveData|GetMoveDataEffCmd2)\s*$")
+    call = re.compile(r"\b(call|farcall)\s+(GetMoveData|GetMoveDataEffCmd2)\s*$")
     left = []
     for rel, n, code, lines in code_lines(("engine", "home")):
         if not call.search(code):

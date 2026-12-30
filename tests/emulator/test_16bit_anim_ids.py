@@ -107,7 +107,7 @@ def test_rain_item_anim(game):
 
 # --- static checks --------------------------------------------------------
 
-ANIM_PLAYERS = re.compile(r"\b(call|jmp|jp|farcall|newfarcall|farjp|callfar)\s+(?:nz,\s*|z,\s*)?"
+ANIM_PLAYERS = re.compile(r"\b(call|jmp|jp|farcall|farjp)\s+(?:nz,\s*|z,\s*)?"
                           r"(LoadAnim|BattleItemAnimCommon|\.LoadAimFarcall|\.PlayWeatherAnim)\s*$")
 BODIES = {"LoadAnim", "BattleItemAnimCommon"}
 # local helpers that play the animation their callers set: check the callers instead

@@ -1,6 +1,6 @@
 _RollWildHeldItem::
 ; Rolls the item a wild Pokemon carries at the start of battle.
-; Result written directly to wEnemyMonItem (farcall doesn't preserve a).
+; Result written directly to wEnemyMonItem.
 ; Odds: 89% NO_ITEM / 10% Item1 (common) / 1% Item2 (rare).
 	call BattleRandom
 	cp 1 percent + 1

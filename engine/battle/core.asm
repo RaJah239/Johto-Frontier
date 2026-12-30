@@ -758,7 +758,7 @@ CompareMovePriority:
 
 GetEnemyMovePriority_Far:
 ; farcall-friendly GetMovePriority for move b used by the enemy's mon.
-; Returns the priority in b (farcall doesn't preserve a). Preserves de.
+; Returns the priority in b. Preserves de.
 	push de
 	ld e, 1 ; enemy
 	ld a, [wEnemyMonItem]

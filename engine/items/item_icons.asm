@@ -298,7 +298,7 @@ LoadPackItemIconPalette::
 
 LoadSummaryItemIcon::
 ; wTempMonItem's icon to vTiles2 SUMMARY_TILE_ITEM, its colors to
-; wSummaryScreenPals palette SUMMARY_PAL_ITEM. (farcall can't pass it in a.)
+; wSummaryScreenPals palette SUMMARY_PAL_ITEM.
 	ld a, [wTempMonItem]
 	cp NUM_ITEMS + 1
 	jr c, .got_item
