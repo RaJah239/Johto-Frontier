@@ -132,3 +132,136 @@ ChooseSafariMon::
 	ret
 
 INCLUDE "data/wild/safari_mons.asm"
+
+DEF DEX_SAFARI_ROW_LAND EQU 0
+DEF DEX_SAFARI_ROW_SURF EQU 1
+DEF DEX_SAFARI_ROW_RODS EQU 2
+DEF NUM_DEX_SAFARI_ROWS_PER_AREA EQU 3
+
+DexSafariRow::
+; For the Pokedex's area page (newfarcall): row a of SafariZoneMons, three per
+; area (DEX_SAFARI_ROW_*: its land, surf and rod lists). Carry past the last
+; row; else c = the row's kind, hl = the area's map_id (l group, h number),
+; b, e, d = the chances (%) of [wCurSpecies] in the row's lists (morning, day,
+; night; 0, surf, 0; or Old, Good, Super Rod) and a = b | e | d (z if none).
+	push af
+	ld a, [wCurSpecies]
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l ; de = the species' index
+	pop af
+	ld c, a
+	ld hl, SafariZoneMons
+.find
+	ld a, [hl]
+	cp -1
+	jr z, .past_end
+	ld a, c
+	sub NUM_DEX_SAFARI_ROWS_PER_AREA
+	jr c, .found
+	ld c, a
+	ld a, l
+	add 2 + NUM_SAFARI_LISTS * 2
+	ld l, a
+	jr nc, .find
+	inc h
+	jr .find
+
+.past_end
+	scf
+	ret
+
+.found
+	; c = the row's kind
+	push hl ; map_id
+	push bc
+	inc hl
+	inc hl ; the area's list pointers
+	ld a, c
+	assert DEX_SAFARI_ROW_LAND == 0 && DEX_SAFARI_ROW_SURF == 1
+	dec a
+	jr z, .surf
+	inc a
+	jr z, .three_lists ; land: SAFARI_LIST_MORN, _DAY and _NITE
+	assert SAFARI_LIST_GOOD_ROD == SAFARI_LIST_OLD_ROD + 1 && SAFARI_LIST_SUPER_ROD == SAFARI_LIST_OLD_ROD + 2
+	ld bc, SAFARI_LIST_OLD_ROD * 2
+	add hl, bc
+.three_lists
+	assert SAFARI_LIST_MORN == 0 && SAFARI_LIST_DAY == 1 && SAFARI_LIST_NITE == 2
+	call .Chance
+	push af
+	call .Chance
+	push af
+	call .Chance
+	ld c, a ; third
+	pop af
+	ld b, a ; second
+	pop af ; first
+	ld d, c
+	ld e, b
+	ld b, a
+	jr .done
+
+.surf
+	ld bc, SAFARI_LIST_SURF * 2
+	add hl, bc
+	call .Chance
+	ld e, a
+	xor a
+	ld b, a
+	ld d, a
+.done
+	pop hl
+	ld c, l ; the row's kind
+	pop hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a ; map_id
+	ld a, b
+	or e
+	or d ; (no carry)
+	ret
+
+.Chance:
+; a = the chance (%) of species index de in the list that hl points to (none:
+; 0); hl moves to the next list pointer. Keeps de.
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	push hl
+	ld h, a
+	ld l, c
+	or l
+	jr z, .no_list ; (a = 0)
+	lb bc, 0, 0 ; b = its chance, c = the chances so far
+.mon
+	push hl
+	inc hl
+	ld a, [hli]
+	cp e
+	jr nz, .species_done
+	ld a, [hl]
+	cp d
+.species_done
+	pop hl
+	ld a, [hl] ; this mon's chance
+	jr nz, .next_mon
+	add b
+	ld b, a
+	ld a, [hl]
+.next_mon
+	add c
+	ld c, a
+	ld a, l
+	add SAFARI_MON_LENGTH
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, c
+	cp 100
+	jr c, .mon
+	ld a, b
+.no_list
+	pop hl
+	ret

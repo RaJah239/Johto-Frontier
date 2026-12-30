@@ -1,5 +1,6 @@
 INCLUDE "engine/pokedex/pokedex_area_page_trees_rocks.asm"
 INCLUDE "engine/pokedex/pokedex_area_page_fishing.asm"
+INCLUDE "engine/pokedex/pokedex_area_page_safari.asm"
 INCLUDE "data/wild/non_wildmon_locations.asm"
 
 ; from: constants\pokemon_data_constants.asm:
@@ -75,6 +76,9 @@ Pokedex_DetailedArea:
 	cp DEXENTRY_AREA_CONTEST
 	jr z, .bugcontest
 
+	cp DEXENTRY_AREA_SAFARI
+	jr z, .safari
+
 	cp DEXENTRY_AREA_ROAMING
 	jr z, .roaming
 
@@ -148,6 +152,9 @@ Pokedex_DetailedArea:
 .bugcontest
 	call Pokedex_DetailedArea_bugcontest
 	jr .skip_empty_area_check
+.safari
+	call Pokedex_DetailedArea_safari
+	jr .skip_empty_area_check
 .roaming
 	call Pokedex_DetailedArea_roaming
 	jr .skip_empty_area_check
@@ -218,6 +225,10 @@ Dex_FindFirstList:
 	and a
 	jr z, .contest
 
+	call Dex_Check_safari
+	and a
+	jr z, .safari
+
 	call Dex_Check_roaming
 	and a
 	jr z, .roaming
@@ -266,6 +277,9 @@ Dex_FindFirstList:
 	ret
 .contest
 	ld a, DEXENTRY_AREA_CONTEST
+	ret
+.safari
+	ld a, DEXENTRY_AREA_SAFARI
 	ret
 .roaming
 	ld a, DEXENTRY_AREA_ROAMING
