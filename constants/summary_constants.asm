@@ -120,6 +120,7 @@ DEF SUMMARY_PAL_NATURE_DOWN   EQU 7
 ; move info (the pages that use these palettes load them)
 DEF SUMMARY_PAL_BADGES        EQU 4
 DEF SUMMARY_PAL_MOVE_ICONS    EQU 5
+DEF SUMMARY_PAL_EFF_BADGE     EQU 7 ; (the blue page reloads its own)
 DEF SUMMARY_CONTACT_X         EQU 16
 ; move info tiles staged for SummaryScreen_SendInVBlank (wSummaryScreenStagedTiles):
 ; the category's 2, then the badges and contact icon

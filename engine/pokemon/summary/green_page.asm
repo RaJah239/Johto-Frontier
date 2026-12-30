@@ -440,11 +440,13 @@ SummaryScreen_UpdateGFX:
 	ld bc, wShadowOAMEnd - wShadowOAM
 	call CopyBytes
 	call SummaryScreen_WaitVBlank
+	; (palettes 4-7: the badges', the icons', the gender marker's and EFF's)
 	assert SUMMARY_PAL_MOVE_ICONS == SUMMARY_PAL_BADGES + 1
+	assert SUMMARY_PAL_EFF_BADGE == SUMMARY_PAL_BADGES + 3
 	ld a, (1 << rBGPI_AUTO_INCREMENT) | (SUMMARY_PAL_BADGES palettes)
 	ldh [rBGPI], a
 	ld hl, wSummaryScreenPals palette SUMMARY_PAL_BADGES
-	lb bc, 2 palettes, LOW(rBGPD)
+	lb bc, 4 palettes, LOW(rBGPD)
 .pals
 	ld a, [hli]
 	ldh [c], a
@@ -485,6 +487,7 @@ SummaryScreen_StartMoveInfo:
 	call .Badge
 	hlcoord 1, 14, wAttrmap
 	call .Badge
+	ld a, SUMMARY_PAL_EFF_BADGE
 	hlcoord 10, 14, wAttrmap
 	call .Badge
 	; the type icon's (OBJ) white tab: the panel's colors, as in the list

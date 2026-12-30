@@ -36,7 +36,23 @@ DIGIT_0 = 0xF6
 TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY, TILE_CONTACT = 0x4D, 0x53, 0x44, 0x50, 0x5E
 FONT_PP = 0xC2  # "<PP>"
 DASH, PERCENT = 0xE3, 0xC9
-TILE_BADGES, PAL_BADGES, PAL_MOVE_ICONS = 0x55, 4, 5
+TILE_BADGES, PAL_BADGES, PAL_MOVE_ICONS, PAL_EFF_BADGE = 0x55, 4, 5, 7
+
+
+def panel_badge_tile(badges, t):
+    """Badge tile t (of POW, ACC, EFF's 3 each) as the summary redraws it:
+    color 0 only outside the rounded edges (rows 0 and 6's end pixels, row 7),
+    the lettering in color 3 (POW, ACC) or 1 (EFF)."""
+    edge = (0x80, 0, 0x01)[t % 3]
+    out = bytearray(badges[t * 16:t * 16 + 16])
+    for row in range(8):
+        outside = 0xFF if row == 7 else edge if row in (0, 6) else 0
+        lo, hi = out[row * 2], out[row * 2 + 1]
+        letters = ~(lo | hi | outside) & 0xFF
+        out[row * 2] = lo | letters
+        if t < 6:
+            out[row * 2 + 1] = hi | letters
+    return bytes(out)
 OAM_ITEM_TITLE, OAM_MOVE_TITLE, OAM_A_INFO, OAM_ARROW = 0x4C, 0x50, 0x40, 0x5C
 ARROW_PALS = (6, 6, 7, 7)
 TILE_UNOWN, UNOWN_RUN_1, TILE_UNOWN_2 = 0x79, 6, 0x51
@@ -429,20 +445,29 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert row[1:4] == bytes((TILE_BADGES, TILE_BADGES + 1, TILE_BADGES + 2))
         assert row_14[1:4] == bytes((TILE_BADGES + 3, TILE_BADGES + 4, TILE_BADGES + 5))
         assert row_14[10:13] == bytes((TILE_BADGES + 6, TILE_BADGES + 7, TILE_BADGES + 8))
-        assert bg_tile(game, 0, TILE_BADGES) == rom(game, "MoveStatBadgeGFX", 16)
+        badges = rom(game, "MoveStatBadgeGFX", 9 * 16)
+        for t in range(9):
+            assert bg_tile(game, 0, TILE_BADGES + t) == panel_badge_tile(badges, t), t
         assert row[10:12] == bytes((TILE_CATEGORY, TILE_CATEGORY + 1))
         number(row[5:8])    # power (Tackle has one)
         number(row_14[5:8])  # accuracy
         assert row_14[8] == PERCENT
         assert row_14[14:17] == bytes((DASH,)) * 3  # no effect chance
         attrs, attrs_14 = attr_row(game, 13), attr_row(game, 14)
-        assert attrs[1:4] == attrs_14[1:4] == attrs_14[10:13] == bytes((PAL_BADGES,)) * 3
+        assert attrs[1:4] == attrs_14[1:4] == bytes((PAL_BADGES,)) * 3
+        assert attrs_14[10:13] == bytes((PAL_EFF_BADGE,)) * 3
         assert attrs[10:12] == bytes((PAL_MOVE_ICONS,)) * 2
         # the type icon on the list's white tab, in the panel's colors (no box)
         assert row[12:16] == bytes((0x3A, 0x3B, 0x3B, 0x3C))
         assert attrs[12:16] == bytes((0,)) * 4
-        assert hw_bg_pal(game, PAL_BADGES)[2:8] == rom(game, "MoveStatBadgePals", 6, 2)
-        assert hw_bg_pal(game, PAL_BADGES)[:2] == bytes((0xFF, 0x7F))  # the lettering
+        # the badges on the panel's color too: POW and ACC lettering in color 3,
+        # EFF's in color 1 of its own palette
+        white, panel = bytes((0xFF, 0x7F)), rgb(30, 24, 16)
+        pow_acc = rom(game, "MoveStatBadgePals", 4, 2)
+        eff = rom(game, "MoveStatBadgePals", 2, 6)
+        assert hw_bg_pal(game, PAL_BADGES) == panel + pow_acc + white
+        assert hw_bg_pal(game, PAL_EFF_BADGE)[:4] == panel + white
+        assert hw_bg_pal(game, PAL_EFF_BADGE)[6:8] == eff
         # the category icon straight on the panel's color
         assert hw_bg_pal(game, PAL_MOVE_ICONS)[:2] == hw_bg_pal(game, 0)[:2] == rgb(30, 24, 16)
         # Tackle: the physical icon, as in battle
@@ -485,6 +510,10 @@ def test_move_info_shows_category_power_and_description(town_state):
         assert page(game) == GREEN
         assert tab_title(game) == OAM_ITEM_TITLE
         assert obj_pal(game, 7) == ball
+        # the blue page gets its nature palette back over EFF's
+        game.press("left", 2, 60)
+        assert page(game) == BLUE
+        assert hw_bg_pal(game, PAL_EFF_BADGE) == rom(game, "SummaryScreenBluePals", 8, 3 * 8)
 
 
 def test_move_info_shows_the_effect_chance(town_state):

@@ -1816,7 +1816,8 @@ SummaryScreen_GetMoveIcon::
 SummaryScreen_LoadMoveInfoGFX::
 ; The move info's POW, ACC and EFF badges and the contact icon after them,
 ; staged for SummaryScreen_SendInVBlank (over the exp bar's tiles, which the
-; pink page alone shows), and the badges' palette SUMMARY_PAL_BADGES.
+; pink page alone shows), and the badges' palettes SUMMARY_PAL_BADGES and
+; SUMMARY_PAL_EFF_BADGE.
 	assert MoveStatBadgeGFX + MOVE_STAT_BADGE_TILES tiles == ContactIconGFX
 	assert SUMMARY_TILE_CONTACT == SUMMARY_TILE_BADGES + MOVE_STAT_BADGE_TILES
 	ld hl, MoveStatBadgeGFX
@@ -1824,9 +1825,76 @@ SummaryScreen_LoadMoveInfoGFX::
 	ld bc, MOVE_STAT_BG_TILES tiles
 	ld a, 1 << SUMMARY_STAGED_BADGES_F
 	call .Stage
-	ld hl, MoveStatBadgePals + 1 colors
-	lb bc, SUMMARY_PAL_BADGES, 3
-	jr SummaryScreen_SetMoveInfoPal
+	; redrawn for the panel: color 0 only outside the badges' rounded edges,
+	; the lettering in color 3 (POW, ACC) or 1 (EFF, in its own palette)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	ld hl, SUMMARY_STAGED_TILES + 2 tiles
+	assert LOW(SUMMARY_STAGED_TILES + 2 tiles) & $0f == 0
+	ld b, 1 ; POW, ACC
+	call .Badge
+	call .Badge
+	dec b ; EFF
+	call .Badge
+	pop af
+	ldh [rSVBK], a
+	ld hl, SummaryMoveStatBadgePals
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_BADGES
+	ld bc, 1 palettes
+	call CopyBytes
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_EFF_BADGE
+	ld bc, 1 palettes
+	call CopyBytes
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_BADGES
+	call SummaryScreen_SetPanelColor0
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_EFF_BADGE
+	jmp SummaryScreen_SetPanelColor0
+
+.Badge:
+; hl = a badge's 3 staged tiles; b = 1 for the lettering in color 3, 0 color 1
+	ld c, %10000000
+	call .Tile
+	ld c, 0
+	call .Tile
+	ld c, %00000001
+	; fallthrough
+.Tile:
+; c = the pixels of rows 0 and 6 outside the badge (all of row 7's are)
+	ld a, l
+	and $0f ; row * 2
+	ld e, $ff
+	cp 7 * 2
+	jr z, .got_outside
+	ld e, c
+	and a
+	jr z, .got_outside
+	cp 6 * 2
+	jr z, .got_outside
+	ld e, 0
+.got_outside
+	ld a, [hli]
+	ld d, a ; bit 0 of each pixel's color
+	or [hl]
+	or e
+	cpl ; the lettering: color 0 inside the badge
+	ld e, a
+	or d
+	dec hl
+	ld [hli], a
+	dec b
+	inc b
+	jr z, .next_row
+	ld a, e
+	or [hl]
+	ld [hl], a ; and bit 1
+.next_row
+	inc hl
+	ld a, l
+	and $0f
+	jr nz, .Tile
+	ret
 
 .Stage:
 ; bc bytes from hl (this bank) to de (in BANK(wScratchTilemap)); flag a
@@ -1877,16 +1945,22 @@ SummaryScreen_LoadCategoryIcon::
 	lb bc, SUMMARY_PAL_MOVE_ICONS, 2
 	call SummaryScreen_SetMoveInfoPal
 	; color 0: the panel's, for no box behind the icons
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_MOVE_ICONS
+	; fallthrough
+
+SummaryScreen_SetPanelColor0:
+; de = a palette in wSummaryScreenPals: its color 0 the panel's
 	ld hl, wSummaryScreenPals palette SUMMARY_PAL_LOWER_WINDOW
 	ld a, [hli]
-	ld [wSummaryScreenPals palette SUMMARY_PAL_MOVE_ICONS], a
+	ld [de], a
+	inc de
 	ld a, [hl]
-	ld [wSummaryScreenPals palette SUMMARY_PAL_MOVE_ICONS + 1], a
+	ld [de], a
 	ret
 
 SummaryScreen_SetMoveInfoPal:
 ; hl = c colors (in this bank): colors 1 on of wSummaryScreenPals palette b,
-; color 0 white (the badges' lettering) and color 3 black unless given
+; color 0 white and color 3 black unless given
 	ld a, b
 	add a
 	add a
@@ -1958,6 +2032,20 @@ MoveStatBadgePals:
 	RGB 31, 31, 31 ; white lettering
 	RGB 20, 04, 10 ; POW: wine
 	RGB 00, 20, 15 ; ACC: teal
+	RGB 11, 10, 22 ; EFF: indigo
+
+SummaryMoveStatBadgePals:
+; MoveStatBadgePals' colors for the badges redrawn on the summary's panel
+; (color 0 set to the panel's)
+; SUMMARY_PAL_BADGES
+	RGB 31, 31, 31
+	RGB 20, 04, 10 ; POW: wine
+	RGB 00, 20, 15 ; ACC: teal
+	RGB 31, 31, 31 ; lettering
+; SUMMARY_PAL_EFF_BADGE
+	RGB 31, 31, 31
+	RGB 31, 31, 31 ; lettering
+	RGB 31, 31, 31
 	RGB 11, 10, 22 ; EFF: indigo
 
 align 4
