@@ -37,6 +37,8 @@ Limit: the worst case may rise by 30 frames **in total** over the baseline (176.
 | Same decisions, less work (below) | 39.8 | 90.7 | offense v offense 3 |
 | F79-F80 (a KO hit's own effects) | 40.3 | 92.2 | offense v offense 3 |
 | Ability flags per decision (below) | 40.5 | 90.8 | offense v offense 3 |
+| Before the 4-byte `farcall` (`8408b4459d`) | 41.0 | 91.7 | offense v offense 3 |
+| 4-byte `farcall` everywhere (below) | 42.0 | 94.3 | offense v offense 3 |
 
 Less work, same result (each step: the 55 cases and 340 random turns gave the same choice, random state, move scores and stats):
 
@@ -50,7 +52,11 @@ Less work, same result (each step: the 55 cases and 340 random turns gave the sa
   species is checked that decision (WRAM bank 6, `wAbilityFlags`). On the worst case the list searches fell from 3965
   to 999, but the worst turn only from 92.2 to 90.8 frames and the average rose 0.2 (working out a species costs 35
   searches): the far calls around each check stay. A new hot ability list gets a marker, an `ability_flag` and a
-  registry line (`test_16bit_ability_lists.py` checks they agree). ROM0 has 1 byte left.
+  registry line (`test_16bit_ability_lists.py` checks they agree). ROM0 has 164 bytes left (2026-12-30).
+
+- Not less work: every `farcall` is now the 4-byte stack-only `rst BetterFarCall` (any bank, all registers kept; about
+  4 KB of ROM back). It costs about 150 cycles a call against about 95 for the old 6-byte one: every case 2-3% slower,
+  the same choices, so `test_ai_budget.py`'s average limit went from 42.0 to 42.5 on purpose.
 
 `tests/emulator/test_ai_shortcuts.py` switches the kept hits and the plain loop off and compares the decisions.
 Stack: 122 of 256 bytes at most, interrupts off; 146 with the menu or move list open (the test allows 160).

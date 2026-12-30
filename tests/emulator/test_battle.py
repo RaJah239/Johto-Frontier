@@ -2753,6 +2753,11 @@ def test_ai_ko_check_counts_its_multi_hit_moves(town_state):
         game.load_state(town_state)
         start_wild_battle(game)
         game.write("wBattleMonType", bytes((NORMAL, NORMAL)))
+        # fixed stats, so one hit is well over 4 whatever wild mon the RNG gave
+        for attack in ("wEnemyMonAttack", "wEnemyAttack"):
+            game.write(attack, (150).to_bytes(2, "big"))
+        for defense in ("wBattleMonDefense", "wPlayerDefense"):
+            game.write(defense, (30).to_bytes(2, "big"))
         move = move_id("FURY_STRIKES")
         game.write("wEnemyMonMoves", [move, 0, 0, 0])
         call_rom_routine(game, "AIGetEnemyMove", a=game.move_id(move))

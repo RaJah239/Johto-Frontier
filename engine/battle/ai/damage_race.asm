@@ -93,7 +93,7 @@ DamageRace_PlayerMaxDamage:
 	jmp z, DamageRace_GetMax
 	ld a, [de]
 	and a
-	jmp z, DamageRace_GetMax
+	jr z, DamageRace_GetMax
 	inc de
 	push de
 	push bc

@@ -1,121 +1,200 @@
-FarCall_de::
-; Call a:de.
-; Preserves other registers.
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
+; These functions preserve all registers (a, bc, de, hl) unless otherwise stated.
+; Functions that rely on "following" data access it via their return address on
+; the stack, and update the return address to point past the data.
+; All state lives on the stack, so they are reentrant (nesting, interrupts).
+
+; In home/header.asm:
+; BetterFarCall::
+;     dec sp ; push space for the return bank
+; ; Stack layout:
+; ; +1 pointer to function address and bank followed by return location
+; ; +0 nothing
+;     call _RstFarCall
+; ; Stack layout:
+; ; +1 return address
+; ; +0 return bank
+;     jmp _ReturnFarCall
+
+_RstFarCall::
+; Call the following dwb pointer (address, bank).
+; Bit 15 of the address means "jump, don't return" (farjp).
+; Preserves af, bc, de, hl.
+	dec sp ; push space for the target function pointer
+	dec sp ; 'dec sp' preserves flags, unlike 'add sp, -2'
 	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
-	call _de_
-	jr ReturnFarCall
+	push de
+	push hl
+
+; Stack layout:
+; +11 pointer to dwb pointer followed by return location
+; +10 nothing
+; +8  after 'call _RstFarCall'
+; +6  nothing
+; +4  saved af
+; +2  saved de
+; +0  saved hl
+
+; Write return bank to sp+10
+	ld hl, sp + 10
+	ldh a, [hROMBank]
+	ld [hli], a
+
+; Get function bank and address in a:de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [hli] ; LOW(function address)
+	ld e, a
+	ld a, [hli] ; HIGH(function address)
+	ld d, a
+	add a ; set carry if farjp
+	ld a, [hli] ; function bank
+	rst Bankswitch ; preserves flags
+	jr nc, .not_farjp
+	res 7, d ; d has HIGH(function address), with the 'jump' flag bit cleared
+	ld hl, DoNothing ; farjp is really a call and then a return to DoNothing's ret
+.not_farjp
+
+; Write function pointer to sp+6
+	push hl
+	ld hl, sp + 8
+	ld a, e
+	ld [hli], a
+	ld [hl], d
+	pop de
+
+; Update sp+11 pointer to be actual return location
+	ld hl, sp + 11
+	ld a, e
+	ld [hli], a
+	ld [hl], d
+
+; Stack layout:
+; +11 return address
+; +10 return bank
+; +8  after 'call _RstFarCall'
+; +6  target function
+; +4  saved af
+; +2  saved de
+; +0  saved hl
+
+; Restore registers and "return" to the target function
+	pop hl
+	pop de
+	pop af
+	ret
 
 FarCall_hl::
 ; Call a:hl.
 ; Preserves other registers.
-	ldh [hTempBank], a
-	ldh a, [hROMBank]
+	and a ; clear carry (signal to call hl not de)
+	; fallthrough
+
+_DoFarCall:
+	dec sp ; push space for the return bank
+	push hl
 	push af
-	ldh a, [hTempBank]
-	rst Bankswitch
+; Stack layout:
+; +5 return address
+; +4 nothing
+; +2 saved hl
+; +0 saved af
+; Write return bank to sp+4
+	ldh a, [hROMBank]
+	ld hl, sp + 4
+	ld [hl], a
+	pop af
+	rst Bankswitch ; preserves flags
+	pop hl
+; Stack layout:
+; +1 return address
+; +0 return bank
+	jr nc, .call_hl
+	call _de_
+	jr _ReturnFarCall
+.call_hl
 	call _hl_
 	; fallthrough
 
-ReturnFarCall::
-; We want to retain the contents of f.
-; To do this, we can pop to bc instead of af.
-	ld a, b
-	ld [wFarCallBC], a
-	ld a, c
-	ld [wFarCallBC + 1], a
-
-; Restore the working bank.
-	pop bc
-	ld a, b
-	rst Bankswitch
-
-; Restore the contents of bc.
-	ld a, [wFarCallBC]
-	ld b, a
-	ld a, [wFarCallBC + 1]
-	ld c, a
-	ret
-
-MACRO update_pushed_af_flags
-; Must have been preceded by 'push af'.
-; Updates the flags on the stack to their current value
-; without clobbering any other registers.
-	push af ; pushes current flags
-	push hl
-	ld hl, sp+$2
-	ld a, [hli] ; reads current flags
-	assert HIGH(wStackBottom) == HIGH(wStackTop)
-	inc l ; more efficient than 'inc hl'
-	ld [hl], a ; overwrites pushed flags
-	pop hl
-	pop af
-ENDM
-
-RstBetterFarCall::
-; Call the following dba pointer on the stack.
-; Preserves a, bc, de, hl.
-	ldh [hFarCallSavedA], a
-	ld a, h
-	ldh [hFarCallSavedH], a
-	ld a, l
-	ldh [hFarCallSavedL], a
-	pop hl
-	ld a, [hli]
-	ldh [hTempBank], a
-	add a
-	jr c, .farjmp
-	inc hl
-	inc hl
-	push hl
-	dec hl
-	dec hl
-.farjmp
-	ldh a, [hROMBank]
+_ReturnFarCall::
+; Restore the bank on the stack and return past it.
+; Preserves af, bc, de, hl.
 	push af
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ldh a, [hTempBank]
-	and $7f
+	push hl
+; Stack layout:
+; +5 return address
+; +4 return bank
+; +2 saved af
+; +0 saved hl
+	ld hl, sp + 4
+	ld a, [hl]
 	rst Bankswitch
-	call RetrieveAHLAndCallFunction
-	ldh [hFarCallSavedA], a
-	update_pushed_af_flags
+	pop hl
 	pop af
-	rst Bankswitch
-	ldh a, [hFarCallSavedA]
+	inc sp
 	ret
+
+FarCall_de::
+; Call a:de.
+; Preserves other registers.
+	scf ; set carry (signal to call de not hl)
+	jr _DoFarCall
 
 StackCallInWRAMBankA::
-; Call the following function in WRAM bank a.
-	ldh [hTempBank], a
-	ld a, h
-	ldh [hFarCallSavedH], a
-	ld a, l
-	ldh [hFarCallSavedL], a
+; Call the following function in WRAM bank a. Clobbers a.
+	add sp, -3
+	push de
+	push hl
+
+; Stack layout:
+; +7 return location
+; +6 nothing
+; +4 nothing
+; +2 saved de
+; +0 saved hl
+
+	ld hl, rSVBK
+	ld e, [hl]
+	ld [hl], a
+
+	ld hl, sp + 8
+	ld d, [hl]
+	ld a, e
+	ld [hld], a
+
+	ld e, [hl]
+	ld a, HIGH(.return)
+	ld [hld], a
+	ld a, LOW(.return)
+	ld [hld], a
+
+	ld a, d
+	ld [hld], a
+	ld [hl], e
+
+; Stack layout:
+; +8 saved wram bank
+; +6 .return
+; +4 target function
+; +2 saved de
+; +0 saved hl
+
 	pop hl
-	ldh a, [rSVBK]
-	push af
-	ldh a, [hTempBank]
-	ldh [rSVBK], a
-	call RetrieveAHLAndCallFunction
-	ldh [hTempBank], a
-	update_pushed_af_flags
-	pop af
-	ldh [rSVBK], a
-	ldh a, [hTempBank]
+	pop de
 	ret
 
-RetrieveAHLAndCallFunction::
-; Call the function at hl with restored values of a and hl.
+.return
 	push hl
-	ld hl, hFarCallSavedHL
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ldh a, [hFarCallSavedA]
+	push af
+; Stack layout:
+; +5 return address
+; +4 saved wram bank
+; +2 saved af
+; +0 saved hl
+	ld hl, sp + 4
+	ld a, [hl]
+	ldh [rSVBK], a
+	pop af
+	pop hl
+	inc sp
 	ret

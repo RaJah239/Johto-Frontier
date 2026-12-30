@@ -192,7 +192,7 @@ AIDrain_CheckSlot:
 	jmp nz, .no
 	ld a, [wBattleMonStatus]
 	and SLP_MASK
-	jmp z, .no
+	jr z, .no
 	inc e
 
 .drain

@@ -1,34 +1,32 @@
 ; Far calls to another bank
 
-; There is no difference between `farcall` and `callfar`, except the arbitrary
-; order in which they set `a` and `hl` before calling `FarCall`.
-; We use the more natural name "farcall" for the more common order.
+; farcall, callfar and newfarcall are the same 4-byte call: `rst BetterFarCall`
+; followed by the target's address and bank. They reach any ROM bank and
+; preserve af, bc, de and hl both ways, so the target can take arguments and
+; return results in any register, flags included.
+; farjp sets bit 15 of the address (ROM is below $8000) to jump instead:
+; use it in place of `farcall` + `ret`.
+; For a bank and address only known at run time, use `rst FarCall` (a:hl),
+; `call FarCall_hl` or `call FarCall_de`.
 
-MACRO farcall ; bank, address
-	ld a, BANK(\1)
-	ld hl, \1
-	rst FarCall
-ENDM
-
-; BetterFarCall takes bit 7 of the bank as "jump, don't return" (farjp), so its
-; targets must be in banks $00-$7f. farcall, callfar and homecall reach any bank.
-MACRO newfarcall ; bank, address
-	assert BANK(\1) < $80, "newfarcall target is past bank $7f: use farcall"
-	; We can't replace previous farcalls because it breaks saves...
+MACRO farcall ; address
+	assert !(\1 & $8000), "cannot `farcall \1` in RAM"
 	rst BetterFarCall
-	dbw BANK(\1), \1
+	dwb \1, BANK(\1)
 ENDM
 
-MACRO farjp
-	assert BANK(\1) < $80, "farjp target is past bank $7f: use farcall and ret"
+MACRO newfarcall ; address
+	farcall \1
+ENDM
+
+MACRO farjp ; address
+	assert !(\1 & $8000), "cannot `farjp \1` in RAM"
 	rst BetterFarCall
-	dbw BANK(\1) | $80, \1
+	dwb \1 | $8000, BANK(\1)
 ENDM
 
-MACRO callfar ; address, bank
-	ld hl, \1
-	ld a, BANK(\1)
-	rst FarCall
+MACRO callfar ; address
+	farcall \1
 ENDM
 
 MACRO homecall

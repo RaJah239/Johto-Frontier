@@ -44,7 +44,7 @@ KOBoost:
 	call GetCurrentMon
 	ld hl, BloodlustPokemon
 	call IsInSpeciesList
-	jmp c, .bloodlust
+	jr c, .bloodlust
 	ret
 
 .flash_step

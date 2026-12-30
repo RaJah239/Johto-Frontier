@@ -29,7 +29,7 @@ BattleCommand_Curse:
 	inc bc
 	ld a, [bc]
 	cp MAX_STAT_LEVEL
-	jmp nc, .cantraise
+	jr nc, .cantraise
 
 .raise
 ; Lower Speed, then raise Attack and Defense.

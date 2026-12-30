@@ -1505,7 +1505,6 @@ wVBlankOccurred:: db
 wPredefID:: db
 wPredefHL:: dw
 wPredefAddress:: dw
-wFarCallBC:: dw
 
 wUnusedLinkCommunicationByte:: db
 

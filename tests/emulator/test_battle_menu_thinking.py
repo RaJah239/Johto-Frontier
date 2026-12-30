@@ -460,7 +460,7 @@ def test_the_list_never_changes_the_ais_choice(live, teams, mashing):
 
 
 # scratch that preparing the list may leave changed: math, far calls, the joypad, sound, the frame and timers
-SCRATCH = ("hTempBank", "hROMBank", "hROMBankBackup", "hFarCallSavedA", "hFarCallSavedL", "hFarCallSavedH", "wFarCallBC", "wBattleMenuList")
+SCRATCH = ("hTempBank", "hROMBank", "hROMBankBackup", "wBattleMenuList")
 
 
 @pytest.mark.parametrize("info", [0, 1], ids=["info off", "info on"])
@@ -476,7 +476,7 @@ def test_preparing_the_list_changes_nothing_else(live, name, info):
     live.run("PrepareThinkingMoveList")
     assert game.read_raw("wBattleMenuList") == b"\1"
     after = read()
-    allowed = {game.symbol(symbol)[1] + n for symbol in SCRATCH for n in range(2 if symbol == "wFarCallBC" else 1)}
+    allowed = {game.symbol(symbol)[1] for symbol in SCRATCH}
     math = game.symbol("hMultiplicand")[1] - 1
     allowed |= set(range(math, math + 10)) | {game.symbol("hCGBPalUpdate")[1], game.symbol("hBGMapMode")[1]}
     palette = game.symbol("wMoveIconSavedPalette")[1]

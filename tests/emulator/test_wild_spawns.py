@@ -157,6 +157,15 @@ def test_spawns_are_placed_on_grass():
             assert max(abs(x - px), abs(y - py)) >= 3
 
 
+def make_wanderers(game):
+    """Every spawn wanders in plain view, whatever behaviors the RNG rolled
+    (a Hider stays invisible until the player comes close)."""
+    for index, _ in spawns(game):
+        _, (bank, start) = map_object(game, index)
+        state = game.gb.memory[bank, start + STATE]
+        game.gb.memory[bank, start + STATE] = state & ~0xF  # OW_WANDERER
+
+
 def bring_spawns_on_screen(game):
     """Move every spawn's map object near the player, and give them object
     structs (as when they scroll into view)."""
@@ -373,6 +382,7 @@ def test_swap_puffs_an_on_screen_spawn(route_state):
     with Game() as game:
         game.load_state(route_state)
         fill(game)  # no free slot, so the replacement has to wait
+        make_wanderers(game)  # all visible, so any of them can take the puff
         on_screen = {i for i, _ in bring_spawns_on_screen(game)}
         assert on_screen == {i for i, _ in spawns(game)}
         set_player_byte(game, SPAWN_EMOTE, 0)
@@ -589,11 +599,13 @@ def test_shiny_spawns_are_never_taken_away(route_state):
 def test_puff_hides_the_spawn_then_takes_it_away(route_state):
     with Game() as game:
         game.load_state(route_state)
+        make_wanderers(game)  # a visible spawn to puff
         index, obj = bring_spawns_on_screen(game)[0]
         struct_id = obj[STRUCT_ID]
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         set_player_byte(game, SPAWN_EMOTE, index | SPAWN_EMOTE_POOF)
-        game.until(lambda: player_byte(game, SPAWN_EMOTE) & SPAWN_EMOTE_SHOWN, limit=120)
+        # every frame: the puff lasts only WILD_SPAWN_POOF_FRAMES (24), the default poll step
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) & SPAWN_EMOTE_SHOWN, limit=120, step=1)
         game.tick(2)
         assert player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_POOF | SPAWN_EMOTE_SHOWN
         assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE

@@ -152,7 +152,7 @@ AI_StatusMoveFails::
 	ld c, a
 	sub EFFECT_ATTACK_DOWN
 	cp NUM_LEVEL_STATS - 1
-	jmp c, .stat_down
+	jr c, .stat_down
 	ld a, c
 	sub EFFECT_ATTACK_DOWN_2
 	cp NUM_LEVEL_STATS - 1

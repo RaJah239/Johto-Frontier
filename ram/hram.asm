@@ -153,11 +153,6 @@ hHfSrcHi:: db ; Huffman text: next source byte (high)
 hDMATransfer:: db
 hSystemBooted:: db
 
-hFarCallSavedA:: db
-hFarCallSavedHL::
-hFarCallSavedL:: db
-hFarCallSavedH:: db
-
 hLCDInterruptFunction::
 hFunctionInstruction:: db ; $c3 jp or $d9 reti
 hFunctionTarget::

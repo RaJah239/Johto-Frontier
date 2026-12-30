@@ -1,7 +1,7 @@
 BattleCommand_Spite:
 	ld a, [wAttackMissed]
 	and a
-	jmp nz, .failed
+	jr nz, .failed
 	ld hl, wEnemyMonMoves
 	ldh a, [hBattleTurn]
 	and a

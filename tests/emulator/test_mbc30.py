@@ -138,9 +138,9 @@ def charmap(char):
     return {" ": 0x7F, ":": 0x9C, ".": 0xE8, ",": 0xF4}[char]
 
 
-def test_nothing_else_uses_the_high_banks_through_farjp():
-    """The macros refuse targets past bank $7f at link time."""
+def test_farjp_flag_is_in_the_address_not_the_bank():
+    """farjp marks bit 15 of the address, so the bank byte is free for all 256 banks."""
     text = (ROOT / "macros/farcall.asm").read_text(encoding="utf-8")
-    for macro in ("newfarcall", "farjp"):
-        body = re.search(rf"MACRO {macro}\b.*?ENDM", text, re.S).group(0)
-        assert "assert BANK(\\1) < $80" in body
+    body = re.search(r"MACRO farjp\b.*?ENDM", text, re.S).group(0)
+    assert "dwb \\1 | $8000, BANK(\\1)" in body
+    assert "< $80" not in text

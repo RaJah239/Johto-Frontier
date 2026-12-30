@@ -13,8 +13,8 @@ sys.path.insert(0, str(ROM.resolve().parent / "tools"))
 import benchmark_ai  # noqa: E402
 from battle_lab import base_battle  # noqa: E402
 
-BUDGET = 96.0  # frames, the worst turn (91.7 on 2026-12-26)
-AVERAGE = 42.0  # frames (40.1)
+BUDGET = 96.0  # frames, the worst turn (94.3 on 2026-12-30)
+AVERAGE = 42.5  # frames (42.0 on 2026-12-30, after the 4-byte farcall: +1.0)
 JOBS = 4
 
 

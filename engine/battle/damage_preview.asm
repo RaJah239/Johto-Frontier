@@ -88,9 +88,9 @@ DamagePreview_Compute:
 	cp EFFECT_SUPER_FANG
 	jmp z, .constant
 	cp EFFECT_STATIC_DAMAGE
-	jmp z, .constant
+	jr z, .constant
 	cp EFFECT_LEVEL_DAMAGE
-	jmp z, .constant
+	jr z, .constant
 
 	; Flail: power from HP, no random roll (constantdamage + stab)
 	cp EFFECT_FLAIL
@@ -109,7 +109,7 @@ DamagePreview_Compute:
 
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	cp 2
-	jmp c, .unavailable ; status move (or 1-power placeholder)
+	jr c, .unavailable ; status move (or 1-power placeholder)
 
 	callfar PlayerAttackDamage
 	jr .damage_calc

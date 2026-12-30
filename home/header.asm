@@ -23,7 +23,11 @@ Bankswitch::
 
 SECTION "rst18", ROM0[$0018]
 BetterFarCall::
-	jmp RstBetterFarCall
+; Call the following dwb pointer (address, bank); farcall and farjp macros.
+; Preserves af, bc, de, hl.
+	dec sp ; push space for the return bank
+	call _RstFarCall
+	jmp _ReturnFarCall
 
 SECTION "rst20", ROM0[$0020]
 	rst $38

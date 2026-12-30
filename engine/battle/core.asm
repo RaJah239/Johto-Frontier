@@ -5913,7 +5913,7 @@ ParseEnemyAction:
 
 .skip_encore
 	call CheckEnemyLockedIn
-	jmp nz, ResetVarsForSubstatusRage
+	jr nz, ResetVarsForSubstatusRage
 .continue
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP
@@ -8206,7 +8206,7 @@ FillInExpBar:
 	pop hl
 	ld de, 7
 	add hl, de
-	jmp PlaceExpBar
+	jr PlaceExpBar
 
 CalcExpBar:
 ; Calculate the percent exp between this level and the next
