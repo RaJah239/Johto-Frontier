@@ -141,8 +141,14 @@ def test_no_spawn_search_on_the_frame_a_step_ends(route_grass_state):
         assert tries[0] == 0
         assert game.read("wWildSpawnStepPending")[0] == PENDING_RESPAWN
         game.write("wPlayerStepFlags", b"\x00")
+        # The game's own WildSpawnFrame may run (and search) before the call's, as the
+        # call waits for DelayFrame: count each run's tries apart.
+        runs = []
+        game.gb.hook_register(*game.symbol("WildSpawnFrame"), lambda _: runs.append(tries[0]), None)
         game.call("WildSpawnFrame")  # any other frame: its share of the search
-        assert 0 < tries[0] <= FRAME_TRIES
+        counts = [b - a for a, b in zip(runs, runs[1:] + [tries[0]])]
+        assert 0 < counts[-1] <= FRAME_TRIES  # the call's run
+        assert all(count <= FRAME_TRIES for count in counts)
 
 
 SPECIES_TRIES, ROLL_SPOTS = 8, 6  # SPAWN_SPECIES_TRIES, SPAWN_ROLL_SPOTS
