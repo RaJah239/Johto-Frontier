@@ -111,7 +111,7 @@ wDontPlayMapMusicOnReload:: db
 
 SECTION "WRAM", WRAM0
 
-wLZAddress:: dw
+	ds 2 ; unused (was wLZAddress; kept so later addresses don't move)
 
 ; How many times OpenSRAM opened SRAM this session; sSRAMAccessCount keeps the
 ; same count, minus 1. They differ only if SRAM was swapped behind the game's

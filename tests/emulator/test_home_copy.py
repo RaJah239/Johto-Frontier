@@ -175,7 +175,7 @@ def test_bank_restored(game):
     assert out["B"] == 3 and out["C"] & 7 == BANK  # rSVBK reads its unused bits as 1
 
 
-LZ = bytes([0x03, 1, 2, 3, 4, 0x22, 0xAA, 0xFF])  # 4 literal bytes, then $aa 3 times
+LZ = bytes([0x03, 1, 2, 3, 4, 0x21, 0xAA, 0xFF])  # LZP: 4 literal bytes, then $aa 3 times
 
 
 def decompress(game, mode, hook=0):

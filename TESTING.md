@@ -938,6 +938,18 @@ Baseline: `benchmarks/step.json` (median 8,476-10,256 cycles, 0.060-0.073 frames
 `benchmarks/step_full_redraw.json` is the full 20x18 redraw before
 (30,380-31,356 cycles, 0.216-0.223 frames).
 
+## LZ decompression
+
+`.lz` files are built by `tools/lzpcompress` (Polished Crystal's LZP: 9-bit long
+lengths and the `$fc`-`$fe` nibble-packed specials), decoded by `home/decompress.asm`.
+`tests/emulator/test_lz_decompress.py` (in `make test`, ~10 s) runs the game's
+`Decompress` on every INCBIN'd `.lz` whose label names one symbol (about 1,700) and
+compares the output with the source file, plus `hl`/`de` on return; it also walks the
+ROM's streams to check that all seven commands, long lengths and the three specials
+are used. Against the old LZ3 format and decoder, the assets are 27,216 bytes smaller
+and decode in 65.8 cycles a byte instead of 89.2 (worst: the Latios/Latias
+front pics, 2.49 frames, was 3.31).
+
 ## Home routines and the crash screen
 
 `tests/emulator/test_home_copy.py` (part of `make test`) calls the home copy routines

@@ -185,8 +185,8 @@ johtofrontier_debug_opt   = -Cjv -t PM_CRYSTAL -i BYTE -n 0 -k 01 -l 0x33 -m 0x1
 
 ### LZ compression rules
 
-%.lz: %
-	tools/lzcomp $(LZFLAGS) -- $< $@
+%.lz: % tools/lzpcompress
+	tools/lzpcompress $(LZFLAGS) -- $< $@
 
 
 ### Pokemon pic animation rules
