@@ -24,6 +24,7 @@ DATA = tool.Data(str(ROOT))
 MASKED = "MountMortar1FInside"  # dark cave: floor block $08 on its paths and its rock tops
 UNMASKED = "BurnedTower1F"  # every spawnable tile reachable: not listed
 RING = "UnionCave1F"  # rock tops around the map, under a ladder with a one-way wall
+MOUTH = "DarkCaveVioletEntrance"  # rock tops around the map, above a cave mouth
 
 
 def map_ids():
@@ -153,6 +154,32 @@ def test_warp_neighbours_follow_the_walls():
         for x, y in ((0, 0), (0, 17)):
             assert not game.call("CheckCaveSpawnMask", D=x + 4, E=y + 4)["zero"], (x, y)
         assert game.call("CheckCaveSpawnMask", D=17 + 4, E=30 + 4)["zero"]
+
+
+def test_entrances_are_left_downward():
+    """The player comes in on a door or cave mouth and steps down, and stepping
+    onto it again warps: Dark Cave's mouth at (17, 1) has rock floor above it,
+    the ring around the map, which leads down beside the Route 31 side's
+    entrance. Stepped off upward too, the ring and the rock below that
+    entrance were reachable, and spawns appeared there."""
+    w, h, seen, coll = reachable(MOUTH)
+    assert coll(17, 1) == DATA.coll["COLL_CAVE"] and DATA.spawn_ground(coll(17, 0))
+    assert (17, 2) in seen
+    for p in ((17, 0), (0, 0), (0, 15), (3, 20), (10, 30)):
+        assert DATA.spawn_ground(coll(*p)) and p not in seen, p
+    assert (3, 14) in seen and (33, 33) in seen
+    with Game() as game:
+        reach_town(game)
+        group, number = IDS[tool.find_const(DATA, MOUTH)]
+        queue_warp(game, group, number, 17, 1)
+        game.tick(300)
+        assert tuple(game.read("wMapGroup", 2)) == (group, number)
+        assert tuple(game.read("wYCoord", 2)) == (2, 17)  # (y, x): stepped down
+        for x, y in ((3, 20), (0, 15)):
+            assert not game.call("CheckCaveSpawnMask", D=x + 4, E=y + 4)["zero"], (x, y)
+        assert game.call("CheckCaveSpawnMask", D=3 + 4, E=14 + 4)["zero"]
+        game.press("up", 20, 30)
+        assert tuple(game.read("wMapGroup", 2)) != (group, number)  # back through the mouth
 
 
 def test_cave_spawn_spots_are_reachable(cave_state):

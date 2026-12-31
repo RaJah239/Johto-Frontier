@@ -31,6 +31,7 @@ SIDE_WALLS = {  # COLL_*_WALL: the sides blocked (as GetSideWallDirectionMask)
     0xb4: "UR", 0xb5: "UL", 0xb6: "DR", 0xb7: "DL",
 }
 HOPS = {0xa0: "R", 0xa1: "L", 0xa2: "U", 0xa3: "D", 0xa4: "DR", 0xa5: "DL", 0xa6: "UR", 0xa7: "UL"}
+ENTRANCES = ("COLL_DOOR", "COLL_DOOR_79", "COLL_STAIRCASE", "COLL_CAVE")  # CheckStandingOnEntrance
 STEPS = {"D": (0, 1), "U": (0, -1), "L": (-1, 0), "R": (1, 0)}
 ENTER = {"D": "D", "U": "U", "L": "R", "R": "L"}  # WillObjectBumpIntoTile
 LEAVE = {"D": "U", "U": "D", "L": "L", "R": "R"}  # CanObjectLeaveTile
@@ -124,13 +125,19 @@ def map_mask(data, name, tileset):
     # anywhere else: by the side walls and ledges (a ladder with a one-way wall
     # below it doesn't lead onto the rock under it). A seed tile that isn't
     # walkable itself (a cave mouth) is stepped off but not marked.
+    # A door, staircase or cave mouth is left only downward: the player comes
+    # in on it and steps down (CheckStandingOnEntrance), and stepping onto it
+    # again warps (above a cave mouth there may be rock floor).
+    entrances = {data.coll[c] for c in ENTRANCES}
     seen, queue = set(), deque(dict.fromkeys(seeds))
-    seen.update(p for p in queue if data.walkable(coll(*p)))
+    seen.update(p for p in queue if data.walkable(coll(*p)) and coll(*p) not in entrances)
     while queue:
         x, y = queue.popleft()
         here = coll(x, y)
         for d, (dx, dy) in STEPS.items():
             if LEAVE[d] in SIDE_WALLS.get(here, ""):
+                continue
+            if here in entrances and d != "D":
                 continue
             p = (x + dx, y + dy)
             there = coll(*p)
