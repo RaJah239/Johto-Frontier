@@ -1223,3 +1223,31 @@ def test_biking_into_a_spawn_starts_its_battle(route_state):
         assert max(gaps) - min(gaps) <= 1, gaps
         assert max(gaps) <= 5, gaps
 
+
+@pytest.mark.parametrize("reload", [False, True])
+def test_follower_reload_drops_a_spawn_build(route_state, reload):
+    """LoadPartyFollower decompresses into the buffer a spawn's sprite is
+    built in: a build in progress is dropped (wSpawnBuild cleared), so the
+    spawn starts again rather than copying the follower's tiles. Triggered in
+    the game: a step with a different lead reloads the follower."""
+    with Game() as game:
+        game.load_state(route_state)
+        warp_to_route(game, 16, 14)  # open floor to the right
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        patch_returns(game, "AddWildSpawn", [0x37, 0xC9])  # no respawn: nothing else builds
+        game.write("wWildSpawnStepPending", b"\x00")
+        species = game.read("wFollowerSpecies")[0]
+        assert species
+        if reload:
+            game.write("wFollowerSpecies", bytes(((species + 1) & 0xFF,)))  # as if the lead changed
+        set_player_byte(game, SPAWN_BUILD, 1 | BUILD_READY)
+        game.hook("LoadPartyFollower")
+        game.hits.discard("LoadPartyFollower")
+        x = game.read("wXCoord")[0]
+        game.press("right", 20, 30)
+        assert game.read("wXCoord")[0] == x + 1
+        assert ("LoadPartyFollower" in game.hits) == reload
+        assert game.read("wFollowerSpecies")[0] == species
+        assert player_byte(game, SPAWN_BUILD) == (0 if reload else 1 | BUILD_READY)
+
