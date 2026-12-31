@@ -547,7 +547,9 @@ MovementFunction_WildSpawn:
 	bit WILDSPAWN_NO_DETOUR_F, a
 	jr z, .detours
 	and %1111 ; the direction and speed
-	jr _RandomWalkContinue
+	call .Try
+	ret nc
+	jr .pause
 
 .detours
 ; if that step is blocked, try the two directions sideways (random order);
@@ -571,14 +573,24 @@ MovementFunction_WildSpawn:
 	ld a, [hld] ; OBJECT_SPAWN_DX
 	xor 1 ; the other sideways direction
 	xor [hl]
-	jr _RandomWalkContinue
+	call .Try
+	ret nc
+.pause
+	jr _RandomWalkContinue.new_duration
 
 .Try:
-; nc if it could step in direction a (the step is started)
+; nc if it could step in direction a (the step is started). Not onto a
+; ledge: a spawn would walk along the cliff's edge, or back up it.
 	push af
 	call InitStep
 	call CanObjectMoveInDirection
 	jr c, .blocked
+	ld hl, OBJECT_TILE_COLLISION
+	add hl, bc
+	ld a, [hl]
+	and $f0
+	cp HI_NYBBLE_LEDGES
+	jr z, .blocked
 	pop af
 	call _RandomWalkContinue
 	and a

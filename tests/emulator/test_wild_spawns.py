@@ -1112,3 +1112,35 @@ def test_pidgeotto_side_walk_frame_is_its_side_frame_lower():
         side, side2 = px[64:80], px[80:96]
         assert side2[0] == [0] * 16
         assert side2[1:] == side[:15], name
+
+OBJECT_LAST_MAP_X, OBJECT_LAST_MAP_Y = 0x12, 0x13
+DOWN, UP, LEFT, RIGHT = range(4)
+COLL_HOP_RIGHT = 0xA0
+LEDGE = (46, 13)  # Route 1: a ledge along the cliff, with grass to its left
+
+
+def test_spawn_never_steps_onto_a_ledge(route_state):
+    """A ledge tile lets objects onto it, but a spawn on one walks along the
+    cliff's edge, or back up it: its step (MovementFunction_WildSpawn) is
+    blocked there, while one onto the grass beside it is taken."""
+    with Game() as game:
+        game.load_state(route_state)
+        warp_to_route(game, 44, 12)  # the ledge on screen (a spawn stays on it)
+        x, y = LEDGE
+        assert collision_at(game, x, y) == COLL_HOP_RIGHT
+        assert collision_at(game, x - 1, y) in (COLL_TALL_GRASS, COLL_LONG_GRASS)
+        assert collision_at(game, x - 2, y) in (COLL_TALL_GRASS, COLL_LONG_GRASS)
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        index = new_spawn_at(game, x - 1 - px, y - py)
+        game.call("ShowNewWildSpawn", A=index)
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        assert struct_id != 0xFF
+        bank, base = game.symbol("wObjectStructs")
+        address = base + struct_id * (game.symbol("wObject1Struct")[1] - base)
+        regs = {"B": address >> 8, "C": address & 0xFF,  # (as ObjectStep runs it: its own struct skipped)
+                "raw_writes": {"hMapObjectIndex": bytes((struct_id,))}}
+        assert game.call("MovementFunction_WildSpawn.Try", A=RIGHT, **regs)["carry"]  # the ledge
+        assert not game.call("MovementFunction_WildSpawn.Try", A=LEFT, **regs)["carry"]  # the grass
+        s = object_struct(game, struct_id)
+        assert (s[OBJECT_LAST_MAP_X], s[OBJECT_LAST_MAP_Y]) == (x - 1, y)
+
