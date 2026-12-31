@@ -880,8 +880,8 @@ MarkWildSpawns:
 WildSpawnResetFrame:
 ; Take away one spawn a reset marked (OW_RESET_F): at once if it's off screen
 ; (no object struct), or with a puff (ShowSpawnPoof) if it's on screen and no
-; emote is up. One that may be in view but can't have a puff (the top row, or
-; an emote is up) waits. Carry if one was taken away or asked for its puff.
+; emote is up (SpawnPuffOnScreen: the top row too). One that may be in view
+; but can't have a puff (just outside the screen, or an emote is up) waits. Carry if one was taken away or asked for its puff.
 ; Once none is left, the reset is done.
 	ld de, FIRST_SPAWN_OBJECT ; d: marked ones left, e: map object
 .loop
@@ -904,7 +904,7 @@ WildSpawnResetFrame:
 	ld a, [hl]
 	cp -1
 	jr z, .remove
-	call SpawnStructOnScreen
+	call SpawnPuffOnScreen
 	jr nc, .left
 	ld a, [wSpawnEmote]
 	and a
@@ -1037,26 +1037,39 @@ ShowNewWildSpawn:
 	pop de
 	ld a, e
 	call GetMapObject
+	ld hl, MAPOBJECT_SPAWN_STATE
+	add hl, bc
+	ld a, [hl]
+	and WILDSPAWN_BEHAVIOR_MASK
+	ld d, a
 	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
 	add hl, bc
 	ld a, [hl]
 	cp -1
 	jr z, .done ; no object struct free
-	push de
-	call SpawnStructOnScreen
-	pop de
-	jr nc, .done ; off screen (or the top row: it's shown at once)
+	ld l, a
+	ld a, d
+	cp OW_HIDER
+	ld a, l
+	jr z, .hide ; unseen until the player comes close: no puff
+	call SpawnPuffOnScreen
+	jr nc, .done ; off screen
 	ld a, [wSpawnEmote]
 	and a
 	jr nz, .done
 ; hidden until its puff (WildSpawnEmoteRequest: it loads the puff's tiles,
 ; which takes a frame, so not here)
-	ld hl, OBJECT_FLAGS1
-	add hl, bc
-	set INVISIBLE_F, [hl]
 	ld a, e
 	or SPAWN_EMOTE_POOF
 	ld [wSpawnEmote], a
+	jr .hidden
+
+.hide
+	call GetObjectStruct
+.hidden
+	ld hl, OBJECT_FLAGS1
+	add hl, bc
+	set INVISIBLE_F, [hl]
 .done
 	pop af
 	ldh [hObjectStructIndex], a
@@ -1066,7 +1079,17 @@ ShowNewWildSpawn:
 
 SpawnStructOnScreen:
 ; carry if object struct a is visible and on screen, with room above it for
-; an emote
+; an emote (the sparkle); bc = the object struct. Preserves de.
+	push de
+	ld d, SPARKLE_SCREEN_BELOW + SPARKLE_SCREEN_ABOVE + 1 ; rows
+	jr _SpawnStructOnScreen
+
+SpawnPuffOnScreen:
+; carry if object struct a is visible and on screen, the top row too: a puff
+; is drawn over the spawn, not above it; bc = the object struct. Preserves de.
+	push de
+	ld d, SPARKLE_SCREEN_BELOW + SPARKLE_SCREEN_ABOVE + 2 ; rows
+_SpawnStructOnScreen:
 	call GetObjectStruct
 	ld hl, OBJECT_FLAGS1
 	add hl, bc
@@ -1078,17 +1101,19 @@ SpawnStructOnScreen:
 	sub [hl]
 	add SPARKLE_SCREEN_RIGHT
 	cp SPARKLE_SCREEN_RIGHT + SPARKLE_SCREEN_LEFT + 1
-	ret nc
+	jr nc, .done
 	ld hl, OBJECT_MAP_Y
 	add hl, bc
 	ld a, [wPlayerMapY]
 	sub [hl]
 	add SPARKLE_SCREEN_BELOW
-	cp SPARKLE_SCREEN_BELOW + SPARKLE_SCREEN_ABOVE + 1
-	ret
+	cp d
+	jr .done
 
 .no
 	and a
+.done
+	pop de
 	ret
 
 IsSpawnPoofing:

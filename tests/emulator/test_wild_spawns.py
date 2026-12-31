@@ -30,7 +30,7 @@ SPECIES, EVENT_FLAG, LEVEL, STATE = 0xA, 0xC, 0xE, 0xF
 RESET_Y, SPAWN_EVENT, SPAWN_EMOTE = 0x24, 0x25, 0x26  # RESET_Y: wWildSpawnResetY
 WILDSPAWN_EVENT_TOUCH = 3 << 5
 WILDSPAWN_EVENT_MOVE = 1 << 5
-OW_TELEPORTER = 0xB
+OW_HIDER, OW_TELEPORTER = 0xA, 0xB
 RESET_X_STEPS, RESET_Y_STEPS = 15, 14  # WILD_SPAWN_RESET_X, WILD_SPAWN_RESET_Y
 OW_RESET = 1 << 7  # OW_RESET_F
 OW_TIMID = 1 << 5
@@ -773,13 +773,18 @@ def new_spawn_at(game, dx, dy):
     return index
 
 
-def test_respawn_on_screen_comes_in_under_a_puff(route_state):
+@pytest.mark.parametrize("dx, dy", [
+    (-2, 2),
+    (0, -4),  # the screen's top row: no room above for a sparkle, but a puff is drawn over it
+    (5, 4),  # the bottom right corner
+])
+def test_respawn_on_screen_comes_in_under_a_puff(route_state, dx, dy):
     """A respawn near enough to be seen (WILD_SPAWN_NEAR_DISTANCE) gets its
     object struct at once, hidden under a puff, then shows: it doesn't pop in."""
     with Game() as game:
         game.load_state(route_state)
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
-        index = new_spawn_at(game, -2, 2)
+        index = new_spawn_at(game, dx, dy)
         game.call("ShowNewWildSpawn", A=index)
         struct_id = map_object(game, index)[0][STRUCT_ID]
         assert struct_id != 0xFF
@@ -803,6 +808,55 @@ def test_respawn_out_of_view_gets_no_struct_yet(route_state):
         game.call("ShowNewWildSpawn", A=index)
         assert map_object(game, index)[0][STRUCT_ID] == 0xFF
         assert player_byte(game, SPAWN_EMOTE) == 0
+
+
+def test_respawn_just_outside_the_screen_gets_no_puff(route_state):
+    """In the object structs' range but not on screen: its struct, shown, and
+    no puff (it scrolls in)."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, 6, 0)
+        game.call("ShowNewWildSpawn", A=index)
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        assert struct_id != 0xFF
+        assert not object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+        assert player_byte(game, SPAWN_EMOTE) == 0
+
+
+def test_hider_respawn_stays_unseen_with_no_puff(route_state):
+    """A Hider is unseen until the player comes close: no puff for it, and
+    nothing to show when one would end."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, -3, 3)  # out of its hide range (2)
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + STATE] = OW_HIDER
+        game.call("ShowNewWildSpawn", A=index)
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        assert struct_id != 0xFF
+        assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+        assert player_byte(game, SPAWN_EMOTE) == 0
+        for _ in range(30):
+            game.tick(1)
+            assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+        assert emote_structs(game) == []
+
+
+def test_reset_puffs_a_spawn_on_the_top_row(route_state):
+    """A reset's take-away puffs one on the top row too, instead of waiting."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, 0, -4)
+        game.call("ShowNewWildSpawn", A=index)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=60, step=1)  # in, shown
+        game.call("MarkWildSpawns")
+        game.call("WildSpawnResetFrame")
+        # asked for its puff (maybe shown already: a frame runs before the read)
+        assert player_byte(game, SPAWN_EMOTE) & ~SPAWN_EMOTE_SHOWN == index | SPAWN_EMOTE_POOF
+        game.until(lambda: map_object(game, index)[0][SPRITE] == 0, limit=60, step=1)
 
 
 def test_reset_during_a_respawns_puff_takes_it_away(route_state):
