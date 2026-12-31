@@ -370,6 +370,33 @@ def test_map_entry_sets_the_reset_spot(route_state):
         assert reset_spot(game) == player_spot(game)
 
 
+def test_connection_sets_the_reset_spot(town_state):
+    """Walking from New Bark Town into Route 1 (a connection) counts the next
+    reset from where the player comes in, in Route 1's coordinates, and the
+    spot is kept once the map is up."""
+    from battle_setup import enter_route1_grass
+    MAPSETUP_CONNECTION = 0xF7
+    with Game() as game:
+        game.load_state(town_state)
+        set_reset_spot(game, 0x80, 0x80)  # nowhere near: a stale spot would show
+        loads = []
+
+        def loaded(_):
+            loads.append((bytes(game.read("wMapGroup", 2)), game.gb.memory[game.symbol("hMapEntryMethod")[1]],
+                          reset_spot(game), player_spot(game)))
+
+        game.gb.hook_register(*game.symbol("InitializeVisibleSprites"), loaded, None)
+        enter_route1_grass(game)
+        arrivals = [load for load in loads if load[0] == bytes(ROUTE_1)]
+        assert arrivals, loads
+        _, method, spot, player = arrivals[-1]
+        assert method == MAPSETUP_CONNECTION
+        assert spot == player
+        px, py = player_spot(game)
+        assert abs(px - spot[0]) < RESET_X_STEPS and abs(py - spot[1]) < RESET_Y_STEPS  # no reset since
+        assert reset_spot(game) == spot
+
+
 @pytest.mark.parametrize("dx, dy, reset", [
     (RESET_X_STEPS - 1, 0, False),
     (RESET_X_STEPS, 0, True),
