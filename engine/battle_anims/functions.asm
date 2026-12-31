@@ -3669,7 +3669,7 @@ BattleAnimFunc_RockTomb:
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]
-	call Sine
+	call BattleAnim_Sine
 	ld hl, BATTLEANIMSTRUCT_YOFFSET
 	add hl, bc
 	ld [hl], a
