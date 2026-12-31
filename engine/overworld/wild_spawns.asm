@@ -808,8 +808,9 @@ WildSpawnStep::
 ; WILD_SPAWN_RESET_Y steps up or down from where the spawns were last reset,
 ; reset them (ResetWildSpawns). Then, while the map has room, a new spawn comes
 ; in from outside the screen: its spot is searched for on the next frames
-; (WildSpawnFrame). While a Repel lasts, none comes in, and all but the shiny
-; ones are taken away (MarkWildSpawns).
+; (WildSpawnFrame). While a Repel lasts or the Nomad Sigil is equipped, none
+; comes in, and all but the shiny ones are taken away (MarkWildSpawns): the
+; shiny ones stay until the player leaves the map.
 	ld a, [wXCoord]
 	ld hl, wWildSpawnResetX
 	sub [hl]
@@ -834,8 +835,11 @@ WildSpawnStep::
 	ret
 
 .not_allowed
+; a Repel or the Nomad Sigil (equipped on this map) takes the shown ones away
 	ld a, [wRepelEffect]
 	and a
+	jr nz, MarkWildSpawns
+	farcall CheckNomadSigil
 	ret z
 	jr MarkWildSpawns
 

@@ -341,6 +341,52 @@ def test_repel_takes_spawns_away_until_it_wears_off(route_state):
         assert step(game, 4) > 1  # worn off: they come back
 
 
+def equip_nomad_sigil(game):
+    owned = bytearray(4)
+    owned[MOD_NOMAD_SIGIL // 8] |= 1 << (MOD_NOMAD_SIGIL % 8)
+    game.write("wModsOwned", bytes(owned))
+    game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0, 0)))
+
+
+@pytest.mark.parametrize("keeper", ["repel", "nomad-sigil"])
+def test_shiny_spawns_on_screen_stay_until_a_new_map(route_state, keeper):
+    """A Repel or the Nomad Sigil takes the spawns on screen away with a puff,
+    but not the shiny ones: they stay, through resets too, until the player
+    goes to another map, which then has none."""
+    with Game() as game:
+        game.load_state(route_state)
+        make_wanderers(game)  # none spots the player (its "!" is an emote too)
+        for index, _ in spawns(game):  # nor walks into the player
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + MODS] = OW_TIMID | OW_SPARKLED  # (no sparkle in the way)
+        on = bring_spawns_on_screen(game)
+        assert len(on) >= 2
+        shiny = on[0][0]
+        make_shiny(game, shiny)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        set_player_byte(game, SPAWN_EMOTE, 0)
+        if keeper == "repel":
+            game.write("wRepelEffect", b"\x32")
+        else:
+            equip_nomad_sigil(game)
+        game.call("WildSpawnStep")
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_RESET
+        game.until(lambda: not game.read("wWildSpawnStepPending")[0] & PENDING_RESET,
+                   limit=60 * len(on) + 120, step=1)
+        game.tick(60)  # the last puff's end
+        left = spawns(game)
+        assert [i for i, _ in left] == [shiny]
+        assert left[0][1][STRUCT_ID] != 0xFF  # still shown
+        # a reset doesn't take it either
+        px, py = player_spot(game)
+        set_reset_spot(game, px - RESET_X_STEPS, py)
+        assert step(game, 4) == 1
+        assert [i for i, _ in spawns(game)] == [shiny]
+        # another map (here, Route 1 again by a warp): none at all
+        warp_to_route(game)
+        assert spawns(game) == []
+
+
 def test_bumping_a_spawn_queues_its_battle(route_state):
     with Game() as game:
         game.load_state(route_state)
