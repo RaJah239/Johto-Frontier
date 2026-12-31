@@ -877,21 +877,12 @@ def built_tiles(game):
 WEATHER_FADE_ACTIVE = 1 << 2  # wWeatherFlags
 
 
-def no_weather(game):
-    """No weather, and its fade done: a fade frame takes some 40 lines, and
-    with the decompress on one, a stage runs into the next frame."""
-    game.write("wFieldWeather", b"\x00")
-    game.write("wOverworldWeatherCooldown", b"\x00")  # nothing left falling
-    game.until(lambda: not game.read("wWeatherFlags")[0] & WEATHER_FADE_ACTIVE, limit=600)
-
-
 def test_spawn_sprite_is_built_a_stage_a_frame(route_state):
     """A spawn that enters the object structs' range (off screen) gets its
     sprite over three frames: decompressed, then masked and reordered, then
     copied by its new object struct. On one frame it took most of it."""
     with Game() as game:
         game.load_state(route_state)
-        no_weather(game)
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         index = new_spawn_at(game, 6, 0)  # in range, a step outside the screen
         game.hook("FarDecompress")
@@ -927,7 +918,6 @@ def test_stale_spawn_build_starts_again(route_state):
     buffer may have been used meanwhile) starts the build again."""
     with Game() as game:
         game.load_state(route_state)
-        no_weather(game)
         index = new_spawn_at(game, 6, 0)
         game.hook("FarDecompress")
         counter = game.read("hVBlankCounter")[0]
@@ -938,6 +928,110 @@ def test_stale_spawn_build_starts_again(route_state):
         assert player_byte(game, SPAWN_BUILD) == index | BUILD_DECOMPRESSED
         assert "FarDecompress" in game.hits
         assert map_object(game, index)[0][STRUCT_ID] == 0xFF
+
+
+@pytest.mark.parametrize("delay", (2, 3))  # the rain's ticks, every other frame
+def test_spawn_build_keeps_the_frame_rate_in_a_weather_fade(route_state, delay):
+    """In a lightning fade (all 16 palettes) in the rain, a spawn's sprite
+    build drops no more frames than with no weather: only the decompress runs
+    a frame and a bit. The fade waits on the other stages' frames, then
+    carries on."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.write("wFieldWeather", b"\x01")  # WEATHER_RAIN
+        index = new_spawn_at(game, 6, 0)
+        game.call("RainLightning")
+        game.tick(delay)  # past the white flash's hold frame
+        assert game.read("wWeatherFlags")[0] & WEATHER_FADE_ACTIVE
+        frames = []
+        game.gb.hook_register(*game.symbol("UpdateOverworldWeatherFrame"),
+                              lambda _: frames.append(game.read("hVBlankCounter")[0]), None)
+        game.hook("FarDecompress")
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        game.tick(10)
+        assert "FarDecompress" in game.hits
+        assert map_object(game, index)[0][STRUCT_ID] != 0xFF  # built
+        gaps = [(b - a) & 0xFF for a, b in zip(frames, frames[1:])]
+        assert max(gaps) <= 2 and gaps.count(2) <= 1, frames  # the decompress's
+        game.until(lambda: not game.read("wWeatherFlags")[0] & WEATHER_FADE_ACTIVE, limit=120, step=1)
+
+
+FADE_STEPS = 15  # WEATHER_FADE_STEPS
+FADE_WAIT, FADE_MAX_WAITS = 1 << 2, 2  # WEATHER_FADE_WAIT, WEATHER_FADE_MAX_WAITS
+
+
+def fade_step(game, steps, frame, build=0, pending=0, **pals):
+    """WeatherFadeStep on a plain (BG-only) fade: wWeatherFadeFrame and
+    wBGPals2's first 8 palettes after it. pals: palette symbols' bytes, stored
+    at entry (the game's own fade frames run between calls)."""
+    set_player_byte(game, SPAWN_BUILD, build)
+    out = game.call("WeatherFadeStep", writes={
+        "wWeatherFlags": bytes((WEATHER_FADE_ACTIVE,)), "wWeatherFadeSteps": bytes((steps,)),
+        "wWeatherFadeFrame": bytes((frame,)), "wWildSpawnStepPending": bytes((pending,)), **pals},
+        reads=(("wWeatherFadeFrame", 1), ("wBGPals2", 64)))
+    game.write("wWildSpawnStepPending", b"\x00")
+    set_player_byte(game, SPAWN_BUILD, 0)
+    return out["wWeatherFadeFrame"][0], out["wBGPals2"]
+
+
+def test_weather_fade_matches_the_rounded_lerp(route_state):
+    """Each channel is start + (target - start) * (k * 256 / 15) / 256,
+    rounded, on step k; the last step is the target."""
+    import random
+    rng = random.Random(7)
+    start = bytes(rng.randrange(256) if i % 2 == 0 else rng.randrange(128) for i in range(64))
+    target = bytearray(rng.randrange(256) if i % 2 == 0 else rng.randrange(128) for i in range(64))
+    target[0:2] = start[0:2]  # a colour that stays
+    target[2] = (start[2] & ~31) | (target[2] & 31)  # only red changes...
+    target[3] = start[3]
+
+    def channels(lo, hi):
+        color = lo | hi << 8
+        return [color >> shift & 31 for shift in (0, 5, 10)]
+
+    def lerp(s, t, steps):
+        progress = (FADE_STEPS + 1 - steps) * 256 // FADE_STEPS
+        if s > t:
+            return s - ((s - t) * progress + 128) // 256
+        return s + ((t - s) * progress + 128) // 256
+
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)  # (it copies palettes)
+        for steps in range(FADE_STEPS, 0, -1):
+            for quarter in range(2):
+                frame, pals = fade_step(game, steps, quarter,
+                                        wWeatherFadeStartPalettes=start, wBGPals1=bytes(target))
+                assert frame == quarter + 1
+                for i in range(quarter * 32, quarter * 32 + 32, 2):
+                    got = channels(pals[i], pals[i + 1])
+                    want = channels(target[i], target[i + 1]) if steps == 1 else [
+                        lerp(s, t, steps) for s, t in zip(channels(start[i], start[i + 1]),
+                                                          channels(target[i], target[i + 1]))]
+                    assert got == want, (steps, i)
+                    assert not pals[i + 1] & 0x80
+
+
+def test_weather_fade_waits_for_a_spawn_build_twice_at_most(route_state):
+    """With a spawn's sprite build part done, a fade frame waits (its next
+    stage needs the time), but never more than WEATHER_FADE_MAX_WAITS in a
+    row: a build held for an emote can't stop the fade. With no build, or
+    none pending, it doesn't wait."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        blank = bytes(64)
+        building = dict(build=1 | BUILD_READY, pending=PENDING_SHOW, wBGPals2=blank)
+        _, before = fade_step(game, FADE_STEPS, 0, wBGPals2=blank)
+        assert before[:32] != blank[:32]
+        frame = 0
+        for wait in range(1, FADE_MAX_WAITS + 1):
+            frame, pals = fade_step(game, FADE_STEPS, frame, **building)
+            assert frame == wait * FADE_WAIT and pals == blank  # nothing faded
+        frame, pals = fade_step(game, FADE_STEPS, frame, **building)
+        assert frame == 1 and pals[:32] == before[:32]  # the first quarter, waits reset
+        assert fade_step(game, FADE_STEPS, 0, build=1 | BUILD_READY)[0] == 1  # not pending
+        assert fade_step(game, FADE_STEPS, 0, pending=PENDING_SHOW)[0] == 1  # no build
 
 
 def test_scrolling_in_leaves_a_spawns_sprite_to_later_frames(route_state):
@@ -1272,7 +1366,6 @@ def test_no_free_object_struct_leaves_the_spawn_for_later(route_state):
     one is free, the next show gives it one."""
     with Game() as game:
         game.load_state(route_state)
-        no_weather(game)
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         index = new_spawn_at(game, 6, 0)  # in range, a step outside the screen
         bank, address = game.symbol("CopyObjectStruct")

@@ -1940,12 +1940,31 @@ WeatherFadeStep::
 	ld a, [wWeatherFadeSteps]
 	and a
 	jmp z, .cancel
+	; A wild spawn's sprite build is part done (WildSpawnShowFrame): its next
+	; stage and a fade frame don't fit in one frame. Wait, but at most
+	; WEATHER_FADE_MAX_WAITS frames in a row (it may be held for an emote).
+	ld a, [wSpawnBuild]
+	and a
+	jr z, .no_wait
+	ld a, [wWildSpawnStepPending]
+	bit WILD_SPAWN_PENDING_SHOW_F, a
+	jr z, .no_wait
+	ld a, [wWeatherFadeFrame]
+	cp WEATHER_FADE_MAX_WAITS * WEATHER_FADE_WAIT
+	jr nc, .no_wait
+	add WEATHER_FADE_WAIT
+	ld [wWeatherFadeFrame], a
+	ret
+
+.no_wait
 	push hl
 	push de
 	push bc
+	ld a, [wWeatherFadeSteps]
 	ld b, a ; steps left (WEATHER_FADE_STEPS .. 1)
 
 	ld a, [wWeatherFadeFrame]
+	and %11 ; the quarter (the rest: waits in a row)
 	ld c, a
 	inc a
 	and %11
@@ -1982,21 +2001,15 @@ WeatherFadeStep::
 
 	ld a, b
 	dec a
-	jmp z, .last_step
-	push hl
+	jr z, .last_step
 	ld a, WEATHER_FADE_STEPS
 	sub b
-	ld c, a
-	ld b, 0
-	ld hl, WeatherFadeProgress
-	add hl, bc
-	ld a, [hl]
-	ldh [hWeatherFadeProgress], a
-	pop hl
+	ldh [hWeatherFadeProgress], a ; the step (0 = the first): LerpChannel's column
 
-	ld c, 4 * NUM_PAL_COLORS
+	assert LOW(wBGPals2) == $80 && wBGPals2 - wBGPals1 == $80, \
+		"WeatherFadeStep finds wBGPals1 by clearing bit 7"
 .color_loop
-	push bc
+	; a quarter's 16 colours: until hl reaches the next 32-byte boundary
 	push hl
 	ld bc, wWeatherFadeStartPalettes - wBGPals2
 	add hl, bc
@@ -2005,8 +2018,7 @@ WeatherFadeStep::
 	ld d, [hl] ; start high: 0bbbbbgg
 	pop hl
 	push hl
-	ld bc, wBGPals1 - wBGPals2
-	add hl, bc
+	res 7, l ; wBGPals1
 	ld a, [hli]
 	ld c, a ; target low
 	ld b, [hl] ; target high
@@ -2091,8 +2103,8 @@ WeatherFadeStep::
 	ld [hli], a
 	ld a, d
 	ld [hli], a
-	pop bc
-	dec c
+	ld a, l
+	and 4 palettes - 1
 	jr nz, .color_loop
 	jr .stepped
 
@@ -2132,56 +2144,49 @@ WeatherFadeStep::
 	pop hl
 	ret
 
-WeatherFadeProgress:
-for k, 1, WEATHER_FADE_STEPS
-	db k * 256 / WEATHER_FADE_STEPS
-endr
-WeatherFadeProgressEnd:
-	assert WeatherFadeProgressEnd - WeatherFadeProgress == WEATHER_FADE_STEPS - 1
+MACRO weather_fade_left
+; hl = WeatherFadeLerpTable + a * 16 + [hWeatherFadeProgress]; a = [hl]
+	swap a
+	ld l, a
+	and $0f
+	add HIGH(WeatherFadeLerpTable)
+	ld h, a
+	ld a, l
+	and $f0
+	ld l, a
+	ldh a, [hWeatherFadeProgress]
+	or l
+	ld l, a
+	ld a, [hl]
+ENDM
 
 LerpChannel:
-; a = start channel, l = target channel
-	cp l
-	ret z
-	ld h, a
+; a = start channel, l = target channel (0-31): a = this step's channel,
+; start + (target - start) * progress, rounded. The table holds the part of
+; the difference still left (WeatherFadeLerpTable), so only the target is
+; kept. Preserves bc and de.
+	sub l
+	jr z, .same
+	push de
+	ld e, l
 	jr c, .up
-	sub l
-	call .Scale
-	ld l, a
-	ld a, h
-	sub l
-	ret
-.up
-	ld a, l
-	sub h
-	call .Scale
-	add h
+	weather_fade_left
+	add e
+	pop de
 	ret
 
-.Scale:
-; a = (a * progress + 128) / 256
-	push hl
-	push de
-	push bc
-	ld c, a
-	ldh a, [hWeatherFadeProgress]
-	ld e, a
-	ld d, 0
-	ld hl, 128
-.bits
-	srl c
-	jr nc, .no_add
-	add hl, de
-.no_add
-	sla e
-	rl d
-	ld a, c
-	and a
-	jr nz, .bits
-	ld a, h
-	pop bc
+.up
+	cpl
+	inc a
+	weather_fade_left
+	ld d, a
+	ld a, e
+	sub d
 	pop de
-	pop hl
+	ret
+
+.same
+	ld a, l
 	ret
 
 WeatherRandom:
@@ -2295,3 +2300,26 @@ WeatherTintTables:
 
 	assert BANK(WeatherTintTables) == BANK(ApplyWeatherTint), \
 		"WeatherTintTables must be in ApplyWeatherTint's bank"
+
+; [delta * 16 + step]: of a channel's difference delta (0-31), the part still
+; left after fade step 0 to WEATHER_FADE_STEPS - 2 (the last copies the target):
+; delta - (delta * progress + 128) / 256, progress = (step + 1) * 256 / steps.
+; 256-byte aligned so LerpChannel indexes it with no carries; read from
+; LerpChannel's bank, like WeatherTintTables.
+SECTION "Weather Fade Lerp Table", ROMX, BANK[$7B], ALIGN[8]
+
+WeatherFadeLerpTable:
+	table_width 16
+for fade_delta, 32
+	for fade_step, 16
+		if fade_step < WEATHER_FADE_STEPS - 1
+			db fade_delta - (fade_delta * ((fade_step + 1) * 256 / WEATHER_FADE_STEPS) + 128) / 256
+		else
+			db 0 ; unused
+		endc
+	endr
+endr
+	assert_table_length 32
+
+	assert BANK(WeatherFadeLerpTable) == BANK(LerpChannel), \
+		"WeatherFadeLerpTable must be in LerpChannel's bank"

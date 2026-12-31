@@ -64,5 +64,10 @@ DEF WEATHER_FADE_BUFFER_SIZE      EQU NUM_WEATHER_FADE_PALETTES * PAL_SIZE
 DEF WEATHER_FADE_STEPS            EQU 15
 DEF WEATHER_FADE_PALS_PER_FRAME   EQU 4
 
+; wWeatherFadeFrame: bits 0-1 the quarter of the step, bits 2-3 the frames
+; waited in a row for a wild spawn's sprite build (WeatherFadeStep)
+DEF WEATHER_FADE_WAIT      EQU 1 << 2
+DEF WEATHER_FADE_MAX_WAITS EQU 2
+
 assert WEATHER_FADE_BUFFER_SIZE == 128
 assert WEATHER_FADE_PALS_PER_FRAME == 4
