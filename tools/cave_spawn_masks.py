@@ -120,13 +120,12 @@ def map_mask(data, name, tileset):
     with open(data.events[name], encoding="utf-8") as f:
         events = f.read()
     seeds = [(int(x), int(y)) for x, y in re.findall(r"(?:warp_event|coord_event)\s+(\d+),\s*(\d+)", events)]
-    seen, queue = set(), deque()
-    for x, y in seeds:
-        for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0)):
-            p = (x + dx, y + dy)
-            if p not in seen and data.walkable(coll(*p)):
-                seen.add(p)
-                queue.append(p)
+    # The player starts on a warp or coord event's tile and steps off it as
+    # anywhere else: by the side walls and ledges (a ladder with a one-way wall
+    # below it doesn't lead onto the rock under it). A seed tile that isn't
+    # walkable itself (a cave mouth) is stepped off but not marked.
+    seen, queue = set(), deque(dict.fromkeys(seeds))
+    seen.update(p for p in queue if data.walkable(coll(*p)))
     while queue:
         x, y = queue.popleft()
         here = coll(x, y)

@@ -22,7 +22,8 @@ spec.loader.exec_module(tool)
 DATA = tool.Data(str(ROOT))
 
 MASKED = "MountMortar1FInside"  # dark cave: floor block $08 on its paths and its rock tops
-UNMASKED = "UnionCave1F"  # every spawnable tile reachable: not listed
+UNMASKED = "BurnedTower1F"  # every spawnable tile reachable: not listed
+RING = "UnionCave1F"  # rock tops around the map, under a ladder with a one-way wall
 
 
 def map_ids():
@@ -127,6 +128,31 @@ def test_unmasked_cave_accepts_its_floor():
         assert tuple(game.read("wMapGroup", 2)) == (group, number)
         for x, y in ((0, 0), (5, 18), (17, 30)):
             assert game.call("CheckCaveSpawnMask", D=x + 4, E=y + 4)["zero"]
+
+
+def test_warp_neighbours_follow_the_walls():
+    """The flood starts on a warp's own tile and steps off it by the side walls:
+    Union Cave 1F's ladder at (3, 33) has a one-way wall below it (the player
+    can't step down), so the rock-top ring around the map isn't reachable. It
+    used to be seeded from the tile under the ladder, and spawns appeared on
+    the rock outside the walls."""
+    w, h, seen, coll = reachable(RING)
+    assert coll(3, 34) == DATA.coll["COLL_UP_WALL"]
+    assert (3, 33) in seen and (3, 34) not in seen
+    for p in ((0, 0), (0, 17), (19, 10), (10, 35)):
+        assert DATA.spawn_ground(coll(*p)) and p not in seen, p
+    assert (17, 30) in seen
+    with Game() as game:
+        reach_town(game)
+        group, number = IDS[tool.find_const(DATA, RING)]
+        queue_warp(game, group, number, 3, 33)
+        game.tick(300)
+        assert tuple(game.read("wMapGroup", 2)) == (group, number)
+        game.press("down", 20, 30)
+        assert tuple(game.read("wYCoord", 2)) == (33, 3)  # (y, x): the wall below the ladder
+        for x, y in ((0, 0), (0, 17)):
+            assert not game.call("CheckCaveSpawnMask", D=x + 4, E=y + 4)["zero"], (x, y)
+        assert game.call("CheckCaveSpawnMask", D=17 + 4, E=30 + 4)["zero"]
 
 
 def test_cave_spawn_spots_are_reachable(cave_state):
