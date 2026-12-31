@@ -2,6 +2,8 @@
 ; Pokémon get up to MAX_WILD_SPAWNS of them in free map object slots: on routes
 ; and in towns on tall grass, in caves and dungeons on any floor the player can
 ; reach (fewer where NPCs fill the objects near the player: CheckWildSpawnRoom).
+; They're placed only around the screen (SPAWN_AREA_SIZE), and one left far
+; off screen is taken away (CullFarWildSpawns), so they stay near the player.
 ; While the map has room, more come in from outside the screen, one a step
 ; (or nearer, under a puff, where no grass outside it is close enough:
 ; WildSpawnFrame).
@@ -39,9 +41,10 @@ DEF WILD_SPAWN_TRIES EQU 48 ; random spots tried per spawn
 DEF WILD_SPAWN_FRAME_TRIES EQU 16 ; of them, per frame while walking (WildSpawnFrame)
 	assert WILD_SPAWN_TRIES % WILD_SPAWN_FRAME_TRIES == 0
 	assert WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES <= %11
-DEF SPAWN_AREA_SIZE EQU 32 ; steps across: the area around the player for spots
+DEF SPAWN_AREA_SIZE EQU 16 ; steps across: the area around the player for spots (the screen and a ring past it)
+DEF WILD_SPAWN_CULL_DISTANCE EQU SPAWN_AREA_SIZE / 2 + 2 ; one off screen past this is taken away (its wander radius past the area)
 DEF WILD_SPAWN_MIN_DISTANCE EQU 3 ; from the player, in steps
-DEF WILD_SPAWN_OFFSCREEN_DISTANCE EQU 6 ; a respawn appears outside the screen
+DEF WILD_SPAWN_OFFSCREEN_DISTANCE EQU 7 ; a respawn appears outside the object structs' range (it scrolls in)
 DEF WILD_SPAWN_NEAR_DISTANCE EQU 4 ; or, on its last search round, this near (WildSpawnFrame)
 	assert WILD_SPAWN_NEAR_DISTANCE < WILD_SPAWN_OFFSCREEN_DISTANCE
 ; a reset (ResetWildSpawns): a screen and a half (10 x 9 steps) from the last
@@ -119,6 +122,7 @@ ClearWildSpawns::
 	ld [wWildSpawnEvent], a
 	ld [wSpawnEmote], a
 	ld [wSpawnEmoteTimer], a
+	ld [wSpawnBuild], a
 	ret
 
 SpawnWildMons::
@@ -830,6 +834,7 @@ WildSpawnStep::
 .reset
 	call ResetWildSpawns
 .respawn
+	call CullFarWildSpawns
 	call CheckWildSpawnsAllowed
 	jr c, .not_allowed
 	call CheckWildSpawnRoom
@@ -846,6 +851,50 @@ WildSpawnStep::
 	farcall CheckNomadSigil
 	ret z
 	jr MarkWildSpawns
+
+CullFarWildSpawns:
+; Take away the spawns (but the shiny ones) that are off screen (no object
+; struct) and more than WILD_SPAWN_CULL_DISTANCE steps from the player on
+; either axis: the spawns stay around the player, with room for new ones.
+	ld a, FIRST_SPAWN_OBJECT
+.loop
+	push af
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld h, b
+	ld l, c
+	ld a, [hli] ; MAPOBJECT_OBJECT_STRUCT_ID
+	inc a
+	jr nz, .next ; shown
+	inc hl ; MAPOBJECT_Y_COORD
+	ld a, [wYCoord]
+	add 4
+	sub [hl]
+	call SpawnAbs
+	cp WILD_SPAWN_CULL_DISTANCE + 1
+	jr nc, .far
+	inc hl ; MAPOBJECT_X_COORD
+	ld a, [wXCoord]
+	add 4
+	sub [hl]
+	call SpawnAbs
+	cp WILD_SPAWN_CULL_DISTANCE + 1
+	jr c, .next
+.far
+	ld hl, MAPOBJECT_SPAWN_SPECIES + 1
+	add hl, bc
+	bit SPAWN_SHINY_F, [hl]
+	jr nz, .next
+	pop af
+	push af
+	call RemoveWildSpawn
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ret
 
 ResetWildSpawns:
 ; Count the next reset from here, and take the spawns away (MarkWildSpawns).
@@ -943,12 +992,19 @@ WildSpawnResetFrame:
 WildSpawnFrame::
 ; HandleMap, on each overworld frame with work pending: the step CountStep
 ; counted (WildSpawnStep), a reset's take-away (WildSpawnResetFrame), or a
-; frame's share of the search for a new spawn's spot. Not on the frame a step
+; frame's share of the search for a new spawn's spot. First, a spawn in view
+; with no sprite yet gets one (WildSpawnShowFrame). Not on the frame a step
 ; ends: that frame also loads the map for the next step.
 	ld a, [wPlayerStepFlags]
 	bit PLAYERSTEP_STOP_F, a
 	ret nz
 	ld hl, wWildSpawnStepPending
+	bit WILD_SPAWN_PENDING_SHOW_F, [hl]
+	jr z, .step
+	call WildSpawnShowFrame
+	ret c ; that's this frame's work
+	ld hl, wWildSpawnStepPending
+.step
 	bit WILD_SPAWN_PENDING_STEP_F, [hl]
 	jr z, .reset
 	res WILD_SPAWN_PENDING_STEP_F, [hl]
@@ -984,7 +1040,9 @@ WildSpawnFrame::
 	ld d, WILD_SPAWN_FRAME_TRIES
 	call AddWildSpawn
 	jr c, .no_spot
-	call ShowNewWildSpawn
+; in view: its sprite is built on a later frame (WildSpawnShowFrame)
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_SHOW_F, [hl]
 	jr .done
 
 .no_spot
@@ -1004,13 +1062,178 @@ WildSpawnFrame::
 	ld [hl], a
 	ret
 
-ShowNewWildSpawn:
-; A respawn on map object a inside the object structs' range around the player
-; gets its object struct now (one outside it gets it when it scrolls in), and
-; on screen it comes in under a puff (SPAWN_EMOTE_POOF; WildSpawnEmote then
-; shows it). WildSpawnFrame only places one this near with no emote up.
+WildSpawnShowFrame:
+; Build, a stage a frame (wSpawnBuild), the sprite of a spawn in the object
+; structs' range with no object struct yet: one that scrolled in (CheckObject-
+; EnteringVisibleRange leaves it to this) or a respawn. Its follower sprite is
+; decompressed, then masked and reordered, then its object struct copies it
+; (ShowNewWildSpawn): all on one frame took most of it, and walking dropped a
+; frame. A stage only follows the last within WILD_SPAWN_BUILD_MAX_FRAMES
+; (else it starts again: the buffer may have been used meanwhile). Carry if a
+; stage was done. Once none is left but ones that wait for an emote to go, or
+; none at all, or there's no object struct free, nc; then only waiting ones
+; keep it pending.
+	ld a, [wSpawnBuild]
+	and a
+	jr z, .find
+	ldh a, [hVBlankCounter]
+	ld hl, wSpawnBuildFrame
+	sub [hl]
+	cp WILD_SPAWN_BUILD_MAX_FRAMES + 1
+	jr nc, .restart
+	ld a, [wSpawnBuild]
+	and WILDSPAWN_EVENT_OBJECT_MASK
 	ld e, a
+	call IsSpawnToShow
+	jr nc, .restart ; shown, taken away or out of range meanwhile
+	ld a, [wSpawnBuild]
+	and WILD_SPAWN_BUILD_STAGE_MASK
+	cp WILD_SPAWN_BUILD_DECOMPRESSED
+	jr nz, .copy
+; mask and reorder
+	push de
+	call FinishSpawnSprite
+	pop de
+	ld a, e
+	or WILD_SPAWN_BUILD_READY
+	jr .stage_done
+
+.copy
+	call SpawnMustWait
+	jr c, .hold
+	ld a, e
+	or WILD_SPAWN_BUILD_COPY
+	ld [wSpawnBuild], a
+	push de
+	ld a, e
+	call ShowNewWildSpawn
+	pop de
+	xor a
+	ld [wSpawnBuild], a
+	ld a, e
 	call GetMapObject
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr z, .none ; no object struct free: the next one to scroll in tries again
+	scf
+	ret
+
+.hold
+; on screen while an emote is up: its tiles stay ready (nothing else here
+; uses the buffer) until it goes
+	ldh a, [hVBlankCounter]
+	ld [wSpawnBuildFrame], a
+	and a
+	ret
+
+.restart
+	xor a
+	ld [wSpawnBuild], a
+.find
+	ld de, FIRST_SPAWN_OBJECT ; d: waiting ones, e: map object
+.loop
+	call IsSpawnToShow
+	jr nc, .next
+	call SpawnMustWait
+	jr c, .wait
+; decompress its follower sprite
+	ld hl, MAPOBJECT_SPAWN_SPECIES
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	push de
+	call DecompressSpawnSprite
+	pop de
+	ld a, e
+	or WILD_SPAWN_BUILD_DECOMPRESSED
+.stage_done
+	ld [wSpawnBuild], a
+	ldh a, [hVBlankCounter]
+	ld [wSpawnBuildFrame], a
+	scf
+	ret
+
+.wait
+	inc d
+.next
+	inc e
+	ld a, e
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ld a, d
+	and a
+	ret nz ; nc
+.none
+	ld hl, wWildSpawnStepPending
+	res WILD_SPAWN_PENDING_SHOW_F, [hl]
+	and a
+	ret
+
+IsSpawnToShow:
+; carry if map object e is a spawn in the object structs' range with no object
+; struct, and not hidden (a teleporter's move); bc = the map object.
+; Preserves de.
+	ld a, e
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .no
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr nz, .no ; shown
+	ld hl, wObjectMasks
+	ld a, l
+	add e
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	and a
+	jr nz, .no
+	jr SpawnInStructRange
+
+.no
+	and a
+	ret
+
+SpawnMustWait:
+; carry if map object bc, a spawn, is on screen (the top row too, for the
+; puff) while an emote is up: it can't come in under a puff yet. An unseen
+; Hider never waits (it has no puff). Preserves bc and de.
+	ld hl, MAPOBJECT_X_COORD
+	add hl, bc
+	ld a, [hl]
+	ld hl, wXCoord
+	sub [hl]
+	cp SCREEN_WIDTH / 2
+	jr nc, .no
+	ld hl, MAPOBJECT_Y_COORD
+	add hl, bc
+	ld a, [hl]
+	ld hl, wYCoord
+	sub [hl]
+	cp SCREEN_HEIGHT / 2
+	jr nc, .no
+	call IsUnseenHider
+	jr z, .no
+	ld a, [wSpawnEmote]
+	and a
+	ret z ; nc
+	scf
+	ret
+
+.no
+	and a
+	ret
+
+SpawnInStructRange:
+; carry if map object bc is where it has an object struct when shown: the
+; screen and a step around it (InitializeVisibleSprites)
 	ld hl, MAPOBJECT_X_COORD
 	add hl, bc
 	ld a, [hl]
@@ -1026,7 +1249,21 @@ ShowNewWildSpawn:
 	ld hl, wYCoord
 	sub [hl]
 	cp MAPOBJECT_SCREEN_HEIGHT
-	ret nc
+	ret
+
+ShowNewWildSpawn:
+; A spawn on map object a inside the object structs' range around the player,
+; with no object struct, gets one now, and on screen it comes in under a puff
+; (SPAWN_EMOTE_POOF; WildSpawnEmote then shows it): carry instead if it's on
+; screen while an emote is up, so it waits (WildSpawnShowFrame). Off screen it
+; is shown at once; a Hider is hidden. Building its sprite takes most of a
+; frame: WildSpawnShowFrame does one a frame, never on the one a step ends.
+	ld e, a
+	call GetMapObject
+	call SpawnInStructRange
+	ret nc ; (not in range: nothing to do)
+	call SpawnMustWait
+	ret c
 	ldh a, [hMapObjectIndex]
 	push af
 	ldh a, [hObjectStructIndex]
@@ -1037,21 +1274,13 @@ ShowNewWildSpawn:
 	pop de
 	ld a, e
 	call GetMapObject
-	ld hl, MAPOBJECT_SPAWN_STATE
-	add hl, bc
-	ld a, [hl]
-	and WILDSPAWN_BEHAVIOR_MASK
-	ld d, a
+	call IsUnseenHider
 	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
 	add hl, bc
 	ld a, [hl]
+	jr z, .unseen_hider
 	cp -1
 	jr z, .done ; no object struct free
-	ld l, a
-	ld a, d
-	cp OW_HIDER
-	ld a, l
-	jr z, .hide ; unseen until the player comes close: no puff
 	call SpawnPuffOnScreen
 	jr nc, .done ; off screen
 	ld a, [wSpawnEmote]
@@ -1064,7 +1293,10 @@ ShowNewWildSpawn:
 	ld [wSpawnEmote], a
 	jr .hidden
 
-.hide
+.unseen_hider
+; unseen until the player comes close: no puff
+	cp -1
+	jr z, .done ; no object struct free
 	call GetObjectStruct
 .hidden
 	ld hl, OBJECT_FLAGS1
@@ -1075,6 +1307,18 @@ ShowNewWildSpawn:
 	ldh [hObjectStructIndex], a
 	pop af
 	ldh [hMapObjectIndex], a
+	and a ; built (or no object struct free)
+	ret
+
+IsUnseenHider:
+; z if map object bc is a Hider not yet revealed. Preserves bc and de.
+	ld hl, MAPOBJECT_SPAWN_STATE
+	add hl, bc
+	bit WILDSPAWN_ACTIVE_F, [hl]
+	ret nz
+	ld a, [hl]
+	and WILDSPAWN_BEHAVIOR_MASK
+	cp OW_HIDER
 	ret
 
 SpawnStructOnScreen:
@@ -1635,17 +1879,9 @@ WildSpawnSparkle:
 	and a
 	ret
 
-LoadSpawnSprite::
-; GetUsedSprite for SPRITE_SPAWN_1 and up: the species' follower sprite (with
-; its white made colour 1, as the sprite has one layer), its standing frames
-; at tile hUsedSpriteTile and, unless wSpriteFlags bit 5 is set, its walking
-; frames at the same tile in vTiles1 (as for a walking sprite).
-	ldh a, [hUsedSpriteIndex]
-	sub SPRITE_SPAWN_1
-	call _GetSpawnSlotSpecies
-	ld a, h
-	or l
-	ret z
+DecompressSpawnSprite:
+; The follower sprite of species key hl (bit 15, a shiny, doesn't count) and
+; its mask into SPAWN_BUFFER and SPAWN_MASK_BUFFER.
 	res SPAWN_SHINY_F, h
 	ld de, FollowerGraphics
 	ld bc, 3
@@ -1656,6 +1892,49 @@ LoadSpawnSprite::
 	inc hl
 	ld a, BANK(FollowerGraphics)
 	call GetFarWord
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	ld a, b
+	ld de, SPAWN_BUFFER ; the mask follows in SPAWN_MASK_BUFFER
+	call FarDecompress
+	pop af
+	ldh [rSVBK], a
+	ret
+
+FinishSpawnSprite:
+; DecompressSpawnSprite's sprite, masked and reordered into SPAWN_MASK_BUFFER
+; as LoadSpawnSprite copies it
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	call LoadSpawnSprite.ApplyMask
+	call LoadSpawnSprite.Reorder
+	pop af
+	ldh [rSVBK], a
+	ret
+
+LoadSpawnSprite::
+; GetUsedSprite for SPRITE_SPAWN_1 and up: the species' follower sprite (with
+; its white made colour 1, as the sprite has one layer), its standing frames
+; at tile hUsedSpriteTile and, unless wSpriteFlags bit 5 is set, its walking
+; frames at the same tile in vTiles1 (as for a walking sprite).
+; WildSpawnShowFrame may have built the tiles over the last frames.
+	ldh a, [hUsedSpriteIndex]
+	sub SPRITE_SPAWN_1
+	call _GetSpawnSlotSpecies
+	ld a, h
+	or l
+	ret z
+	ld a, [wSpawnBuild]
+	and WILD_SPAWN_BUILD_STAGE_MASK
+	cp WILD_SPAWN_BUILD_COPY
+	jr z, .ready
+	call DecompressSpawnSprite
+	call FinishSpawnSprite
+.ready
 	ld a, [wSpriteFlags]
 	ld c, a ; bit 5: VRAM bank 0, no walking frames
 	ldh a, [rVBK]
@@ -1664,13 +1943,6 @@ LoadSpawnSprite::
 	push af
 	ld a, BANK(wDecompressScratch)
 	ldh [rSVBK], a
-	push bc
-	ld a, b
-	ld de, SPAWN_BUFFER ; the mask follows in SPAWN_MASK_BUFFER
-	call FarDecompress
-	call .ApplyMask
-	call .Reorder
-	pop bc
 	ld a, 1
 	bit 5, c
 	jr z, .got_vbk
@@ -2743,5 +3015,9 @@ endr
 	ld a, UP
 	jr .dir_done
 
+; aligned for GDMA (LoadSpawnEmoteGFX): else Get2bpp waits a frame, and a
+; puff while walking dropped one
+	align 4
 SparkleEmoteGFX: INCBIN "gfx/emotes/sparkle.2bpp"
+	assert @ % 16 == 0
 PuffEmoteGFX: INCBIN "gfx/emotes/puff.2bpp"

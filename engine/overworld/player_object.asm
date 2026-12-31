@@ -346,6 +346,8 @@ CheckObjectEnteringVisibleRange::
 	jr c, .next_v
 	cp MAPOBJECT_SCREEN_WIDTH
 	jr nc, .next_v
+	call .CheckWildSpawn
+	jr z, .next_v
 	push de
 	push bc
 	call CopyObjectStruct
@@ -402,6 +404,8 @@ CheckObjectEnteringVisibleRange::
 	jr c, .next_h
 	cp MAPOBJECT_SCREEN_HEIGHT
 	jr nc, .next_h
+	call .CheckWildSpawn
+	jr z, .next_h
 	push de
 	push bc
 	call CopyObjectStruct
@@ -418,6 +422,21 @@ CheckObjectEnteringVisibleRange::
 	cp NUM_OBJECTS
 	jr nz, .loop_h
 	ret
+
+.CheckWildSpawn:
+; z if map object bc is a wild spawn: its sprite (a follower's, decompressed)
+; is built on a later frame (WildSpawnShowFrame), not on the one a step ends,
+; which loads the map too. It enters one step outside the screen, so it isn't
+; seen without one yet.
+	ld hl, MAPOBJECT_TYPE
+	add hl, bc
+	ld a, [hl]
+	and MAPOBJECT_TYPE_MASK
+	cp OBJECTTYPE_WILDSPAWN
+	ret nz
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_SHOW_F, [hl]
+	ret ; z
 
 CopyTempObjectToObjectStruct:
 	ld a, [wTempObjectCopyMapObjectIndex]

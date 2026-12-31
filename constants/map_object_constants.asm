@@ -190,7 +190,21 @@ DEF WILDSPAWN_EVENT_KIND_MASK EQU %1100000
 DEF WILD_SPAWN_PENDING_STEP_F  EQU 0 ; CountStep counted a step: WildSpawnStep
 DEF WILD_SPAWN_PENDING_RESET_F EQU 1 ; spawns a reset marked are still to go (OW_RESET_F)
 DEF WILD_SPAWN_PENDING_RESPAWN_F EQU 2 ; a respawn (off screen)
+DEF WILD_SPAWN_PENDING_SHOW_F EQU 3 ; spawns in view with no object struct yet (WildSpawnShowFrame)
 DEF WILD_SPAWN_PENDING_ROUND   EQU 1 << 6 ; bits 6-7: searches for its spot done so far
+
+; wSpawnBuild: the stage done (bits 5-6) of a spawn's sprite (bits 0-4: map
+; object), one a frame: its follower sprite decompressed, then masked and
+; reordered; then its object struct copies it (LoadSpawnSprite). In the
+; player's object struct, whose spawn bytes no spawn brain uses (WRAM is full);
+; WRAM bank 1, like the rest of it (engine/overworld/wild_spawns.asm).
+DEF wSpawnBuild      EQUS "(wPlayerStruct + OBJECT_SPAWN_DX)"
+DEF wSpawnBuildFrame EQUS "(wPlayerStruct + OBJECT_SPAWN_DY)" ; hVBlankCounter when its last stage was done
+DEF WILD_SPAWN_BUILD_DECOMPRESSED EQU 1 << 5
+DEF WILD_SPAWN_BUILD_READY        EQU 2 << 5
+DEF WILD_SPAWN_BUILD_COPY         EQU 3 << 5 ; LoadSpawnSprite: copy the ready tiles
+DEF WILD_SPAWN_BUILD_STAGE_MASK   EQU %1100000
+DEF WILD_SPAWN_BUILD_MAX_FRAMES   EQU 2 ; frames from one stage to the next, at most
 
 ; wSpawnEmote
 DEF SPAWN_EMOTE_SHOWN_F EQU 7

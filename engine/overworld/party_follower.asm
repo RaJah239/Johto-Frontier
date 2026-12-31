@@ -126,6 +126,10 @@ LoadPartyFollower::
 	ldh [rVBK], a
 	ldh a, [rSVBK]
 	push af
+	ld a, BANK(wPlayerStruct) ; (wSpawnBuild)
+	ldh [rSVBK], a
+	xor a
+	ld [wSpawnBuild], a ; a wild spawn's sprite being built here is gone
 	ld a, BANK(wDecompressScratch)
 	ldh [rSVBK], a
 	ld a, [hli]

@@ -110,7 +110,9 @@ def collision_at(game, x, y):
     return out["A"]
 
 
-def warp_to_route(game, x=27, y=2):
+def warp_to_route(game, x=40, y=6):
+    """By default, among Route 1's grass: spawns are placed only within
+    SPAWN_AREA_SIZE / 2 steps of the player."""
     queue_warp(game, *ROUTE_1, x, y)
     game.tick(300)
     assert game.read("wMapGroup", 2) == bytes(ROUTE_1)
@@ -801,6 +803,162 @@ def test_respawn_on_screen_comes_in_under_a_puff(route_state, dx, dy):
         assert emote_structs(game) == []
 
 
+SPAWN_AREA_HALF, CULL_DISTANCE = 8, 10  # SPAWN_AREA_SIZE / 2, WILD_SPAWN_CULL_DISTANCE
+
+
+def test_spawns_are_placed_around_the_screen(route_state):
+    """Not all over the map: within SPAWN_AREA_SIZE / 2 steps of the player,
+    on map entry and as they come back."""
+    with Game() as game:
+        game.load_state(route_state)
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        for _ in range(4):
+            game.call("SpawnWildMons")  # (the map's entry fill: a warp's, not a connection's)
+            fill(game)
+            found = spawns(game)
+            assert found
+            for index, obj in found:
+                assert -SPAWN_AREA_HALF <= obj[X] - px < SPAWN_AREA_HALF, (index, obj[X], px)
+                assert -SPAWN_AREA_HALF <= obj[Y] - py < SPAWN_AREA_HALF, (index, obj[Y], py)
+                game.call("RemoveWildSpawn", A=index)
+
+
+@pytest.mark.parametrize("dx, dy, shiny, shown, culled", [
+    (CULL_DISTANCE + 1, 0, False, False, True),
+    (0, CULL_DISTANCE + 1, False, False, True),
+    (CULL_DISTANCE, CULL_DISTANCE, False, False, False),  # not past it
+    (CULL_DISTANCE + 1, 0, True, False, False),  # a shiny stays until the player leaves
+    (6, 0, False, True, False),  # one with an object struct (in view) stays
+])
+def test_far_spawns_are_taken_away(route_state, dx, dy, shiny, shown, culled):
+    with Game() as game:
+        game.load_state(route_state)
+        index = new_spawn_at(game, dx, dy)
+        if shiny:
+            make_shiny(game, index)
+        if shown:
+            game.call("ShowNewWildSpawn", A=index)
+            assert map_object(game, index)[0][STRUCT_ID] != 0xFF
+        game.call("CullFarWildSpawns")
+        assert (map_object(game, index)[0][SPRITE] == 0) == culled
+
+
+def test_walking_away_takes_spawns_away_and_brings_new_ones(route_state):
+    """Spawns left behind go, and the step brings new ones near the player."""
+    with Game() as game:
+        game.load_state(route_state)
+        fill(game)
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        for index, _ in spawns(game):
+            take_off_screen(game, index)
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + X] = px + CULL_DISTANCE + 3  # left behind
+        set_reset_spot(game, *player_spot(game))  # no reset
+        count = step(game)
+        assert count <= 1  # all taken away; maybe one new already
+        for index, obj in spawns(game):
+            assert abs(obj[X] - px) <= SPAWN_AREA_HALF and abs(obj[Y] - py) <= SPAWN_AREA_HALF
+
+
+PENDING_SHOW = 1 << 3  # WILD_SPAWN_PENDING_SHOW_F
+BUILD_DECOMPRESSED, BUILD_READY, BUILD_STAGE = 1 << 5, 2 << 5, 3 << 5  # WILD_SPAWN_BUILD_*
+SPAWN_BUILD, SPAWN_BUILD_FRAME = 0x22, 0x23  # wSpawnBuild, wSpawnBuildFrame: in the player's object struct
+
+
+def built_tiles(game):
+    """SPAWN_MASK_BUFFER: the 24 tiles LoadSpawnSprite copies."""
+    bank, base = game.symbol("wDecompressScratch")
+    start = base + 2 * 32 * 32 + 24 * 16
+    return bytes(game.gb.memory[bank, start:start + 24 * 16])
+
+
+def test_spawn_sprite_is_built_a_stage_a_frame(route_state):
+    """A spawn that enters the object structs' range (off screen) gets its
+    sprite over three frames: decompressed, then masked and reordered, then
+    copied by its new object struct. On one frame it took most of it."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, 6, 0)  # in range, a step outside the screen
+        game.hook("FarDecompress")
+        game.hook("LoadSpawnSprite")
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        frames = []
+        for _ in range(8):
+            game.hits.clear()
+            game.tick(1)
+            frames.append((player_byte(game, SPAWN_BUILD), sorted(game.hits), map_object(game, index)[0][STRUCT_ID]))
+        # each stage on its own frame (one may take a frame and a bit)
+        stages = [f for i, f in enumerate(frames) if i == 0 or f[0] != frames[i - 1][0] or f[1]]
+        assert stages[0] == (index | BUILD_DECOMPRESSED, ["FarDecompress"], 0xFF), frames
+        assert stages[1] == (index | BUILD_READY, [], 0xFF), frames
+        assert stages[2][:2] == (0, ["LoadSpawnSprite"]) and stages[2][2] != 0xFF, frames  # no decompress
+        struct_id = stages[2][2]
+        assert not object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE  # off screen: no puff
+        assert not game.read("wWildSpawnStepPending")[0] & PENDING_SHOW
+        staged = built_tiles(game)
+        assert any(staged)
+        # the same tiles as built at once
+        game.call("ApplyDeletionToMapObject", A=index)
+        game.call("UnmaskObject", A=index)
+        bank, base = game.symbol("wDecompressScratch")
+        start = base + 2 * 32 * 32
+        game.gb.memory[bank, start:start + 48 * 16] = [0] * (48 * 16)
+        game.call("ShowNewWildSpawn", A=index)
+        assert built_tiles(game) == staged
+
+
+def test_stale_spawn_build_starts_again(route_state):
+    """A stage more than WILD_SPAWN_BUILD_MAX_FRAMES after the last (the
+    buffer may have been used meanwhile) starts the build again."""
+    with Game() as game:
+        game.load_state(route_state)
+        index = new_spawn_at(game, 6, 0)
+        game.hook("FarDecompress")
+        counter = game.read("hVBlankCounter")[0]
+        set_player_byte(game, SPAWN_BUILD, index | BUILD_READY)
+        set_player_byte(game, SPAWN_BUILD_FRAME, (counter - 5) & 0xFF)
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        game.tick(1)
+        assert player_byte(game, SPAWN_BUILD) == index | BUILD_DECOMPRESSED
+        assert "FarDecompress" in game.hits
+        assert map_object(game, index)[0][STRUCT_ID] == 0xFF
+
+
+def test_scrolling_in_leaves_a_spawns_sprite_to_later_frames(route_state):
+    """CheckObjectEnteringVisibleRange (on the frame a step ends, which loads
+    the map too) gives a spawn no object struct: WildSpawnShowFrame does."""
+    with Game() as game:
+        game.load_state(route_state)
+        index = new_spawn_at(game, 6, 0)  # the column that enters on a step right
+        game.write("wWildSpawnStepPending", b"\x00")
+        game.hook("CopyObjectStruct")
+        game.call("CheckObjectEnteringVisibleRange", raw_writes={
+            "wPlayerStepDirection": bytes((3,)), "wWildSpawnStepPending": b"\x00"})  # RIGHT
+        assert "CopyObjectStruct" not in game.hits
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_SHOW
+
+
+def test_on_screen_spawn_waits_for_an_emote_to_go(route_state):
+    """On screen, it comes in under a puff: not while an emote is up."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, -2, 2)
+        set_player_byte(game, SPAWN_EMOTE, SPAWN_EMOTE_SHOWN | 1)  # a sparkle up...
+        set_player_byte(game, SPAWN_EMOTE + 1, 30)  # ...for 30 frames (wSpawnEmoteTimer)
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        game.tick(10)
+        assert map_object(game, index)[0][STRUCT_ID] == 0xFF
+        assert player_byte(game, SPAWN_BUILD) == 0  # not started
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_SHOW  # still waits
+        game.until(lambda: map_object(game, index)[0][STRUCT_ID] != 0xFF, limit=60, step=1)
+        assert player_byte(game, SPAWN_EMOTE) & ~SPAWN_EMOTE_SHOWN == index | SPAWN_EMOTE_POOF
+        assert object_struct(game, map_object(game, index)[0][STRUCT_ID])[OBJECT_FLAGS1] & INVISIBLE
+
+
 def test_respawn_out_of_view_gets_no_struct_yet(route_state):
     with Game() as game:
         game.load_state(route_state)
@@ -911,8 +1069,23 @@ def test_npcs_near_the_player_leave_less_room(route_state):
     the object structs can hold (the player's and an emote's kept free)."""
     with Game() as game:
         game.load_state(route_state)
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        # (they're farther than SPAWN_AREA_SIZE / 2 from this spot: bring them near)
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        bank, base = game.symbol("wObjectMasks")
+        npcs = 0
+        for index in range(1, NUM_OBJECTS):
+            obj, (obank, start) = map_object(game, index)
+            if not obj[SPRITE] or obj[TYPE] & 0xF == OBJECTTYPE_WILDSPAWN or game.gb.memory[bank, base + index]:
+                continue
+            game.gb.memory[obank, start + X] = px - 3 + npcs % 7
+            game.gb.memory[obank, start + Y] = py + 3
+            npcs += 1
+        room = NUM_OBJECT_STRUCTS - 2 - npcs  # the player's and an emote's kept free
+        assert room < MAX_WILD_SPAWNS, npcs
         full = fill(game)
-        assert full < MAX_WILD_SPAWNS
+        assert full == room
         assert step(game, 31) == full
 
 
