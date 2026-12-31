@@ -53,6 +53,10 @@ CheckTrainerBattle::
 	cp b
 	jr c, .next
 
+; ...with no wild spawn in the way
+	call SpawnBlocksSight
+	jr c, .next
+
 ; And hasn't already been beaten
 	push bc
 	push de
@@ -100,6 +104,82 @@ endc
 	ld a, c
 	ld [wSeenTrainerDirection], a
 	jmp LoadTrainer_continue
+
+SpawnBlocksSight:
+; carry if a wild spawn stands (or steps) between trainer map object de and the
+; player, b tiles away in direction c: the trainer can't see through it, and
+; would walk over it. Preserves bc and de.
+	push bc
+	push de
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, de
+	ld a, [hl]
+	push bc
+	call GetObjectStruct
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld d, [hl]
+	inc hl
+	ld e, [hl] ; OBJECT_MAP_Y
+	pop bc
+	ldh a, [hMapObjectIndex]
+	push af
+	ldh a, [hObjectStructIndex]
+	push af
+	ld a, -1 ; no object struct is skipped
+	ldh [hMapObjectIndex], a
+.loop
+	dec b
+	jr z, .clear ; (the player's tile)
+	ld a, c
+	cp OW_UP
+	jr z, .up
+	cp OW_LEFT
+	jr z, .left
+	cp OW_RIGHT
+	jr z, .right
+	inc e ; OW_DOWN
+	jr .check
+.up
+	dec e
+	jr .check
+.left
+	dec d
+	jr .check
+.right
+	inc d
+.check
+	push bc
+	push de
+	farcall IsNPCAtCoord
+	jr nc, .none
+	ld hl, OBJECT_MOVEMENT_TYPE
+	add hl, bc
+	ld a, [hl]
+	cp SPRITEMOVEDATA_WILDSPAWN
+	jr z, .blocked
+.none
+	pop de
+	pop bc
+	jr .loop
+
+.blocked
+	pop de
+	pop bc
+	scf
+	jr .done
+.clear
+	and a
+.done
+	pop bc
+	ld a, b
+	ldh [hObjectStructIndex], a
+	pop bc
+	ld a, b
+	ldh [hMapObjectIndex], a
+	pop de
+	pop bc
+	ret
 
 FacingPlayerDistance_bc:
 	push de

@@ -75,3 +75,29 @@ def test_no_battle(town, distance, facing, beaten):
         game.load_state(town)
         seen, _, _ = check(game, distance=distance, facing=facing, beaten=beaten)
         assert not seen
+
+
+OBJECT_SPRITE, OBJECT_MOVEMENT_TYPE, OBJECT_FLAGS1 = 0x00, 0x03, 0x04
+OBJECT_LAST_MAP_X, OBJECT_LAST_MAP_Y = 0x12, 0x13
+SPRITEMOVEDATA_WILDSPAWN, SPRITEMOVEDATA_STANDING_DOWN = 0x25, 0x06
+
+
+@pytest.mark.parametrize("movement, seen", [
+    (SPRITEMOVEDATA_WILDSPAWN, False),  # a wild spawn blocks its sight
+    (SPRITEMOVEDATA_STANDING_DOWN, True),  # other objects don't, as before
+])
+def test_a_spawn_between_blocks_the_trainers_sight(town, movement, seen):
+    """A wild spawn standing between a trainer and the player hides the
+    player: the trainer used to see through it and walk over it."""
+    with Game() as game:
+        game.load_state(town)
+        mem = game.gb.memory
+        px, py = game.read("wPlayerMapX")[0], game.read("wPlayerMapY")[0]
+        struct = address(game, "wObject2Struct")
+        mem[1, struct + OBJECT_SPRITE] = 1
+        mem[1, struct + OBJECT_MOVEMENT_TYPE] = movement
+        mem[1, struct + OBJECT_FLAGS1] = 0
+        for x, y in ((OBJECT_MAP_X, OBJECT_MAP_Y), (OBJECT_LAST_MAP_X, OBJECT_LAST_MAP_Y)):
+            mem[1, struct + x] = px
+            mem[1, struct + y] = py - 1
+        assert check(game, distance=3, facing=OW_DOWN, beaten=False)[0] == seen
