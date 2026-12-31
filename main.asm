@@ -904,6 +904,11 @@ INCLUDE "engine/overworld/wild_spawns.asm"
 INCLUDE "data/pokemon/overworld_behaviors.asm"
 
 
+SECTION "Cave Spawn Masks", ROMX
+
+INCLUDE "engine/overworld/cave_spawn_masks.asm"
+
+
 SECTION "Crash Screen", ROMX
 
 INCLUDE "engine/movie/crash.asm"

@@ -1,7 +1,7 @@
 ; Wild Pokémon that wander on the map. On every map load, maps with land wild
 ; Pokémon get up to MAX_WILD_SPAWNS of them (MAX_CAVE_WILD_SPAWNS in caves and
 ; dungeons) in free map object slots: on routes and in towns on tall grass, in
-; caves and dungeons on any floor. More come in from outside the screen as the
+; caves and dungeons on any floor the player can reach. More come in from outside the screen as the
 ; player walks, and while the map is full one is now and then taken away
 ; (off screen, or with a puff on screen) to make room for a new one. Shiny
 ; ones stay until the player leaves. Random grass encounters still happen as
@@ -635,25 +635,34 @@ CheckSpawnSpot:
 	ret
 
 IsSpawnGround:
-; z if collision a is ground a spawn can be placed on: tall grass, or plain
-; land in a cave or dungeon
-	cp COLL_TALL_GRASS
-	ret z
-	cp COLL_LONG_GRASS
-	ret z
-	cp COLL_WALL
-	jr nc, .no ; also -1 (no block)
+; z if collision a at spot d, e is ground a spawn can be placed on: tall
+; grass, or plain land in a cave or dungeon; there, only where the player can
+; go (CheckCaveSpawnMask), not on the rock the walls cut off. Preserves de.
 	ld b, a
 	ld a, [wEnvironment]
 	cp CAVE
-	jr z, .floor
+	jr z, .cave
 	cp DUNGEON
-	ret nz
-.floor
+	jr z, .cave
 	ld a, b
+	cp COLL_TALL_GRASS
+	ret z
+	cp COLL_LONG_GRASS
+	ret
+
+.cave
+	ld a, b
+	cp COLL_TALL_GRASS
+	jr z, .reachable
+	cp COLL_LONG_GRASS
+	jr z, .reachable
+	cp COLL_WALL
+	jr nc, .no ; also -1 (no block)
 	call GetTilePermission
 	and a ; LAND_TILE
-	ret
+	ret nz
+.reachable
+	farjp CheckCaveSpawnMask
 
 .no
 	or 1
