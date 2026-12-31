@@ -2939,6 +2939,19 @@ InitSprites:
 	jr z, .done
 	cp NUM_FACINGS
 	jr nc, .done
+; An object struct in VRAM bank 0 has no walking frames: tile + $80 there is
+; the font (a spawn walked as QRST). It takes the standing frame (even) of
+; each step pair.
+	cp FACING_FISH_DOWN
+	jr nc, .got_facing
+	ld e, a
+	ld hl, OBJECT_SPRITE_TILE
+	add hl, bc
+	bit 7, [hl] ; VRAM bank 0
+	ld a, e
+	jr z, .got_facing
+	and ~1
+.got_facing
 	ld l, a
 	ld h, 0
 	add hl, hl

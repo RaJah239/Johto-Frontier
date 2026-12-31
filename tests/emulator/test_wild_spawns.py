@@ -1319,3 +1319,32 @@ def test_spawn_made_mid_step_is_drawn_on_its_tile(route_state, bike, frames):
                    and not game.read("wPlayerStepFlags")[0], limit=60, step=1)
         assert game.read("wXCoord")[0] == x + 1
         assert drawn_x_offset(game, struct_id) == 0
+
+
+OBJECT_SPRITE_TILE, OBJECT_FACING = 0x02, 0x0D
+FACING_STEP_DOWN_0, FACING_STEP_UP_1 = 0x00, 0x05
+VRAM_BANK_1 = 0x08
+
+
+@pytest.mark.parametrize("vram0, facing, tiles", [
+    (True, FACING_STEP_UP_1, (0x10, 0x11, 0x12, 0x13)),  # its standing frame, up
+    (False, FACING_STEP_UP_1, (0x90, 0x91, 0x92, 0x93)),  # bank 1 has walking frames
+    (True, FACING_STEP_DOWN_0, (0x0C, 0x0D, 0x0E, 0x0F)),
+])
+def test_bank_0_struct_walks_on_its_standing_frame(town_state, vram0, facing, tiles):
+    """Object structs in VRAM bank 0 (the last ones: a spawn there when many
+    objects are out) have no walking frames: tile + $80 there is the font,
+    and a walking spawn was drawn as a blue QRST square. They walk on their
+    standing frames; bank 1 structs keep theirs."""
+    with Game() as game:
+        game.load_state(town_state)
+        start = game.symbol("wObject11Struct")[1]
+        struct = bytearray(0x28)
+        struct[0x00] = 1  # a sprite
+        struct[OBJECT_SPRITE_TILE] = 12 | (0x80 if vram0 else 0)
+        struct[OBJECT_FACING] = facing
+        oam = game.call("InitSprites.InitSprite", B=start >> 8, C=start & 0xFF,
+                        writes={"hUsedSpriteIndex": b"\x00", "wObject11Struct": bytes(struct)},
+                        reads=[("wShadowOAM", 16)])["wShadowOAM"]
+        assert tuple(oam[i + 2] for i in range(0, 16, 4)) == tiles
+        assert all(bool(oam[i + 3] & VRAM_BANK_1) != vram0 for i in range(0, 16, 4))
