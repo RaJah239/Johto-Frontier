@@ -1168,3 +1168,58 @@ def test_spawn_waits_while_something_stands_on_its_spot(route_state):
         assert game.read("wWildSpawnStepPending")[0] & PENDING_SHOW  # still waits
         game.gb.memory[bank, start + Y:start + X + 1] = list(spot)  # the player went
         game.until(lambda: map_object(game, index)[0][STRUCT_ID] != 0xFF, limit=60, step=1)
+
+
+PLAYER_BIKE = 1
+WILDSPAWN_WAIT_SLOW = 0x80
+
+
+def patch_returns(game, routine, code):
+    bank, address = game.symbol(routine)
+    game.gb.memory[bank, address:address + len(code)] = code
+
+
+def test_biking_into_a_spawn_starts_its_battle(route_state):
+    """A spawn ahead scrolls into the object structs' range while the player
+    bikes at it (a step about every 4 frames, its sprite built over 3): it's
+    solid and shown before the player gets there, the bump starts its battle,
+    and no step takes longer than the others (no dropped frame)."""
+    with Game() as game:
+        game.load_state(route_state)
+        patch_returns(game, "RandomEncounter", [0x3E, 0x01, 0xA7, 0xC9])  # no grass battle
+        warp_to_route(game, 16, 14)  # an open row of grass and floor to the right
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        dx = 9  # well outside the object structs' range
+        for x in range(px + 1, px + dx + 1):
+            assert collision_at(game, x, py) in (0, COLL_TALL_GRASS, COLL_LONG_GRASS), x
+        index = new_spawn_at(game, dx, 0)  # (the others taken away)
+        patch_returns(game, "AddWildSpawn", [0x37, 0xC9])  # no respawn in the way (scf / ret)
+        patch_returns(game, "WildSpawnBrain", [0x3E, WILDSPAWN_WAIT_SLOW, 0xC9])  # it stands still
+        game.write("wPlayerState", bytes((PLAYER_BIKE,)))
+        game.hook("StartBattle")
+        game.hits.clear()
+        steps, shown_at = [], None
+        game.gb.button_press("right")
+        try:
+            last = game.read("wXCoord")[0]
+            for frame in range(200):
+                game.tick(1)
+                x = game.read("wXCoord")[0]
+                if x != last:
+                    steps.append(frame)
+                    last = x
+                if shown_at is None and map_object(game, index)[0][STRUCT_ID] != 0xFF:
+                    shown_at = x + 4
+                if "StartBattle" in game.hits:
+                    break
+        finally:
+            game.gb.button_release("right")
+        assert "StartBattle" in game.hits, steps
+        assert game.read("wXCoord")[0] + 4 == px + dx - 1  # stopped next to it, never on it
+        assert shown_at is not None and shown_at <= px + dx - 3, (shown_at, px + dx)
+        assert len(steps) == dx - 1, steps
+        gaps = [b - a for a, b in zip(steps, steps[1:])]
+        assert max(gaps) - min(gaps) <= 1, gaps
+        assert max(gaps) <= 5, gaps
+
