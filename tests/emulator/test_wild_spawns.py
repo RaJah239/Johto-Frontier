@@ -1144,3 +1144,27 @@ def test_spawn_never_steps_onto_a_ledge(route_state):
         s = object_struct(game, struct_id)
         assert (s[OBJECT_LAST_MAP_X], s[OBJECT_LAST_MAP_Y]) == (x - 1, y)
 
+
+def test_spawn_waits_while_something_stands_on_its_spot(route_state):
+    """A spawn with no object struct yet (it waits for an emote, or its sprite
+    is still being built) has no collision, so the player can walk onto its
+    spot. It doesn't come in there, on the player: it waits until the spot is
+    free."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, -2, 2)
+        _, (bank, start) = map_object(game, index)
+        spot = bytes(game.gb.memory[bank, start + Y:start + X + 1])
+        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
+        game.gb.memory[bank, start + Y:start + X + 1] = [py, px]  # under the player
+        assert game.call("ShowNewWildSpawn", A=index)["carry"]
+        assert map_object(game, index)[0][STRUCT_ID] == 0xFF
+        assert player_byte(game, SPAWN_EMOTE) == 0  # no puff on the player
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        game.tick(10)
+        assert map_object(game, index)[0][STRUCT_ID] == 0xFF
+        assert player_byte(game, SPAWN_BUILD) == 0  # not even started
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_SHOW  # still waits
+        game.gb.memory[bank, start + Y:start + X + 1] = list(spot)  # the player went
+        game.until(lambda: map_object(game, index)[0][STRUCT_ID] != 0xFF, limit=60, step=1)

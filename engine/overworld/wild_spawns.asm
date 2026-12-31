@@ -1099,6 +1099,8 @@ WildSpawnShowFrame:
 	jr .stage_done
 
 .copy
+	call SpawnSpotTaken
+	jr c, .restart ; (the others go first)
 	call SpawnMustWait
 	jr c, .hold
 	ld a, e
@@ -1137,6 +1139,8 @@ WildSpawnShowFrame:
 	call IsSpawnToShow
 	jr nc, .next
 	call SpawnMustWait
+	jr c, .wait
+	call SpawnSpotTaken
 	jr c, .wait
 ; decompress its follower sprite
 	ld hl, MAPOBJECT_SPAWN_SPECIES
@@ -1231,6 +1235,35 @@ SpawnMustWait:
 	and a
 	ret
 
+SpawnSpotTaken:
+; carry if an object struct, the player's too, is on map object bc's spot or
+; stepping off it: the spawn waits until it's free, or it would come in on
+; the player (the player walks over a spawn with no object struct yet).
+; Preserves bc and de.
+	push bc
+	push de
+	ld hl, MAPOBJECT_Y_COORD
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld d, [hl] ; MAPOBJECT_X_COORD
+	ldh a, [hMapObjectIndex]
+	ld b, a
+	ldh a, [hObjectStructIndex]
+	ld c, a
+	push bc
+	ld a, -1 ; no object struct is skipped
+	ldh [hMapObjectIndex], a
+	farcall IsNPCAtCoord
+	pop bc
+	ld a, c
+	ldh [hObjectStructIndex], a
+	ld a, b
+	ldh [hMapObjectIndex], a
+	pop de
+	pop bc
+	ret
+
 SpawnInStructRange:
 ; carry if map object bc is where it has an object struct when shown: the
 ; screen and a step around it (InitializeVisibleSprites)
@@ -1255,7 +1288,8 @@ ShowNewWildSpawn:
 ; A spawn on map object a inside the object structs' range around the player,
 ; with no object struct, gets one now, and on screen it comes in under a puff
 ; (SPAWN_EMOTE_POOF; WildSpawnEmote then shows it): carry instead if it's on
-; screen while an emote is up, so it waits (WildSpawnShowFrame). Off screen it
+; screen while an emote is up, or something stands on its spot
+; (SpawnSpotTaken), so it waits (WildSpawnShowFrame). Off screen it
 ; is shown at once; a Hider is hidden. Building its sprite takes most of a
 ; frame: WildSpawnShowFrame does one a frame, never on the one a step ends.
 	ld e, a
@@ -1263,6 +1297,8 @@ ShowNewWildSpawn:
 	call SpawnInStructRange
 	ret nc ; (not in range: nothing to do)
 	call SpawnMustWait
+	ret c
+	call SpawnSpotTaken
 	ret c
 	ldh a, [hMapObjectIndex]
 	push af
