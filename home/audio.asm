@@ -5,19 +5,7 @@ InitSound::
 	push de
 	push bc
 	push af
-
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_InitSound)
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-
-	call _InitSound
-
-	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-
+	farcall _InitSound
 	jmp PopAFBCDEHL
 
 UpdateSound::
@@ -55,17 +43,12 @@ _LoadMusicByte::
 
 PlayMusic::
 ; Play music e.
+	anonbankpush _PlayMusic ; aka BANK(_InitSound)
 	ld d, 0
 	push hl
 	push de
 	push bc
 	push af
-
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_PlayMusic) ; aka BANK(_InitSound)
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
 
 	ld a, e
 	and a
@@ -78,24 +61,16 @@ PlayMusic::
 	call _InitSound
 
 .end
-	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
 	jmp PopAFBCDEHL
 
 PlayMusic2::
 ; Stop playing music, then play music e.
+	anonbankpush _PlayMusic
 	ld d, 0
 	push hl
 	push de
 	push bc
 	push af
-
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_PlayMusic)
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
 
 	push de
 	ld e, MUSIC_NONE
@@ -103,28 +78,17 @@ PlayMusic2::
 	call DelayFrame
 	pop de
 	call _PlayMusic
-
-	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-
 	jmp PopAFBCDEHL
 
 PlayCry::
 ; Play cry de.
 
+	; Cries are stuck in one bank.
+	anonbankpush PokemonCries
 	push hl
 	push de
 	push bc
 	push af
-
-	ldh a, [hROMBank]
-	push af
-
-	; Cries are stuck in one bank.
-	ld a, BANK(PokemonCries)
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
 
 	ld hl, PokemonCries
 rept MON_CRY_LENGTH
@@ -146,15 +110,8 @@ endr
 	ld [wCryLength + 1], a
 
 	ld a, BANK(_PlayCry)
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-
+	rst Bankswitch ; the caller's bank comes back on return
 	call _PlayCry
-
-	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-
 	jmp PopAFBCDEHL
 
 WaitPlaySFX::
@@ -179,19 +136,9 @@ PlaySFX::
 	jr c, .done
 
 .play
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_PlaySFX)
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-
 	ld a, e
 	ld [wCurSFX], a
-	call _PlaySFX
-
-	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
+	farcall _PlaySFX
 
 .done
 	jmp PopAFBCDEHL

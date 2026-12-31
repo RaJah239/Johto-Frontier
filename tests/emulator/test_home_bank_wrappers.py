@@ -143,6 +143,34 @@ def test_get_any_map_field(game):
     assert (out["HL"], out["D"], out["E"]) == (0x5678, 9, 8)
 
 
+AUDIO_REGS = {"A": 0x5A, "B": 0x11, "C": 0x22, "HL": 0xBEEF}
+
+
+def assert_kept(out, d, e):
+    assert (out["A"], out["B"], out["C"], out["HL"]) == (0x5A, 0x11, 0x22, 0xBEEF)
+    assert (out["D"], out["E"]) == (d, e)
+
+
+@pytest.mark.parametrize("song", [0, 7])
+def test_play_music(game, song):
+    out = call_from(game, "PlayMusic", reads=[("wMusicID", 2)], D=0x99, E=song, **AUDIO_REGS)
+    assert out["wMusicID"] == bytes([song, 0])
+    assert_kept(out, 0, song)  # PlayMusic clears d
+
+
+def test_play_cry(game):
+    out = call_from(game, "PlayCry", reads=[("wCryLength", 2)], D=0, E=24, **AUDIO_REGS)
+    assert out["wCryLength"] != bytes(2)
+    assert_kept(out, 0, 24)
+
+
+def test_play_sfx_and_init_sound(game):
+    out = call_from(game, "PlaySFX", reads=[("wCurSFX", 1)], D=0, E=3, **AUDIO_REGS)
+    assert out["wCurSFX"] == bytes([3])
+    assert_kept(out, 0, 3)
+    assert_kept(call_from(game, "InitSound", D=7, E=8, **AUDIO_REGS), 7, 8)
+
+
 def test_load_cry(game):
     species = game.mon_id(25)
     out = call_from(game, "LoadCry", reads=[("wCryLength", 2)], A=species)

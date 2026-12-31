@@ -968,7 +968,9 @@ that run code in another bank. `AnonBankPush` (`anonbankpush`) runs a stub from 
 flags and hl reach the code in the named bank, and its `ret` brings back the stub's af and
 hl and the caller's bank. `Sine`, `PrintNum` and `LoadOverworldTilemap` give the same
 results as their banked routines. `GetBaseData`, `GetPokemonName`, `GetMapSceneID`,
-`GetAnyMapField` and `LoadCry` keep their registers and restore the caller's bank.
+`GetAnyMapField` and `LoadCry` keep their registers and restore the caller's bank, as do
+`PlayMusic`, `PlayCry`, `PlaySFX` and `InitSound` (which also set the song, cry and sound
+effect). Not covered directly: `PlayMusic2` (it waits a frame, which `game.call` cannot run).
 
 `tests/emulator/test_crash.py` (part of `make test`) sends a running game to $0000, to
 $0038, into an $ff byte, and gives VBlank's stack check a stack below or above its page:
