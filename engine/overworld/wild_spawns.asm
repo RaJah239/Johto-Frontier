@@ -1099,6 +1099,9 @@ WildSpawnShowFrame:
 	jr .stage_done
 
 .copy
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_MIDAIR_F, a
+	jr nz, .hold ; (a ledge jump: FixSpawnSpriteMidStep doesn't count it)
 	call SpawnSpotTaken
 	jr c, .restart ; (the others go first)
 	call SpawnMustWait
@@ -1310,13 +1313,20 @@ ShowNewWildSpawn:
 	pop de
 	ld a, e
 	call GetMapObject
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr z, .done ; no object struct free
+	push bc
+	call GetObjectStruct
+	call FixSpawnSpriteMidStep
+	pop bc
 	call IsUnseenHider
 	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
 	add hl, bc
 	ld a, [hl]
 	jr z, .unseen_hider
-	cp -1
-	jr z, .done ; no object struct free
 	call SpawnPuffOnScreen
 	jr nc, .done ; off screen
 	ld a, [wSpawnEmote]
@@ -1331,8 +1341,6 @@ ShowNewWildSpawn:
 
 .unseen_hider
 ; unseen until the player comes close: no puff
-	cp -1
-	jr z, .done ; no object struct free
 	call GetObjectStruct
 .hidden
 	ld hl, OBJECT_FLAGS1
@@ -1344,6 +1352,53 @@ ShowNewWildSpawn:
 	pop af
 	ldh [hMapObjectIndex], a
 	and a ; built (or no object struct free)
+	ret
+
+FixSpawnSpriteMidStep:
+; Object struct bc was just made on a frame between steps: WildSpawnFrame runs
+; before this frame's step, so the screen has scrolled part of the way, and
+; CopyObjectStruct placed the sprite as if it hadn't (as at a step's end, the
+; only time the game made object structs). Off by up to a tile, the spawn was
+; drawn beside its tile: the player walked over it. Take that scroll out: the
+; step vector v times the frames done, 16 * sign(v) - v * (frames left).
+; Preserves bc and de.
+	ld a, [wPlayerStepFlags]
+	and (1 << PLAYERSTEP_CONTINUE_F) | (1 << PLAYERSTEP_STOP_F)
+	cp 1 << PLAYERSTEP_CONTINUE_F
+	ret nz ; standing, or the step just ended (wXCoord and wYCoord are new)
+	push de
+	ld a, [wPlayerStepVectorX]
+	ld hl, OBJECT_SPRITE_X
+	call .Fix
+	ld a, [wPlayerStepVectorY]
+	ld hl, OBJECT_SPRITE_Y
+	call .Fix
+	pop de
+	ret
+
+.Fix:
+	and a
+	ret z
+	ld d, a
+	add hl, bc
+	ld a, [wPlayerStruct + OBJECT_STEP_DURATION]
+	ld e, a ; the frames left
+	ld a, TILE_WIDTH * 2
+	bit 7, d
+	jr z, .got_step
+	ld a, -TILE_WIDTH * 2
+.got_step
+	inc e
+	jr .count
+.loop
+	sub d
+.count
+	dec e
+	jr nz, .loop
+	ld e, a ; the scroll so far
+	ld a, [hl]
+	sub e
+	ld [hl], a
 	ret
 
 IsUnseenHider:

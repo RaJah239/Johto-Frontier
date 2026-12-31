@@ -1276,3 +1276,46 @@ def test_no_free_object_struct_leaves_the_spawn_for_later(route_state):
         game.gb.memory[bank, address:address + 2] = code
         game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
         game.until(lambda: map_object(game, index)[0][STRUCT_ID] != 0xFF, limit=12, step=1)
+
+
+OBJECT_SPRITE_X, OBJECT_MAP_X, OBJECT_MAP_Y, OBJECT_WALKING = 0x17, 0x10, 0x11, 0x07
+OBJECT_SPRITE_X_OFFSET = 0x19
+
+
+def drawn_x_offset(game, struct_id):
+    """How far right of the player the struct is drawn, in pixels, less where
+    its tile is: 0 when it's drawn on its tile."""
+    s, p = object_struct(game, struct_id), object_struct(game, 0)
+    drawn = (s[OBJECT_SPRITE_X] + s[OBJECT_SPRITE_X_OFFSET]) - (p[OBJECT_SPRITE_X] + p[OBJECT_SPRITE_X_OFFSET])
+    return (drawn - 16 * (s[OBJECT_MAP_X] - p[OBJECT_MAP_X]) + 128) % 256 - 128
+
+
+@pytest.mark.parametrize("bike, frames", [(False, 3), (False, 9), (False, 14), (True, 1), (True, 2)])
+def test_spawn_made_mid_step_is_drawn_on_its_tile(route_state, bike, frames):
+    """WildSpawnShowFrame gives a spawn its object struct on a frame between
+    the player's steps, with the screen part of the way scrolled: the sprite
+    was placed as at a step's end, so it was drawn up to a tile beside where it
+    is, and the player walked over it. It's drawn on its tile."""
+    with Game() as game:
+        game.load_state(route_state)
+        patch_returns(game, "RandomEncounter", [0x3E, 0x01, 0xA7, 0xC9])  # no grass battle
+        warp_to_route(game, 16, 14)  # an open row to the right
+        index = new_spawn_at(game, 6, 1)  # in range, a step outside the screen
+        patch_returns(game, "AddWildSpawn", [0x37, 0xC9])  # no respawn
+        patch_returns(game, "WildSpawnBrain", [0x3E, WILDSPAWN_WAIT_SLOW, 0xC9])  # it stands still
+        game.write("wWildSpawnStepPending", b"\x00")
+        game.write("wPlayerState", bytes((PLAYER_BIKE if bike else 0,)))
+        x = game.read("wXCoord")[0]
+        game.gb.button_press("right")
+        game.until(lambda: game.read("wPlayerStepFlags")[0] & 0x80, limit=20, step=1)  # PLAYERSTEP_START_F
+        game.gb.button_release("right")
+        game.tick(frames - 1)
+        assert game.read("wPlayerStepFlags")[0] & 0x60 == 0x20  # mid-step (CONTINUE, not STOP)
+        assert game.read("wXCoord")[0] == x
+        game.call("ShowNewWildSpawn", A=index)
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        assert struct_id != 0xFF
+        game.until(lambda: object_struct(game, 0)[OBJECT_WALKING] == 0xFF
+                   and not game.read("wPlayerStepFlags")[0], limit=60, step=1)
+        assert game.read("wXCoord")[0] == x + 1
+        assert drawn_x_offset(game, struct_id) == 0
