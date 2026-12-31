@@ -27,11 +27,14 @@ MAX_WILD_SPAWNS = 5
 STRUCT_ID, SPRITE, Y, X, MOVEMENT, RADIUS, PALETTE, TIMEOFDAY, TYPE, MODS = range(10)
 SPECIES, EVENT_FLAG, LEVEL, STATE = 0xA, 0xC, 0xE, 0xF
 # the spawns' state bytes, after OBJECT_SPAWN_DX/DY in the player's object struct
-SPAWN_STEPS, SPAWN_EVENT, SPAWN_EMOTE = 0x24, 0x25, 0x26
+RESET_Y, SPAWN_EVENT, SPAWN_EMOTE = 0x24, 0x25, 0x26  # RESET_Y: wWildSpawnResetY
 WILDSPAWN_EVENT_TOUCH = 3 << 5
 WILDSPAWN_EVENT_MOVE = 1 << 5
 OW_TELEPORTER = 0xB
-SWAP_STEPS, SWAP_ADD = 36, 0x80  # WILD_SPAWN_SWAP_STEPS, WILD_SPAWN_SWAP_ADD_F
+RESET_X_STEPS, RESET_Y_STEPS = 15, 14  # WILD_SPAWN_RESET_X, WILD_SPAWN_RESET_Y
+OW_RESET = 1 << 7  # OW_RESET_F
+OW_TIMID = 1 << 5
+PENDING_RESET, PENDING_RESPAWN = 1 << 1, 1 << 2  # WILD_SPAWN_PENDING_*_F
 SPAWN_EMOTE_POOF = 3 << 5
 MOD_NOMAD_SIGIL = None  # parsed below
 WILD_BATTLE = 1
@@ -66,7 +69,6 @@ def route_state():
         queue_warp(game, *ROUTE_1, 27, 2)
         game.tick(300)
         assert game.read("wMapGroup", 2) == bytes(ROUTE_1)
-        game.write("wWildSpawnBattleSteps", b"\x00")  # no 36-step swap in the timer tests
         return game.save_state()
 
 
@@ -112,7 +114,6 @@ def warp_to_route(game, x=27, y=2):
     queue_warp(game, *ROUTE_1, x, y)
     game.tick(300)
     assert game.read("wMapGroup", 2) == bytes(ROUTE_1)
-    game.write("wWildSpawnBattleSteps", b"\x00")
 
 
 def patch_always_shiny(game):
@@ -350,82 +351,129 @@ def spawn_keys(game):
     return {(i, o[X], o[Y], o[SPECIES], o[SPECIES + 1]) for i, o in spawns(game)}
 
 
-def ready_swap(game):
-    """The next step is the 36th since the last battle; no other timer fires on it."""
-    game.write("wWildSpawnBattleSteps", bytes((SWAP_STEPS - 1,)))
-    set_player_byte(game, SPAWN_STEPS, 1)
+def reset_spot(game):
+    return game.read("wWildSpawnResetX")[0], player_byte(game, RESET_Y)
 
 
-def test_swap_takes_an_off_screen_spawn_and_brings_one_near(route_state):
+def set_reset_spot(game, x, y):
+    game.write("wWildSpawnResetX", bytes((x & 0xFF,)))
+    set_player_byte(game, RESET_Y, y & 0xFF)
+
+
+def player_spot(game):
+    return game.read("wXCoord")[0], game.read("wYCoord")[0]
+
+
+def test_map_entry_sets_the_reset_spot(route_state):
     with Game() as game:
         game.load_state(route_state)
-        px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
-        for index, _ in spawns(game):  # all off screen, no object structs
-            game.call("DeleteObjectStruct", A=index)
+        assert reset_spot(game) == player_spot(game)
+
+
+@pytest.mark.parametrize("dx, dy, reset", [
+    (RESET_X_STEPS - 1, 0, False),
+    (RESET_X_STEPS, 0, True),
+    (-RESET_X_STEPS, 0, True),
+    (0, RESET_Y_STEPS - 1, False),
+    (0, RESET_Y_STEPS, True),
+    (0, -RESET_Y_STEPS, True),
+    (RESET_X_STEPS - 1, RESET_Y_STEPS - 1, False),
+], ids=["x-14", "x+15", "x-15", "y+13", "y+14", "y-14", "diagonal-short"])
+def test_spawns_reset_a_screen_and_a_half_away(route_state, dx, dy, reset):
+    """A screen and a half (15 steps across, 14 up or down) from the last
+    reset, every spawn but the shiny ones goes; off screen, at once."""
+    with Game() as game:
+        game.load_state(route_state)
+        found = spawns(game)
+        assert len(found) >= 2
+        for index, _ in found:
+            take_off_screen(game, index)
+        shiny = found[0][0]
+        make_shiny(game, shiny)
         before = spawn_keys(game)
-        assert before and all(o[STRUCT_ID] == 0xFF for _, o in spawns(game))
-        ready_swap(game)
+        shiny_key = next(k for k in before if k[0] == shiny)
+        px, py = player_spot(game)
+        set_reset_spot(game, px - dx, py - dy)
         step(game)
-        assert game.read("wWildSpawnBattleSteps")[0] & 0x7F == 0
-        assert len(before - spawn_keys(game)) == 1  # one taken away at once
-        assert player_byte(game, SPAWN_EMOTE) & 0x60 != SPAWN_EMOTE_POOF
-        for _ in range(8):  # the new one, once there's room
-            if not game.read("wWildSpawnBattleSteps")[0] & SWAP_ADD:
-                break
-            step(game)
-        assert not game.read("wWildSpawnBattleSteps")[0] & SWAP_ADD
-        new = spawn_keys(game) - before
-        assert len(new) == 1, new
-        _, x, y, _, _ = new.pop()
-        px, py = game.read("wPlayerMapX")[0], game.read("wPlayerMapY")[0]
-        assert max(abs(x - px), abs(y - py)) >= 3
+        after = spawn_keys(game)
+        if reset:
+            assert reset_spot(game) == (px, py)
+            assert shiny_key in after
+            assert not (before - {shiny_key}) & after, after
+        else:
+            assert reset_spot(game) == ((px - dx) & 0xFF, (py - dy) & 0xFF)
+            assert before <= after
 
 
-def test_swap_puffs_an_on_screen_spawn(route_state):
+def test_reset_puffs_on_screen_spawns_one_at_a_time(route_state):
     with Game() as game:
         game.load_state(route_state)
-        fill(game)  # no free slot, so the replacement has to wait
-        make_wanderers(game)  # all visible, so any of them can take the puff
-        on_screen = {i for i, _ in bring_spawns_on_screen(game)}
-        assert on_screen == {i for i, _ in spawns(game)}
+        full = fill(game)
+        make_wanderers(game)  # none spots the player (its "!" is an emote too)
+        for index, _ in spawns(game):  # nor walks into the player
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + MODS] = OW_TIMID
+        on = {i for i, _ in bring_spawns_on_screen(game)}
+        assert len(on) == full
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         set_player_byte(game, SPAWN_EMOTE, 0)
-        ready_swap(game)
-        before = spawn_keys(game)
-        game.call("WildSpawnStep")  # a step's worth, while they stay on screen
-        emote = player_byte(game, SPAWN_EMOTE)
-        assert emote & 0x60 == SPAWN_EMOTE_POOF and emote & 0x1F in on_screen
-        assert spawn_keys(game) == before  # still there under the puff
-        assert game.read("wWildSpawnBattleSteps")[0] & SWAP_ADD  # its replacement waits
+        puffs = [0]
+        game.gb.hook_register(*game.symbol("ShowSpawnPoof"), lambda _: puffs.__setitem__(0, puffs[0] + 1), None)
+        game.call("ResetWildSpawns")
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_RESET
+        for _, obj in spawns(game):
+            assert obj[MODS] & OW_RESET
+        assert len(spawns(game)) == full  # all still there: on screen, they wait for a puff
+        shown = []
+
+        def done():
+            shown.append(len(emote_structs(game)))
+            return not game.read("wWildSpawnStepPending")[0] & PENDING_RESET
+
+        game.until(done, limit=60 * full + 120, step=1)
+        game.tick(60)  # the last puff's end
+        assert max(shown) == 1  # one puff at a time
+        assert 1 <= puffs[0] <= full
+        assert spawns(game) == []
+        assert emote_structs(game) == []
+        assert game.read("wBattleMode")[0] == 0
 
 
-def test_swap_never_takes_a_shiny(town_state):
+def test_reset_never_takes_a_shiny(town_state):
     with Game() as game:
         game.load_state(town_state)
         patch_always_shiny(game)
         warp_to_route(game)
         for index, _ in spawns(game):
-            game.call("DeleteObjectStruct", A=index)
+            take_off_screen(game, index)
         before = spawn_keys(game)
-        ready_swap(game)
+        assert before
+        game.call("ResetWildSpawns")
+        assert not game.read("wWildSpawnStepPending")[0] & PENDING_RESET
+        for _, obj in spawns(game):
+            assert not obj[MODS] & OW_RESET
         step(game)
-        assert game.read("wWildSpawnBattleSteps")[0] & 0x7F == 0  # the swap ran
-        assert before <= spawn_keys(game)
+        assert before <= spawn_keys(game)  # (and a new one, if there's room)
 
 
-def test_battle_resets_the_swap_count():
+def test_battle_keeps_the_reset_spot():
+    """The reset spot is kept across a battle (the player's struct and WRAM
+    bank 1 both stay), so a battle neither resets the spawns nor delays one."""
     with Game() as game:
         reach_town(game)
         warp_to_route(game)
         index, _ = spawns(game)[0]
-        game.write("wWildSpawnBattleSteps", bytes((20,)))
+        px, py = player_spot(game)
+        set_reset_spot(game, px - 3, py + 2)
         game.hook("BattleMenu")
         game.hook("ExitBattle")
         set_player_byte(game, SPAWN_EVENT, WILDSPAWN_EVENT_TOUCH | index)
         game.until(lambda: "BattleMenu" in game.hits, limit=3000, button="a")
         game.write("wEnemyMonHP", b"\x00\x01")
         game.until(lambda: "ExitBattle" in game.hits, limit=6000, button="a", step=30)
-        game.tick(2)
-        assert game.read("wWildSpawnBattleSteps")[0] == 0
+        game.until(lambda: game.read("wBattleMode")[0] == 0, limit=1200)
+        game.tick(60)
+        assert reset_spot(game) == ((px - 3) & 0xFF, (py + 2) & 0xFF)
 
 
 def test_removed_spawn_frees_its_slot(route_state):
@@ -470,10 +518,9 @@ def test_repel_keeps_weaker_spawns_from_starting_battles(route_state, lead, spaw
         assert not out["carry"]
 
 
-# respawns and take-aways (WildSpawnStep, RotateWildSpawn)
+# respawns and take-aways (WildSpawnStep, WildSpawnResetFrame)
 SPAWN_EMOTE_POOF = 3 << 5
 SPAWN_EMOTE_SHOWN = 1 << 7
-WILD_SPAWN_RETRY = 1 << 7
 OBJECT_MOVEMENT_TYPE, OBJECT_FLAGS1, OBJECT_SPRITE_Y_OFFSET = 0x03, 0x04, 0x1A
 INVISIBLE = 1 << 0
 NUM_OBJECT_STRUCTS = 13
@@ -496,7 +543,7 @@ def step(game, count=1):
     search for a new spawn's spot (WildSpawnFrame)."""
     for _ in range(count):
         game.call("WildSpawnStep")
-        for _ in range(6):  # a swap's new spawn and a respawn, 3 frames each at most
+        for _ in range(NUM_OBJECTS + 3):  # a reset's take-aways, one a frame, then a respawn's 3
             if not game.read("wWildSpawnStepPending")[0]:
                 break
             game.call("WildSpawnFrame")
@@ -513,7 +560,6 @@ def no_room(game):
 def fill(game):
     """Step until the map has no room for another spawn; returns how many it has
     (MAX_WILD_SPAWNS, or fewer where NPCs fill the objects near the player)."""
-    set_player_byte(game, SPAWN_STEPS, 0)
     for _ in range(32):
         if no_room(game):
             count = len(spawns(game))
@@ -535,91 +581,47 @@ def emote_structs(game):
             if s[0] and s[OBJECT_MOVEMENT_TYPE] == SPRITEMOVEDATA_EMOTE]
 
 
-def test_spawns_come_back_after_all_are_gone(route_state):
-    """Regression: once a map had been full, a new spawn came only every 64
-    steps (192 steps to refill it). Now one comes every 16 steps while there's
-    room, or every 4 after one found no spot."""
+def test_spawns_come_back_one_a_step(route_state):
+    """While the map has room, each step brings a new spawn (if it finds a
+    spot), with no timer in between."""
     with Game() as game:
         game.load_state(route_state)
         for index, _ in spawns(game):
             game.call("RemoveWildSpawn", A=index)
-        set_player_byte(game, SPAWN_STEPS, 0)
-        counts = []
+        counts = [0]
         while not no_room(game):
             counts.append(step(game))
-            assert len(counts) <= 16 * MAX_WILD_SPAWNS + 16, counts
-        assert counts[14] == 0, counts  # none before step 16
-        assert counts[15] == 1 or counts[19] == 1, counts  # step 16, or a retry 4 later
-        for n in range(1, len(counts)):
-            if counts[n] != counts[n - 1]:
-                assert (n + 1) % 4 == 0, counts
-                assert counts[n] == counts[n - 1] + 1, counts
-        # one every 16 steps (later only after retries) until there's no room
-        assert counts[-1] >= 3, counts
+            assert len(counts) <= 4 * MAX_WILD_SPAWNS, counts
+        assert all(b - a in (0, 1) for a, b in zip(counts, counts[1:])), counts
+        assert counts[1] == 1, counts  # the first step already brings one
+        assert reset_spot(game) == player_spot(game)  # no reset while standing
 
 
-def test_retry_after_no_spot_comes_four_steps_later(route_state):
+def test_no_spot_tries_again_next_step(route_state):
     with Game() as game:
         game.load_state(route_state)
         index, _ = spawns(game)[0]
         game.call("RemoveWildSpawn", A=index)
         before = len(spawns(game))
-        # a respawn found no spot; 3 steps counted, so the retry is the next step
-        set_player_byte(game, SPAWN_STEPS, WILD_SPAWN_RETRY | 3)
-        assert step(game) in (before, before + 1)
-        if len(spawns(game)) == before:  # no spot again: tried 4 steps later
-            assert player_byte(game, SPAWN_STEPS) & WILD_SPAWN_RETRY
-            assert step(game, 3) == before
-        else:
-            assert not player_byte(game, SPAWN_STEPS) & WILD_SPAWN_RETRY
-        # without the flag, nothing happens off the 16-step mark
-        index, _ = spawns(game)[0]
-        game.call("RemoveWildSpawn", A=index)
-        now = len(spawns(game))
-        set_player_byte(game, SPAWN_STEPS, 3)
-        assert step(game) == now
+        size = game.read("wMapHeight", 2)  # wMapHeight, wMapWidth
+        game.write("wMapHeight", b"\x00\x00")  # every spot is outside the map
+        assert step(game) == before  # it gave up
+        game.call("WildSpawnStep")
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_RESPAWN  # tried again
+        game.write("wWildSpawnStepPending", b"\x00")
+        game.write("wMapHeight", size)
+        assert step(game, 4) > before
 
 
-def test_full_map_takes_one_away_every_32_steps(route_state):
+def test_full_map_keeps_its_spawns_between_resets(route_state):
     with Game() as game:
         game.load_state(route_state)
         full = fill(game)
         for index, _ in spawns(game):
             take_off_screen(game, index)
-        set_player_byte(game, SPAWN_STEPS, 0)
-        assert step(game, 31) == full
-        # the 32nd step: one off screen goes (none is on screen for a puff)
-        assert step(game) == full - 1
-        assert player_byte(game, SPAWN_EMOTE) == 0
-        # a new one comes in at the next respawn, 16 steps on (or a retry)
-        assert step(game, 28) == full
-
-
-def test_shiny_spawns_are_never_taken_away(route_state):
-    with Game() as game:
-        game.load_state(route_state)
-        fill(game)
-        found = spawns(game)
-        normal, shinies = found[0][0], [i for i, _ in found[1:]]
-        for index in shinies:
-            make_shiny(game, index)
-            _, (bank, start) = map_object(game, index)
-            game.gb.memory[bank, start + MODS] |= OW_SPARKLED  # no sparkle in the way
-        for index, _ in found:
-            take_off_screen(game, index)
-        for _ in range(8):
-            game.call("RotateWildSpawn")
-        left = {i for i, _ in spawns(game)}
-        assert normal not in left
-        assert set(shinies) == left
-        # on screen too: never a puff for a shiny one
-        make_wanderers(game)  # none spots the player (its "!" is an emote too)
-        bring_spawns_on_screen(game)
-        for _ in range(32):
-            set_player_byte(game, SPAWN_EMOTE, 0)
-            game.call("RotateWildSpawn")
-            assert player_byte(game, SPAWN_EMOTE) == 0
-        assert {i for i, _ in spawns(game)} == set(shinies)
+        before = spawn_keys(game)
+        assert step(game, 40) == full
+        assert spawn_keys(game) == before
 
 
 def test_puff_hides_the_spawn_then_takes_it_away(route_state):
@@ -651,28 +653,6 @@ def test_puff_hides_the_spawn_then_takes_it_away(route_state):
         assert game.read("wBattleMode")[0] == 0
 
 
-def test_rotation_can_puff_a_spawn_on_screen(route_state):
-    """With every spawn on screen, a take-away is a puff 1 in 4 times (none
-    goes off screen otherwise)."""
-    with Game() as game:
-        game.load_state(route_state)
-        full = fill(game)
-        make_wanderers(game)  # none spots the player (its "!" is an emote too)
-        on = {i for i, _ in bring_spawns_on_screen(game)}
-        assert len(on) == full
-        puffed = 0
-        for _ in range(40):
-            set_player_byte(game, SPAWN_EMOTE, 0)
-            game.call("RotateWildSpawn")
-            emote = player_byte(game, SPAWN_EMOTE)
-            if emote:
-                assert emote & ~0x1F == SPAWN_EMOTE_POOF and emote & 0x1F in on
-                puffed += 1
-        set_player_byte(game, SPAWN_EMOTE, 0)
-        assert len(spawns(game)) == full
-        assert 2 <= puffed <= 25, puffed
-
-
 @pytest.mark.parametrize("where", [
     (16, 1, 17, 5),  # Route 2
     (3, 37, 17, 31),  # Union Cave 1F
@@ -686,7 +666,6 @@ def test_routes_and_caves_fill_to_the_same_cap(town_state, where):
         game.tick(300)
         assert game.read("wMapGroup", 2) == bytes((group, number))
         assert fill(game) == MAX_WILD_SPAWNS
-        set_player_byte(game, SPAWN_STEPS, 0)
         assert step(game, 31) == MAX_WILD_SPAWNS  # never more
 
 
@@ -697,7 +676,6 @@ def test_npcs_near_the_player_leave_less_room(route_state):
         game.load_state(route_state)
         full = fill(game)
         assert full < MAX_WILD_SPAWNS
-        set_player_byte(game, SPAWN_STEPS, 0)
         assert step(game, 31) == full
 
 

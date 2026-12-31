@@ -2,10 +2,11 @@
 ; Pokémon get up to MAX_WILD_SPAWNS of them in free map object slots: on routes
 ; and in towns on tall grass, in caves and dungeons on any floor the player can
 ; reach (fewer where NPCs fill the objects near the player: CheckWildSpawnRoom).
-; More come in from outside the screen as the player walks, and while the map is full one is now and then taken away
-; (off screen, or with a puff on screen) to make room for a new one. Shiny
-; ones stay until the player leaves. Random grass encounters still happen as
-; before.
+; While the map has room, more come in from outside the screen, one a step.
+; Once the player is a screen and a half from where they were last reset (on
+; either axis), all but the shiny ones are taken away (off screen at once, on
+; screen with a puff), and new ones come in. Shiny ones stay until the player
+; leaves. Random grass encounters still happen as before.
 ; Walking into one, pressing A on it or being walked into by it starts a
 ; single wild battle with it; it's removed afterwards. Each species has two
 ; behaviors and some modifiers (data/pokemon/overworld_behaviors.asm), which
@@ -21,7 +22,7 @@
 ; The spawns' state, in the player object struct's spare bytes (WRAM bank 1
 ; has no room left). The player's struct is kept across a connection and a
 ; battle, and SpawnWildMons resets it after a warp.
-DEF wWildSpawnSteps  EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 1)" ; steps counted (bits 0-5); WILD_SPAWN_*_F
+DEF wWildSpawnResetY EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 1)" ; wYCoord at the last reset (wWildSpawnResetX: its wXCoord)
 DEF wWildSpawnEvent  EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 2)" ; map object bits 0-4, WILDSPAWN_EVENT_* bits 5-6
 DEF wSpawnEmote      EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 3)" ; map object bits 0-4, SPAWN_EMOTE_* bits 5-6; bit 7 clear: asked for; set: shown (bits 5-6 kept only for a puff)
 DEF wSpawnEmoteTimer EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 4)"
@@ -36,26 +37,14 @@ DEF WILD_SPAWN_TRIES EQU 48 ; random spots tried per spawn
 DEF WILD_SPAWN_FRAME_TRIES EQU 16 ; of them, per frame while walking (WildSpawnFrame)
 	assert WILD_SPAWN_TRIES % WILD_SPAWN_FRAME_TRIES == 0
 	assert WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES <= %11
-DEF SPAWN_AREA_SIZE EQU 32 ; tiles across: the area around the player for spots
+DEF SPAWN_AREA_SIZE EQU 32 ; steps across: the area around the player for spots
 DEF WILD_SPAWN_MIN_DISTANCE EQU 3 ; from the player, in steps
 DEF WILD_SPAWN_OFFSCREEN_DISTANCE EQU 6 ; a respawn appears outside the screen
-DEF WILD_SPAWN_TOPUP_STEPS EQU 16 ; steps between respawns while the map has room
-DEF WILD_SPAWN_RETRY_STEPS EQU 4 ; steps between tries after a respawn found no spot
-DEF WILD_SPAWN_ROTATE_STEPS EQU 32 ; steps between take-aways while the map is full
-DEF WILD_SPAWN_POOF_CHANCE EQU %11 ; Random & this == 0: the take-away is a puff on screen (1 in 4)
+; a reset (ResetWildSpawns): a screen and a half (10 x 9 steps) from the last
+DEF WILD_SPAWN_RESET_X EQU 15 ; steps across
+DEF WILD_SPAWN_RESET_Y EQU 14 ; steps up or down (13.5, rounded up)
 DEF WILD_SPAWN_POOF_FRAMES EQU 24
 DEF WILD_SPAWN_RADIUS EQU $22 ; wander radius: 2 steps each way
-DEF WILD_SPAWN_SWAP_STEPS EQU 36 ; steps since the last battle between swaps (WildSpawnSwapStep)
-; wWildSpawnBattleSteps: steps counted (bits 0-6), then
-DEF WILD_SPAWN_SWAP_ADD_F EQU 7 ; a swap's new spawn waits for room
-	assert WILD_SPAWN_SWAP_STEPS < 1 << WILD_SPAWN_SWAP_ADD_F
-; wWildSpawnSteps
-DEF WILD_SPAWN_STEPS_MASK EQU %111111
-DEF WILD_SPAWN_ARRIVING_F EQU 6 ; entered by a connection: one spawn per step until full
-DEF WILD_SPAWN_RETRY_F EQU 7 ; the last respawn found no spot
-	assert WILD_SPAWN_ROTATE_STEPS <= WILD_SPAWN_STEPS_MASK + 1
-	assert WILD_SPAWN_ROTATE_STEPS % WILD_SPAWN_TOPUP_STEPS == 0
-	assert WILD_SPAWN_TOPUP_STEPS % WILD_SPAWN_RETRY_STEPS == 0
 
 ; WildSpawnBrain ranges, in steps from the player (Bold: +2, Timid: -1)
 DEF WILD_SPAWN_NOTICE_RANGE EQU 3 ; skittish
@@ -131,18 +120,16 @@ ClearWildSpawns::
 SpawnWildMons::
 ; LoadMapObjects, before InitializeVisibleSprites: fill the map with spawns.
 ; After a connection, they come in one per step outside the screen instead
-; (WildSpawnStep), so the map loads sooner.
+; (WildSpawnStep), so the map loads sooner. Either way, the player's spot is
+; the one the next reset is counted from.
 	xor a
-	ld [wWildSpawnSteps], a
 	ld [wWildSpawnStepPending], a ; not the last map's step
+	call SetWildSpawnResetSpot
 	call CheckWildSpawnsAllowed
 	ret c
 	ldh a, [hMapEntryMethod]
 	cp MAPSETUP_CONNECTION
-	jr nz, .loop
-	ld hl, wWildSpawnSteps
-	set WILD_SPAWN_ARRIVING_F, [hl]
-	ret
+	ret z
 
 .loop
 	call CheckWildSpawnRoom
@@ -180,21 +167,19 @@ CheckWildSpawnsAllowed:
 	and a
 	ret
 
-CheckWildSpawnRoomForRespawn:
-; CheckWildSpawnRoom, with a swap's new spawn still to come (WildSpawnFrame)
-; counted as one near the player
-	ld a, [wWildSpawnStepPending]
-	and 1 << WILD_SPAWN_PENDING_SWAP_F
-	jr z, CheckWildSpawnRoom
-	ld de, $101
-	jr CheckWildSpawnRoom.got_count
+SetWildSpawnResetSpot:
+; the next reset is counted from where the player is now
+	ld a, [wXCoord]
+	ld [wWildSpawnResetX], a
+	ld a, [wYCoord]
+	ld [wWildSpawnResetY], a
+	ret
 
 CheckWildSpawnRoom:
 ; carry if the map has its cap of spawns, or if one more object near the
-; player (within SPAWN_AREA_SIZE / 2 tiles) could leave a visible object, or
+; player (within SPAWN_AREA_SIZE / 2 steps) could leave a visible object, or
 ; an emote, without an object struct
 	ld de, 0 ; d: shown objects near the player, e: spawns
-.got_count
 	ld a, FIRST_SPAWN_OBJECT
 .count
 	push af
@@ -816,97 +801,154 @@ IsWildSpawn:
 	ret
 
 WildSpawnStep::
-; CountStep: while the map has room, a new spawn comes in from outside the
-; screen every WILD_SPAWN_TOPUP_STEPS steps (every WILD_SPAWN_RETRY_STEPS
-; steps after one found no spot). While it's full, every
-; WILD_SPAWN_ROTATE_STEPS steps one is taken away (RotateWildSpawn), so a new
-; one comes in at the next respawn. Also swaps one every
-; WILD_SPAWN_SWAP_STEPS steps since the last battle (WildSpawnSwapStep).
-	call WildSpawnSwapStep
-	ld hl, wWildSpawnSteps
-	bit WILD_SPAWN_ARRIVING_F, [hl]
-	jr nz, .arrival
-	ld a, [hl]
-	ld b, a
-	inc a
-	and WILD_SPAWN_STEPS_MASK
-	ld c, a
-	ld a, b
-	and ~WILD_SPAWN_STEPS_MASK
-	or c
-	ld [hl], a
-	ld b, WILD_SPAWN_TOPUP_STEPS - 1
-	bit WILD_SPAWN_RETRY_F, a
-	jr z, .got_period
-	ld b, WILD_SPAWN_RETRY_STEPS - 1
-.got_period
-	ld a, c
-	and b
-	ret nz
+; CountStep: once the player is WILD_SPAWN_RESET_X steps across or
+; WILD_SPAWN_RESET_Y steps up or down from where the spawns were last reset,
+; reset them (ResetWildSpawns). Then, while the map has room, a new spawn comes
+; in from outside the screen: its spot is searched for on the next frames
+; (WildSpawnFrame).
+	ld a, [wXCoord]
+	ld hl, wWildSpawnResetX
+	sub [hl]
+	call SpawnAbs
+	cp WILD_SPAWN_RESET_X
+	jr nc, .reset
+	ld a, [wYCoord]
+	ld hl, wWildSpawnResetY
+	sub [hl]
+	call SpawnAbs
+	cp WILD_SPAWN_RESET_Y
+	jr c, .respawn
+.reset
+	call ResetWildSpawns
+.respawn
 	call CheckWildSpawnsAllowed
 	ret c
-	call CheckWildSpawnRoomForRespawn
-	jr c, .full
-	jr .respawn
-
-.full
-	ld hl, wWildSpawnSteps
-	res WILD_SPAWN_RETRY_F, [hl]
-	ld a, [hl]
-	and WILD_SPAWN_ROTATE_STEPS - 1
-	ret nz
-	jmp RotateWildSpawn
-
-.arrival
-; the spawns of a map entered by a connection: one per step until it's full
-	call CheckWildSpawnsAllowed
-	jr c, .arrival_end
-	call CheckWildSpawnRoomForRespawn
-	jr c, .arrival_end
-.respawn
-; its spot is searched for on the next frames (WildSpawnFrame)
+	call CheckWildSpawnRoom
+	ret c
 	ld hl, wWildSpawnStepPending
 	set WILD_SPAWN_PENDING_RESPAWN_F, [hl]
 	ret
 
-.arrival_end
-	ld hl, wWildSpawnSteps
-	res WILD_SPAWN_ARRIVING_F, [hl]
+ResetWildSpawns:
+; Count the next reset from here, and mark every spawn but the shiny ones
+; (OW_RESET_F) to be taken away on the next frames (WildSpawnResetFrame).
+	call SetWildSpawnResetSpot
+	ld a, FIRST_SPAWN_OBJECT
+.loop
+	push af
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_SPECIES + 1
+	add hl, bc
+	bit SPAWN_SHINY_F, [hl]
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	set OW_RESET_F, [hl]
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_RESET_F, [hl]
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
 	ret
+
+WildSpawnResetFrame:
+; Take away one spawn a reset marked (OW_RESET_F): at once if it's off screen
+; (no object struct), or with a puff (ShowSpawnPoof) if it's on screen and no
+; emote is up. One that may be in view but can't have a puff (the top row, or
+; an emote is up) waits. Carry if one was taken away or asked for its puff.
+; Once none is left, the reset is done.
+	ld de, FIRST_SPAWN_OBJECT ; d: marked ones left, e: map object
+.loop
+	push de
+	ld a, e
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	bit OW_RESET_F, [hl]
+	jr z, .next
+	pop de
+	push de
+	ld a, e
+	call IsSpawnPoofing
+	jr z, .left
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr z, .remove
+	call SpawnStructOnScreen
+	jr nc, .left
+	ld a, [wSpawnEmote]
+	and a
+	jr nz, .left
+	pop de
+	ld a, e
+	or SPAWN_EMOTE_POOF
+	ld [wSpawnEmote], a
+	scf
+	ret
+
+.remove
+	pop de
+	ld a, e
+	call RemoveWildSpawn
+	scf
+	ret
+
+.left
+	pop de
+	inc d
+	push de
+.next
+	pop de
+	inc e
+	ld a, e
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ld a, d
+	and a
+	ret nz ; nc
+	ld hl, wWildSpawnStepPending
+	res WILD_SPAWN_PENDING_RESET_F, [hl]
+	ret ; nc
 
 WildSpawnFrame::
 ; HandleMap, on each overworld frame with work pending: the step CountStep
-; counted (WildSpawnStep), or a frame's share of the search for a new
-; spawn's spot. Not on the frame a step ends: that frame also loads the map
-; for the next step.
+; counted (WildSpawnStep), a reset's take-away (WildSpawnResetFrame), or a
+; frame's share of the search for a new spawn's spot. Not on the frame a step
+; ends: that frame also loads the map for the next step.
 	ld a, [wPlayerStepFlags]
 	bit PLAYERSTEP_STOP_F, a
 	ret nz
 	ld hl, wWildSpawnStepPending
 	bit WILD_SPAWN_PENDING_STEP_F, [hl]
-	jr z, .add
+	jr z, .reset
 	res WILD_SPAWN_PENDING_STEP_F, [hl]
-	jr WildSpawnStep
+	jmp WildSpawnStep
 
-.add
-; a swap's new spawn first, then a respawn
-	ld e, WILD_SPAWN_MIN_DISTANCE
-	bit WILD_SPAWN_PENDING_SWAP_F, [hl]
-	jr nz, .search
+.reset
+	bit WILD_SPAWN_PENDING_RESET_F, [hl]
+	jr z, .respawn
+	call WildSpawnResetFrame
+	ret c ; that's this frame's work
+	ld hl, wWildSpawnStepPending
+.respawn
 	bit WILD_SPAWN_PENDING_RESPAWN_F, [hl]
 	ret z
-	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
-.search
-	push de
 	call CheckWildSpawnsAllowed
-	jr c, .not_now
+	jr c, .done
 	call CheckWildSpawnRoom
-	jr c, .not_now
-	pop de
-	ld d, WILD_SPAWN_FRAME_TRIES
+	jr c, .done
+	lb de, WILD_SPAWN_FRAME_TRIES, WILD_SPAWN_OFFSCREEN_DISTANCE
 	call AddWildSpawn
 	ld hl, wWildSpawnStepPending
-	jr nc, .added
+	jr nc, .done
 ; no spot yet: search again on the next frame, up to WILD_SPAWN_TRIES in all
 	ld a, [hl]
 	add WILD_SPAWN_PENDING_ROUND
@@ -914,207 +956,13 @@ WildSpawnFrame::
 	and %11 * WILD_SPAWN_PENDING_ROUND
 	cp WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES * WILD_SPAWN_PENDING_ROUND
 	ret c
-	ld a, [hl]
-	and ~(%11 * WILD_SPAWN_PENDING_ROUND)
-	ld [hl], a
-	bit WILD_SPAWN_PENDING_SWAP_F, a
-	jr nz, .swap_done ; no spot: the swap's add tries again next step
-	res WILD_SPAWN_PENDING_RESPAWN_F, [hl]
-	ld hl, wWildSpawnSteps
-	bit WILD_SPAWN_ARRIVING_F, [hl]
-	jr nz, WildSpawnStep.arrival_end
-	set WILD_SPAWN_RETRY_F, [hl]
-	ret
-
-.not_now
-; no longer allowed, or full: as if it was found so at the step
-	pop de
+.done
+; found, no spot (the next step tries again), no longer allowed, or full
 	ld hl, wWildSpawnStepPending
 	ld a, [hl]
-	and ~(%11 * WILD_SPAWN_PENDING_ROUND)
+	and ~(%11 * WILD_SPAWN_PENDING_ROUND | 1 << WILD_SPAWN_PENDING_RESPAWN_F)
 	ld [hl], a
-	bit WILD_SPAWN_PENDING_SWAP_F, a
-	jr nz, .swap_done ; next step
-	res WILD_SPAWN_PENDING_RESPAWN_F, [hl]
-	ld hl, wWildSpawnSteps
-	bit WILD_SPAWN_ARRIVING_F, [hl]
-	jr nz, WildSpawnStep.arrival_end
-	res WILD_SPAWN_RETRY_F, [hl]
 	ret
-
-.added
-	ld a, [hl]
-	and ~(%11 * WILD_SPAWN_PENDING_ROUND)
-	ld [hl], a
-	bit WILD_SPAWN_PENDING_SWAP_F, a
-	jr z, .respawned
-	res WILD_SPAWN_PENDING_SWAP_F, [hl]
-	ld hl, wWildSpawnBattleSteps
-	res WILD_SPAWN_SWAP_ADD_F, [hl]
-	ret
-
-.respawned
-	res WILD_SPAWN_PENDING_RESPAWN_F, [hl]
-	ld hl, wWildSpawnSteps
-	bit WILD_SPAWN_ARRIVING_F, [hl]
-	ret nz ; one per step until full
-	res WILD_SPAWN_RETRY_F, [hl]
-	ret
-
-.swap_done
-	res WILD_SPAWN_PENDING_SWAP_F, [hl]
-	ret
-
-RotateWildSpawn:
-; Take a spawn away, never a shiny one: 1 in 4 times one on screen goes with
-; a puff (ShowSpawnPoof), else (or with none on screen, or an emote up) one
-; off screen goes at once.
-	call Random
-	and WILD_SPAWN_POOF_CHANCE
-	jr nz, .off_screen
-	ld a, [wSpawnEmote]
-	and a
-	jr nz, .off_screen
-	ld c, TRUE
-	call .Find
-	jr c, .off_screen
-	or SPAWN_EMOTE_POOF
-	ld [wSpawnEmote], a
-	ret
-
-.off_screen
-	ld c, FALSE
-	call .Find
-	ret c
-	jmp RemoveWildSpawn
-
-.Find:
-; a = a random spawn that isn't shiny: on screen (SpawnStructOnScreen) if c
-; is TRUE, else off screen (no object struct). Carry if there's none.
-	call Random
-	and %1111
-	add FIRST_SPAWN_OBJECT
-	ld e, a
-	ld d, LAST_SPAWN_OBJECT - FIRST_SPAWN_OBJECT + 1
-	assert LAST_SPAWN_OBJECT - FIRST_SPAWN_OBJECT + 1 >= 16
-.find_loop
-	push de
-	push bc
-	ld a, e
-	call .Candidate
-	pop bc
-	pop de
-	ld a, e
-	jr c, .found
-	inc e
-	ld a, e
-	cp LAST_SPAWN_OBJECT + 1
-	jr c, .next
-	ld e, FIRST_SPAWN_OBJECT
-.next
-	dec d
-	jr nz, .find_loop
-	scf
-	ret
-
-.found
-	and a
-	ret
-
-.Candidate:
-; carry if map object a is a spawn to take away (as .Find)
-	push bc
-	call GetMapObject
-	call IsWildSpawn
-	pop de ; e = TRUE: on screen; SPAWN_FIND_ANY: either
-	jr nz, .no
-	ld hl, MAPOBJECT_SPAWN_SPECIES + 1
-	add hl, bc
-	bit SPAWN_SHINY_F, [hl]
-	jr nz, .no
-	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
-	add hl, bc
-	ld a, [hl]
-	cp -1
-	jr z, .off
-	dec e
-	jr z, SpawnStructOnScreen
-	dec e
-	jr z, .yes
-.no
-	and a
-	ret
-
-.off
-	dec e
-	jr z, .no
-.yes
-	scf
-	ret
-
-DEF SPAWN_FIND_ANY EQU TRUE + 1
-	assert FALSE == 0 && TRUE == 1
-
-WildSpawnSwapStep:
-; Every WILD_SPAWN_SWAP_STEPS steps since the last battle, take a spawn away
-; (SwapOutWildSpawn) and bring a new one in WILD_SPAWN_MIN_DISTANCE steps from
-; the player, as soon as there's room for it (after a puff, once it's gone).
-	ld hl, wWildSpawnBattleSteps
-	inc [hl]
-	ld a, [hl]
-	and ~(1 << WILD_SPAWN_SWAP_ADD_F)
-	cp WILD_SPAWN_SWAP_STEPS
-	jr c, .add
-	ld a, [hl]
-	and 1 << WILD_SPAWN_SWAP_ADD_F
-	ld [hl], a ; count again from 0
-	call CheckWildSpawnsAllowed
-	ret c
-	call SwapOutWildSpawn
-	ld hl, wWildSpawnBattleSteps
-	set WILD_SPAWN_SWAP_ADD_F, [hl]
-.add
-	bit WILD_SPAWN_SWAP_ADD_F, [hl]
-	ret z
-	call CheckWildSpawnsAllowed
-	ret c
-	call CheckWildSpawnRoom
-	ret c ; full (a puff is still up): next step
-	ld hl, wWildSpawnStepPending ; its spot: on the next frames (WildSpawnFrame)
-	set WILD_SPAWN_PENDING_SWAP_F, [hl]
-	ret
-
-SwapOutWildSpawn:
-; Take a random spawn away, never a shiny one: with a puff (ShowSpawnPoof) if
-; it's on screen, at once if it's off screen. One that may be in view but
-; can't have a puff (top row, or an emote is up) gives way to one off screen.
-	ld c, SPAWN_FIND_ANY
-	call RotateWildSpawn.Find
-	ret c
-	push af
-	call GetMapObject
-	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
-	add hl, bc
-	ld a, [hl]
-	cp -1
-	jr z, .at_once
-	call SpawnStructOnScreen
-	jr nc, .off_screen
-	ld a, [wSpawnEmote]
-	and a
-	jr nz, .off_screen
-	pop af
-	or SPAWN_EMOTE_POOF
-	ld [wSpawnEmote], a
-	ret
-
-.off_screen
-	pop af
-	jmp RotateWildSpawn.off_screen
-
-.at_once
-	pop af
-	jmp RemoveWildSpawn
 
 SpawnStructOnScreen:
 ; carry if object struct a is visible and on screen, with room above it for

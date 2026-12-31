@@ -162,6 +162,8 @@ DEF OW_BOLD      EQU 1 << OW_BOLD_F
 DEF OW_TIMID     EQU 1 << OW_TIMID_F
 ; a spawn's modifier byte: bit 6 is set once its shiny sparkle has shown
 DEF OW_SPARKLED_F EQU 6
+; bit 7: a reset takes it away (ResetWildSpawns)
+DEF OW_RESET_F EQU 7
 
 ; MAPOBJECT_SPAWN_STATE
 DEF WILDSPAWN_BEHAVIOR_MASK EQU %1111
@@ -186,8 +188,8 @@ DEF WILDSPAWN_EVENT_KIND_MASK EQU %1100000
 ; wWildSpawnStepPending: the spawns' step work, run a frame at a time
 ; (WildSpawnFrame), never on the frame a step ends
 DEF WILD_SPAWN_PENDING_STEP_F  EQU 0 ; CountStep counted a step: WildSpawnStep
-DEF WILD_SPAWN_PENDING_SWAP_F  EQU 1 ; a swap's new spawn (WILD_SPAWN_MIN_DISTANCE away)
-DEF WILD_SPAWN_PENDING_RESPAWN_F EQU 2 ; a respawn, or an arrival's (off screen)
+DEF WILD_SPAWN_PENDING_RESET_F EQU 1 ; spawns a reset marked are still to go (OW_RESET_F)
+DEF WILD_SPAWN_PENDING_RESPAWN_F EQU 2 ; a respawn (off screen)
 DEF WILD_SPAWN_PENDING_ROUND   EQU 1 << 6 ; bits 6-7: searches for its spot done so far
 
 ; wSpawnEmote

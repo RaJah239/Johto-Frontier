@@ -13,10 +13,10 @@ from battle_setup import enter_route1_grass, remove_wild_spawns
 from harness import Game
 from test_battle import town_state  # noqa: F401 (fixture)
 
-PENDING_STEP, PENDING_SWAP, PENDING_RESPAWN = 1 << 0, 1 << 1, 1 << 2
+PENDING_STEP, PENDING_RESET, PENDING_RESPAWN = 1 << 0, 1 << 1, 1 << 2
 ROUND = 1 << 6
 FRAME_TRIES, TRIES = 16, 48
-ARRIVING, RETRY = 1 << 6, 1 << 7
+RESET_X_STEPS = 15  # WILD_SPAWN_RESET_X
 
 SCX, SCY = 0xFF43, 0xFF42
 
@@ -47,7 +47,7 @@ def test_walking_drops_no_frames(town_state):
         game.tick(60)
         x = game.read("wXCoord")[0]
         stalls = []
-        for _ in range(6):  # 60 steps: the spawns' swaps and respawn tries come up
+        for _ in range(6):  # 54 steps: respawn tries come up
             for button in ("left", "right"):
                 stalls += dropped(walk(game, button, 5 * 16 + 8))
         assert game.read("wXCoord")[0] == x + 1  # it walked (4 left, then 5 right)
@@ -95,9 +95,24 @@ def test_walking_on_a_route_with_spawns_drops_no_frames(route_grass_state):
     with Game() as game:
         game.load_state(route_grass_state)
         stalls = []
-        for _ in range(8):  # with the spawns' swaps and respawns
+        for _ in range(8):  # with the spawns' respawns
             for button in ("left", "right"):
                 stalls += dropped(walk(game, button, 4 * 16 + 8))
+        assert not game.read("wBattleMode")[0]
+        assert stalls == []
+
+
+def test_walking_through_a_reset_drops_no_frames(route_grass_state):
+    """The step that resets the spawns, and the frames that take them away
+    and bring new ones, scroll like any other."""
+    with Game() as game:
+        game.load_state(route_grass_state)
+        x = game.read("wXCoord")[0]
+        game.write("wWildSpawnResetX", bytes((x + RESET_X_STEPS - 2,)))  # the 2nd step left resets
+        stalls = dropped(walk(game, "left", 4 * 16 + 8))
+        assert game.read("wXCoord")[0] <= x - 2
+        assert game.read("wWildSpawnResetX")[0] == x - 2  # reset there
+        stalls += dropped(walk(game, "right", 4 * 16 + 8))  # (a new spawn may stand in the way)
         assert not game.read("wBattleMode")[0]
         assert stalls == []
 
@@ -112,10 +127,7 @@ def count_tries(game):
 def test_a_respawn_searches_a_third_of_its_spots_a_frame(route_grass_state):
     with Game() as game:
         game.load_state(route_grass_state)
-        bank, base = game.symbol("wPlayerStruct")
-        steps = base + 0x23 + 1  # wWildSpawnSteps (OBJECT_SPAWN_DY + 1)
         remove_wild_spawns(game)  # room for one
-        game.gb.memory[bank, steps] = 0
         # standing still: each frame searches; every spot is outside the map
         game.write("wMapWidth", b"\x00")
         game.write("wMapHeight", b"\x00")
@@ -127,14 +139,17 @@ def test_a_respawn_searches_a_third_of_its_spots_a_frame(route_grass_state):
             game.tick(1)
             counts.append(tries[0])
         assert counts == [FRAME_TRIES] * (TRIES // FRAME_TRIES) + [0, 0]
-        assert game.read("wWildSpawnStepPending")[0] == 0  # it gave up
-        assert game.gb.memory[bank, steps] & RETRY  # and tries again after WILD_SPAWN_RETRY_STEPS
+        assert game.read("wWildSpawnStepPending")[0] == 0  # it gave up (the next step tries again)
 
 
 def test_no_spawn_search_on_the_frame_a_step_ends(route_grass_state):
     with Game() as game:
         game.load_state(route_grass_state)
         remove_wild_spawns(game)  # room for one
+        # every spot is outside the map: the game's own run before the call's
+        # can't finish the search, so the call's run has its share to do
+        game.write("wMapWidth", b"\x00")
+        game.write("wMapHeight", b"\x00")
         tries = count_tries(game)
         game.call("WildSpawnFrame", raw_writes={  # PLAYERSTEP_STOP: a step just ended
             "wWildSpawnStepPending": bytes((PENDING_RESPAWN,)), "wPlayerStepFlags": bytes((1 << 6,))})
