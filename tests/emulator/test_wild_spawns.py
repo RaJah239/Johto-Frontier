@@ -1502,6 +1502,25 @@ def shore_state(town_state):
         warp_to_shore(game, CHERRYGROVE)
         return game.save_state()
 
+def next_to_land(game, x, y):
+    """A spot by land (any side, not diagonally) or by a spot with no block:
+    a player who isn't surfing could stand there and face a spawn on x, y."""
+    bank, address = game.symbol("CollisionPermissionTable")
+    perms = game.gb.memory[bank, address:address + 256]
+    sides = (collision_at(game, x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    return any(c == 0xFF or perms[c] & 0xF == 0 for c in sides)  # LAND_TILE
+
+
+def open_water(game):
+    """A water spot with no land on any side."""
+    w, h = game.read("wMapWidth")[0], game.read("wMapHeight")[0]
+    for y in range(4, 4 + 2 * h):
+        for x in range(4, 4 + 2 * w):
+            if collision_at(game, x, y) == COLL_WATER and not next_to_land(game, x, y):
+                return x, y
+    raise AssertionError("no open water")
+
+
 def test_map_ground_follows_its_wild_tables(route_state, town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -1519,11 +1538,33 @@ def test_map_ground_follows_its_wild_tables(route_state, town_state):
     (COLL_WHIRLPOOL, SPAWN_ON_WATER, False),
     (COLL_WATERFALL, SPAWN_ON_WATER, False),
 ])
-def test_spawn_ground_is_land_or_plain_water(route_state, coll, ground, ok):
+def test_spawn_ground_is_land_or_plain_water(shore_state, coll, ground, ok):
     with Game() as game:
-        game.load_state(route_state)
+        game.load_state(shore_state)
+        x, y = open_water(game)
         game.write("wWildSpawnGround", bytes((ground,)))
-        assert game.call("IsSpawnGround", A=coll, D=8, E=8)["zero"] == ok
+        assert game.call("IsSpawnGround", A=coll, D=x, E=y)["zero"] == ok
+
+
+def test_shore_water_is_no_spawn_ground(shore_state):
+    """Not water by land (IsOpenWater), where a player who isn't surfing
+    could face a spawn: by the player, it's the water they face."""
+    with Game() as game:
+        game.load_state(shore_state)
+        game.write("wWildSpawnGround", bytes((SPAWN_ON_WATER,)))
+        x, y = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4  # on land, by water
+        checked = 0
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if collision_at(game, x + dx, y + dy) == COLL_WATER:
+                assert not game.call("IsSpawnGround", A=COLL_WATER, D=x + dx, E=y + dy)["zero"]
+                checked += 1
+        assert checked
+        w, h = game.read("wMapWidth")[0], game.read("wMapHeight")[0]
+        water = [(x, y) for y in range(4, 4 + 2 * h, 3) for x in range(4, 4 + 2 * w, 3)
+                 if collision_at(game, x, y) == COLL_WATER]
+        assert any(next_to_land(game, *p) for p in water) and not all(next_to_land(game, *p) for p in water)
+        for x, y in water:
+            assert game.call("IsOpenWater", D=x, E=y)["carry"] == next_to_land(game, x, y), (x, y)
 
 
 def test_spawns_come_on_water_with_water_species(shore_state):
@@ -1534,6 +1575,7 @@ def test_spawns_come_on_water_with_water_species(shore_state):
         for index, obj in found:
             assert obj[MOVEMENT] == SPRITEMOVEDATA_WILDSPAWN_SWIM, index
             assert collision_at(game, obj[X], obj[Y]) == COLL_WATER, (obj[X], obj[Y])
+            assert not next_to_land(game, obj[X], obj[Y]), (obj[X], obj[Y])
             assert (obj[SPECIES] | obj[SPECIES + 1] << 8) & ~SPAWN_SHINY in CHERRYGROVE_WATER_MONS
 
 
@@ -1557,7 +1599,8 @@ def test_spawns_on_a_map_with_both_take_their_spots_ground(town_state):
 
 def test_water_spawns_stay_on_water(shore_state):
     """A spawn on water swims (SWIMMING) and never steps onto land, nor onto
-    a whirlpool, waterfall or current."""
+    a whirlpool, waterfall or current, nor next to land: a player who isn't
+    surfing can never face it."""
     with Game() as game:
         game.load_state(shore_state)
         make_wanderers(game)  # none charges the player and starts a battle
@@ -1574,6 +1617,7 @@ def test_water_spawns_stay_on_water(shore_state):
                 assert struct[OBJECT_PALETTE] & SWIMMING
                 spot = (struct[OBJECT_MAP_X], struct[OBJECT_MAP_Y])
                 assert collision_at(game, *spot) == COLL_WATER, spot
+                assert not next_to_land(game, *spot), spot
                 moved |= (index, spot) not in seen and any(i == index for i, _ in seen)
                 seen.add((index, spot))
         assert not game.read("wBattleMode")[0]
@@ -1603,4 +1647,5 @@ def test_a_spawn_moving_away_keeps_its_ground(town_state, swim):
                 moved += 1
                 coll = collision_at(game, obj[X], obj[Y])
                 assert coll == COLL_WATER if swim else coll in land, (obj[X], obj[Y], hex(coll))
+                assert not (swim and next_to_land(game, obj[X], obj[Y])), (obj[X], obj[Y])
         assert moved

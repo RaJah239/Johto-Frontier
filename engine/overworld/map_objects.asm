@@ -582,7 +582,8 @@ MovementFunction_WildSpawn:
 ; nc if it could step in direction a (the step is started). Not onto a
 ; ledge: a spawn would walk along the cliff's edge, or back up it. One on
 ; water (SWIMMING, which keeps it off land) only onto plain water: not a
-; whirlpool, waterfall or current.
+; whirlpool, waterfall or current, nor next to land (IsOpenWater), where a
+; player who isn't surfing could face it.
 	push af
 	call InitStep
 	call CanObjectMoveInDirection
@@ -596,6 +597,14 @@ MovementFunction_WildSpawn:
 	jr z, .land
 	cp COLL_WATER
 	jr nz, .blocked
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld d, [hl]
+	ld hl, OBJECT_MAP_Y
+	add hl, bc
+	ld e, [hl]
+	farcall IsOpenWater
+	jr c, .blocked
 	jr .step
 .land
 	and $f0

@@ -772,6 +772,8 @@ IsSpawnGround:
 	ld a, [wWildSpawnGround]
 	and 1 << SPAWN_ON_WATER_F
 	jr z, .no
+	call IsOpenWater
+	jr c, .no
 	xor a
 	ret
 
@@ -804,6 +806,45 @@ IsSpawnGround:
 
 .no
 	or 1
+	ret
+
+IsOpenWater::
+; Carry if water spot d, e is next to land (on any side, not diagonally), or
+; to a spot with no block: from there a player who isn't surfing could face
+; a spawn on it. A spawn on water is placed (IsSpawnGround) and swims
+; (MovementFunction_WildSpawn) only where this is nc. Preserves bc and de.
+	push bc
+	dec d
+	call .Land
+	inc d
+	jr c, .done
+	inc d
+	call .Land
+	dec d
+	jr c, .done
+	dec e
+	call .Land
+	inc e
+	jr c, .done
+	inc e
+	call .Land
+	dec e
+.done
+	pop bc
+	ret
+
+.Land:
+; carry if spot d, e is land or has no block. Preserves de.
+	push de
+	call GetCoordTileCollision
+	pop de
+	cp -1
+	jr z, .land
+	call GetTilePermission
+	and a ; LAND_TILE
+	ret nz ; nc
+.land
+	scf
 	ret
 
 SpawnAbs:
