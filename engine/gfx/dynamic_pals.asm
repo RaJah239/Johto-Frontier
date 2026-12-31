@@ -205,6 +205,42 @@ RefreshFollowerPal::
 	ld e, l
 	jmp CopySpritePal
 
+CheckFreeObjPal::
+; nc if an effect object (an emote, a grass shake) can have OBJ palette a: it's
+; loaded, or a slot is free that nothing holds. The follower's slot is held, and
+; with every other one used, map objects would take it and hide the follower:
+; the effect is left out instead. Preserves bc and de.
+	push bc
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wUsedObjectPals)
+	ldh [rSVBK], a
+	ld hl, wLoadedObjPal0
+	ld c, NUM_OVERWORLD_OBJ_PALETTES
+.loaded
+	ld a, [hli]
+	cp b
+	jr z, .free
+	dec c
+	jr nz, .loaded
+	ld a, [wUsedObjectPals]
+	ld hl, wHeldObjectPals
+	or [hl]
+	inc a
+	jr nz, .free
+	inc c ; 1: none free
+	jr .done
+.free
+	ld c, 0
+.done
+	pop af
+	ldh [rSVBK], a
+	ld a, c
+	rrca ; carry if none free
+	pop bc
+	ret
+
 ScanObjectStructPals:
 	ld de, wObjectStructs
 	ld b, NUM_OBJECT_STRUCTS

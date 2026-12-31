@@ -2087,6 +2087,11 @@ SpawnEmote:
 	db $00, PAL_OW_EMOTE_BLACK, SPRITEMOVEDATA_EMOTE
 
 ShakeGrass:
+; none if its palette would take the follower's slot (CheckFreeObjPal): spawns
+; walk in grass often, and the follower hid while it shook
+	ld a, PAL_OW_COPY_BG_GREEN
+	farcall CheckFreeObjPal
+	ret c
 	push bc
 	ld de, .GrassObject
 	call CopyTempObjectData

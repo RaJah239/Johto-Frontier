@@ -152,3 +152,25 @@ def test_copy_sprite_pal_preserves_registers():
         out = game.call("CopySpritePal", A=0x5A, B=0x12, C=0x34, D=dest >> 8, E=dest & 0xFF, HL=0xC0DE,
                         writes={"wNeededPalIndex": bytes((PAL_OW_EMOTE_GRAY,))})
         assert (out["A"], out["B"], out["C"], out["HL"]) == (0x5A, 0x12, 0x34, 0xC0DE)
+
+
+PAL_OW_COPY_BG_GREEN = 0x1B
+
+
+def test_effects_leave_the_follower_its_slot():
+    """An effect object (a spawn's puff or sparkle, a grass shake) takes a
+    palette only if it's loaded or a slot nobody holds is free: with every
+    other slot used, it took the follower's held slot and the follower hid."""
+    with Game() as game:
+        reach_town(game)
+        loaded = bytes((0, 1, 2, 3, 4, 5, 0xFF, 7))  # slot 6 free (the follower's)
+
+        def check(pal, used, held):
+            return game.call("CheckFreeObjPal", A=pal, writes={
+                "wUsedObjectPals": bytes((used,)), "wHeldObjectPals": bytes((held,)),
+                "wLoadedObjPal0": loaded})["carry"]
+
+        assert check(PAL_OW_COPY_BG_GREEN, 0xBF, 0x40)  # only the held slot is free
+        assert not check(PAL_OW_COPY_BG_GREEN, 0xBF, 0x00)  # nobody holds it
+        assert not check(PAL_OW_COPY_BG_GREEN, 0x3F, 0x40)  # slot 7 is free too
+        assert not check(3, 0xBF, 0x40)  # already loaded: shared

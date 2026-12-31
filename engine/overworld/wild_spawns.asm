@@ -1782,7 +1782,22 @@ WildSpawnEmoteRequest:
 	jr ShowSpawnEmote
 
 SpawnEmoteObject:
-; an emote object over object struct a, with palette c (0: the emote's own)
+; an emote object over object struct a, with palette c (0: the emote's own);
+; none if that palette would take the follower's slot (CheckFreeObjPal), so
+; a puff or sparkle doesn't hide the follower
+	push af
+	ld a, c
+	and a
+	jr nz, .got_check
+	ld a, PAL_OW_EMOTE_BLACK ; SpawnEmote.EmoteObject's
+.got_check
+	farcall CheckFreeObjPal
+	jr nc, .palette_free
+	pop af
+	ret
+
+.palette_free
+	pop af
 	ld h, a
 	ldh a, [hMapObjectIndex]
 	push af
