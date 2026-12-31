@@ -4030,6 +4030,10 @@ wWildSpawnResetX:: db ; wXCoord at the spawns' last reset (engine/overworld/wild
 wWildSpawnStepPending:: db ; the spawns' step work left (WILD_SPAWN_PENDING_*; WildSpawnFrame)
 
 
+SECTION "Wild Spawn Ground", WRAMX, BANK[1]
+wWildSpawnGround:: db ; SPAWN_ON_* bits: land and/or water (engine/overworld/wild_spawns.asm)
+
+
 SECTION "Harvest Berries", WRAMX, BANK[1]
 wHarvestBerries:: ds 2
 wNeutralizingGas:: db

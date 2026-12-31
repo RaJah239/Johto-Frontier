@@ -1,5 +1,5 @@
-; Wild Pokémon that wander on the map. On every map load, maps with land wild
-; Pokémon get up to MAX_WILD_SPAWNS of them in free map object slots: on routes
+; Wild PokÃ©mon that wander on the map. On every map load, maps with land wild
+; PokÃ©mon get up to MAX_WILD_SPAWNS of them in free map object slots: on routes
 ; and in towns on tall grass, in caves and dungeons on any floor the player can
 ; reach (fewer where NPCs fill the objects near the player: CheckWildSpawnRoom).
 ; They're placed only around the screen (SPAWN_AREA_SIZE), and one left far
@@ -132,6 +132,17 @@ SpawnWildMons::
 ; the one the next reset is counted from.
 	xor a
 	ld [wWildSpawnStepPending], a ; not the last map's step
+	ld [wWildSpawnGround], a
+	farcall HasLandWildMons
+	jr nc, .no_land
+	ld hl, wWildSpawnGround
+	set SPAWN_ON_LAND_F, [hl]
+.no_land
+	farcall HasWaterWildMons
+	jr nc, .no_water
+	ld hl, wWildSpawnGround
+	set SPAWN_ON_WATER_F, [hl]
+.no_water
 	call SetWildSpawnResetSpot
 	call CheckWildSpawnsAllowed
 	ret c
@@ -256,13 +267,30 @@ CheckWildSpawnRoom:
 AddWildSpawn:
 ; Add one spawn at least e steps from the player (on either axis), with time
 ; for d random spots for it (ChooseSpawnMon's rolls past the first use some,
-; and at most WILD_SPAWN_TRIES are tried). Carry if there's no room, no wild
-; Pokémon or no spot.
+; and at most WILD_SPAWN_TRIES are tried), on the map's ground
+; (wWildSpawnGround): land, water or either. Carry if there's no room, no wild
+; PokÃ©mon or no spot.
+	ld a, [wWildSpawnGround]
+	and a
+	scf
+	ret z ; no wild PokÃ©mon
+	cp 1 << SPAWN_ON_LAND_F | 1 << SPAWN_ON_WATER_F
+	jr z, .either
+; one ground: its species, then its spot
 	push de ; the tries and distance
 	call FindFreeSpawnSlot
 	jr c, .fail
 	push af ; the map object
 	call GetMapObject
+	ld a, [wWildSpawnGround]
+	cp 1 << SPAWN_ON_WATER_F
+	ld a, SPRITEMOVEDATA_WILDSPAWN
+	jr nz, .got_one_movement
+	inc a ; SPRITEMOVEDATA_WILDSPAWN_SWIM
+.got_one_movement
+	ld hl, MAPOBJECT_MOVEMENT
+	add hl, bc
+	ld [hl], a ; (ChooseSpawnMon's table)
 	call ChooseSpawnMon
 	jr c, .fail2
 	pop hl ; h = the map object
@@ -277,6 +305,62 @@ AddWildSpawn:
 	pop hl ; h = the sprite slot
 	jr c, .fail
 	ld a, h
+	jr .place
+
+.fail2
+	pop af
+.fail
+	pop af
+	scf
+	ret
+
+.either
+; land or water: its spot (at most WILD_SPAWN_TRIES tries), then its species
+; from the spot's ground with the time left
+	call FindFreeSpawnSlot
+	ret c
+	push af ; the map object
+	ld a, d
+	sub WILD_SPAWN_TRIES
+	jr nc, .past_tries
+	xor a
+.past_tries
+	ld l, a ; the time past WILD_SPAWN_TRIES spots, kept for the rolls
+	ld a, d
+	sub l
+	ld d, a
+	push hl
+	call FindSpawnSpot
+	pop hl
+	jr c, .fail
+	add l
+	ld h, a ; the time left for the rolls
+	push hl
+	push de
+	call GetCoordTileCollision
+	pop de
+	pop hl
+	cp COLL_WATER
+	ld l, SPRITEMOVEDATA_WILDSPAWN
+	jr nz, .got_movement
+	inc l ; SPRITEMOVEDATA_WILDSPAWN_SWIM: it stays on water
+	assert SPRITEMOVEDATA_WILDSPAWN_SWIM == SPRITEMOVEDATA_WILDSPAWN + 1
+.got_movement
+	pop af
+	push af ; the map object
+	push de ; the spot
+	push hl
+	call GetMapObject
+	pop hl
+	ld d, h
+	ld a, l
+	ld hl, MAPOBJECT_MOVEMENT
+	add hl, bc
+	ld [hl], a ; (ChooseSpawnMon's table)
+	call ChooseSpawnMon
+	pop de
+	jr c, .fail
+.place
 	call PlaceWildSpawn
 ; visible
 	pop af
@@ -286,13 +370,6 @@ AddWildSpawn:
 	add hl, de
 	ld [hl], 0
 	and a
-	ret
-
-.fail2
-	pop af
-.fail
-	pop af
-	scf
 	ret
 
 FindFreeSpawnSlot:
@@ -319,14 +396,15 @@ FindFreeSpawnSlot:
 	ret
 
 ChooseSpawnMon:
-; Roll the map's land wild Pokémon for the spawn in map object bc (free, with
-; no sprite yet): write its species and level there, and return a = its
+; Roll the map's wild PokÃ©mon for the spawn in map object bc (free, with no
+; sprite yet; its MAPOBJECT_MOVEMENT picks the land or water table,
+; ChooseWildSpawnMon): write its species and level there, and return a = its
 ; sprite slot, a free one if a few rolls find a species not shown yet, else
 ; one showing the same species and shininess. Carry if none. Preserves bc.
-; d = the spots AddWildSpawn has time for: each roll past the first takes as
-; long as SPAWN_ROLL_SPOTS of them (a frame's share in WildSpawnFrame fits
-; then), and none is rolled that would leave none. Returns d = the spots left
-; to try, at most WILD_SPAWN_TRIES.
+; d = the spots AddWildSpawn has time left for: each roll past the first takes
+; as long as SPAWN_ROLL_SPOTS of them (a frame's share in WildSpawnFrame fits
+; then), and none is rolled that would leave none. Returns d = the spots left,
+; at most WILD_SPAWN_TRIES.
 	ld e, 1 ; the rolls
 	ld a, d
 .count
@@ -559,8 +637,9 @@ FindUnusedSpawnSprite:
 	ret
 
 FindSpawnSpot:
-; Returns d, e = a free spot (map object coordinates) for a spawn at least e
-; steps from the player on either axis, or carry after d tries.
+; Returns d, e = a free spot (map object coordinates) on the map's spawn
+; ground (wWildSpawnGround) for a spawn at least e steps from the player on
+; either axis, and a = the tries left (its own too), or carry after d tries.
 	ld c, e
 	ld b, d
 .loop
@@ -581,16 +660,20 @@ FindSpawnSpot:
 	ld e, a
 	call CheckSpawnSpot
 	pop bc
-	ret nc
+	jr nc, .found
 	dec b
 	jr nz, .loop
 	scf
 	ret
 
+.found
+	ld a, b
+	ret
+
 CheckSpawnSpot:
-; d, e = a spot (map object coordinates): carry unless it's spawn ground in
-; the map at least c steps from the player on either axis, with no object on
-; it. Preserves de.
+; d, e = a spot (map object coordinates): carry unless it's spawn ground
+; (IsSpawnGround) in the map at least c steps from the player on either axis,
+; with no object on it. Preserves de.
 ; in the map
 	ld a, [wMapWidth]
 	add a
@@ -666,9 +749,12 @@ CheckSpawnSpot:
 	ret
 
 IsSpawnGround:
-; z if collision a at spot d, e is ground a spawn can be placed on: tall
-; grass, or plain land in a cave or dungeon; there, only where the player can
-; go (CheckCaveSpawnMask), not on the rock the walls cut off. Preserves de.
+; z if collision a at spot d, e is ground a spawn can be placed on, of the
+; map's (wWildSpawnGround): on water, plain water (not a whirlpool, waterfall
+; or current); on land, tall grass, or plain land in a cave or dungeon; there,
+; only where the player can go (CheckCaveSpawnMask), not on the rock the walls
+; cut off. Preserves de. (The ground bits are read only for a tile that is
+; one: most spots tried are neither.)
 	ld b, a
 	ld a, [wEnvironment]
 	cp CAVE
@@ -677,8 +763,24 @@ IsSpawnGround:
 	jr z, .cave
 	ld a, b
 	cp COLL_TALL_GRASS
-	ret z
+	jr z, .land
 	cp COLL_LONG_GRASS
+	jr z, .land
+	cp COLL_WATER
+	ret nz
+.water
+	ld a, [wWildSpawnGround]
+	and 1 << SPAWN_ON_WATER_F
+	jr z, .no
+	xor a
+	ret
+
+.land
+	ld a, [wWildSpawnGround]
+	assert SPAWN_ON_LAND_F == 0
+	rra
+	jr nc, .no
+	xor a
 	ret
 
 .cave
@@ -687,12 +789,17 @@ IsSpawnGround:
 	jr z, .reachable
 	cp COLL_LONG_GRASS
 	jr z, .reachable
+	cp COLL_WATER
+	jr z, .water ; (the mask is only for land)
 	cp COLL_WALL
 	jr nc, .no ; also -1 (no block)
 	call GetTilePermission
 	and a ; LAND_TILE
 	ret nz
 .reachable
+	ld a, [wWildSpawnGround]
+	rra
+	jr nc, .no
 	farjp CheckCaveSpawnMask
 
 .no
@@ -708,7 +815,7 @@ SpawnAbs:
 
 PlaceWildSpawn:
 ; Write the spawn whose species and level ChooseSpawnMon put in map object bc
-; at d, e, with sprite slot a.
+; (and its movement, AddWildSpawn) at d, e, with sprite slot a.
 	add SPRITE_SPAWN_1
 	ld h, b
 	ld l, c
@@ -719,8 +826,7 @@ PlaceWildSpawn:
 	inc hl
 	ld [hl], d ; MAPOBJECT_X_COORD
 	inc hl
-	ld [hl], SPRITEMOVEDATA_WILDSPAWN ; MAPOBJECT_MOVEMENT
-	inc hl
+	inc hl ; MAPOBJECT_MOVEMENT: AddWildSpawn wrote it
 	ld [hl], WILD_SPAWN_RADIUS ; MAPOBJECT_RADIUS
 	inc hl
 	ld [hl], 0 ; MAPOBJECT_PALETTE (the species' colors)
@@ -1016,6 +1122,8 @@ WildSpawnFrame::
 	call WildSpawnResetFrame
 	ret c ; that's this frame's work
 	ld hl, wWildSpawnStepPending
+	bit WILD_SPAWN_PENDING_RESET_F, [hl]
+	ret nz ; some wait: so did the search for them (with a respawn's search, the frame ran long)
 .respawn
 	bit WILD_SPAWN_PENDING_RESPAWN_F, [hl]
 	ret z
@@ -1537,9 +1645,20 @@ WildSpawnMoveScript:
 
 WildSpawnNewSpot:
 ; Move spawn hLastTalked to a new spot: anywhere for a teleporter, nearby for
-; a burrower (or nowhere, if there's no free spot).
+; a burrower (or nowhere, if there's no free spot), on its own ground: water
+; for one on water, though the map has land too.
 	ldh a, [hLastTalked]
 	call GetMapObject
+	ld a, [wWildSpawnGround]
+	push af
+	call GetSpawnGround
+	ld [wWildSpawnGround], a
+	call .Move
+	pop af
+	ld [wWildSpawnGround], a
+	ret
+
+.Move:
 	ld hl, MAPOBJECT_SPAWN_STATE
 	add hl, bc
 	ld a, [hl]
@@ -1596,6 +1715,18 @@ WildSpawnNewSpot:
 ; c if |a| <= WILD_SPAWN_BURROW_DISTANCE
 	call SpawnAbs
 	cp WILD_SPAWN_BURROW_DISTANCE + 1
+	ret
+
+GetSpawnGround:
+; a = the ground (SPAWN_ON_* bit) of the spawn in map object bc: it stays on
+; it when it moves away. Preserves bc and de.
+	ld hl, MAPOBJECT_MOVEMENT
+	add hl, bc
+	ld a, [hl]
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM
+	ld a, 1 << SPAWN_ON_WATER_F
+	ret z
+	ld a, 1 << SPAWN_ON_LAND_F
 	ret
 
 WildSpawnScript::
@@ -1813,8 +1944,7 @@ SpawnEmoteObject:
 	jr z, .got_palette
 	ld [wTempObjectCopyPalette], a
 .got_palette
-	farcall InitTempObject
-	farcall CheckForUsedObjPals
+	farcall InitTempObject ; (and its palette: CopyTempObjectToObjectStruct)
 	pop af
 	ldh [hMapObjectIndex], a
 	ret
@@ -2800,7 +2930,7 @@ WildSpawnBrain::
 
 .Repelled:
 ; c if a Repel keeps it from starting a battle: it's weaker than the first
-; Pokémon that isn't fainted (as CheckRepelEffect), and not Bold
+; PokÃ©mon that isn't fainted (as CheckRepelEffect), and not Bold
 	ld a, [wRepelEffect]
 	and a
 	ret z

@@ -193,6 +193,11 @@ DEF WILD_SPAWN_PENDING_RESPAWN_F EQU 2 ; a respawn (off screen)
 DEF WILD_SPAWN_PENDING_SHOW_F EQU 3 ; spawns in view with no object struct yet (WildSpawnShowFrame)
 DEF WILD_SPAWN_PENDING_ROUND   EQU 1 << 6 ; bits 6-7: searches for its spot done so far
 
+; wWildSpawnGround: the ground the map's spawns come on (SpawnWildMons; for a
+; spawn moving away, only its own: WildSpawnNewSpot)
+DEF SPAWN_ON_LAND_F  EQU 0 ; the map has land wild Pokémon
+DEF SPAWN_ON_WATER_F EQU 1 ; it has water wild Pokémon
+
 ; wSpawnBuild: the stage done (bits 5-6) of a spawn's sprite (bits 0-4: map
 ; object), one a frame: its follower sprite decompressed, then masked and
 ; reordered; then its object struct copies it (LoadSpawnSprite). In the
@@ -267,6 +272,7 @@ DEF MAPOBJECT_SCREEN_HEIGHT EQU (SCREEN_HEIGHT / 2) + 2
 	const SPRITEMOVEDATA_GRASS                ; 23
 	const SPRITEMOVEDATA_SWIM_WANDER          ; 24
 	const SPRITEMOVEDATA_WILDSPAWN            ; 25
+	const SPRITEMOVEDATA_WILDSPAWN_SWIM       ; 26 (stays on water)
 DEF NUM_SPRITEMOVEDATA EQU const_value
 
 ; StepFunction_FromMovement.Pointers indexes (see engine/overworld/map_objects.asm)

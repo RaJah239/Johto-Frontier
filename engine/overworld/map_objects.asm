@@ -580,7 +580,9 @@ MovementFunction_WildSpawn:
 
 .Try:
 ; nc if it could step in direction a (the step is started). Not onto a
-; ledge: a spawn would walk along the cliff's edge, or back up it.
+; ledge: a spawn would walk along the cliff's edge, or back up it. One on
+; water (SWIMMING, which keeps it off land) only onto plain water: not a
+; whirlpool, waterfall or current.
 	push af
 	call InitStep
 	call CanObjectMoveInDirection
@@ -588,9 +590,18 @@ MovementFunction_WildSpawn:
 	ld hl, OBJECT_TILE_COLLISION
 	add hl, bc
 	ld a, [hl]
+	ld hl, OBJECT_PALETTE
+	add hl, bc
+	bit SWIMMING_F, [hl]
+	jr z, .land
+	cp COLL_WATER
+	jr nz, .blocked
+	jr .step
+.land
 	and $f0
 	cp HI_NYBBLE_LEDGES
 	jr z, .blocked
+.step
 	pop af
 	call _RandomWalkContinue
 	and a
@@ -1618,8 +1629,9 @@ WildSpawnAwarePause:
 	ld hl, OBJECT_MOVEMENT_TYPE
 	add hl, bc
 	ld a, [hl]
-	cp SPRITEMOVEDATA_WILDSPAWN
-	jmp nz, RandomStepDuration_Slow
+	sub SPRITEMOVEDATA_WILDSPAWN
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM - SPRITEMOVEDATA_WILDSPAWN + 1
+	jmp nc, RandomStepDuration_Slow
 	ld hl, OBJECT_RADIUS
 	add hl, bc
 	ld a, [hl]

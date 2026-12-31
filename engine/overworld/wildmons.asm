@@ -246,14 +246,30 @@ ApplyCleanseTagEffectOnEncounterRate::
 	ret
 
 ChooseWildSpawnMon::
-; ChooseWildEncounter from the map's land table, also while surfing, for a
-; wandering wild Pokémon (engine/overworld/wild_spawns.asm). nz if none.
+; ChooseWildEncounter for the wandering wild Pokémon in map object bc
+; (engine/overworld/wild_spawns.asm), whatever the player stands on: from the
+; map's water table for one on water (SPRITEMOVEDATA_WILDSPAWN_SWIM), else
+; from its land table. nz if none.
+	ld hl, MAPOBJECT_MOVEMENT
+	add hl, bc
+	ld a, [hl]
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM
+	jr z, .water
 	call _GrassWildmonLookup
 	jr nc, ChooseWildEncounter.nowildbattle
 	inc hl
 	inc hl
 	inc hl
 	jr ChooseWildEncounter.grass
+
+.water
+	call _WaterWildmonLookup
+	jr nc, ChooseWildEncounter.nowildbattle
+	inc hl
+	inc hl
+	inc hl
+	ld de, WaterMonProbTable
+	jr ChooseWildEncounter.watermon
 
 ChooseWildEncounter:
 	call LoadWildMonDataPointer
@@ -381,6 +397,8 @@ LoadWildMonDataPointer:
 	call CheckOnWater
 	jr z, _WaterWildmonLookup
 
+HasLandWildMons::
+; carry if the map has land wild Pokémon (a swarm's too); hl = their entry
 _GrassWildmonLookup:
 	ld hl, wSwarmFlags ; check if the alt flag is set
 	bit SWARMFLAGS_ALT_SWARM_F, [hl]
@@ -400,6 +418,8 @@ _GrassWildmonLookup:
 	ld bc, GRASS_WILDDATA_LENGTH
 	jr _NormalWildmonOK
 
+HasWaterWildMons::
+; carry if the map has water wild Pokémon (a swarm's too); hl = their entry
 _WaterWildmonLookup:
 	ld hl, SwarmWaterWildMons
 	ld bc, WATER_WILDDATA_LENGTH

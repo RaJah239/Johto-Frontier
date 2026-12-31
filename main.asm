@@ -531,8 +531,10 @@ SECTION "Wonder Trade", ROMX
 INCLUDE "engine/events/wonder_trade.asm"
 
 SECTION "bank41", ROMX
-INCLUDE "engine/gfx/dma_transfer.asm"
+; first: GDMA (LoadEmote) needs the emotes aligned to 16 bytes, else Get2bpp
+; waits a frame, and an emote shown as the player walks on drops one
 INCLUDE "gfx/emotes.asm"
+INCLUDE "engine/gfx/dma_transfer.asm"
 INCLUDE "engine/overworld/warp_connection.asm"
 INCLUDE "engine/battle/used_move_text.asm"
 INCLUDE "engine/gfx/load_overworld_font.asm"

@@ -874,12 +874,24 @@ def built_tiles(game):
     return bytes(game.gb.memory[bank, start:start + 24 * 16])
 
 
+WEATHER_FADE_ACTIVE = 1 << 2  # wWeatherFlags
+
+
+def no_weather(game):
+    """No weather, and its fade done: a fade frame takes some 40 lines, and
+    with the decompress on one, a stage runs into the next frame."""
+    game.write("wFieldWeather", b"\x00")
+    game.write("wOverworldWeatherCooldown", b"\x00")  # nothing left falling
+    game.until(lambda: not game.read("wWeatherFlags")[0] & WEATHER_FADE_ACTIVE, limit=600)
+
+
 def test_spawn_sprite_is_built_a_stage_a_frame(route_state):
     """A spawn that enters the object structs' range (off screen) gets its
     sprite over three frames: decompressed, then masked and reordered, then
     copied by its new object struct. On one frame it took most of it."""
     with Game() as game:
         game.load_state(route_state)
+        no_weather(game)
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         index = new_spawn_at(game, 6, 0)  # in range, a step outside the screen
         game.hook("FarDecompress")
@@ -915,6 +927,7 @@ def test_stale_spawn_build_starts_again(route_state):
     buffer may have been used meanwhile) starts the build again."""
     with Game() as game:
         game.load_state(route_state)
+        no_weather(game)
         index = new_spawn_at(game, 6, 0)
         game.hook("FarDecompress")
         counter = game.read("hVBlankCounter")[0]
@@ -1259,6 +1272,7 @@ def test_no_free_object_struct_leaves_the_spawn_for_later(route_state):
     one is free, the next show gives it one."""
     with Game() as game:
         game.load_state(route_state)
+        no_weather(game)
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         index = new_spawn_at(game, 6, 0)  # in range, a step outside the screen
         bank, address = game.symbol("CopyObjectStruct")
@@ -1348,3 +1362,152 @@ def test_bank_0_struct_walks_on_its_standing_frame(town_state, vram0, facing, ti
                         reads=[("wShadowOAM", 16)])["wShadowOAM"]
         assert tuple(oam[i + 2] for i in range(0, 16, 4)) == tiles
         assert all(bool(oam[i + 3] & VRAM_BANK_1) != vram0 for i in range(0, 16, 4))
+
+
+# Spawns on water (Cherrygrove City has water wild Pokémon and no land ones;
+# Route 6 has both)
+CHERRYGROVE, ROUTE_6 = (16, 3), (9, 1)
+SPRITEMOVEDATA_WILDSPAWN_SWIM = _const("constants/map_object_constants.asm", "SPRITEMOVEDATA_WILDSPAWN_SWIM")
+SPAWN_ON_LAND, SPAWN_ON_WATER = 1 << 0, 1 << 1  # wWildSpawnGround
+COLL_FLOOR, COLL_WATER, COLL_WHIRLPOOL, COLL_WATERFALL = 0x00, 0x29, 0x24, 0x33
+SWIMMING = 1 << 5  # OBJECT_PALETTE
+OBJECT_PALETTE, OBJECT_MAP_X, OBJECT_MAP_Y = 0x06, 0x10, 0x11
+CHERRYGROVE_WATER_MONS = {_const("constants/pokemon_constants.asm", name) for name in ("CHINCHOU", "LANTURN")}
+
+
+def warp_to_shore(game, map_id, grass=False):
+    """Warp to the land tile by water (and grass, if asked) with the most of
+    it within the spawns' area, not too near (WILD_SPAWN_MIN_DISTANCE)."""
+    queue_warp(game, *map_id, 2, 2)
+    game.tick(300)
+    assert game.read("wMapGroup", 2) == bytes(map_id)
+    w, h = game.read("wMapWidth")[0], game.read("wMapHeight")[0]
+    coll = {(x, y): collision_at(game, x, y) for y in range(4, 4 + 2 * h) for x in range(4, 4 + 2 * w)}
+    land = (COLL_FLOOR, COLL_TALL_GRASS, COLL_LONG_GRASS)
+
+    def count(p, kinds):
+        return sum(1 for (x, y), c in coll.items() if c in kinds and 3 <= max(abs(x - p[0]), abs(y - p[1])) <= 6)
+
+    def score(p):
+        water = count(p, (COLL_WATER,))
+        return min(water, count(p, land[1:])) if grass else water
+
+    shore = [(x, y) for (x, y), c in coll.items() if c in land
+             and any(coll.get(q) == COLL_WATER for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))]
+    x, y = max(shore, key=score)
+    assert score((x, y)) >= 4
+    queue_warp(game, *map_id, x - 4, y - 4)
+    game.tick(300)
+    assert game.read("wMapGroup", 2) == bytes(map_id)
+    assert (game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4) == (x, y)
+
+
+@pytest.fixture(scope="module")
+def shore_state(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        warp_to_shore(game, CHERRYGROVE)
+        return game.save_state()
+
+def test_map_ground_follows_its_wild_tables(route_state, town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        assert game.read("wWildSpawnGround")[0] == SPAWN_ON_WATER
+        game.load_state(route_state)
+        assert game.read("wWildSpawnGround")[0] & SPAWN_ON_LAND
+
+
+@pytest.mark.parametrize("coll, ground, ok", [
+    (COLL_WATER, SPAWN_ON_WATER, True),
+    (COLL_WATER, SPAWN_ON_LAND, False),
+    (COLL_WATER, SPAWN_ON_LAND | SPAWN_ON_WATER, True),
+    (COLL_TALL_GRASS, SPAWN_ON_LAND, True),
+    (COLL_TALL_GRASS, SPAWN_ON_WATER, False),
+    (COLL_WHIRLPOOL, SPAWN_ON_WATER, False),
+    (COLL_WATERFALL, SPAWN_ON_WATER, False),
+])
+def test_spawn_ground_is_land_or_plain_water(route_state, coll, ground, ok):
+    with Game() as game:
+        game.load_state(route_state)
+        game.write("wWildSpawnGround", bytes((ground,)))
+        assert game.call("IsSpawnGround", A=coll, D=8, E=8)["zero"] == ok
+
+
+def test_spawns_come_on_water_with_water_species(shore_state):
+    with Game() as game:
+        game.load_state(shore_state)
+        found = spawns(game)
+        assert found
+        for index, obj in found:
+            assert obj[MOVEMENT] == SPRITEMOVEDATA_WILDSPAWN_SWIM, index
+            assert collision_at(game, obj[X], obj[Y]) == COLL_WATER, (obj[X], obj[Y])
+            assert (obj[SPECIES] | obj[SPECIES + 1] << 8) & ~SPAWN_SHINY in CHERRYGROVE_WATER_MONS
+
+
+def test_spawns_on_a_map_with_both_take_their_spots_ground(town_state):
+    """On a map with land and water wild Pokémon, each spawn swims if it came
+    on water, and walks if on grass."""
+    kinds = set()
+    with Game() as game:
+        game.load_state(town_state)
+        for _ in range(3):
+            warp_to_shore(game, ROUTE_6, grass=True)
+            for index, obj in spawns(game):
+                coll = collision_at(game, obj[X], obj[Y])
+                if obj[MOVEMENT] == SPRITEMOVEDATA_WILDSPAWN_SWIM:
+                    assert coll == COLL_WATER, (obj[X], obj[Y])
+                else:  # (it may have walked off its grass)
+                    assert obj[MOVEMENT] == SPRITEMOVEDATA_WILDSPAWN
+                    assert coll != COLL_WATER, (obj[X], obj[Y])
+                kinds.add(obj[MOVEMENT])
+    assert kinds == {SPRITEMOVEDATA_WILDSPAWN, SPRITEMOVEDATA_WILDSPAWN_SWIM}
+
+def test_water_spawns_stay_on_water(shore_state):
+    """A spawn on water swims (SWIMMING) and never steps onto land, nor onto
+    a whirlpool, waterfall or current."""
+    with Game() as game:
+        game.load_state(shore_state)
+        make_wanderers(game)  # none charges the player and starts a battle
+        bank, base = game.symbol("wObjectStructs")
+        length = game.symbol("wObject1Struct")[1] - base
+        seen = set()
+        moved = False
+        for _ in range(240):
+            game.tick(4)
+            for index, obj in spawns(game):
+                if obj[STRUCT_ID] == 0xFF:
+                    continue
+                struct = game.gb.memory[bank, base + obj[STRUCT_ID] * length:base + (obj[STRUCT_ID] + 1) * length]
+                assert struct[OBJECT_PALETTE] & SWIMMING
+                spot = (struct[OBJECT_MAP_X], struct[OBJECT_MAP_Y])
+                assert collision_at(game, *spot) == COLL_WATER, spot
+                moved |= (index, spot) not in seen and any(i == index for i, _ in seen)
+                seen.add((index, spot))
+        assert not game.read("wBattleMode")[0]
+        assert moved, seen  # one did swim about
+
+
+@pytest.mark.parametrize("swim", [True, False], ids=["water", "land"])
+def test_a_spawn_moving_away_keeps_its_ground(town_state, swim):
+    """A teleporter's new spot (WildSpawnNewSpot) is on its own ground, though
+    the map has both: water for one on water, land for one on land."""
+    with Game() as game:
+        game.load_state(town_state)
+        warp_to_shore(game, ROUTE_6, grass=True)
+        assert game.read("wWildSpawnGround")[0] == SPAWN_ON_LAND | SPAWN_ON_WATER
+        index, _ = spawns(game)[0]
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + MOVEMENT] = SPRITEMOVEDATA_WILDSPAWN_SWIM if swim else SPRITEMOVEDATA_WILDSPAWN
+        game.gb.memory[bank, start + STATE] = game.gb.memory[bank, start + STATE] & ~0xF | OW_TELEPORTER
+        land = {COLL_TALL_GRASS, COLL_LONG_GRASS}
+        moved = 0
+        for _ in range(12):
+            before = map_object(game, index)[0]
+            game.call("WildSpawnNewSpot", writes={"hLastTalked": bytes((index,))})
+            obj = map_object(game, index)[0]
+            assert game.read("wWildSpawnGround")[0] == SPAWN_ON_LAND | SPAWN_ON_WATER  # put back
+            if (obj[X], obj[Y]) != (before[X], before[Y]):
+                moved += 1
+                coll = collision_at(game, obj[X], obj[Y])
+                assert coll == COLL_WATER if swim else coll in land, (obj[X], obj[Y], hex(coll))
+        assert moved

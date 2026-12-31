@@ -156,8 +156,9 @@ SpawnBlocksSight:
 	ld hl, OBJECT_MOVEMENT_TYPE
 	add hl, bc
 	ld a, [hl]
-	cp SPRITEMOVEDATA_WILDSPAWN
-	jr z, .blocked
+	sub SPRITEMOVEDATA_WILDSPAWN
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM - SPRITEMOVEDATA_WILDSPAWN + 1
+	jr c, .blocked
 .none
 	pop de
 	pop bc
