@@ -405,6 +405,8 @@ DEF NUM_UNLOCKED_UNOWN_SETS EQU const_value
 	const SCAN_OBJECTS_FIRST_F ; 1
 	const USE_DAYTIME_PAL_F    ; 2
 	const DISABLE_DYN_PAL_F    ; 3
+	const SCAN_SPAWNS_F        ; 4
+	const SPAWN_PAL_PENDING_F  ; 5
 
 ; wFollowerDistance::
 	const_def

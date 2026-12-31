@@ -214,3 +214,75 @@ def test_effect_struct_borrows_the_players_palette(flags1, free_slot7, slot):
         assert game.gb.memory[bank, base + struct + 0x06] & 7 == slot
         follower_kept = game.read("wLoadedObjPal0", NUM_OVERWORLD_OBJ_PALETTES)[6] == PAL_OW_FOLLOWER
         assert follower_kept == (slot != 6)
+
+
+PAL_OW_SPAWN_1 = PAL_OW_FOLLOWER + 1
+DISABLE_DYN_PAL_F = 3  # wPalFlags
+SCAN_SPAWNS_F = 4
+SPAWN_PAL_PENDING_F = 5
+WEATHER_PAL_SLOT_NONE = 0xFF
+
+
+@pytest.mark.parametrize("loaded, slot", [
+    ((0, 1, 2, PAL_OW_SPAWN_1, 4, 5, PAL_OW_SPAWN_1 + 2, 7), 6),  # the highest spawn's
+    ((0, 1, 2, PAL_OW_SPAWN_1, 4, 5, 6, 7), 3),
+    ((0, 1, 2, 3, 4, 5, 6, 0xFF), 0xFF),  # NPCs (and weather) only: hidden
+])
+def test_follower_takes_a_spawns_slot_when_none_is_free(loaded, slot):
+    """With every OBJ slot used, the follower hid: wild spawns (up to three
+    species, each with its own palette) took the slots, and kept them. It takes
+    a spawn's slot instead, never an NPC's or the weather's."""
+    with Game() as game:
+        reach_town(game)
+        load_follower(game, 1, NORMAL_DVS)  # (destroys the execution context)
+        game.write("wPlayerState", b"\x00")
+        game.write("wFollowerEmote", b"\x00")
+        game.write("wUsedObjectPals", b"\xff")
+        game.write("wLoadedObjPal0", bytes(loaded))
+        call_rom_routine(game, "AllocateFollowerPalette")
+        assert game.read("wFollowerPalette")[0] == slot
+        after = game.read("wLoadedObjPal0", NUM_OVERWORLD_OBJ_PALETTES)
+        if slot == 0xFF:
+            assert after == bytes(loaded)
+        else:
+            assert after[slot] == PAL_OW_FOLLOWER
+            assert after[:slot] + after[slot + 1:] == bytes(loaded[:slot] + loaded[slot + 1:])
+            assert game.read("wUsedObjectPals")[0] == 0xFF
+            assert game.read("wHeldObjectPals")[0] == 1 << slot
+
+
+def test_spawns_load_after_the_follower():
+    """A full scan with eight palettes for eight objects, three of them wild
+    spawns, and the follower's not loaded: the follower takes the highest
+    spawn's slot, and that spawn borrows the player's palette."""
+    with Game() as game:
+        reach_town(game)
+        load_follower(game, 1, NORMAL_DVS)
+        bank, base = game.symbol("wObjectStructs")
+        length = game.symbol("wObject1Struct")[1] - base
+        structs = bytearray(NUM_OBJECT_STRUCTS * length)
+        pals = (0, 1, 2, 3, 4, PAL_OW_SPAWN_1, PAL_OW_SPAWN_1 + 1, PAL_OW_SPAWN_1 + 2)
+        for i, pal in enumerate(pals):
+            structs[i * length + 0x00] = 1  # OBJECT_SPRITE
+            structs[i * length + 0x06] = i  # OBJECT_PALETTE: the slot it had
+            structs[i * length + 0x21] = pal  # OBJECT_PAL_INDEX
+        flags = game.read("wPalFlags")[0] & ~(1 << DISABLE_DYN_PAL_F | 1 << SCAN_SPAWNS_F | 1 << SPAWN_PAL_PENDING_F)
+
+        game.write("wObjectStructs", bytes(structs))
+        game.write("wPalFlags", bytes((flags,)))
+        game.write("wPlayerState", b"\x00")
+        game.write("wFollowerEmote", b"\x00")
+        game.write("wWeatherPalSlot", bytes((WEATHER_PAL_SLOT_NONE,)))
+        game.write("wLoadedObjPal0", bytes(pals))
+
+        def scan():
+            call_rom_routine(game, "CheckForUsedObjPals")
+            return [game.gb.memory[bank, base + i * length + 0x06] & 7 for i in range(len(pals))]
+
+        assert scan() == [0, 1, 2, 3, 4, 5, 6, 0]
+        assert game.read("wFollowerPalette")[0] == 7
+        assert game.read("wLoadedObjPal0", NUM_OVERWORLD_OBJ_PALETTES) == bytes(pals[:7] + (PAL_OW_FOLLOWER,))
+        assert game.read("wPalFlags")[0] & (1 << SCAN_SPAWNS_F | 1 << SPAWN_PAL_PENDING_F) == 0
+        # The next scan keeps it so.
+        assert scan() == [0, 1, 2, 3, 4, 5, 6, 0]
+        assert game.read("wFollowerPalette")[0] == 7

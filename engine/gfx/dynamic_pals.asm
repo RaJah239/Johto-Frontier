@@ -108,22 +108,34 @@ CheckForUsedObjPals::
 	set SCAN_OBJECTS_FIRST_F, [hl]
 	call ScanObjectStructPals
 
-	; Scan for active objects that still need pals loaded
+	; Scan for active objects that still need pals loaded: wild spawns
+	; after the follower, so they can't take every slot and hide it, and
+	; only if one needs it (a scan more could drop a frame)
 	ld hl, wPalFlags
 	res SCAN_OBJECTS_FIRST_F, [hl]
 	call ScanObjectStructPals
 	call AllocateFollowerPalette
+	ld hl, wPalFlags
+	bit SPAWN_PAL_PENDING_F, [hl]
+	jr z, .no_spawn_pals
+	set SCAN_SPAWNS_F, [hl]
+	call ScanObjectStructPals
+	ld hl, wPalFlags
+.no_spawn_pals
 
 	; If this flag was set, it's time to reset it
-	ld hl, wPalFlags
-	res NO_DYN_PAL_APPLY_F, [hl]
+	ld a, [hl]
+	and ~(1 << NO_DYN_PAL_APPLY_F | 1 << SCAN_SPAWNS_F | 1 << SPAWN_PAL_PENDING_F)
+	ld [hl], a
 .done
 	pop af
 	ldh [rSVBK], a
 	jmp PopAFBCDEHL
 
-; Give map objects and weather first choice, and never evict an NPC to
-; draw the follower. It stays hidden while every slot is taken.
+; Give NPCs and weather first choice, and never evict an NPC to draw the
+; follower. It stays hidden while they take every slot. A wild spawn's slot
+; is taken instead: that spawn borrows the player's palette until a slot is
+; free (ScanObjectStructPals).
 ; Use the same slot whenever it's free: OAM refers to the old one until the
 ; next sprite update, so moving would flash the wrong colors.
 AllocateFollowerPalette:
@@ -137,7 +149,32 @@ AllocateFollowerPalette:
 	ret nz
 	ld a, [wUsedObjectPals]
 	inc a
-	jr z, .no_slot_free
+	jr nz, .slot_free
+	; every slot is used: free the highest one a spawn has (never slot 0)
+	ld hl, wLoadedObjPal0 + NUM_OVERWORLD_OBJ_PALETTES - 1
+	lb bc, 1 << (NUM_OVERWORLD_OBJ_PALETTES - 1), NUM_OVERWORLD_OBJ_PALETTES - 1
+.find_spawn
+	ld a, [hl]
+	sub PAL_OW_SPAWN_1
+	cp NUM_SPAWN_SPRITE_SLOTS
+	jr c, .evict
+	dec hl
+	srl b
+	dec c
+	jr nz, .find_spawn
+	ld a, -1 ; none
+	ld [wFollowerPalette], a
+	ret
+.evict
+	ld [hl], -1
+	ld hl, wPalFlags
+	set SPAWN_PAL_PENDING_F, [hl]
+	ld a, b
+	cpl
+	ld hl, wUsedObjectPals
+	and [hl]
+	ld [hl], a
+.slot_free
 	; Hold every other slot, so MarkUsedPal tries the preferred one first.
 	ld a, ~(1 << FOLLOWER_PAL_SLOT) & $ff
 	ld [wHeldObjectPals], a
@@ -169,10 +206,6 @@ AllocateFollowerPalette:
 	call MarkUsedPal
 	inc a
 	ld [wFollowerEmote], a
-	ret
-.no_slot_free
-	dec a
-	ld [wFollowerPalette], a
 	ret
 
 ; Reload the follower's slot after its ball starts or ends, so it shows the
@@ -259,6 +292,21 @@ ScanObjectStructPals:
 	ld a, [hl]
 	ld [wNeededPalIndex], a
 
+	; Loading, wild spawns (SCAN_SPAWNS_F) and other objects have a pass each
+	ld hl, wPalFlags
+	bit SCAN_OBJECTS_FIRST_F, [hl]
+	jr nz, .any
+	cp PAL_OW_SPAWN_1
+	sbc a ; -1 if not a spawn
+	xor [hl]
+	and 1 << SCAN_SPAWNS_F
+	jr z, .skip
+	ld a, [wNeededPalIndex]
+	; A spawn doesn't take the follower's held slot either (see below).
+	bit SCAN_SPAWNS_F, [hl]
+	jr nz, .check_free
+
+.any
 	; An effect (an emote, a jump shadow) never takes the follower's held
 	; slot: with no other free, it borrows the player's palette, as the
 	; follower's own emote does.
@@ -266,6 +314,7 @@ ScanObjectStructPals:
 	add hl, de
 	bit EMOTE_OBJECT_F, [hl]
 	jr z, .mark
+.check_free
 	call CheckFreeObjPal
 	ld a, [wNeededPalIndex]
 	jr nc, .mark
@@ -277,7 +326,7 @@ ScanObjectStructPals:
 	call MarkUsedPal
 	; Then load the return into OBJECT_PALETTE, which corresponds
 	; to OBJ 0 - OBJ 7
-	jr nc, .skip
+	jr nc, .not_loaded
 .got_slot
 	and PALETTE_MASK
 	ld c, a
@@ -297,6 +346,16 @@ ScanObjectStructPals:
 	ld d, h
 	ld e, l
 	jr .loop
+
+.not_loaded
+	; (the first pass) a wild spawn's palette, if not loaded, is loaded after
+	; the follower's
+	ld a, [wNeededPalIndex]
+	cp PAL_OW_SPAWN_1
+	jr c, .skip
+	ld hl, wPalFlags
+	set SPAWN_PAL_PENDING_F, [hl]
+	jr .skip
 
 MarkUsedPal:
 	push hl
