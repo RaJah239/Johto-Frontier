@@ -1251,3 +1251,28 @@ def test_follower_reload_drops_a_spawn_build(route_state, reload):
         assert game.read("wFollowerSpecies")[0] == species
         assert player_byte(game, SPAWN_BUILD) == (0 if reload else 1 | BUILD_READY)
 
+
+def test_no_free_object_struct_leaves_the_spawn_for_later(route_state):
+    """With every object struct taken (CopyObjectStruct overflows), a spawn's
+    finished build gets none: it stays a map object with no struct, nothing is
+    left half done (no build, no puff), and the show is no longer pending. Once
+    one is free, the next show gives it one."""
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        index = new_spawn_at(game, 6, 0)  # in range, a step outside the screen
+        bank, address = game.symbol("CopyObjectStruct")
+        code = list(game.gb.memory[bank, address:address + 2])
+        game.gb.memory[bank, address:address + 2] = [0x37, 0xC9]  # scf / ret: overflow
+        game.hook("ShowNewWildSpawn")
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        game.until(lambda: "ShowNewWildSpawn" in game.hits, limit=12, step=1)
+        game.tick(2)
+        assert map_object(game, index)[0][STRUCT_ID] == 0xFF
+        assert player_byte(game, SPAWN_BUILD) == 0
+        assert player_byte(game, SPAWN_EMOTE) == 0
+        assert not game.read("wWildSpawnStepPending")[0] & PENDING_SHOW
+        assert spawns(game) and spawns(game)[0][0] == index  # still there
+        game.gb.memory[bank, address:address + 2] = code
+        game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        game.until(lambda: map_object(game, index)[0][STRUCT_ID] != 0xFF, limit=12, step=1)
