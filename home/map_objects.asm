@@ -51,18 +51,8 @@ DoesSpriteHaveFacings::
 	push hl
 
 	ld b, a
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_DoesSpriteHaveFacings)
-	rst Bankswitch
-
-	ld a, b
-	call _DoesSpriteHaveFacings
+	farcall _DoesSpriteHaveFacings
 	ld c, a
-
-	pop de
-	ld a, d
-	rst Bankswitch
 
 	pop hl
 	pop de
@@ -407,20 +397,10 @@ endr
 	ret
 
 CopySpriteMovementData::
-	ld l, a
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(SpriteMovementData)
-	rst Bankswitch
-	ld a, l
+	anonbankpush SpriteMovementData
 	push bc
-
 	call .CopyData
-
 	pop bc
-	pop af
-	rst Bankswitch
-
 	ret
 
 .CopyData:

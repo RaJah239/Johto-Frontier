@@ -1,17 +1,10 @@
 ScrollingMenu::
 	call CopyMenuData
-	ldh a, [hROMBank]
-	push af
-
-	ld a, BANK(_ScrollingMenu) ; aka BANK(_InitScrollingMenu)
-	rst Bankswitch
+	anonbankpush _ScrollingMenu ; aka BANK(_InitScrollingMenu)
 
 	call _InitScrollingMenu
 	call .UpdatePalettes
 	call _ScrollingMenu
-
-	pop af
-	rst Bankswitch
 
 	ld a, [wMenuJoypad]
 	ret

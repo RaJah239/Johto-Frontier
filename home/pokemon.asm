@@ -148,10 +148,7 @@ LoadCry::
 	call GetCryIndex
 	ret c
 
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(PokemonCries)
-	rst Bankswitch
+	anonbankpush PokemonCries
 
 	ld hl, PokemonCries
 rept MON_CRY_LENGTH
@@ -171,9 +168,6 @@ endr
 	ld [wCryLength], a
 	ld a, [hl]
 	ld [wCryLength + 1], a
-
-	pop af
-	rst Bankswitch
 	and a
 	ret
 
@@ -233,13 +227,10 @@ _PrintCondensedLevel::
 	ret
 
 GetBaseData::
+	anonbankpush BaseData
 	push hl
 	push de
 	push bc
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(BaseData)
-	rst Bankswitch
 
 ; Egg doesn't have BaseData
 	ld a, [wCurSpecies]
@@ -265,9 +256,6 @@ GetBaseData::
 ; Replace Pokedex # with species
 	ld a, [wCurSpecies]
 	ld [wBaseDexNo], a
-
-	pop af
-	rst Bankswitch
 	jmp PopBCDEHL
 
 GetCurNickname::

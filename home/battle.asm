@@ -207,18 +207,8 @@ BattleTextbox::
 
 StdBattleTextbox::
 ; Open a textbox and print battle text at 20:hl.
-
-	ldh a, [hROMBank]
-	push af
-
-	ld a, BANK(BattleText)
-	rst Bankswitch
-
-	call BattleTextbox
-
-	pop af
-	rst Bankswitch
-	ret
+	anonbankpush BattleText
+	jr BattleTextbox
 
 GetBattleAnimPointer::
 	ld a, BANK(BattleAnimations)

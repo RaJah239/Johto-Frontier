@@ -41,11 +41,8 @@ GetCurrentMapSceneID::
 GetMapSceneID::
 ; Searches the scene_var table for the map group and number loaded in bc, and returns the wram pointer in de.
 ; If the map is not in the scene_var table, returns carry.
+	anonbankpush MapScenes
 	push bc
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(MapScenes)
-	rst Bankswitch
 
 	ld hl, MapScenes
 	ld de, 4
@@ -76,10 +73,6 @@ GetMapSceneID::
 .end
 	scf
 .done
-	pop bc
-	ld a, b
-	rst Bankswitch
-
 	pop bc
 	ret
 
@@ -1753,21 +1746,13 @@ GetMapField::
 	ld a, [wMapNumber]
 	ld c, a
 GetAnyMapField::
-	; bankswitch
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(MapGroupPointers)
-	rst Bankswitch
+	anonbankpush MapGroupPointers
 
 	call GetAnyMapPointer
 	add hl, de
 	ld c, [hl]
 	inc hl
 	ld b, [hl]
-
-	; bankswitch back
-	pop af
-	rst Bankswitch
 	ret
 
 SwitchToMapAttributesBank::
@@ -1793,10 +1778,7 @@ GetAnyMapAttributesBank::
 CopyMapPartial::
 ; Copy map data bank, tileset, environment, and map data address
 ; from the current map's entry within its group.
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(MapGroupPointers)
-	rst Bankswitch
+	anonbankpush MapGroupPointers
 
 	call GetMapPointer
 	ld de, wMapPartial
@@ -1812,9 +1794,6 @@ CopyMapPartial::
 	ld a, [wEnvironment]
 	and $f
 	ld [wEnvironment], a
-
-	pop af
-	rst Bankswitch
 	ret
 
 ; SwitchToMapScriptsBank is in home/header.asm (rst0's spare bytes).

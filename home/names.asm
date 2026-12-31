@@ -110,11 +110,8 @@ GetBasePokemonName::
 GetPokemonName::
 ; Get Pokemon name for wNamedObjectIndex.
 
-	ldh a, [hROMBank]
-	push af
+	anonbankpush PokemonNames
 	push hl
-	ld a, BANK(PokemonNames)
-	rst Bankswitch
 
 ; Each name is ten characters
 	ld a, [wNamedObjectIndex]
@@ -131,8 +128,6 @@ GetPokemonName::
 	pop de
 
 	pop hl
-	pop af
-	rst Bankswitch
 	ret
 
 GetItemName::

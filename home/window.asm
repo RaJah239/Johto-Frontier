@@ -1,18 +1,11 @@
 ReanchorMap::
 	farcall PrepareWeatherForFullScreen
 	call ClearWindowData
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(ReanchorBGMap_NoOAMUpdate) ; aka BANK(LoadFonts_NoOAMUpdate)
-	rst Bankswitch
+	anonbankpush ReanchorBGMap_NoOAMUpdate ; aka BANK(LoadFonts_NoOAMUpdate)
 
 	call ReanchorBGMap_NoOAMUpdate
 	call HDMATransferTilemapAndAttrmap_Menu
-	call LoadFonts_NoOAMUpdate
-
-	pop af
-	rst Bankswitch
-	ret
+	jmp LoadFonts_NoOAMUpdate
 
 CloseText::
 	ldh a, [hOAMUpdate]
@@ -51,19 +44,12 @@ CloseText::
 OpenText::
 	farcall PauseWeather
 	call ClearWindowData
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(ReanchorBGMap_NoOAMUpdate) ; aka BANK(LoadFonts_NoOAMUpdate)
-	rst Bankswitch
+	anonbankpush ReanchorBGMap_NoOAMUpdate ; aka BANK(LoadFonts_NoOAMUpdate)
 
 	call ReanchorBGMap_NoOAMUpdate ; anchor bgmap
 	call SpeechTextbox
 	call HDMATransferTilemapAndAttrmap_Menu ; transfer bgmap
-	call LoadFonts_NoOAMUpdate ; load font
-	pop af
-	rst Bankswitch
-
-	ret
+	jmp LoadFonts_NoOAMUpdate ; load font
 
 HDMATransferTilemapAndAttrmap_Menu::
 	ldh a, [hOAMUpdate]

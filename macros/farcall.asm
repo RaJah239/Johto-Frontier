@@ -20,3 +20,11 @@ MACRO farjp ; address
 	rst BetterFarCall
 	dwb \1 | $8000, BANK(\1)
 ENDM
+
+MACRO anonbankpush ; address
+; Run the rest of the routine in BANK(\1); its `ret` restores the caller's bank.
+; Preserves af, bc, de, hl. Push nothing before it that is popped after it.
+	call AnonBankPush
+	db BANK(\1)
+	assert warn, BANK(\1) != 0, "unnecessary `anonbankpush \1`"
+ENDM

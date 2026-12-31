@@ -963,6 +963,13 @@ the caller's ROM and WRAM banks after them) and `Decompress`: from normal VBlank
 in VBlank 2 (sound only) and goes back to 0; other modes and an active VBlank hook keep
 theirs.
 
+`tests/emulator/test_home_bank_wrappers.py` (part of `make test`) covers the home wrappers
+that run code in another bank. `AnonBankPush` (`anonbankpush`) runs a stub from WRAM: a,
+flags and hl reach the code in the named bank, and its `ret` brings back the stub's af and
+hl and the caller's bank. `Sine`, `PrintNum` and `LoadOverworldTilemap` give the same
+results as their banked routines. `GetBaseData`, `GetPokemonName`, `GetMapSceneID`,
+`GetAnyMapField` and `LoadCry` keep their registers and restore the caller's bank.
+
 `tests/emulator/test_crash.py` (part of `make test`) sends a running game to $0000, to
 $0038, into an $ff byte, and gives VBlank's stack check a stack below or above its page:
 each stops on the crash screen (sound off, LCD on, "Error: N" and the error's name) and

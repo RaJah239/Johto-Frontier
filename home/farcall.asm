@@ -140,6 +140,56 @@ FarCall_de::
 	scf ; set carry (signal to call de not hl)
 	jr _DoFarCall
 
+AnonBankPush::
+; Switch to the bank in the byte after `call AnonBankPush` and run the code
+; after it; its `ret` returns through _ReturnFarCall to the caller's bank
+; (Polished Crystal). Preserves af, bc, de, hl.
+	dec sp ; push space for the return bank and _ReturnFarCall
+	dec sp ; 'dec sp' preserves flags, unlike 'add sp, -3'
+	dec sp
+	push af
+	push de
+	push hl
+
+; Stack layout:
+; +11 caller's return address
+; +9  pointer to bank number followed by the function
+; +6  nothing
+; +4  saved af
+; +2  saved de
+; +0  saved hl
+
+	ld hl, sp + 9
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ldh a, [hROMBank]
+	ld [hld], a
+	ld a, HIGH(_ReturnFarCall)
+	ld [hld], a
+	ld a, LOW(_ReturnFarCall)
+	ld [hld], a
+	ld a, [de] ; bank number
+	inc de
+	ld [hl], d
+	dec hl
+	ld [hl], e
+	rst Bankswitch
+
+; Stack layout:
+; +11 caller's return address
+; +10 return bank
+; +8  _ReturnFarCall
+; +6  function
+; +4  saved af
+; +2  saved de
+; +0  saved hl
+
+	pop hl
+	pop de
+	pop af
+	ret
+
 StackCallInBankB::
 ; Call the following function in ROM bank b. Clobbers a.
 	ld a, b

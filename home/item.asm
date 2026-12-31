@@ -12,36 +12,15 @@ TossItem::
 	push hl
 	push de
 	push bc
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_TossItem)
-	rst Bankswitch
-
-	call _TossItem
-
-	pop bc
-	ld a, b
-	rst Bankswitch
+	farcall _TossItem
 	jmp PopBCDEHL
 
 ReceiveItem::
-	push bc
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_ReceiveItem)
-	rst Bankswitch
 	push hl
 	push de
-
-	call _ReceiveItem
-
-	pop de
-	pop hl
-	pop bc
-	ld a, b
-	rst Bankswitch
-	pop bc
-	ret
+	push bc
+	farcall _ReceiveItem
+	jmp PopBCDEHL
 
 ItemIsMail_a::
 	push hl
@@ -55,14 +34,5 @@ CheckItem::
 	push hl
 	push de
 	push bc
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(_CheckItem)
-	rst Bankswitch
-
-	call _CheckItem
-
-	pop bc
-	ld a, b
-	rst Bankswitch
+	farcall _CheckItem
 	jmp PopBCDEHL
