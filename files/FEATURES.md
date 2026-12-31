@@ -234,7 +234,7 @@ In the Safari Game you don't send out a Pokémon. Each turn you pick Ball, Bait,
 | Run | Always gets away | — |
 
 - **Missed Balls help**: each Safari Ball that misses adds about 1% to every later Ball's chance in that battle, or about 2% for a shiny. The bonus resets when the battle ends.
-- **Any level**: Safari Balls work on Pokémon of any level. The usual "too strong" rule, where a ball fails on a Pokémon above your highest-level party member, doesn't apply in the Safari Zone.
+- **Level limit**: the usual "too strong" rule applies. A Safari Ball bounces off a Pokémon whose level is above your highest-level party member's. The bounced Ball isn't used up, but the turn still costs 1 patience.
 
 **Strategy**
 - Throwing Balls every turn is the steady option: with a typical Pokémon (catch rate 45) each Ball starts at about 9%, and with the missed-Ball bonus you have about an 87% chance to catch it in its 12 turns. Rarer Pokémon with low catch rates are much harder.

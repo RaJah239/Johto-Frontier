@@ -9,7 +9,7 @@ Pokemon is sent out, and the menu is Bait / Ball / Rock / Run. The wild
 Pokemon flees when its patience (12 turns, 24 if shiny) runs out, never by
 chance. A Rock doubles the catch rate for 2 extra patience; Bait gives 1 back
 but halves it (not a shiny's). Each missed Ball adds to the next one's chance,
-and a Safari Ball works at any level. Caught Pokemon keep the Safari Ball and
+and a Safari Ball bounces off a Pokemon above the party's highest level. Caught Pokemon keep the Safari Ball and
 give no Exp.
 """
 
@@ -372,13 +372,18 @@ def test_a_missed_ball_adds_to_the_catch_bonus(game, battle_name, shiny, before,
     assert (SAFARI["SAFARI_MISS_BONUS"], SAFARI["SAFARI_SHINY_MISS_BONUS"]) == (3, 5)
 
 
-def test_catch_bonus_counts_and_no_level_is_too_strong(game):
+def highest_party_level(game):
+    count = game.read("wPartyCount")[0]
+    return max(game.read(f"wPartyMon{i}Level")[0] for i in range(1, count + 1))
+
+
+def test_catch_bonus_counts_at_the_party_level(game):
     # catch rate 1 at full HP: a final rate of 1, so a roll of 150 catches only
-    # with the bonus; level 100 is above the party's, which a Safari Ball ignores
+    # with the bonus; the party's highest level is not too strong
     start_game_in_area_1(game)
     battle = SafariBattle(game)
     count = game.read("wPartyCount")[0]
-    game.write("wEnemyMonLevel", bytes((100,)))
+    game.write("wEnemyMonLevel", bytes((highest_party_level(game),)))
     game.write("wEnemyMonCatchRate", b"\x01")
     game.write("wSafariCatchBonus", bytes((200,)))
     undo = patch_rom(game, "Random", (0x3E, 150, 0xC9))  # ld a, 150 / ret
@@ -388,6 +393,23 @@ def test_catch_bonus_counts_and_no_level_is_too_strong(game):
     finally:
         undo()
     assert game.read("wPartyCount")[0] == count + 1
+
+
+def test_ball_bounces_off_a_mon_above_the_party_level(game):
+    # the usual "too strong" rule: no catch, the Ball isn't used, the turn is
+    start_game_in_area_1(game)
+    battle = SafariBattle(game)
+    count = game.read("wPartyCount")[0]
+    game.write("wEnemyMonLevel", bytes((highest_party_level(game) + 1,)))
+    game.write("wEnemyMonCatchRate", b"\xff")
+    try:
+        battle.choose(BALL)
+        battle.wait_for_menu()
+        assert game.read("wPartyCount")[0] == count
+        assert game.read("wSafariBallsRemaining") == bytes((30,))
+        assert game.read("wSafariMonPatience")[0] == SAFARI["SAFARI_PATIENCE"] - 1
+    finally:
+        battle.close()
 
 
 @pytest.mark.parametrize("option", [BAIT, ROCK, RUN])

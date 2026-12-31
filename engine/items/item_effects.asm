@@ -261,8 +261,6 @@ PokeBallEffect:
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	jmp z, .catch_without_fail
-	cp BATTLETYPE_SAFARI
-	jr z, .any_level ; a Safari Ball works at any level
 
 	push bc
 	call GetHighestPartyLevel
@@ -277,7 +275,6 @@ PokeBallEffect:
 
 .not_too_strong
 	pop bc
-.any_level
 
 IF DEF(_DEBUG)
 	; Hold B after selecting any Pokeball in the white screen
