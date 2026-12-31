@@ -152,8 +152,7 @@ GiveANickname_YesNo:
 	jmp YesNoBox
 
 CaughtAskNicknameText:
-	text_far _CaughtAskNicknameText
-	text_end
+	text_farend _CaughtAskNicknameText
 
 SetCaughtData:
 	ld a, [wPartyCount]

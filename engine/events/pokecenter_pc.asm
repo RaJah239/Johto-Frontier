@@ -158,8 +158,7 @@ PC_CheckPartyForPokemon:
 	ret
 
 .PokecenterPCCantUseText:
-	text_far _PokecenterPCCantUseText
-	text_end
+	text_farend _PokecenterPCCantUseText
 
 
 	; PlayersPCMenuData.WhichPC indexes
@@ -225,8 +224,7 @@ TurnOffPCOrHealParty:
 	ret
 
 .HealedPartyShuttingDownText:
-	text_far _HealedPartyShuttingDownText
-	text_end
+	text_farend _HealedPartyShuttingDownText
 
 PC_PlayBootSound:
 	ld de, SFX_BOOT_PC
@@ -436,8 +434,7 @@ PCItemUITiles:
 INCBIN "gfx/pc/pc_item_ui.2bpp"
 
 PlayersPCAskWhatDoText:
-	text_far _PlayersPCAskWhatDoText
-	text_end
+	text_farend _PlayersPCAskWhatDoText
 
 PlayerWithdrawItemMenu:
 	call FadeToMenu
@@ -505,16 +502,13 @@ PlayerWithdrawItemMenu:
 	ret
 
 .PlayersPCHowManyWithdrawText:
-	text_far _PlayersPCHowManyWithdrawText
-	text_end
+	text_farend _PlayersPCHowManyWithdrawText
 
 .PlayersPCWithdrewItemsText:
-	text_far _PlayersPCWithdrewItemsText
-	text_end
+	text_farend _PlayersPCWithdrewItemsText
 
 .PlayersPCNoRoomWithdrawText:
-	text_far _PlayersPCNoRoomWithdrawText
-	text_end
+	text_farend _PlayersPCNoRoomWithdrawText
 
 PlayerTossItemMenu:
 	call FadeToMenu
@@ -580,8 +574,7 @@ PlayerDepositItemMenu:
 	ret
 
 .PlayersPCNoItemsText:
-	text_far _PlayersPCNoItemsText
-	text_end
+	text_farend _PlayersPCNoItemsText
 
 .TryDepositItem:
 	farcall CheckItemPocket
@@ -609,8 +602,7 @@ PlayerDepositItemMenu:
 	jmp MenuTextboxBackup ; push text to queue
 
 .CantDepositText
-	text_far _CantDepositText
-	text_end
+	text_farend _CantDepositText
 
 .dw
 ; entries correspond to ITEMMENU_* constants
@@ -683,16 +675,13 @@ PlayerDepositItemMenu:
 	ret
 
 .PlayersPCHowManyDepositText:
-	text_far _PlayersPCHowManyDepositText
-	text_end
+	text_farend _PlayersPCHowManyDepositText
 
 .PlayersPCDepositItemsText:
-	text_far _PlayersPCDepositItemsText
-	text_end
+	text_farend _PlayersPCDepositItemsText
 
 .PlayersPCNoRoomDepositText:
-	text_far _PlayersPCNoRoomDepositText
-	text_end
+	text_farend _PlayersPCNoRoomDepositText
 
 PlayerMailBoxMenu:
 	farcall _PlayerMailBoxMenu
@@ -795,5 +784,4 @@ PC_DisplayText:
 	jmp ExitMenu
 
 PokecenterPCWhoseText:
-	text_far _PokecenterPCWhoseText
-	text_end
+	text_farend _PokecenterPCWhoseText

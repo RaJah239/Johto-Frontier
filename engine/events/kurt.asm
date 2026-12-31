@@ -3,16 +3,14 @@ Kurt_PrintTextWhichApricorn:
 	jmp PrintText
 
 .WhichApricornText:
-	text_far _WhichApricornText
-	text_end
+	text_farend _WhichApricornText
 
 Kurt_PrintTextHowMany:
 	ld hl, .HowManyShouldIMakeText
 	jmp PrintText
 
 .HowManyShouldIMakeText:
-	text_far _HowManyShouldIMakeText
-	text_end
+	text_farend _HowManyShouldIMakeText
 
 SelectApricornForKurt:
 	call LoadStandardMenuHeader

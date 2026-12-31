@@ -34,8 +34,7 @@ AboutSpeech:
 	jmp PrintText
 
 AboutText1:
-	text_far _AboutText
-	text_end
+	text_farend _AboutText
 
 PrintDayOfWeek:
 	push de
@@ -622,12 +621,10 @@ endc
 	ret
 
 OakText1:
-	text_far _OakText1
-	text_end
+	text_farend _OakText1
 
 OakText1Min:
-	text_far _OakText1Min
-	text_end
+	text_farend _OakText1Min
 
 OakText2:
 	text_far _OakText2
@@ -648,40 +645,31 @@ OakText2Min:
 	ret
 
 OakText3:
-	text_far _OakText3
-	text_end
+	text_farend _OakText3
 
 OakText4:
-	text_far _OakText4
-	text_end
+	text_farend _OakText4
 
 OakText4Min:
-	text_far _OakText4Min
-	text_end
+	text_farend _OakText4Min
 
 OakText5:
-	text_far _OakText5
-	text_end
+	text_farend _OakText5
 
 OakText5Min:
-	text_far _OakText5Min
-	text_end
+	text_farend _OakText5Min
 
 OakText6:
-	text_far _OakText6
-	text_end
+	text_farend _OakText6
 
 OakText6Min:
-	text_far _OakText6Min
-	text_end
+	text_farend _OakText6Min
 
 OakText7:
-	text_far _OakText7
-	text_end
+	text_farend _OakText7
 
 OakText7Min:
-	text_far _OakText7Min
-	text_end
+	text_farend _OakText7Min
 
 NamePlayer:
 	farcall MovePlayerPicRight

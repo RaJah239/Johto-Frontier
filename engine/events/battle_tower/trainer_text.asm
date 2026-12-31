@@ -228,481 +228,361 @@ BTFemaleTrainerTexts:
 	dw BTWinF15Text
 
 BTGreetingM1Text:
-	text_far _BTGreetingM1Text
-	text_end
+	text_farend _BTGreetingM1Text
 
 BTLossM1Text:
-	text_far _BTLossM1Text
-	text_end
+	text_farend _BTLossM1Text
 
 BTWinM1Text:
-	text_far _BTWinM1Text
-	text_end
+	text_farend _BTWinM1Text
 
 BTGreetingM2Text:
-	text_far _BTGreetingM2Text
-	text_end
+	text_farend _BTGreetingM2Text
 
 BTLossM2Text:
-	text_far _BTLossM2Text
-	text_end
+	text_farend _BTLossM2Text
 
 BTWinM2Text:
-	text_far _BTWinM2Text
-	text_end
+	text_farend _BTWinM2Text
 
 BTGreetingM3Text:
-	text_far _BTGreetingM3Text
-	text_end
+	text_farend _BTGreetingM3Text
 
 BTLossM3Text:
-	text_far _BTLossM3Text
-	text_end
+	text_farend _BTLossM3Text
 
 BTWinM3Text:
-	text_far _BTWinM3Text
-	text_end
+	text_farend _BTWinM3Text
 
 BTGreetingM4Text:
-	text_far _BTGreetingM4Text
-	text_end
+	text_farend _BTGreetingM4Text
 
 BTLossM4Text:
-	text_far _BTLossM4Text
-	text_end
+	text_farend _BTLossM4Text
 
 BTWinM4Text:
-	text_far _BTWinM4Text
-	text_end
+	text_farend _BTWinM4Text
 
 BTGreetingM5Text:
-	text_far _BTGreetingM5Text
-	text_end
+	text_farend _BTGreetingM5Text
 
 BTLossM5Text:
-	text_far _BTLossM5Text
-	text_end
+	text_farend _BTLossM5Text
 
 BTWinM5Text:
-	text_far _BTWinM5Text
-	text_end
+	text_farend _BTWinM5Text
 
 BTGreetingM6Text:
-	text_far _BTGreetingM6Text
-	text_end
+	text_farend _BTGreetingM6Text
 
 BTLossM6Text:
-	text_far _BTLossM6Text
-	text_end
+	text_farend _BTLossM6Text
 
 BTWinM6Text:
-	text_far _BTWinM6Text
-	text_end
+	text_farend _BTWinM6Text
 
 BTGreetingM7Text:
-	text_far _BTGreetingM7Text
-	text_end
+	text_farend _BTGreetingM7Text
 
 BTLossM7Text:
-	text_far _BTLossM7Text
-	text_end
+	text_farend _BTLossM7Text
 
 BTWinM7Text:
-	text_far _BTWinM7Text
-	text_end
+	text_farend _BTWinM7Text
 
 BTGreetingM8Text:
-	text_far _BTGreetingM8Text
-	text_end
+	text_farend _BTGreetingM8Text
 
 BTLossM8Text:
-	text_far _BTLossM8Text
-	text_end
+	text_farend _BTLossM8Text
 
 BTWinM8Text:
-	text_far _BTWinM8Text
-	text_end
+	text_farend _BTWinM8Text
 
 BTGreetingM9Text:
-	text_far _BTGreetingM9Text
-	text_end
+	text_farend _BTGreetingM9Text
 
 BTLossM9Text:
-	text_far _BTLossM9Text
-	text_end
+	text_farend _BTLossM9Text
 
 BTWinM9Text:
-	text_far _BTWinM9Text
-	text_end
+	text_farend _BTWinM9Text
 
 BTGreetingM10Text:
-	text_far _BTGreetingM10Text
-	text_end
+	text_farend _BTGreetingM10Text
 
 BTLossM10Text:
-	text_far _BTLossM10Text
-	text_end
+	text_farend _BTLossM10Text
 
 BTWinM10Text:
-	text_far _BTWinM10Text
-	text_end
+	text_farend _BTWinM10Text
 
 BTGreetingM11Text:
-	text_far _BTGreetingM11Text
-	text_end
+	text_farend _BTGreetingM11Text
 
 BTLossM11Text:
-	text_far _BTLossM11Text
-	text_end
+	text_farend _BTLossM11Text
 
 BTWinM11Text:
-	text_far _BTWinM11Text
-	text_end
+	text_farend _BTWinM11Text
 
 BTGreetingM12Text:
-	text_far _BTGreetingM12Text
-	text_end
+	text_farend _BTGreetingM12Text
 
 BTLossM12Text:
-	text_far _BTLossM12Text
-	text_end
+	text_farend _BTLossM12Text
 
 BTWinM12Text:
-	text_far _BTWinM12Text
-	text_end
+	text_farend _BTWinM12Text
 
 BTGreetingM13Text:
-	text_far _BTGreetingM13Text
-	text_end
+	text_farend _BTGreetingM13Text
 
 BTLossM13Text:
-	text_far _BTLossM13Text
-	text_end
+	text_farend _BTLossM13Text
 
 BTWinM13Text:
-	text_far _BTWinM13Text
-	text_end
+	text_farend _BTWinM13Text
 
 BTGreetingM14Text:
-	text_far _BTGreetingM14Text
-	text_end
+	text_farend _BTGreetingM14Text
 
 BTLossM14Text:
-	text_far _BTLossM14Text
-	text_end
+	text_farend _BTLossM14Text
 
 BTWinM14Text:
-	text_far _BTWinM14Text
-	text_end
+	text_farend _BTWinM14Text
 
 BTGreetingM15Text:
-	text_far _BTGreetingM15Text
-	text_end
+	text_farend _BTGreetingM15Text
 
 BTLossM15Text:
-	text_far _BTLossM15Text
-	text_end
+	text_farend _BTLossM15Text
 
 BTWinM15Text:
-	text_far _BTWinM15Text
-	text_end
+	text_farend _BTWinM15Text
 
 BTGreetingM16Text:
-	text_far _BTGreetingM16Text
-	text_end
+	text_farend _BTGreetingM16Text
 
 BTLossM16Text:
-	text_far _BTLossM16Text
-	text_end
+	text_farend _BTLossM16Text
 
 BTWinM16Text:
-	text_far _BTWinM16Text
-	text_end
+	text_farend _BTWinM16Text
 
 BTGreetingM17Text:
-	text_far _BTGreetingM17Text
-	text_end
+	text_farend _BTGreetingM17Text
 
 BTLossM17Text:
-	text_far _BTLossM17Text
-	text_end
+	text_farend _BTLossM17Text
 
 BTWinM17Text:
-	text_far _BTWinM17Text
-	text_end
+	text_farend _BTWinM17Text
 
 BTGreetingM18Text:
-	text_far _BTGreetingM18Text
-	text_end
+	text_farend _BTGreetingM18Text
 
 BTLossM18Text:
-	text_far _BTLossM18Text
-	text_end
+	text_farend _BTLossM18Text
 
 BTWinM18Text:
-	text_far _BTWinM18Text
-	text_end
+	text_farend _BTWinM18Text
 
 BTGreetingM19Text:
-	text_far _BTGreetingM19Text
-	text_end
+	text_farend _BTGreetingM19Text
 
 BTLossM19Text:
-	text_far _BTLossM19Text
-	text_end
+	text_farend _BTLossM19Text
 
 BTWinM19Text:
-	text_far _BTWinM19Text
-	text_end
+	text_farend _BTWinM19Text
 
 BTGreetingM20Text:
-	text_far _BTGreetingM20Text
-	text_end
+	text_farend _BTGreetingM20Text
 
 BTLossM20Text:
-	text_far _BTLossM20Text
-	text_end
+	text_farend _BTLossM20Text
 
 BTWinM20Text:
-	text_far _BTWinM20Text
-	text_end
+	text_farend _BTWinM20Text
 
 BTGreetingM21Text:
-	text_far _BTGreetingM21Text
-	text_end
+	text_farend _BTGreetingM21Text
 
 BTLossM21Text:
-	text_far _BTLossM21Text
-	text_end
+	text_farend _BTLossM21Text
 
 BTWinM21Text:
-	text_far _BTWinM21Text
-	text_end
+	text_farend _BTWinM21Text
 
 BTGreetingM22Text:
-	text_far _BTGreetingM22Text
-	text_end
+	text_farend _BTGreetingM22Text
 
 BTLossM22Text:
-	text_far _BTLossM22Text
-	text_end
+	text_farend _BTLossM22Text
 
 BTWinM22Text:
-	text_far _BTWinM22Text
-	text_end
+	text_farend _BTWinM22Text
 
 BTGreetingM23Text:
-	text_far _BTGreetingM23Text
-	text_end
+	text_farend _BTGreetingM23Text
 
 BTLossM23Text:
-	text_far _BTLossM23Text
-	text_end
+	text_farend _BTLossM23Text
 
 BTWinM23Text:
-	text_far _BTWinM23Text
-	text_end
+	text_farend _BTWinM23Text
 
 BTGreetingM24Text:
-	text_far _BTGreetingM24Text
-	text_end
+	text_farend _BTGreetingM24Text
 
 BTLossM24Text:
-	text_far _BTLossM24Text
-	text_end
+	text_farend _BTLossM24Text
 
 BTWinM24Text:
-	text_far _BTWinM24Text
-	text_end
+	text_farend _BTWinM24Text
 
 BTGreetingM25Text:
-	text_far _BTGreetingM25Text
-	text_end
+	text_farend _BTGreetingM25Text
 
 BTLossM25Text:
-	text_far _BTLossM25Text
-	text_end
+	text_farend _BTLossM25Text
 
 BTWinM25Text:
-	text_far _BTWinM25Text
-	text_end
+	text_farend _BTWinM25Text
 
 BTGreetingF1Text:
-	text_far _BTGreetingF1Text
-	text_end
+	text_farend _BTGreetingF1Text
 
 BTLossF1Text:
-	text_far _BTLossF1Text
-	text_end
+	text_farend _BTLossF1Text
 
 BTWinF1Text:
-	text_far _BTWinF1Text
-	text_end
+	text_farend _BTWinF1Text
 
 BTGreetingF2Text:
-	text_far _BTGreetingF2Text
-	text_end
+	text_farend _BTGreetingF2Text
 
 BTLossF2Text:
-	text_far _BTLossF2Text
-	text_end
+	text_farend _BTLossF2Text
 
 BTWinF2Text:
-	text_far _BTWinF2Text
-	text_end
+	text_farend _BTWinF2Text
 
 BTGreetingF3Text:
-	text_far _BTGreetingF3Text
-	text_end
+	text_farend _BTGreetingF3Text
 
 BTLossF3Text:
-	text_far _BTLossF3Text
-	text_end
+	text_farend _BTLossF3Text
 
 BTWinF3Text:
-	text_far _BTWinF3Text
-	text_end
+	text_farend _BTWinF3Text
 
 BTGreetingF4Text:
-	text_far _BTGreetingF4Text
-	text_end
+	text_farend _BTGreetingF4Text
 
 BTLossF4Text:
-	text_far _BTLossF4Text
-	text_end
+	text_farend _BTLossF4Text
 
 BTWinF4Text:
-	text_far _BTWinF4Text
-	text_end
+	text_farend _BTWinF4Text
 
 BTGreetingF5Text:
-	text_far _BTGreetingF5Text
-	text_end
+	text_farend _BTGreetingF5Text
 
 BTLossF5Text:
-	text_far _BTLossF5Text
-	text_end
+	text_farend _BTLossF5Text
 
 BTWinF5Text:
-	text_far _BTWinF5Text
-	text_end
+	text_farend _BTWinF5Text
 
 BTGreetingF6Text:
-	text_far _BTGreetingF6Text
-	text_end
+	text_farend _BTGreetingF6Text
 
 BTLossF6Text:
-	text_far _BTLossF6Text
-	text_end
+	text_farend _BTLossF6Text
 
 BTWinF6Text:
-	text_far _BTWinF6Text
-	text_end
+	text_farend _BTWinF6Text
 
 BTGreetingF7Text:
-	text_far _BTGreetingF7Text
-	text_end
+	text_farend _BTGreetingF7Text
 
 BTLossF7Text:
-	text_far _BTLossF7Text
-	text_end
+	text_farend _BTLossF7Text
 
 BTWinF7Text:
-	text_far _BTWinF7Text
-	text_end
+	text_farend _BTWinF7Text
 
 BTGreetingF8Text:
-	text_far _BTGreetingF8Text
-	text_end
+	text_farend _BTGreetingF8Text
 
 BTLossF8Text:
-	text_far _BTLossF8Text
-	text_end
+	text_farend _BTLossF8Text
 
 BTWinF8Text:
-	text_far _BTWinF8Text
-	text_end
+	text_farend _BTWinF8Text
 
 BTGreetingF9Text:
-	text_far _BTGreetingF9Text
-	text_end
+	text_farend _BTGreetingF9Text
 
 BTLossF9Text:
-	text_far _BTLossF9Text
-	text_end
+	text_farend _BTLossF9Text
 
 BTWinF9Text:
-	text_far _BTWinF9Text
-	text_end
+	text_farend _BTWinF9Text
 
 BTGreetingF10Text:
-	text_far _BTGreetingF10Text
-	text_end
+	text_farend _BTGreetingF10Text
 
 BTLossF10Text:
-	text_far _BTLossF10Text
-	text_end
+	text_farend _BTLossF10Text
 
 BTWinF10Text:
-	text_far _BTWinF10Text
-	text_end
+	text_farend _BTWinF10Text
 
 BTGreetingF11Text:
-	text_far _BTGreetingF11Text
-	text_end
+	text_farend _BTGreetingF11Text
 
 BTLossF11Text:
-	text_far _BTLossF11Text
-	text_end
+	text_farend _BTLossF11Text
 
 BTWinF11Text:
-	text_far _BTWinF11Text
-	text_end
+	text_farend _BTWinF11Text
 
 BTGreetingF12Text:
-	text_far _BTGreetingF12Text
-	text_end
+	text_farend _BTGreetingF12Text
 
 BTLossF12Text:
-	text_far _BTLossF12Text
-	text_end
+	text_farend _BTLossF12Text
 
 BTWinF12Text:
-	text_far _BTWinF12Text
-	text_end
+	text_farend _BTWinF12Text
 
 BTGreetingF13Text:
-	text_far _BTGreetingF13Text
-	text_end
+	text_farend _BTGreetingF13Text
 
 BTLossF13Text:
-	text_far _BTLossF13Text
-	text_end
+	text_farend _BTLossF13Text
 
 BTWinF13Text:
-	text_far _BTWinF13Text
-	text_end
+	text_farend _BTWinF13Text
 
 BTGreetingF14Text:
-	text_far _BTGreetingF14Text
-	text_end
+	text_farend _BTGreetingF14Text
 
 BTLossF14Text:
-	text_far _BTLossF14Text
-	text_end
+	text_farend _BTLossF14Text
 
 BTWinF14Text:
-	text_far _BTWinF14Text
-	text_end
+	text_farend _BTWinF14Text
 
 BTGreetingF15Text:
-	text_far _BTGreetingF15Text
-	text_end
+	text_farend _BTGreetingF15Text
 
 BTLossF15Text:
-	text_far _BTLossF15Text
-	text_end
+	text_farend _BTLossF15Text
 
 BTWinF15Text:
-	text_far _BTWinF15Text
-	text_end
+	text_farend _BTWinF15Text

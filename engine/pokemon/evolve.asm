@@ -462,20 +462,16 @@ IsMonHoldingEverstone:
 	ret
 
 CongratulationsYourPokemonText:
-	text_far _CongratulationsYourPokemonText
-	text_end
+	text_farend _CongratulationsYourPokemonText
 
 EvolvedIntoText:
-	text_far _EvolvedIntoText
-	text_end
+	text_farend _EvolvedIntoText
 
 StoppedEvolvingText:
-	text_far _StoppedEvolvingText
-	text_end
+	text_farend _StoppedEvolvingText
 
 EvolvingText:
-	text_far _EvolvingText
-	text_end
+	text_farend _EvolvingText
 
 LearnLevelMoves::
 	ld a, [wTempSpecies]

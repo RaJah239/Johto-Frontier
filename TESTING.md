@@ -968,6 +968,11 @@ text in `data/text/common_*.asm`: each text is its own ROMX section (any bank), 
 `done`, `prompt` or `text_end` (none runs on into the next), and is only reached through
 far references (`text_far`, `farwritetext` and the like).
 
+`tests/emulator/test_text_farend.py` (part of `make test`) covers `text_farend` (`text_far`
+with bit 15 of the address set, in place of `text_far` + `text_end`): text after it does not
+print, the text engine ends at `TextCommand_FAR.end`, `FarCopyRadioText` reads both forms,
+and no `text_far` + `text_end` pair is left in the source.
+
 `tests/emulator/test_home_bank_wrappers.py` (part of `make test`) covers the home wrappers
 that run code in another bank. `AnonBankPush` (`anonbankpush`) runs a stub from WRAM: a,
 flags and hl reach the code in the named bank, and its `ret` brings back the stub's af and

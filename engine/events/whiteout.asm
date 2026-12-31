@@ -41,16 +41,13 @@ Script_Whiteout:
 
 .WhitedOutText:
 	; is out of useable #MON!  whited out!
-	text_far _WhitedOutText
-	text_end
+	text_farend _WhitedOutText
 
 .WhitedOutToWildMonText:
-	text_far _WhitedOutToWildMonText
-	text_end
+	text_farend _WhitedOutToWildMonText
 
 .WhitedOutToTrainerText:
-	text_far _WhitedOutToTrainerText
-	text_end
+	text_farend _WhitedOutToTrainerText
 
 OverworldBGMap:
 	farcall FadeOutPalettes

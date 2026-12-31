@@ -372,28 +372,22 @@ DSTChecks:
 	jmp ClearBox
 
 .TimesetAskAdjustDSTText:
-	text_far _TimesetAskAdjustDSTText
-	text_end
+	text_farend _TimesetAskAdjustDSTText
 
 .MomLostGearBookletText:
-	text_far _MomLostGearBookletText
-	text_end
+	text_farend _MomLostGearBookletText
 
 .TimesetAskDSTText:
-	text_far _TimesetAskDSTText
-	text_end
+	text_farend _TimesetAskDSTText
 
 .TimesetDSTText:
-	text_far _TimesetDSTText
-	text_end
+	text_farend _TimesetDSTText
 
 .TimesetAskNotDSTText:
-	text_far _TimesetAskNotDSTText
-	text_end
+	text_farend _TimesetAskNotDSTText
 
 .TimesetNotDSTText:
-	text_far _TimesetNotDSTText
-	text_end
+	text_farend _TimesetNotDSTText
 
 Mom_SetUpWithdrawMenu:
 	ld de, Mon_WithdrawString
@@ -562,68 +556,52 @@ Mom_WithdrawDepositMenuJoypad:
 	dt 9
 
 MomLeavingText1:
-	text_far _MomLeavingText1
-	text_end
+	text_farend _MomLeavingText1
 
 MomLeavingText2:
-	text_far _MomLeavingText2
-	text_end
+	text_farend _MomLeavingText2
 
 MomLeavingText3:
-	text_far _MomLeavingText3
-	text_end
+	text_farend _MomLeavingText3
 
 MomIsThisAboutYourMoneyText:
-	text_far _MomIsThisAboutYourMoneyText
-	text_end
+	text_farend _MomIsThisAboutYourMoneyText
 
 MomBankWhatDoYouWantToDoText:
-	text_far _MomBankWhatDoYouWantToDoText
-	text_end
+	text_farend _MomBankWhatDoYouWantToDoText
 
 MomStoreMoneyText:
-	text_far _MomStoreMoneyText
-	text_end
+	text_farend _MomStoreMoneyText
 
 MomTakeMoneyText:
-	text_far _MomTakeMoneyText
-	text_end
+	text_farend _MomTakeMoneyText
 
 MomSaveMoneyText:
-	text_far _MomSaveMoneyText
-	text_end
+	text_farend _MomSaveMoneyText
 
 MomHaventSavedThatMuchText:
-	text_far _MomHaventSavedThatMuchText
-	text_end
+	text_farend _MomHaventSavedThatMuchText
 
 MomNotEnoughRoomInWalletText:
-	text_far _MomNotEnoughRoomInWalletText
-	text_end
+	text_farend _MomNotEnoughRoomInWalletText
 
 MomInsufficientFundsInWalletText:
-	text_far _MomInsufficientFundsInWalletText
-	text_end
+	text_farend _MomInsufficientFundsInWalletText
 
 MomNotEnoughRoomInBankText:
-	text_far _MomNotEnoughRoomInBankText
-	text_end
+	text_farend _MomNotEnoughRoomInBankText
 
 MomStartSavingMoneyText:
-	text_far _MomStartSavingMoneyText
-	text_end
+	text_farend _MomStartSavingMoneyText
 
 MomStoredMoneyText:
-	text_far _MomStoredMoneyText
-	text_end
+	text_farend _MomStoredMoneyText
 
 MomTakenMoneyText:
-	text_far _MomTakenMoneyText
-	text_end
+	text_farend _MomTakenMoneyText
 
 MomJustDoWhatYouCanText:
-	text_far _MomJustDoWhatYouCanText
-	text_end
+	text_farend _MomJustDoWhatYouCanText
 
 Mom_SavedString:
 	db "Saved@"

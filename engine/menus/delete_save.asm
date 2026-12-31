@@ -14,5 +14,4 @@ _DeleteSaveData:
 	jmp EmptyAllSRAMBanks
 
 .ClearAllSaveDataText:
-	text_far _ClearAllSaveDataText
-	text_end
+	text_farend _ClearAllSaveDataText

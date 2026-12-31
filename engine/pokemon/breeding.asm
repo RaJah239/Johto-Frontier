@@ -433,16 +433,13 @@ HatchEggs:
 	ret
 
 .BreedClearboxText:
-	text_far _BreedClearboxText
-	text_end
+	text_farend _BreedClearboxText
 
 .BreedEggHatchText:
-	text_far _BreedEggHatchText
-	text_end
+	text_farend _BreedEggHatchText
 
 .BreedAskNicknameText:
-	text_far _BreedAskNicknameText
-	text_end
+	text_farend _BreedAskNicknameText
 
 InitEggMoves:
 	call GetHeritableMoves
@@ -915,12 +912,10 @@ DayCareMonCursor:
 	jmp WaitPressAorB_BlinkCursor
 
 LeftWithDayCareLadyText:
-	text_far _LeftWithDayCareLadyText
-	text_end
+	text_farend _LeftWithDayCareLadyText
 
 LeftWithDayCareManText:
-	text_far _LeftWithDayCareManText
-	text_end
+	text_farend _LeftWithDayCareManText
 
 DayCareMonCompatibilityText:
 	push bc
@@ -948,9 +943,7 @@ DayCareMonCompatibilityText:
 	ret
 
 .BreedNoInterestText:
-	text_far _BreedNoInterestText
-	text_end
+	text_farend _BreedNoInterestText
 
 .BreedShowsInterestText:
-	text_far _BreedShowsInterestText
-	text_end
+	text_farend _BreedShowsInterestText

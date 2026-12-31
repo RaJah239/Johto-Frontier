@@ -143,28 +143,22 @@ BuenaPrize:
 	jmp PlayClickSFX
 
 .BuenaAskWhichPrizeText:
-	text_far _BuenaAskWhichPrizeText
-	text_end
+	text_farend _BuenaAskWhichPrizeText
 
 .BuenaIsThatRightText:
-	text_far _BuenaIsThatRightText
-	text_end
+	text_farend _BuenaIsThatRightText
 
 .BuenaHereYouGoText:
-	text_far _BuenaHereYouGoText
-	text_end
+	text_farend _BuenaHereYouGoText
 
 .BuenaNotEnoughPointsText:
-	text_far _BuenaNotEnoughPointsText
-	text_end
+	text_farend _BuenaNotEnoughPointsText
 
 .BuenaNoRoomText:
-	text_far _BuenaNoRoomText
-	text_end
+	text_farend _BuenaNoRoomText
 
 .BuenaComeAgainText:
-	text_far _BuenaComeAgainText
-	text_end
+	text_farend _BuenaComeAgainText
 
 Buena_DisplayBlueCardBalance:
 	ld hl, BlueCardBalanceMenuHeader

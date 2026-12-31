@@ -741,8 +741,7 @@ GiveItemsScript:
 	end
 
 .ReceivedItemsText:
-	text_far _ReceivedItemsText
-	text_end
+	text_farend _ReceivedItemsText
 
 GiveItemScript:
 	writetext .ReceivedItemText
@@ -760,8 +759,7 @@ GiveItemScript:
 	end
 
 .ReceivedItemText:
-	text_far _ReceivedItemText
-	text_end
+	text_farend _ReceivedItemText
 
 Script_verbosegiveitemvar:
 	call GetScriptByte
@@ -840,12 +838,10 @@ CurItemName:
 	jmp GetItemName
 
 PutItemInPocketText:
-	text_far _PutItemInPocketText
-	text_end
+	text_farend _PutItemInPocketText
 
 PocketIsFullText:
-	text_far _PocketIsFullText
-	text_end
+	text_farend _PocketIsFullText
 
 Script_pokemart:
 	call GetScriptByte

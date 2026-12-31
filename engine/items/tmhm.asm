@@ -165,12 +165,10 @@ TeachTMHM:
 	ret
 
 ContainedMoveText:
-	text_far _ContainedMoveText
-	text_end
+	text_farend _ContainedMoveText
 
 TMHMNotCompatibleText:
-	text_far _TMHMNotCompatibleText
-	text_end
+	text_farend _TMHMNotCompatibleText
 
 TMHM_PocketLoop:
 	xor a

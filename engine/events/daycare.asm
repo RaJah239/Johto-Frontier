@@ -282,76 +282,58 @@ PrintDayCareText:
 	dw .ComeAgainText ; 13
 
 .DayCareManIntroText:
-	text_far _DayCareManIntroText
-	text_end
+	text_farend _DayCareManIntroText
 
 .DayCareLadyIntroText:
-	text_far _DayCareLadyIntroText
-	text_end
+	text_farend _DayCareLadyIntroText
 
 .WhatShouldIRaiseText:
-	text_far _WhatShouldIRaiseText
-	text_end
+	text_farend _WhatShouldIRaiseText
 
 .OnlyOneMonText:
-	text_far _OnlyOneMonText
-	text_end
+	text_farend _OnlyOneMonText
 
 .CantAcceptEggText:
-	text_far _CantAcceptEggText
-	text_end
+	text_farend _CantAcceptEggText
 
 .RemoveMailText:
-	text_far _RemoveMailText
-	text_end
+	text_farend _RemoveMailText
 
 .LastHealthyMonText:
-	text_far _LastHealthyMonText
-	text_end
+	text_farend _LastHealthyMonText
 
 .IllRaiseYourMonText:
-	text_far _IllRaiseYourMonText
-	text_end
+	text_farend _IllRaiseYourMonText
 
 .ComeBackLaterText:
-	text_far _ComeBackLaterText
-	text_end
+	text_farend _ComeBackLaterText
 
 .AreWeGeniusesText:
-	text_far _AreWeGeniusesText
-	text_end
+	text_farend _AreWeGeniusesText
 
 .YourMonHasGrownText:
-	text_far _YourMonHasGrownText
-	text_end
+	text_farend _YourMonHasGrownText
 
 .PerfectHeresYourMonText:
-	text_far _PerfectHeresYourMonText
-	text_end
+	text_farend _PerfectHeresYourMonText
 
 .GotBackMonText:
-	text_far _GotBackMonText
-	text_end
+	text_farend _GotBackMonText
 
 .BackAlreadyText:
-	text_far _BackAlreadyText
-	text_end
+	text_farend _BackAlreadyText
 
 .HaveNoRoomText:
-	text_far _HaveNoRoomText
-	text_end
+	text_farend _HaveNoRoomText
 
 .NotEnoughMoneyText:
-	text_far _NotEnoughMoneyText
-	text_end
+	text_farend _NotEnoughMoneyText
 
 .OhFineThenText:
-	text_far _OhFineThenText
-	text_end
+	text_farend _OhFineThenText
 
 .ComeAgainText:
-	text_far _ComeAgainText
-	text_end
+	text_farend _ComeAgainText
 
 DayCareManOutside:
 	ld hl, wDayCareMan
@@ -361,8 +343,7 @@ DayCareManOutside:
 	jmp PrintText
 
 .NotYetText:
-	text_far _NotYetText
-	text_end
+	text_farend _NotYetText
 
 .AskGiveEgg:
 	ld hl, .FoundAnEggText
@@ -408,24 +389,19 @@ DayCareManOutside:
 	ret
 
 .FoundAnEggText:
-	text_far _FoundAnEggText
-	text_end
+	text_farend _FoundAnEggText
 
 .ReceivedEggText:
-	text_far _ReceivedEggText
-	text_end
+	text_farend _ReceivedEggText
 
 .TakeGoodCareOfEggText:
-	text_far _TakeGoodCareOfEggText
-	text_end
+	text_farend _TakeGoodCareOfEggText
 
 .IllKeepItThanksText:
-	text_far _IllKeepItThanksText
-	text_end
+	text_farend _IllKeepItThanksText
 
 .NoRoomForEggText:
-	text_far _NoRoomForEggText
-	text_end
+	text_farend _NoRoomForEggText
 
 DayCare_GiveEgg:
 	ld a, [wEggMonLevel]

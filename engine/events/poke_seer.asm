@@ -273,36 +273,28 @@ SeerTexts:
 	dw SeerNoLocationText
 
 SeerSeeAllText:
-	text_far _SeerSeeAllText
-	text_end
+	text_farend _SeerSeeAllText
 
 SeerCantTellAThingText:
-	text_far _SeerCantTellAThingText
-	text_end
+	text_farend _SeerCantTellAThingText
 
 SeerNameLocationText:
-	text_far _SeerNameLocationText
-	text_end
+	text_farend _SeerNameLocationText
 
 SeerTimeLevelText:
-	text_far _SeerTimeLevelText
-	text_end
+	text_farend _SeerTimeLevelText
 
 SeerTradeText:
-	text_far _SeerTradeText
-	text_end
+	text_farend _SeerTradeText
 
 SeerNoLocationText:
-	text_far _SeerNoLocationText
-	text_end
+	text_farend _SeerNoLocationText
 
 SeerEggText:
-	text_far _SeerEggText
-	text_end
+	text_farend _SeerEggText
 
 SeerDoNothingText:
-	text_far _SeerDoNothingText
-	text_end
+	text_farend _SeerDoNothingText
 
 SeerAdvice:
 	ld a, MON_LEVEL
@@ -339,24 +331,19 @@ SeerAdviceTexts:
 	dbw 255, SeerMoreCareText
 
 SeerMoreCareText:
-	text_far _SeerMoreCareText
-	text_end
+	text_farend _SeerMoreCareText
 
 SeerMoreConfidentText:
-	text_far _SeerMoreConfidentText
-	text_end
+	text_farend _SeerMoreConfidentText
 
 SeerMuchStrengthText:
-	text_far _SeerMuchStrengthText
-	text_end
+	text_farend _SeerMuchStrengthText
 
 SeerMightyText:
-	text_far _SeerMightyText
-	text_end
+	text_farend _SeerMightyText
 
 SeerImpressedText:
-	text_far _SeerImpressedText
-	text_end
+	text_farend _SeerImpressedText
 
 GetCaughtGender:
 	ld hl, MON_CAUGHTGENDER

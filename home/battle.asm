@@ -174,26 +174,24 @@ UpdateBattleHuds::
 INCLUDE "home/battle_vars.asm"
 
 FarCopyRadioText::
+; copy the text a text_far or text_farend at hl points to
 	inc hl
 	ldh a, [hROMBank]
 	push af
 	ld a, [hli]
 	ld e, a
 	ld a, [hli]
+	and $7f ; text_farend sets bit 15
 	ld d, a
-	ld a, [hli]
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-	ld a, e
-	ld l, a
-	ld a, d
-	ld h, a
+	ld a, [hl]
+	rst Bankswitch
+	ld h, d
+	ld l, e
 	ld de, wRadioText
 	ld bc, 2 * SCREEN_WIDTH
 	rst CopyBytes
 	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
+	rst Bankswitch
 	ret
 
 BattleTextbox::

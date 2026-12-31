@@ -1665,8 +1665,7 @@ GivePoke::
 	ret
 
 WasSentToBillsPCText:
-	text_far _WasSentToBillsPCText
-	text_end
+	text_farend _WasSentToBillsPCText
 
 InitNickname:
 	push de

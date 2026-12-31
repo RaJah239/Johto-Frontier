@@ -868,8 +868,7 @@ Error_Cant_ExitMenu:
 	jr .infinite_loop
 
 .WindowPoppingErrorText:
-	text_far _WindowPoppingErrorText
-	text_end
+	text_farend _WindowPoppingErrorText
 
 _InitVerticalMenuCursor::
 	ld a, [wMenuDataFlags]

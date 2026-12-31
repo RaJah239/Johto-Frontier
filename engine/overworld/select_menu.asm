@@ -108,5 +108,4 @@ UseRegisteredItem:
 	ret
 
 MayRegisterItemText:
-	text_far _MayRegisterItemText
-	text_end
+	text_farend _MayRegisterItemText

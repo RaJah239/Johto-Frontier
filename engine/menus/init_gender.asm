@@ -50,8 +50,7 @@ InitGender:
 	db "Girl@"
 
 AreYouABoyOrAreYouAGirlText:
-	text_far _AreYouABoyOrAreYouAGirlText
-	text_end
+	text_farend _AreYouABoyOrAreYouAGirlText
 
 InitGenderScreen:
 	ld a, $10

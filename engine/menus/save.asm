@@ -845,21 +845,16 @@ Checksum:
 	ret
 
 SavedTheGameText:
-	text_far _SavedTheGameText
-	text_end
+	text_farend _SavedTheGameText
 
 AnotherSaveFileText:
-	text_far _AnotherSaveFileText
-	text_end
+	text_farend _AnotherSaveFileText
 
 AreYouReallyReallySureText:
-	text_far _AreYouReallyReallySureText
-	text_end
+	text_farend _AreYouReallyReallySureText
 
 ThisCantBeUndoneText:
-	text_far _ThisCantBeUndoneText
-	text_end
+	text_farend _ThisCantBeUndoneText
 
 SaveFileCorruptedText:
-	text_far _SaveFileCorruptedText
-	text_end
+	text_farend _SaveFileCorruptedText

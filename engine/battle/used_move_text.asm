@@ -534,8 +534,7 @@ UsedMoveInsteadText:
 	ret
 
 MoveNameText:
-	text_far _MoveNameText
-	text_end
+	text_farend _MoveNameText
 
 UpdateUsedMoves:
 ; append move a to wPlayerUsedMoves unless it has already been used

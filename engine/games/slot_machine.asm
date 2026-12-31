@@ -2210,16 +2210,13 @@ Slots_AskBet:
 	ret
 
 .SlotsBetHowManyCoinsText:
-	text_far _SlotsBetHowManyCoinsText
-	text_end
+	text_farend _SlotsBetHowManyCoinsText
 
 .SlotsStartText:
-	text_far _SlotsStartText
-	text_end
+	text_farend _SlotsStartText
 
 .SlotsNotEnoughCoinsText:
-	text_far _SlotsNotEnoughCoinsText
-	text_end
+	text_farend _SlotsNotEnoughCoinsText
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -2268,12 +2265,10 @@ Slots_AskPlayAgain:
 	ret
 
 .SlotsRanOutOfCoinsText:
-	text_far _SlotsRanOutOfCoinsText
-	text_end
+	text_farend _SlotsRanOutOfCoinsText
 
 .SlotsPlayAgainText:
-	text_far _SlotsPlayAgainText
-	text_end
+	text_farend _SlotsPlayAgainText
 
 Slots_GetPayout:
 	ld a, [wSlotMatched]
@@ -2368,12 +2363,10 @@ endr
 	ret
 
 .SlotsLinedUpText:
-	text_far _SlotsLinedUpText
-	text_end
+	text_farend _SlotsLinedUpText
 
 .SlotsDarnText:
-	text_far _SlotsDarnText
-	text_end
+	text_farend _SlotsDarnText
 
 .LinedUpSevens:
 	ld a, SFX_2ND_PLACE

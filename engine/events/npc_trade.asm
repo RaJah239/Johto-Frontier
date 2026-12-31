@@ -442,8 +442,7 @@ TradeTexts:
 	dw NPCTradeAfterText3
 
 NPCTradeCableText:
-	text_far _NPCTradeCableText
-	text_end
+	text_farend _NPCTradeCableText
 
 TradedForText:
 	; traded givemon for getmon
@@ -456,73 +455,55 @@ TradedForText:
 	ret
 
 .done
-	text_far _NPCTradeFanfareText
-	text_end
+	text_farend _NPCTradeFanfareText
 
 NPCTradeIntroText1:
-	text_far _NPCTradeIntroText1
-	text_end
+	text_farend _NPCTradeIntroText1
 
 NPCTradeCancelText1:
-	text_far _NPCTradeCancelText1
-	text_end
+	text_farend _NPCTradeCancelText1
 
 NPCTradeWrongText1:
-	text_far _NPCTradeWrongText1
-	text_end
+	text_farend _NPCTradeWrongText1
 
 NPCTradeCompleteText1:
-	text_far _NPCTradeCompleteText1
-	text_end
+	text_farend _NPCTradeCompleteText1
 
 NPCTradeAfterText1:
-	text_far _NPCTradeAfterText1
-	text_end
+	text_farend _NPCTradeAfterText1
 
 NPCTradeIntroText2:
-	text_far _NPCTradeIntroText2
-	text_end
+	text_farend _NPCTradeIntroText2
 
 NPCTradeCancelText2:
-	text_far _NPCTradeCancelText2
-	text_end
+	text_farend _NPCTradeCancelText2
 
 NPCTradeWrongText2:
-	text_far _NPCTradeWrongText2
-	text_end
+	text_farend _NPCTradeWrongText2
 
 NPCTradeCompleteText2:
-	text_far _NPCTradeCompleteText2
-	text_end
+	text_farend _NPCTradeCompleteText2
 
 NPCTradeAfterText2:
-	text_far _NPCTradeAfterText2
-	text_end
+	text_farend _NPCTradeAfterText2
 
 NPCTradeIntroText3:
-	text_far _NPCTradeIntroText3
-	text_end
+	text_farend _NPCTradeIntroText3
 
 NPCTradeCancelText3:
-	text_far _NPCTradeCancelText3
-	text_end
+	text_farend _NPCTradeCancelText3
 
 NPCTradeWrongText3:
-	text_far _NPCTradeWrongText3
-	text_end
+	text_farend _NPCTradeWrongText3
 
 NPCTradeCompleteText3:
-	text_far _NPCTradeCompleteText3
-	text_end
+	text_farend _NPCTradeCompleteText3
 
 NPCTradeAfterText3:
-	text_far _NPCTradeAfterText3
-	text_end
+	text_farend _NPCTradeAfterText3
 
 NPCTradeCompleteText4:
-	text_far _NPCTradeCompleteText4
-	text_end
+	text_farend _NPCTradeCompleteText4
 
 NPCTradeAfterText4:
-	text_far _NPCTradeAfterText4
-	text_end
+	text_farend _NPCTradeAfterText4

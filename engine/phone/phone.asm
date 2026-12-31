@@ -410,8 +410,7 @@ WrongNumber:
 	end
 
 .PhoneWrongNumberText:
-	text_far _PhoneWrongNumberText
-	text_end
+	text_farend _PhoneWrongNumberText
 
 Script_ReceivePhoneCall:
 	reanchormap
@@ -516,16 +515,14 @@ HangUp_Beep:
 	jmp PlaySFX
 
 PhoneClickText:
-	text_far _PhoneClickText
-	text_end
+	text_farend _PhoneClickText
 
 HangUp_BoopOn:
 	ld hl, PhoneEllipseText
 	jmp PrintText
 
 PhoneEllipseText:
-	text_far _PhoneEllipseText
-	text_end
+	text_farend _PhoneEllipseText
 
 HangUp_BoopOff:
 	jmp SpeechTextbox
@@ -645,13 +642,11 @@ PhoneOutOfAreaScript:
 	end
 
 PhoneOutOfAreaText:
-	text_far _PhoneOutOfAreaText
-	text_end
+	text_farend _PhoneOutOfAreaText
 
 PhoneScript_JustTalkToThem:
 	writetext PhoneJustTalkToThemText
 	end
 
 PhoneJustTalkToThemText:
-	text_far _PhoneJustTalkToThemText
-	text_end
+	text_farend _PhoneJustTalkToThemText

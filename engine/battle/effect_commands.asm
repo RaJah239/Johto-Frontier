@@ -4746,12 +4746,10 @@ BattleCommand_StatDownMessage:
 	ret
 
 .BattleStatSharplyFellText:
-	text_far _BattleStatSharplyFellText
-	text_end
+	text_farend _BattleStatSharplyFellText
 
 .BattleStatFellText:
-	text_far _BattleStatFellText
-	text_end
+	text_farend _BattleStatFellText
 
 TryLowerStat:
 ; Lower stat c from stat struct hl (buffer de).
@@ -4954,12 +4952,10 @@ BattleCommand_StatUpMessage:
 	ret
 
 .BattleStatWentWayUpText:
-	text_far _BattleStatWentWayUpText
-	text_end
+	text_farend _BattleStatWentWayUpText
 
 .BattleStatWentUpText:
-	text_far _BattleStatWentUpText
-	text_end
+	text_farend _BattleStatWentUpText
 
 ResetMiss:
 	xor a
@@ -5906,20 +5902,16 @@ BattleCommand_Charge:
 	ret
 
 .BattleTookSunlightText:
-	text_far _BattleTookSunlightText
-	text_end
+	text_farend _BattleTookSunlightText
 
 .BattleFlewText:
-	text_far _BattleFlewText
-	text_end
+	text_farend _BattleFlewText
 
 .BattleDugText:
-	text_far _BattleDugText
-	text_end
+	text_farend _BattleDugText
 
 .BattleDoveText:
-	text_far _BattleDoveText
-	text_end
+	text_farend _BattleDoveText
 
 IsFlyDigOrDive:
 ; z if move a leaves the field on its first turn. Preserves all registers but f.

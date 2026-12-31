@@ -140,5 +140,4 @@ DoPoisonStep::
 	ret
 
 .PoisonRecoveryText:
-	text_far _PoisonFaintText
-	text_end
+	text_farend _PoisonFaintText

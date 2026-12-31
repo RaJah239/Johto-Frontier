@@ -100,12 +100,10 @@ ItemFinder:
 	end
 
 .ItemfinderItemNearbyText:
-	text_far _ItemfinderItemNearbyText
-	text_end
+	text_farend _ItemfinderItemNearbyText
 
 .ItemfinderNopeText:
-	text_far _ItemfinderNopeText
-	text_end
+	text_farend _ItemfinderNopeText
 
 Movement_SpinWhenYouWin:
 	turn_head DOWN

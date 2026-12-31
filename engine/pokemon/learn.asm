@@ -265,16 +265,13 @@ ChooseMoveToForget:
 	jmp DelayFrame
 
 LearnedMoveText:
-	text_far _LearnedMoveText
-	text_end
+	text_farend _LearnedMoveText
 
 StopLearningMoveText:
-	text_far _StopLearningMoveText
-	text_end
+	text_farend _StopLearningMoveText
 
 TryingToLearnText:
-	text_far _TryingToLearnText
-	text_end
+	text_farend _TryingToLearnText
 
 Text_1_2_and_Poof:
 	text_far Text_MoveForgetCount ; 1, 2 and…
@@ -287,5 +284,4 @@ Text_1_2_and_Poof:
 	ret
 
 .MoveForgotText:
-	text_far _MoveForgotText
-	text_end
+	text_farend _MoveForgotText

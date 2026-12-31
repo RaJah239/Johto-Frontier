@@ -1236,28 +1236,22 @@ LevelBallMultiplier:
 	ret
 
 BallBrokeFreeText:
-	text_far _BallBrokeFreeText
-	text_end
+	text_farend _BallBrokeFreeText
 
 BallAppearedCaughtText:
-	text_far _BallAppearedCaughtText
-	text_end
+	text_farend _BallAppearedCaughtText
 
 BallAlmostHadItText:
-	text_far _BallAlmostHadItText
-	text_end
+	text_farend _BallAlmostHadItText
 
 BallSoCloseText:
-	text_far _BallSoCloseText
-	text_end
+	text_farend _BallSoCloseText
 
 BallTooStrongText:
-	text_far _BallTooStrongText
-	text_end
+	text_farend _BallTooStrongText
 
 BallWontWorkText:
-	text_far _BallWontWorkText
-	text_end
+	text_farend _BallWontWorkText
 
 Text_GotchaMonWasCaught:
 	; Gotcha! @ was caught!@ @
@@ -1275,24 +1269,19 @@ Text_GotchaMonWasCaught:
 	ret
 
 WaitButtonText:
-	text_far _WaitButtonText
-	text_end
+	text_farend _WaitButtonText
 
 CurBoxFullText:
-	text_far _CurBoxFullText
-	text_end
+	text_farend _CurBoxFullText
 
 BallSentToPCText:
-	text_far _BallSentToPCText
-	text_end
+	text_farend _BallSentToPCText
 
 NewDexDataText:
-	text_far _NewDexDataText
-	text_end
+	text_farend _NewDexDataText
 
 AskGiveNicknameText:
-	text_far _AskGiveNicknameText
-	text_end
+	text_farend _AskGiveNicknameText
 
 ReturnToBattle_UseBall:
 	farjp _ReturnToBattle_UseBall
@@ -1401,8 +1390,7 @@ RareCandy_StatBooster_ExitMenu:
 	jmp ClearPalettes
 
 ItemStatRoseText:
-	text_far _ItemStatRoseText
-	text_end
+	text_farend _ItemStatRoseText
 
 StatStrings:
 	dw .health
@@ -2453,8 +2441,7 @@ Softboiled_MilkDrinkFunction:
 	jr .loop
 
 .ItemCantUseOnMonText:
-	text_far _ItemCantUseOnMonText
-	text_end
+	text_farend _ItemCantUseOnMonText
 
 EscapeRopeEffect:
 	xor a
@@ -2491,8 +2478,7 @@ UseRepel:
 	jmp UseItemText
 
 RepelUsedEarlierIsStillInEffectText:
-	text_far _RepelUsedEarlierIsStillInEffectText
-	text_end
+	text_farend _RepelUsedEarlierIsStillInEffectText
 
 XAccuracyEffect:
 	ld hl, wPlayerSubStatus4
@@ -2523,16 +2509,14 @@ BlueCardEffect:
 	jmp MenuTextboxWaitButton
 
 .BlueCardBalanceText:
-	text_far _BlueCardBalanceText
-	text_end
+	text_farend _BlueCardBalanceText
 
 CoinCaseEffect:
 	ld hl, .CoinCaseCountText
 	jmp MenuTextboxWaitButton
 
 .CoinCaseCountText:
-	text_far _CoinCaseCountText
-	text_end
+	text_farend _CoinCaseCountText
 
 MusicPlayerEffect:
 	farcall BlankScreen
@@ -2829,28 +2813,22 @@ RestorePP:
 	ret
 
 RaiseThePPOfWhichMoveText:
-	text_far _RaiseThePPOfWhichMoveText
-	text_end
+	text_farend _RaiseThePPOfWhichMoveText
 
 RestoreThePPOfWhichMoveText:
-	text_far _RestoreThePPOfWhichMoveText
-	text_end
+	text_farend _RestoreThePPOfWhichMoveText
 
 PPIsMaxedOutText:
-	text_far _PPIsMaxedOutText
-	text_end
+	text_farend _PPIsMaxedOutText
 
 PPsIncreasedText:
-	text_far _PPsIncreasedText
-	text_end
+	text_farend _PPsIncreasedText
 
 PPsMaximizedText:
-	text_far _PPsMaximizedText
-	text_end
+	text_farend _PPsMaximizedText
 
 PPRestoredText:
-	text_far _PPRestoredText
-	text_end
+	text_farend _PPRestoredText
 
 SquirtbottleEffect:
 	farjp _Squirtbottle
@@ -2936,32 +2914,25 @@ CantUseItemMessage:
 	jmp PrintText
 
 ItemLooksBitterText:
-	text_far _ItemLooksBitterText
-	text_end
+	text_farend _ItemLooksBitterText
 
 ItemCantUseOnEggText:
-	text_far _ItemCantUseOnEggText
-	text_end
+	text_farend _ItemCantUseOnEggText
 
 ItemOakWarningText:
-	text_far _OakThisIsntTheTimeText
-	text_end
+	text_farend _OakThisIsntTheTimeText
 
 ItemWontHaveEffectText:
-	text_far _ItemWontHaveEffectText
-	text_end
+	text_farend _ItemWontHaveEffectText
 
 StorageFullText:
-	text_far _StorageFullText
-	text_end
+	text_farend _StorageFullText
 
 DatabaseTaxedText:
-	text_far _StorageFullText
-	text_end
+	text_farend _StorageFullText
 
 ItemUsedText:
-	text_far _ItemUsedText
-	text_end
+	text_farend _ItemUsedText
 
 ApplyPPUp:
 	ld a, MON_MOVES
@@ -3330,8 +3301,7 @@ HyperEVUpStatIncrease:
 	jmp UpdateStatsAfterItem
 
 HyperEVUpText:
-	text_far _HyperEVUpText
-	text_end
+	text_farend _HyperEVUpText
     done
 
 Restore3RDHPEffect:

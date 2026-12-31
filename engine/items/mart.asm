@@ -595,8 +595,7 @@ BuyMenuLoop:
 	ret
 
 .PremierBallText
-	text_far _MartPremierBallText
-	text_end
+	text_farend _MartPremierBallText
 
 StandardMartAskPurchaseQuantity:
 	ld a, MARTTEXT_HOW_MANY
@@ -705,20 +704,16 @@ BPMartAskPurchaseQuantity:
 	ret
 
 BPMartFinalPriceText:
-	text_far _BPMartFinalPriceText
-	text_end
+	text_farend _BPMartFinalPriceText
 
 BPMartNoBPText:
-	text_far _BPMartNoBPText
-	text_end
+	text_farend _BPMartNoBPText
 
 MartHowManyText:
-	text_far _MartHowManyText
-	text_end
+	text_farend _MartHowManyText
 
 MartFinalPriceText:
-	text_far _MartFinalPriceText
-	text_end
+	text_farend _MartFinalPriceText
 
 MenuHeader_Buy:
 	db MENU_BACKUP_TILES ; flags
@@ -898,88 +893,67 @@ NuggetString:
 	db "Nuggets@"
 
 HerbShopLadyIntroText:
-	text_far _HerbShopLadyIntroText
-	text_end
+	text_farend _HerbShopLadyIntroText
 
 HerbalLadyHowManyText:
-	text_far _HerbalLadyHowManyText
-	text_end
+	text_farend _HerbalLadyHowManyText
 
 HerbalLadyFinalPriceText:
-	text_far _HerbalLadyFinalPriceText
-	text_end
+	text_farend _HerbalLadyFinalPriceText
 
 HerbalLadyThanksText:
-	text_far _HerbalLadyThanksText
-	text_end
+	text_farend _HerbalLadyThanksText
 
 HerbalLadyPackFullText:
-	text_far _HerbalLadyPackFullText
-	text_end
+	text_farend _HerbalLadyPackFullText
 
 HerbalLadyNoMoneyText:
-	text_far _HerbalLadyNoMoneyText
-	text_end
+	text_farend _HerbalLadyNoMoneyText
 
 HerbalLadyComeAgainText:
-	text_far _HerbalLadyComeAgainText
-	text_end
+	text_farend _HerbalLadyComeAgainText
 
 BargainShopIntroText:
-	text_far _BargainShopIntroText
-	text_end
+	text_farend _BargainShopIntroText
 
 BargainShopFinalPriceText:
-	text_far _BargainShopFinalPriceText
-	text_end
+	text_farend _BargainShopFinalPriceText
 
 BargainShopThanksText:
-	text_far _BargainShopThanksText
-	text_end
+	text_farend _BargainShopThanksText
 
 BargainShopPackFullText:
-	text_far _BargainShopPackFullText
-	text_end
+	text_farend _BargainShopPackFullText
 
 BargainShopSoldOutText:
-	text_far _BargainShopSoldOutText
-	text_end
+	text_farend _BargainShopSoldOutText
 
 BargainShopNoFundsText:
-	text_far _BargainShopNoFundsText
-	text_end
+	text_farend _BargainShopNoFundsText
 
 BargainShopComeAgainText:
-	text_far _BargainShopComeAgainText
-	text_end
+	text_farend _BargainShopComeAgainText
 
 PharmacyIntroText:
-	text_far _PharmacyIntroText
-	text_end
+	text_farend _PharmacyIntroText
 
 PharmacyHowManyText:
-	text_far _PharmacyHowManyText
-	text_end
+	text_farend _PharmacyHowManyText
 
 PharmacyFinalPriceText:
-	text_far _PharmacyFinalPriceText
-	text_end
+	text_farend _PharmacyFinalPriceText
 
 PharmacyThanksText:
-	text_far _PharmacyThanksText
-	text_end
+	text_farend _PharmacyThanksText
 
 PharmacyPackFullText:
-	text_far _PharmacyPackFullText
-	text_end
+	text_farend _PharmacyPackFullText
 
 PharmacyNoMoneyText:
-	text_far _PharmacyNoMoneyText
-	text_end
+	text_farend _PharmacyNoMoneyText
 
 PharmacyComeAgainText:
-	text_far _PharmacyComeAgainText
-	text_end
+	text_farend _PharmacyComeAgainText
 
 SellMenu:
 	call DisableSpriteUpdates
@@ -1064,16 +1038,13 @@ SellMenu:
 	ret
 
 MartSellHowManyText:
-	text_far _MartSellHowManyText
-	text_end
+	text_farend _MartSellHowManyText
 
 MartSellPriceText:
-	text_far _MartSellPriceText
-	text_end
+	text_farend _MartSellPriceText
 
 MartWelcomeText:
-	text_far _MartWelcomeText
-	text_end
+	text_farend _MartWelcomeText
 
 MenuHeader_BuySell:
 	db MENU_BACKUP_TILES ; flags
@@ -1089,32 +1060,25 @@ MenuHeader_BuySell:
 	db "QUIT@"
 
 MartThanksText:
-	text_far _MartThanksText
-	text_end
+	text_farend _MartThanksText
 
 MartNoMoneyText:
-	text_far _MartNoMoneyText
-	text_end
+	text_farend _MartNoMoneyText
 
 MartPackFullText:
-	text_far _MartPackFullText
-	text_end
+	text_farend _MartPackFullText
 
 MartCantBuyText:
-	text_far _MartCantBuyText
-	text_end
+	text_farend _MartCantBuyText
 
 MartComeAgainText:
-	text_far _MartComeAgainText
-	text_end
+	text_farend _MartComeAgainText
 
 MartAskMoreText:
-	text_far _MartAskMoreText
-	text_end
+	text_farend _MartAskMoreText
 
 MartBoughtText:
-	text_far _MartBoughtText
-	text_end
+	text_farend _MartBoughtText
 
 PlayTransactionSound:
 	call WaitSFX

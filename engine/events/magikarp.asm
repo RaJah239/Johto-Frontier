@@ -71,8 +71,7 @@ CheckMagikarpLength:
 	ret
 
 .MagikarpGuruMeasureText:
-	text_far _MagikarpGuruMeasureText
-	text_end
+	text_farend _MagikarpGuruMeasureText
 
 PrintMagikarpLength:
 	ld hl, wStringBuffer1
@@ -295,5 +294,4 @@ MagikarpHouseSign:
 	jmp PrintText
 
 .KarpGuruRecordText:
-	text_far _KarpGuruRecordText
-	text_end
+	text_farend _KarpGuruRecordText

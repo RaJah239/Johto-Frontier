@@ -966,41 +966,31 @@ PrintPartyMenuActionText:
 	dw .CameToItsSensesText
 
 .RecoveredSomeHPText:
-	text_far _RecoveredSomeHPText
-	text_end
+	text_farend _RecoveredSomeHPText
 
 .CuredOfPoisonText:
-	text_far _CuredOfPoisonText
-	text_end
+	text_farend _CuredOfPoisonText
 
 .RidOfParalysisText:
-	text_far _RidOfParalysisText
-	text_end
+	text_farend _RidOfParalysisText
 
 .BurnWasHealedText:
-	text_far _BurnWasHealedText
-	text_end
+	text_farend _BurnWasHealedText
 
 .WasDefrostedText:
-	text_far _WasDefrostedText
-	text_end
+	text_farend _WasDefrostedText
 
 .WokeUpText:
-	text_far _WokeUpText
-	text_end
+	text_farend _WokeUpText
 
 .HealthReturnedText:
-	text_far _HealthReturnedText
-	text_end
+	text_farend _HealthReturnedText
 
 .RevitalizedText:
-	text_far _RevitalizedText
-	text_end
+	text_farend _RevitalizedText
 
 .GrewToLevelText:
-	text_far _GrewToLevelText
-	text_end
+	text_farend _GrewToLevelText
 
 .CameToItsSensesText:
-	text_far _CameToItsSensesText
-	text_end
+	text_farend _CameToItsSensesText

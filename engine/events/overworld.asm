@@ -181,8 +181,7 @@ FieldMoveFailed:
 	jmp MenuTextboxBackup
 
 .CantUseItemText:
-	text_far _CantUseItemText
-	text_end
+	text_farend _CantUseItemText
 
 CutFunction:
 	call FieldMoveJumptableReset
@@ -222,12 +221,10 @@ CutFunction:
 	ret
 
 UseCutText:
-	text_far _UseCutText
-	text_end
+	text_farend _UseCutText
 
 CutNothingText:
-	text_far _CutNothingText
-	text_end
+	text_farend _CutNothingText
 
 CheckMapForSomethingToCut:
 	; Does the collision data of the facing tile permit cutting?
@@ -518,16 +515,13 @@ AutoSurfScript:
 	end
 
 UsedSurfText:
-	text_far _UsedSurfText
-	text_end
+	text_farend _UsedSurfText
 
 CantSurfText:
-	text_far _CantSurfText
-	text_end
+	text_farend _CantSurfText
 
 AlreadySurfingText:
-	text_far _AlreadySurfingText
-	text_end
+	text_farend _AlreadySurfingText
 
 GetSurfType:
 ; Surfing on Pikachu uses an alternate sprite.
@@ -674,12 +668,10 @@ AskSurfScript:
 	end
 
 AskSurfText:
-	text_far _AskSurfText
-	text_end
+	text_farend _AskSurfText
 
 AskPikaSurfText:
-	text_far _AskPikaSurfText
-	text_end
+	text_farend _AskPikaSurfText
 
 PidgeotCallFunction:
 	call GetMapEnvironment
@@ -899,8 +891,7 @@ Script_CantDoWaterfall:
 	jumptext .HugeWaterfallText
 
 .HugeWaterfallText:
-	text_far _HugeWaterfallText
-	text_end
+	text_farend _HugeWaterfallText
 
 Script_AskWaterfall:
 	ispokepicsonoroff
@@ -913,8 +904,7 @@ Script_AskWaterfall:
 	end
 
 .AskWaterfallText:
-	text_far _AskWaterfallText
-	text_end
+	text_farend _AskWaterfallText
 
 EscapeRopeFunction:
 	call FieldMoveJumptableReset
@@ -999,16 +989,13 @@ EscapeRopeOrDig:
 	ret
 
 .UseDigText:
-	text_far _UseDigText
-	text_end
+	text_farend _UseDigText
 
 .UseEscapeRopeText:
-	text_far _UseEscapeRopeText
-	text_end
+	text_farend _UseEscapeRopeText
 
 .CantUseDigText:
-	text_far _CantUseDigText
-	text_end
+	text_farend _CantUseDigText
 
 .UsedEscapeRopeScript:
 	isfieldactionssettoquick
@@ -1096,12 +1083,10 @@ TeleportFunction:
 	ret
 
 .TeleportReturnText:
-	text_far _TeleportReturnText
-	text_end
+	text_farend _TeleportReturnText
 
 .CantUseTeleportText:
-	text_far _CantUseTeleportText
-	text_end
+	text_farend _CantUseTeleportText
 
 .TeleportScript:
 	ispokepicsonoroff
@@ -1190,12 +1175,10 @@ Script_UsedStrength:
 	end
 
 .UseStrengthText:
-	text_far _UseStrengthText
-	text_end
+	text_farend _UseStrengthText
 
 .MoveBoulderText:
-	text_far _MoveBoulderText
-	text_end
+	text_farend _MoveBoulderText
 
 AskStrengthScript:
 	callasm TryStrengthOW
@@ -1223,16 +1206,13 @@ AskStrengthScript:
 	sjump Script_UsedStrength
 
 AskStrengthText:
-	text_far _AskStrengthText
-	text_end
+	text_farend _AskStrengthText
 
 BouldersMoveText:
-	text_far _BouldersMoveText
-	text_end
+	text_farend _BouldersMoveText
 
 BouldersMayMoveText:
-	text_far _BouldersMayMoveText
-	text_end
+	text_farend _BouldersMayMoveText
 
 TryStrengthOW:
 	ld de, ENGINE_PAGER_STRENGTH
@@ -1294,8 +1274,7 @@ WhirlpoolFunction:
 	ret
 
 UseWhirlpoolText:
-	text_far _UseWhirlpoolText
-	text_end
+	text_farend _UseWhirlpoolText
 
 TryWhirlpoolMenu:
 	call GetFacingTileCoord
@@ -1408,8 +1387,7 @@ Script_MightyWhirlpool:
 	jumptext .MayPassWhirlpoolText
 
 .MayPassWhirlpoolText:
-	text_far _MayPassWhirlpoolText
-	text_end
+	text_farend _MayPassWhirlpoolText
 
 Script_AskWhirlpoolOW:
 	isfieldactionssettoquick
@@ -1422,8 +1400,7 @@ Script_AskWhirlpoolOW:
 	end
 
 AskWhirlpoolText:
-	text_far _AskWhirlpoolText
-	text_end
+	text_farend _AskWhirlpoolText
 
 HeadbuttFunction:
 	call TryHeadbuttFromMenu
@@ -1447,8 +1424,7 @@ TryHeadbuttFromMenu:
 	ret
 
 UseHeadbuttText:
-	text_far _UseHeadbuttText
-	text_end
+	text_farend _UseHeadbuttText
 
 HeadbuttFromMenuScript:
 	refreshmap
@@ -1565,8 +1541,7 @@ TaurosHeadbuttScript:
 	sjump AutoHeadbuttScript
 
 UseTaurosHeadbuttText:
-	text_far _UseTaurosHeadbuttText
-	text_end
+	text_farend _UseTaurosHeadbuttText
 
 AskTaurosHeadbuttScript:
 	ispokepicsonoroff
@@ -1622,8 +1597,7 @@ AskHeadbuttScript:
 	end
 
 AskHeadbuttText:
-	text_far _AskHeadbuttText
-	text_end
+	text_farend _AskHeadbuttText
 
 RockSmashFunction:
 	call TryRockSmashFromMenu
@@ -1744,8 +1718,7 @@ GalladeRockSmashScript:
 	sjump AutoRockSmashScript
 
 UseGalladeBrickBreakText:
-	text_far _UseGalladeBrickBreakText
-	text_end
+	text_farend _UseGalladeBrickBreakText
 
 MovementData_RockSmash:
 	rock_smash 10
@@ -1777,12 +1750,10 @@ AskRockSmashScript:
 	jumptext MaySmashText
 
 MaySmashText:
-	text_far _MaySmashText
-	text_end
+	text_farend _MaySmashText
 
 AskRockSmashText:
-	text_far _AskRockSmashText
-	text_end
+	text_farend _AskRockSmashText
 
 HasRockSmash:
 ; Step 1
@@ -2040,16 +2011,13 @@ PutTheRodAway:
 	jmp UpdatePlayerSprite
 
 RodBiteText:
-	text_far _RodBiteText
-	text_end
+	text_farend _RodBiteText
 
 RodNothingText:
-	text_far _RodNothingText
-	text_end
+	text_farend _RodNothingText
 
 RodFishAgainText:
-	text_far _RodFishAgainText
-	text_end
+	text_farend _RodFishAgainText
 
 FishAgainFunction:
 	ld a, [wFishingRodUsed]
@@ -2225,16 +2193,13 @@ Script_CantGetOffBike:
 	end
 
 .CantGetOffBikeText:
-	text_far _CantGetOffBikeText
-	text_end
+	text_farend _CantGetOffBikeText
 
 GotOnBikeText:
-	text_far _GotOnBikeText
-	text_end
+	text_farend _GotOnBikeText
 
 GotOffBikeText:
-	text_far _GotOffBikeText
-	text_end
+	text_farend _GotOffBikeText
 
 TryCutOW::
 	ld de, ENGINE_PAGER_CUT
@@ -2285,19 +2250,16 @@ AskCutScript:
 	ret
 
 AskCutText:
-	text_far _AskCutText
-	text_end
+	text_farend _AskCutText
 
 SycterUsedCut:
-	text_far _SycterUsedCutText
-	text_end
+	text_farend _SycterUsedCutText
 
 CantCutScript:
 	jumptext CanCutText
 
 CanCutText:
-	text_far _CanCutText
-	text_end
+	text_farend _CanCutText
 
 PocketPCFunction:
 IF !DEF(_DEBUG)
@@ -2337,8 +2299,7 @@ ENDC
     waitendtext
 
 NoSignalText:
-    text_far _PocketPCNoSignalText
-    text_end
+    text_farend _PocketPCNoSignalText
 
 Script_LoadPocketPC:
 	reloadmappart

@@ -100,8 +100,7 @@ _CardFlip:
 	ret
 
 .CardFlipPlayWithThreeCoinsText:
-	text_far _CardFlipPlayWithThreeCoinsText
-	text_end
+	text_farend _CardFlipPlayWithThreeCoinsText
 
 .DeductCoins:
 	ld a, [wCoins]
@@ -138,8 +137,7 @@ _CardFlip:
 	jr .Increment
 
 .CardFlipNotEnoughCoinsText:
-	text_far _CardFlipNotEnoughCoinsText
-	text_end
+	text_farend _CardFlipNotEnoughCoinsText
 
 .ChooseACard:
 	xor a
@@ -213,8 +211,7 @@ _CardFlip:
 	jmp .Increment
 
 .CardFlipChooseACardText:
-	text_far _CardFlipChooseACardText
-	text_end
+	text_farend _CardFlipChooseACardText
 
 .PlaceYourBet:
 	ld hl, .CardFlipPlaceYourBetText
@@ -233,8 +230,7 @@ _CardFlip:
 	jmp .Increment
 
 .CardFlipPlaceYourBetText:
-	text_far _CardFlipPlaceYourBetText
-	text_end
+	text_farend _CardFlipPlaceYourBetText
 
 .CheckTheCard:
 	xor a
@@ -299,12 +295,10 @@ _CardFlip:
 	ret
 
 .CardFlipPlayAgainText:
-	text_far _CardFlipPlayAgainText
-	text_end
+	text_farend _CardFlipPlayAgainText
 
 .CardFlipShuffledText:
-	text_far _CardFlipShuffledText
-	text_end
+	text_farend _CardFlipShuffledText
 
 .Quit:
 	ld hl, wJumptableIndex
@@ -1060,12 +1054,10 @@ CardFlip_CheckWinCondition:
 	ret
 
 .CardFlipYeahText:
-	text_far _CardFlipYeahText
-	text_end
+	text_farend _CardFlipYeahText
 
 .CardFlipDarnText:
-	text_far _CardFlipDarnText
-	text_end
+	text_farend _CardFlipDarnText
 
 .AddCoinPlaySFX:
 	ld a, [wCoins]

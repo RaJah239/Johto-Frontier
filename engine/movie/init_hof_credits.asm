@@ -23,8 +23,7 @@ InitDisplayForHallOfFame:
 	jmp SetDefaultBGPAndOBP
 
 .SavingRecordText:
-	text_far _SavingRecordText
-	text_end
+	text_farend _SavingRecordText
 
 InitDisplayForRedCredits:
 	call ClearBGPalettes

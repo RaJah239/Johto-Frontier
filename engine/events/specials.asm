@@ -206,12 +206,10 @@ CheckCoinsAndCoinCase:
 	ret
 
 .NoCoinsText:
-	text_far _NoCoinsText
-	text_end
+	text_farend _NoCoinsText
 
 .NoCoinCaseText:
-	text_far _NoCoinCaseText
-	text_end
+	text_farend _NoCoinCaseText
 
 ScriptReturnCarry:
 	jr c, .carry

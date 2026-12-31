@@ -38,12 +38,10 @@ FindItemInBallScript::
 	ret
 
 .SingleItemText:
-	text_far _FoundItemText
-	text_end
+	text_farend _FoundItemText
 
 .MultipleItemsText:
-	text_far _FoundMultipleItemsText
-	text_end
+	text_farend _FoundMultipleItemsText
 
 .TryReceiveItem:
 	xor a

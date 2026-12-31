@@ -35,5 +35,4 @@ BugContest_SetCaughtContestMon:
 	jmp GeneratePartyMonStats
 
 .ContestCaughtMonText:
-	text_far _ContestCaughtMonText
-	text_end
+	text_farend _ContestCaughtMonText

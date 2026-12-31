@@ -32,9 +32,7 @@ BugCatchingContestReturnToGateScript:
 	jumpstd BugContestResultsWarpScript
 
 BugCatchingContestTimeUpText:
-	text_far _BugCatchingContestTimeUpText
-	text_end
+	text_farend _BugCatchingContestTimeUpText
 
 BugCatchingContestIsOverText:
-	text_far _BugCatchingContestIsOverText
-	text_end
+	text_farend _BugCatchingContestIsOverText

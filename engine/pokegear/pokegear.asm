@@ -768,8 +768,7 @@ Pokegear_UpdateClock:
 .FishGrpStr: db "Fish:@"
 
 .GearTodayText:
-	text_far _GearTodayText
-	text_end
+	text_farend _GearTodayText
 
 PokegearMap_CheckRegion:
 	ld a, POKEGEARSTATE_JOHTOMAPINIT
@@ -1238,12 +1237,10 @@ PokegearPhone_MakePhoneCall:
 	jmp PrintText
 
 .GearEllipseText:
-	text_far _GearEllipseText
-	text_end
+	text_farend _GearEllipseText
 
 .GearOutOfServiceText:
-	text_far _GearOutOfServiceText
-	text_end
+	text_farend _GearOutOfServiceText
 
 PokegearPhone_FinishPhoneCall:
 	ldh a, [hJoyPressed]
@@ -2105,16 +2102,13 @@ Pokegear_LoadTilemapRLE:
 	jr .loop
 
 PokegearAskWhoCallText:
-	text_far _PokegearAskWhoCallText
-	text_end
+	text_farend _PokegearAskWhoCallText
 
 PokegearPressButtonText:
-	text_far _PokegearPressButtonText
-	text_end
+	text_farend _PokegearPressButtonText
 
 PokegearAskDeleteText:
-	text_far _PokegearAskDeleteText
-	text_end
+	text_farend _PokegearAskDeleteText
 
 PokegearSpritesGFX:
 INCBIN "gfx/pokegear/pokegear_sprites.2bpp.lz"

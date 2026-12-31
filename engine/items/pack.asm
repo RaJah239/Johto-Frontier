@@ -496,8 +496,7 @@ UseItem:
 	jmp Pack_PrintTextNoScroll
 
 .CantUseHereText:
-	text_far _CantUseItemText
-	text_end
+	text_farend _CantUseItemText
 
 .use_field_item
 	call DoItemEffect
@@ -625,8 +624,7 @@ GiveItem:
 	ld hl, YouDontHaveAMonText
 	jmp Pack_PrintTextNoScroll
 .AnEggCantHoldAnItemText:
-	text_far _AnEggCantHoldAnItemText
-	text_end
+	text_farend _AnEggCantHoldAnItemText
 
 BattlePack:
 	ld hl, wOptions
@@ -1931,44 +1929,34 @@ PC_Mart_BattlePocketMenuHeader:
 	dba UpdateItemIconAndDescription
 
 AskThrowAwayText:
-	text_far _AskThrowAwayText
-	text_end
+	text_farend _AskThrowAwayText
 
 AskQuantityThrowAwayText:
-	text_far _AskQuantityThrowAwayText
-	text_end
+	text_farend _AskQuantityThrowAwayText
 
 ThrewAwayText:
-	text_far _ThrewAwayText
-	text_end
+	text_farend _ThrewAwayText
 
 OakThisIsntTheTimeText:
-	text_far _OakThisIsntTheTimeText
-	text_end
+	text_farend _OakThisIsntTheTimeText
 
 YouDontHaveAMonText:
-	text_far _YouDontHaveAMonText
-	text_end
+	text_farend _YouDontHaveAMonText
 
 RegisteredItemText:
-	text_far _RegisteredItemText
-	text_end
+	text_farend _RegisteredItemText
 
 UnregisteredItemText:
-	text_far _UnregisteredItemText
-	text_end
+	text_farend _UnregisteredItemText
 
 CantRegisterText:
-	text_far _CantRegisterText
-	text_end
+	text_farend _CantRegisterText
 
 AskItemMoveText:
-	text_far _AskItemMoveText
-	text_end
+	text_farend _AskItemMoveText
 
 PackEmptyText:
-	text_far _PackEmptyText
-	text_end
+	text_farend _PackEmptyText
 
 PackMenuGFX:
 INCBIN "gfx/pack/pack_menu.2bpp"

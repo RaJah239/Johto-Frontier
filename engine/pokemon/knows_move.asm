@@ -20,5 +20,4 @@ KnowsMove:
 	ret
 
 .KnowsMoveText:
-	text_far _KnowsMoveText
-	text_end
+	text_farend _KnowsMoveText

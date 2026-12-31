@@ -73,9 +73,7 @@ SweetScentEncounter:
 	ret
 
 UseSweetScentText:
-	text_far _UseSweetScentText
-	text_end
+	text_farend _UseSweetScentText
 
 SweetScentNothingText:
-	text_far _SweetScentNothingText
-	text_end
+	text_farend _SweetScentNothingText

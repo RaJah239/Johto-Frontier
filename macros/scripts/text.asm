@@ -379,6 +379,15 @@ MACRO text_far
 	db BANK(\1)
 ENDM
 
+MACRO text_farend
+; text_far, then text_end: bit 15 of the address (ROM is below $8000) ends
+; the text after the far text (Polished Crystal).
+	assert !(\1 & $8000), "cannot `text_farend \1` in RAM"
+	db TX_FAR
+	dw \1 | $8000
+	db BANK(\1)
+ENDM
+
 	const TX_DELAY_30 ; $17
 MACRO text_delay30
 	db TX_DELAY_30

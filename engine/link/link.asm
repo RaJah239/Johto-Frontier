@@ -354,8 +354,7 @@ LinkTimeout:
 	jmp WaitBGMap2
 
 .LinkTimeoutText:
-	text_far _LinkTimeoutText
-	text_end
+	text_farend _LinkTimeoutText
 
 ExchangeBytes:
 ; This is similar to Serial_ExchangeBytes,
@@ -970,15 +969,13 @@ LinkTrade_TradeStatsMenu:
 	jmp InitTradeMenuDisplay
 
 .LinkTradeCantBattleText:
-	text_far _LinkTradeCantBattleText
-	text_end
+	text_farend _LinkTradeCantBattleText
 
 .String_Stats_Trade:
 	db "STATS     TRADE@"
 
 .LinkAbnormalMonText:
-	text_far _LinkAbnormalMonText
-	text_end
+	text_farend _LinkAbnormalMonText
 
 LinkTradeOTPartymonMenuCheckCancel:
 	ld a, [wMenuCursorY]
@@ -1425,8 +1422,7 @@ String_TradeCancel:
 	next "Cancel@"
 
 LinkAskTradeForText:
-	text_far _LinkAskTradeForText
-	text_end
+	text_farend _LinkAskTradeForText
 
 String_TradeCompleted:
 	db   "Trade completed!@"

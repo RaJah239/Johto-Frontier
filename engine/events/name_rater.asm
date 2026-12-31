@@ -144,37 +144,28 @@ GetNicknamenameLength:
 	ret
 
 NameRaterHelloText:
-	text_far _NameRaterHelloText
-	text_end
+	text_farend _NameRaterHelloText
 
 NameRaterWhichMonText:
-	text_far _NameRaterWhichMonText
-	text_end
+	text_farend _NameRaterWhichMonText
 
 NameRaterBetterNameText:
-	text_far _NameRaterBetterNameText
-	text_end
+	text_farend _NameRaterBetterNameText
 
 NameRaterWhatNameText:
-	text_far _NameRaterWhatNameText
-	text_end
+	text_farend _NameRaterWhatNameText
 
 NameRaterFinishedText:
-	text_far _NameRaterFinishedText
-	text_end
+	text_farend _NameRaterFinishedText
 
 NameRaterComeAgainText:
-	text_far _NameRaterComeAgainText
-	text_end
+	text_farend _NameRaterComeAgainText
 
 NameRaterEggText:
-	text_far _NameRaterEggText
-	text_end
+	text_farend _NameRaterEggText
 
 NameRaterSameNameText:
-	text_far _NameRaterSameNameText
-	text_end
+	text_farend _NameRaterSameNameText
 
 NameRaterNamedText:
-	text_far _NameRaterNamedText
-	text_end
+	text_farend _NameRaterNamedText

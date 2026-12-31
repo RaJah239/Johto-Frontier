@@ -84,8 +84,7 @@ DisplayCaughtContestMonStats:
 	db " This <PKMN>  @"
 
 ContestAskSwitchText:
-	text_far _ContestAskSwitchText
-	text_end
+	text_farend _ContestAskSwitchText
 
 DisplayAlreadyCaughtText:
 	call GetPokemonName
@@ -93,5 +92,4 @@ DisplayAlreadyCaughtText:
 	jmp PrintText
 
 .ContestAlreadyCaughtText:
-	text_far _ContestAlreadyCaughtText
-	text_end
+	text_farend _ContestAlreadyCaughtText

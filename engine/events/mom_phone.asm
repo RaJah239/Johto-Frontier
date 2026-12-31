@@ -202,25 +202,19 @@ endr
 INCLUDE "data/items/mom_phone.asm"
 
 MomHiHowAreYouText:
-	text_far _MomHiHowAreYouText
-	text_end
+	text_farend _MomHiHowAreYouText
 
 MomFoundAnItemText:
-	text_far _MomFoundAnItemText
-	text_end
+	text_farend _MomFoundAnItemText
 
 MomBoughtWithYourMoneyText:
-	text_far _MomBoughtWithYourMoneyText
-	text_end
+	text_farend _MomBoughtWithYourMoneyText
 
 MomItsInPCText:
-	text_far _MomItsInPCText
-	text_end
+	text_farend _MomItsInPCText
 
 MomFoundADollText:
-	text_far _MomFoundADollText
-	text_end
+	text_farend _MomFoundADollText
 
 MomItsInYourRoomText:
-	text_far _MomItsInYourRoomText
-	text_end
+	text_farend _MomItsInYourRoomText

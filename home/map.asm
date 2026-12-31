@@ -1014,8 +1014,7 @@ ObjectEvent::
 	jumptextfaceplayer ObjectEventText
 
 ObjectEventText::
-	text_far _ObjectEventText
-	text_end
+	text_farend _ObjectEventText
 
 CheckObjectMask::
 	ldh a, [hMapObjectIndex]

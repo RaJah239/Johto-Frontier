@@ -978,8 +978,7 @@ IlexForestNoMushroomScript:
 	waitendtext
 
 IlexForestFoundMushroomText:
-	text_far _PlayerFoundItemText
-	text_end
+	text_farend _PlayerFoundItemText
 
 IlexForestLassText:
 	text "Did something"

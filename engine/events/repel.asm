@@ -4,8 +4,7 @@ RepelWoreOffScript::
 	waitendtext
 
 .RepelWoreOffText:
-	text_far _RepelWoreOffText
-	text_end
+	text_farend _RepelWoreOffText
 
 UseAnotherRepelScript::
 	opentext
@@ -18,5 +17,4 @@ UseAnotherRepelScript::
 	endtext
 
 .text:
-	text_far _UseAnotherRepelText
-	text_end
+	text_farend _UseAnotherRepelText

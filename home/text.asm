@@ -840,6 +840,7 @@ TextCommand_RAM::
 
 TextCommand_FAR::
 ; write text from a different bank (little endian)
+; bit 15 of the address (text_farend) ends the text after it
 	ldh a, [hROMBank]
 	push af
 
@@ -847,10 +848,13 @@ TextCommand_FAR::
 	ld e, a
 	ld a, [hli]
 	ld d, a
+	add a ; carry if text_farend
 	ld a, [hli]
-
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
+	jr nc, .far
+	res 7, d
+	ld hl, .end ; go on at a text_end
+.far
+	rst Bankswitch
 
 	push hl
 	ld h, d
@@ -859,9 +863,11 @@ TextCommand_FAR::
 	pop hl
 
 	pop af
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
+	rst Bankswitch
 	ret
+
+.end
+	text_end
 
 TextCommand_BCD::
 ; write bcd from address, typically ram

@@ -26,8 +26,7 @@ HiddenItemScript::
 	farjp AppendTMHMMoveName
 
 .PlayerFoundItemText:
-	text_far _PlayerFoundItemText
-	text_end
+	text_farend _PlayerFoundItemText
 
 SetMemEvent:
 	ld hl, wHiddenItemEvent

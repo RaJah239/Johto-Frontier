@@ -100,8 +100,7 @@ _MemoryGame:
 	ret
 
 .CardFlipPlayWithThreeCoinsText:
-	text_far _CardFlipPlayWithThreeCoinsText
-	text_end
+	text_farend _CardFlipPlayWithThreeCoinsText
 
 .DeductCoins:
 	ld a, [wCoins]
@@ -134,8 +133,7 @@ _MemoryGame:
 	ret
 
 .CardFlipNotEnoughCoinsText:
-	text_far _CardFlipNotEnoughCoinsText
-	text_end
+	text_farend _CardFlipNotEnoughCoinsText
 
 .ResetBoard:
 	ld de, SFX_SLOT_MACHINE_START
@@ -517,20 +515,16 @@ MemoryGame_CheckMatch:
 	ret
 
 MemoryGameExtraTryText:
-	text_far _MemoryGameExtraTryText
-	text_end
+	text_farend _MemoryGameExtraTryText
 
 MemoryGamePayoutText:
-	text_far _MemoryGamePayoutText
-	text_end
+	text_farend _MemoryGamePayoutText
 
 MemoryGameDarnText:
-	text_far _MemoryGameDarnText
-	text_end
+	text_farend _MemoryGameDarnText
 
 MemoryGameGameOverText:
-	text_far _MemoryGameGameOverText
-	text_end
+	text_farend _MemoryGameGameOverText
 
 MemoryGame_InitBoard:
 	ld hl, wMemoryGameCards
@@ -654,8 +648,7 @@ MemoryGame_InitStrings:
 	jmp _ByteFill
 
 CardFlipChooseACardText:
-	text_far _CardFlipChooseACardText
-	text_end
+	text_farend _CardFlipChooseACardText
 
 MemoryGame_PrintTries:
 	hlcoord 9, 15

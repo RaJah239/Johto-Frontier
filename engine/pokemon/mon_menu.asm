@@ -68,32 +68,27 @@ TossItemFromPC:
 	ret
 
 .ItemsTossOutHowManyText:
-	text_far _ItemsTossOutHowManyText
-	text_end
+	text_farend _ItemsTossOutHowManyText
 
 .ItemsThrowAwayText:
-	text_far _ItemsThrowAwayText
-	text_end
+	text_farend _ItemsThrowAwayText
 
 .ItemsDiscardedText:
-	text_far _ItemsDiscardedText
-	text_end
+	text_farend _ItemsDiscardedText
 
 .CantToss:
 	ld hl, .ItemsTooImportantText
 	jmp MenuTextboxBackup
 
 .ItemsTooImportantText:
-	text_far _ItemsTooImportantText
-	text_end
+	text_farend _ItemsTooImportantText
 
 CantUseItem:
 	ld hl, ItemsOakWarningText
 	jmp MenuTextboxWaitButton
 
 ItemsOakWarningText:
-	text_far _ItemsOakWarningText
-	text_end
+	text_farend _ItemsOakWarningText
 
 PartyMonItemName::
 	ld a, [wCurItem]
@@ -561,40 +556,31 @@ GiveTakeItemMenuData:
 	db "Swap@"
 
 PokemonSwapItemText:
-	text_far _PokemonSwapItemText
-	text_end
+	text_farend _PokemonSwapItemText
 
 PokemonHoldItemText:
-	text_far _PokemonHoldItemText
-	text_end
+	text_farend _PokemonHoldItemText
 
 PokemonRemoveMailText:
-	text_far _PokemonRemoveMailText
-	text_end
+	text_farend _PokemonRemoveMailText
 
 PokemonNotHoldingText:
-	text_far _PokemonNotHoldingText
-	text_end
+	text_farend _PokemonNotHoldingText
 
 ItemStorageFullText:
-	text_far _ItemStorageFullText
-	text_end
+	text_farend _ItemStorageFullText
 
 PokemonTookItemText:
-	text_far _PokemonTookItemText
-	text_end
+	text_farend _PokemonTookItemText
 
 PokemonAskSwapItemText:
-	text_far _PokemonAskSwapItemText
-	text_end
+	text_farend _PokemonAskSwapItemText
 
 ItemCantHeldText:
-	text_far _ItemCantHeldText
-	text_end
+	text_farend _ItemCantHeldText
 
 CantPlaceMailInStorageText:
-	text_far _CantPlaceMailInStorageText
-	text_end
+	text_farend _CantPlaceMailInStorageText
 
 GetPartyItemLocation:
 	push af
@@ -714,28 +700,22 @@ TakeMail:
 	ret
 
 .MailLoseMessageText:
-	text_far _MailLoseMessageText
-	text_end
+	text_farend _MailLoseMessageText
 
 .MailDetachedText:
-	text_far _MailDetachedText
-	text_end
+	text_farend _MailDetachedText
 
 .MailNoSpaceText:
-	text_far _MailNoSpaceText
-	text_end
+	text_farend _MailNoSpaceText
 
 .MailAskSendToPCText:
-	text_far _MailAskSendToPCText
-	text_end
+	text_farend _MailAskSendToPCText
 
 .MailboxFullText:
-	text_far _MailboxFullText
-	text_end
+	text_farend _MailboxFullText
 
 .MailSentToPCText:
-	text_far _MailSentToPCText
-	text_end
+	text_farend _MailSentToPCText
 
 OpenPartyStats:
 ; PartyMon
@@ -814,8 +794,7 @@ MonMenu_Softboiled_MilkDrink:
 	ret
 
 .PokemonNotEnoughHPText:
-	text_far _PokemonNotEnoughHPText
-	text_end
+	text_farend _PokemonNotEnoughHPText
 
 .CheckMonHasEnoughHP:
 ; Need to have at least (MaxHP / 5) HP left.

@@ -1279,12 +1279,10 @@ TradeAnim_SentToOTText:
 	jmp TradeAnim_AdvanceScriptPointer
 
 .MonWasSentToText:
-	text_far _MonWasSentToText
-	text_end
+	text_farend _MonWasSentToText
 
 .MonNameSentToText:
-	text_far _MonNameSentToText
-	text_end
+	text_farend _MonNameSentToText
 
 TradeAnim_OTBidsFarewell:
 	ld hl, .BidsFarewellToMonText
@@ -1296,12 +1294,10 @@ TradeAnim_OTBidsFarewell:
 	jmp TradeAnim_AdvanceScriptPointer
 
 .BidsFarewellToMonText:
-	text_far _BidsFarewellToMonText
-	text_end
+	text_farend _BidsFarewellToMonText
 
 .MonNameBidsFarewellText:
-	text_far _MonNameBidsFarewellText
-	text_end
+	text_farend _MonNameBidsFarewellText
 
 TradeAnim_TakeCareOfText:
 	call WaitTop
@@ -1316,8 +1312,7 @@ TradeAnim_TakeCareOfText:
 	jmp TradeAnim_AdvanceScriptPointer
 
 .TakeGoodCareOfMonText:
-	text_far _TakeGoodCareOfMonText
-	text_end
+	text_farend _TakeGoodCareOfMonText
 
 TradeAnim_OTSendsText1:
 	ld hl, .ForYourMonSendsText
@@ -1331,12 +1326,10 @@ TradeAnim_OTSendsText1:
 	jmp TradeAnim_AdvanceScriptPointer
 
 .ForYourMonSendsText:
-	text_far _ForYourMonSendsText
-	text_end
+	text_farend _ForYourMonSendsText
 
 .OTSendsText:
-	text_far _OTSendsText
-	text_end
+	text_farend _OTSendsText
 
 TradeAnim_OTSendsText2:
 	ld hl, .WillTradeText
@@ -1350,12 +1343,10 @@ TradeAnim_OTSendsText2:
 	jmp TradeAnim_AdvanceScriptPointer
 
 .WillTradeText:
-	text_far _WillTradeText
-	text_end
+	text_farend _WillTradeText
 
 .ForYourMonWillTradeText:
-	text_far _ForYourMonWillTradeText
-	text_end
+	text_farend _ForYourMonWillTradeText
 
 TradeAnim_Wait80Frames:
 	ld c, 80

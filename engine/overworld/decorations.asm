@@ -377,8 +377,7 @@ PopulateDecoCategoryMenu:
 	jmp MenuTextboxBackup
 
 .NothingToChooseText:
-	text_far _NothingToChooseText
-	text_end
+	text_farend _NothingToChooseText
 
 .NonscrollingMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -798,8 +797,7 @@ DecoAction_SetItUp_Ornament:
 	ret
 
 WhichSidePutOnText:
-	text_far _WhichSidePutOnText
-	text_end
+	text_farend _WhichSidePutOnText
 
 DecoAction_PutItAway_Ornament:
 	ld a, [wSelectedDecoration]
@@ -823,8 +821,7 @@ DecoAction_PutItAway_Ornament:
 	ret
 
 WhichSidePutAwayText:
-	text_far _WhichSidePutAwayText
-	text_end
+	text_farend _WhichSidePutAwayText
 
 DecoAction_AskWhichSide:
 	call MenuTextbox
@@ -876,24 +873,19 @@ DecoSideMenuHeader:
 	db "Cancel@"
 
 PutAwayTheDecoText:
-	text_far _PutAwayTheDecoText
-	text_end
+	text_farend _PutAwayTheDecoText
 
 NothingToPutAwayText:
-	text_far _NothingToPutAwayText
-	text_end
+	text_farend _NothingToPutAwayText
 
 SetUpTheDecoText:
-	text_far _SetUpTheDecoText
-	text_end
+	text_farend _SetUpTheDecoText
 
 PutAwayAndSetUpText:
-	text_far _PutAwayAndSetUpText
-	text_end
+	text_farend _PutAwayAndSetUpText
 
 AlreadySetUpText:
-	text_far _AlreadySetUpText
-	text_end
+	text_farend _AlreadySetUpText
 
 GetDecorationName_c_de:
 	ld a, c
@@ -963,29 +955,25 @@ DecorationDesc_TownMapPoster:
 	endtext
 
 .LookTownMapText:
-	text_far _LookTownMapText
-	text_end
+	text_farend _LookTownMapText
 
 DecorationDesc_PikachuPoster:
 	jumptext .LookPikachuPosterText
 
 .LookPikachuPosterText:
-	text_far _LookPikachuPosterText
-	text_end
+	text_farend _LookPikachuPosterText
 
 DecorationDesc_ClefairyPoster:
 	jumptext .LookClefairyPosterText
 
 .LookClefairyPosterText:
-	text_far _LookClefairyPosterText
-	text_end
+	text_farend _LookClefairyPosterText
 
 DecorationDesc_JigglypuffPoster:
 	jumptext .LookJigglypuffPosterText
 
 .LookJigglypuffPosterText:
-	text_far _LookJigglypuffPosterText
-	text_end
+	text_farend _LookJigglypuffPosterText
 
 DecorationDesc_NullPoster:
 	end
@@ -1014,8 +1002,7 @@ DecorationDesc_OrnamentOrConsole:
 	jumptext .LookAdorableDecoText
 
 .LookAdorableDecoText:
-	text_far _LookAdorableDecoText
-	text_end
+	text_farend _LookAdorableDecoText
 
 DecorationDesc_GiantOrnament:
 	ld b, BANK(.BigDollScript)
@@ -1026,8 +1013,7 @@ DecorationDesc_GiantOrnament:
 	jumptext .LookGiantDecoText
 
 .LookGiantDecoText:
-	text_far _LookGiantDecoText
-	text_end
+	text_farend _LookGiantDecoText
 
 ToggleMaptileDecorations:
 	; tile coordinates work the same way as for changeblock

@@ -269,16 +269,13 @@ PrintTwoDigitNumberLeftAlign:
 	jmp PrintNum
 
 OakTimeWokeUpText:
-	text_far _OakTimeWokeUpText
-	text_end
+	text_farend _OakTimeWokeUpText
 
 OakTimeWokeUpTextMin:
-	text_far _OakTimeWokeUpTextMin
-	text_end
+	text_farend _OakTimeWokeUpTextMin
 
 OakTimeWhatTimeIsItText:
-	text_far _OakTimeWhatTimeIsItText
-	text_end
+	text_farend _OakTimeWhatTimeIsItText
 
 String_oclock:
 	db "o'clock@"
@@ -293,12 +290,10 @@ OakTimeWhatHoursText:
 	ret
 
 .OakTimeHoursQuestionMarkText:
-	text_far _OakTimeHoursQuestionMarkText
-	text_end
+	text_farend _OakTimeHoursQuestionMarkText
 
 OakTimeHowManyMinutesText:
-	text_far _OakTimeHowManyMinutesText
-	text_end
+	text_farend _OakTimeHowManyMinutesText
 
 String_min:
 	db "min.@"
@@ -313,8 +308,7 @@ OakTimeWhoaMinutesText:
 	ret
 
 .OakTimeMinutesQuestionMarkText:
-	text_far _OakTimeMinutesQuestionMarkText
-	text_end
+	text_farend _OakTimeMinutesQuestionMarkText
 
 OakText_ResponseToSetTime:
 	text_asm
@@ -353,20 +347,16 @@ OakText_ResponseToSetTime:
 	ret
 
 .OakTimeOversleptText:
-	text_far _OakTimeOversleptText
-	text_end
+	text_farend _OakTimeOversleptText
 
 .OakTimeYikesText:
-	text_far _OakTimeYikesText
-	text_end
+	text_farend _OakTimeYikesText
 
 .OakTimeSoDarkText:
-	text_far _OakTimeSoDarkText
-	text_end
+	text_farend _OakTimeSoDarkText
 
 .OakTimeNappedText:
-	text_far _OakTimeNappedText
-	text_end
+	text_farend _OakTimeNappedText
 
 TimeSetBackgroundGFX:
 INCBIN "gfx/new_game/timeset_bg.1bpp"
@@ -515,8 +505,7 @@ SetDayOfWeek:
 .Saturday:  db "Saturday@"
 
 .OakTimeWhatDayIsItText:
-	text_far _OakTimeWhatDayIsItText
-	text_end
+	text_farend _OakTimeWhatDayIsItText
 
 .ConfirmWeekdayText:
 	text_asm
@@ -526,8 +515,7 @@ SetDayOfWeek:
 	ret
 
 .OakTimeIsItText:
-	text_far _OakTimeIsItText
-	text_end
+	text_farend _OakTimeIsItText
 
 InitialSetDSTFlag:
 	ld a, [wDST]
@@ -552,8 +540,7 @@ InitialSetDSTFlag:
 	ret
 
 .DSTIsThatOKText:
-	text_far _DSTIsThatOKText
-	text_end
+	text_farend _DSTIsThatOKText
 
 InitialClearDSTFlag:
 	ld a, [wDST]
@@ -578,8 +565,7 @@ InitialClearDSTFlag:
 	ret
 
 .TimeAskOkayText:
-	text_far _TimeAskOkayText
-	text_end
+	text_farend _TimeAskOkayText
 
 PrintHour:
 	ld l, e

@@ -426,8 +426,7 @@ WonderTradeTradedText:
 	ret
 
 .fanfare
-	text_far _NPCTradeFanfareText
-	text_end
+	text_farend _NPCTradeFanfareText
 
 WonderTradeSentByText:
 	text "It was sent by"

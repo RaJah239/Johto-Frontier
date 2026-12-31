@@ -231,28 +231,22 @@ OaksPKMNTalk6:
 	jmp NextRadioLine
 
 OPT_IntroText1:
-	text_far _OPT_IntroText1
-	text_end
+	text_farend _OPT_IntroText1
 
 OPT_IntroText2:
-	text_far _OPT_IntroText2
-	text_end
+	text_farend _OPT_IntroText2
 
 OPT_IntroText3:
-	text_far _OPT_IntroText3
-	text_end
+	text_farend _OPT_IntroText3
 
 OPT_OakText1:
-	text_far _OPT_OakText1
-	text_end
+	text_farend _OPT_OakText1
 
 OPT_OakText2:
-	text_far _OPT_OakText2
-	text_end
+	text_farend _OPT_OakText2
 
 OPT_OakText3:
-	text_far _OPT_OakText3
-	text_end
+	text_farend _OPT_OakText3
 
 OaksPKMNTalk7:
 	ld a, [wCurPartySpecies]
@@ -263,8 +257,7 @@ OaksPKMNTalk7:
 	jmp NextRadioLine
 
 OPT_MaryText1:
-	text_far _OPT_MaryText1
-	text_end
+	text_farend _OPT_MaryText1
 
 OaksPKMNTalk8:
 	; 0-15 are all valid indexes into .Adverbs,
@@ -304,68 +297,52 @@ OaksPKMNTalk8:
 	assert_table_length NUM_OAKS_POKEMON_TALK_ADVERBS
 
 .OPT_SweetAdorablyText:
-	text_far _OPT_SweetAdorablyText
-	text_end
+	text_farend _OPT_SweetAdorablyText
 
 .OPT_WigglySlicklyText:
-	text_far _OPT_WigglySlicklyText
-	text_end
+	text_farend _OPT_WigglySlicklyText
 
 .OPT_AptlyNamedText:
-	text_far _OPT_AptlyNamedText
-	text_end
+	text_farend _OPT_AptlyNamedText
 
 .OPT_UndeniablyKindOfText:
-	text_far _OPT_UndeniablyKindOfText
-	text_end
+	text_farend _OPT_UndeniablyKindOfText
 
 .OPT_UnbearablyText:
-	text_far _OPT_UnbearablyText
-	text_end
+	text_farend _OPT_UnbearablyText
 
 .OPT_WowImpressivelyText:
-	text_far _OPT_WowImpressivelyText
-	text_end
+	text_farend _OPT_WowImpressivelyText
 
 .OPT_AlmostPoisonouslyText:
-	text_far _OPT_AlmostPoisonouslyText
-	text_end
+	text_farend _OPT_AlmostPoisonouslyText
 
 .OPT_SensuallyText:
-	text_far _OPT_SensuallyText
-	text_end
+	text_farend _OPT_SensuallyText
 
 .OPT_MischievouslyText:
-	text_far _OPT_MischievouslyText
-	text_end
+	text_farend _OPT_MischievouslyText
 
 .OPT_TopicallyText:
-	text_far _OPT_TopicallyText
-	text_end
+	text_farend _OPT_TopicallyText
 
 .OPT_AddictivelyText:
-	text_far _OPT_AddictivelyText
-	text_end
+	text_farend _OPT_AddictivelyText
 
 .OPT_LooksInWaterText:
-	text_far _OPT_LooksInWaterText
-	text_end
+	text_farend _OPT_LooksInWaterText
 
 .OPT_EvolutionMustBeText:
-	text_far _OPT_EvolutionMustBeText
-	text_end
+	text_farend _OPT_EvolutionMustBeText
 
 .OPT_ProvocativelyText:
-	text_far _OPT_ProvocativelyText
-	text_end
+	text_farend _OPT_ProvocativelyText
 
 .OPT_FlippedOutText:
-	text_far _OPT_FlippedOutText
-	text_end
+	text_farend _OPT_FlippedOutText
 
 .OPT_HeartMeltinglyText:
-	text_far _OPT_HeartMeltinglyText
-	text_end
+	text_farend _OPT_HeartMeltinglyText
 
 OaksPKMNTalk9:
 	; 0-15 are all valid indexes into .Adjectives,
@@ -413,68 +390,52 @@ OaksPKMNTalk9:
 	assert_table_length NUM_OAKS_POKEMON_TALK_ADJECTIVES
 
 .OPT_CuteText:
-	text_far _OPT_CuteText
-	text_end
+	text_farend _OPT_CuteText
 
 .OPT_WeirdText:
-	text_far _OPT_WeirdText
-	text_end
+	text_farend _OPT_WeirdText
 
 .OPT_PleasantText:
-	text_far _OPT_PleasantText
-	text_end
+	text_farend _OPT_PleasantText
 
 .OPT_BoldSortOfText:
-	text_far _OPT_BoldSortOfText
-	text_end
+	text_farend _OPT_BoldSortOfText
 
 .OPT_FrighteningText:
-	text_far _OPT_FrighteningText
-	text_end
+	text_farend _OPT_FrighteningText
 
 .OPT_SuaveDebonairText:
-	text_far _OPT_SuaveDebonairText
-	text_end
+	text_farend _OPT_SuaveDebonairText
 
 .OPT_PowerfulText:
-	text_far _OPT_PowerfulText
-	text_end
+	text_farend _OPT_PowerfulText
 
 .OPT_ExcitingText:
-	text_far _OPT_ExcitingText
-	text_end
+	text_farend _OPT_ExcitingText
 
 .OPT_GroovyText:
-	text_far _OPT_GroovyText
-	text_end
+	text_farend _OPT_GroovyText
 
 .OPT_InspiringText:
-	text_far _OPT_InspiringText
-	text_end
+	text_farend _OPT_InspiringText
 
 .OPT_FriendlyText:
-	text_far _OPT_FriendlyText
-	text_end
+	text_farend _OPT_FriendlyText
 
 .OPT_HotHotHotText:
-	text_far _OPT_HotHotHotText
-	text_end
+	text_farend _OPT_HotHotHotText
 
 .OPT_StimulatingText:
-	text_far _OPT_StimulatingText
-	text_end
+	text_farend _OPT_StimulatingText
 
 .OPT_GuardedText:
-	text_far _OPT_GuardedText
-	text_end
+	text_farend _OPT_GuardedText
 
 .OPT_LovelyText:
-	text_far _OPT_LovelyText
-	text_end
+	text_farend _OPT_LovelyText
 
 .OPT_SpeedyText:
-	text_far _OPT_SpeedyText
-	text_end
+	text_farend _OPT_SpeedyText
 
 OaksPKMNTalk10:
 	farcall RadioMusicRestartPokemonChannel
@@ -490,8 +451,7 @@ OaksPKMNTalk10:
 	ret
 
 OPT_PokemonChannelText:
-	text_far _OPT_PokemonChannelText
-	text_end
+	text_farend _OPT_PokemonChannelText
 
 OPT_RestartText:
 	text_end
@@ -738,8 +698,7 @@ CopyDexEntryPart2:
 	ret
 
 PokedexShowText:
-	text_far _PokedexShowText
-	text_end
+	text_farend _PokedexShowText
 
 BenMonMusic1:
 	call StartPokemonMusicChannel
@@ -797,36 +756,28 @@ StartPokemonMusicChannel:
 	farjp RadioMusicRestartDE
 
 BenIntroText1:
-	text_far _BenIntroText1
-	text_end
+	text_farend _BenIntroText1
 
 BenIntroText2:
-	text_far _BenIntroText2
-	text_end
+	text_farend _BenIntroText2
 
 BenIntroText3:
-	text_far _BenIntroText3
-	text_end
+	text_farend _BenIntroText3
 
 BenFernText1:
-	text_far _BenFernText1
-	text_end
+	text_farend _BenFernText1
 
 BenFernText2A:
-	text_far _BenFernText2A
-	text_end
+	text_farend _BenFernText2A
 
 BenFernText2B:
-	text_far _BenFernText2B
-	text_end
+	text_farend _BenFernText2B
 
 BenFernText3A:
-	text_far _BenFernText3A
-	text_end
+	text_farend _BenFernText3A
 
 BenFernText3B:
-	text_far _BenFernText3B
-	text_end
+	text_farend _BenFernText3B
 
 CasinoBeats:
 	call StartRadioStation
@@ -1147,76 +1098,58 @@ BuenasPasswordChannelName:
 	db "BUENA'S PASSWORD@"
 
 BuenaRadioText1:
-	text_far _BuenaRadioText1
-	text_end
+	text_farend _BuenaRadioText1
 
 BuenaRadioText2:
-	text_far _BuenaRadioText2
-	text_end
+	text_farend _BuenaRadioText2
 
 BuenaRadioText3:
-	text_far _BuenaRadioText3
-	text_end
+	text_farend _BuenaRadioText3
 
 BuenaRadioText4:
-	text_far _BuenaRadioText4
-	text_end
+	text_farend _BuenaRadioText4
 
 BuenaRadioText5:
-	text_far _BuenaRadioText5
-	text_end
+	text_farend _BuenaRadioText5
 
 BuenaRadioText6:
-	text_far _BuenaRadioText6
-	text_end
+	text_farend _BuenaRadioText6
 
 BuenaRadioText7:
-	text_far _BuenaRadioText7
-	text_end
+	text_farend _BuenaRadioText7
 
 BuenaRadioMidnightText1:
-	text_far _BuenaRadioMidnightText1
-	text_end
+	text_farend _BuenaRadioMidnightText1
 
 BuenaRadioMidnightText2:
-	text_far _BuenaRadioMidnightText2
-	text_end
+	text_farend _BuenaRadioMidnightText2
 
 BuenaRadioMidnightText3:
-	text_far _BuenaRadioMidnightText3
-	text_end
+	text_farend _BuenaRadioMidnightText3
 
 BuenaRadioMidnightText4:
-	text_far _BuenaRadioMidnightText4
-	text_end
+	text_farend _BuenaRadioMidnightText4
 
 BuenaRadioMidnightText5:
-	text_far _BuenaRadioMidnightText5
-	text_end
+	text_farend _BuenaRadioMidnightText5
 
 BuenaRadioMidnightText6:
-	text_far _BuenaRadioMidnightText6
-	text_end
+	text_farend _BuenaRadioMidnightText6
 
 BuenaRadioMidnightText7:
-	text_far _BuenaRadioMidnightText7
-	text_end
+	text_farend _BuenaRadioMidnightText7
 
 BuenaRadioMidnightText8:
-	text_far _BuenaRadioMidnightText8
-	text_end
+	text_farend _BuenaRadioMidnightText8
 
 BuenaRadioMidnightText9:
-	text_far _BuenaRadioMidnightText9
-	text_end
+	text_farend _BuenaRadioMidnightText9
 
 BuenaRadioMidnightText10:
-	text_far _BuenaRadioMidnightText10
-	text_end
+	text_farend _BuenaRadioMidnightText10
 
 BuenaOffTheAirText:
-	text_far _BuenaOffTheAirText
-	text_end
+	text_farend _BuenaOffTheAirText
 
 CopyRadioTextToRAM:
 	ld a, [hl]

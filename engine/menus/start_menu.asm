@@ -1266,8 +1266,7 @@ StartMenu_Quit:
 	ret
 
 .StartMenuContestEndText:
-	text_far _StartMenuContestEndText
-	text_end
+	text_farend _StartMenuContestEndText
 
 .StartMenuSafariEndText:
 	text "Would you like to"
@@ -1298,16 +1297,13 @@ StartMenu_GiveUp:
 	ret
 
 .GiveUpConfirmText1:
-	text_far _GrandGauntletGiveUpConfirmText1
-	text_end
+	text_farend _GrandGauntletGiveUpConfirmText1
 
 .GiveUpConfirmText2:
-	text_far _AreYouReallyReallySureText
-	text_end
+	text_farend _AreYouReallyReallySureText
 
 .GiveUpConfirmText3:
-	text_far _GrandGauntletGiveUpConfirmText3
-	text_end
+	text_farend _GrandGauntletGiveUpConfirmText3
 
 StartMenu_Save:
 ; Save the game.

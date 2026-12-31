@@ -627,5 +627,4 @@ AI_Switch:
 	ret
 
 EnemyWithdrewText:
-	text_far _EnemyWithdrewText
-	text_end
+	text_farend _EnemyWithdrewText

@@ -7822,16 +7822,13 @@ Text_TeamGainedExpPoint:
 	ret
 
 TeamGainedExpPointText:
-	text_far _TeamGainedExpText
-	text_end
+	text_farend _TeamGainedExpText
 
 BoostedExpPointsText:
-	text_far _BoostedExpPointsText
-	text_end
+	text_farend _BoostedExpPointsText
 
 ExpPointsText:
-	text_far _ExpPointsText
-	text_end
+	text_farend _ExpPointsText
 
 AnimateExpBar:
 	push bc
@@ -8120,8 +8117,7 @@ PrepareBattleMonNicknameText:
 	ret
 
 BattleMonNicknameText:
-	text_far _BattleMonNicknameText
-	text_end
+	text_farend _BattleMonNicknameText
 
 WithdrawMonText:
 	ld hl, .WithdrawMonText
@@ -8185,20 +8181,16 @@ WithdrawMonText:
 	ret
 
 ThatsEnoughComeBackText:
-	text_far _ThatsEnoughComeBackText
-	text_end
+	text_farend _ThatsEnoughComeBackText
 
 OKComeBackText:
-	text_far _OKComeBackText
-	text_end
+	text_farend _OKComeBackText
 
 GoodComeBackText:
-	text_far _GoodComeBackText
-	text_end
+	text_farend _GoodComeBackText
 
 ComeBackText:
-	text_far _ComeBackText
-	text_end
+	text_farend _ComeBackText
 
 FillInExpBar::
 	push hl

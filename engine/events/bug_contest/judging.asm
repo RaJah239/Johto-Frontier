@@ -51,8 +51,7 @@ ContestJudging_FirstPlaceText:
 	ret
 
 ContestJudging_FirstPlaceScoreText:
-	text_far _ContestJudging_FirstPlaceScoreText
-	text_end
+	text_farend _ContestJudging_FirstPlaceScoreText
 
 ContestJudging_SecondPlaceText:
 	; Placing second was @ , who caught a @ !@ @
@@ -65,8 +64,7 @@ ContestJudging_SecondPlaceText:
 	ret
 
 ContestJudging_SecondPlaceScoreText:
-	text_far _ContestJudging_SecondPlaceScoreText
-	text_end
+	text_farend _ContestJudging_SecondPlaceScoreText
 
 ContestJudging_ThirdPlaceText:
 	; Placing third was @ , who caught a @ !@ @
@@ -79,8 +77,7 @@ ContestJudging_ThirdPlaceText:
 	ret
 
 ContestJudging_ThirdPlaceScoreText:
-	text_far _ContestJudging_ThirdPlaceScoreText
-	text_end
+	text_farend _ContestJudging_ThirdPlaceScoreText
 
 LoadContestantName:
 ; If a = 1, get your name.

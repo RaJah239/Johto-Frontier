@@ -299,8 +299,7 @@ _PlayerMailBoxMenu:
 	jmp MenuTextboxBackup
 
 .EmptyMailboxText:
-	text_far _EmptyMailboxText
-	text_end
+	text_farend _EmptyMailboxText
 
 InitMail:
 ; return z if no mail
@@ -441,16 +440,13 @@ MailboxPC:
 	jmp MenuTextboxBackup
 
 .MailClearedPutAwayText:
-	text_far _MailClearedPutAwayText
-	text_end
+	text_farend _MailClearedPutAwayText
 
 .MailPackFullText:
-	text_far _MailPackFullText
-	text_end
+	text_farend _MailPackFullText
 
 .MailMessageLostText:
-	text_far _MailMessageLostText
-	text_end
+	text_farend _MailMessageLostText
 
 .GetMailType:
 	push af
@@ -509,16 +505,13 @@ MailboxPC:
 	jmp CloseSubmenu
 
 .MailAlreadyHoldingItemText:
-	text_far _MailAlreadyHoldingItemText
-	text_end
+	text_farend _MailAlreadyHoldingItemText
 
 .MailEggText:
-	text_far _MailEggText
-	text_end
+	text_farend _MailEggText
 
 .MailMovedFromBoxText:
-	text_far _MailMovedFromBoxText
-	text_end
+	text_farend _MailMovedFromBoxText
 
 .Cancel:
 	ret

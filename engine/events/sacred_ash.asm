@@ -54,5 +54,4 @@ endr
 	end
 
 .UseSacredAshText:
-	text_far _UseSacredAshText
-	text_end
+	text_farend _UseSacredAshText

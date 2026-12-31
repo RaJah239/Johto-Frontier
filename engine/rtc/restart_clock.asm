@@ -55,8 +55,7 @@ RestartClock:
 	ret
 
 .ClockSetWithControlPadText:
-	text_far _ClockSetWithControlPadText
-	text_end
+	text_farend _ClockSetWithControlPadText
 
 .SetClock:
 	ld a, RESTART_CLOCK_DAY
@@ -100,8 +99,7 @@ RestartClock:
 	ret
 
 .ClockIsThisOKText:
-	text_far _ClockIsThisOKText
-	text_end
+	text_farend _ClockIsThisOKText
 
 .joy_loop
 	call JoyTextDelay_ForcehJoyDown

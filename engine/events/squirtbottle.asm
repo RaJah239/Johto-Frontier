@@ -16,8 +16,7 @@ _Squirtbottle:
 	jumptext .SquirtbottleNothingText
 
 .SquirtbottleNothingText:
-	text_far _SquirtbottleNothingText
-	text_end
+	text_farend _SquirtbottleNothingText
 
 .CheckCanUseSquirtbottle:
 	ld a, [wMapGroup]

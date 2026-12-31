@@ -62,36 +62,28 @@ MoveDeletion:
 	jr .loop_party_menu
 
 .MoveKnowsOneText:
-	text_far _MoveKnowsOneText
-	text_end
+	text_farend _MoveKnowsOneText
 
 .AskDeleteMoveText:
-	text_far _AskDeleteMoveText
-	text_end
+	text_farend _AskDeleteMoveText
 
 .DeleterForgotMoveText:
-	text_far _DeleterForgotMoveText
-	text_end
+	text_farend _DeleterForgotMoveText
 
 .MailEggText:
-	text_far _DeleterEggText
-	text_end
+	text_farend _DeleterEggText
 
 .DeleterNoComeAgainText:
-	text_far _DeleterNoComeAgainText
-	text_end
+	text_farend _DeleterNoComeAgainText
 
 .DeleterAskWhichMoveText:
-	text_far _DeleterAskWhichMoveText
-	text_end
+	text_farend _DeleterAskWhichMoveText
 
 .DeleterIntroText:
-	text_far _DeleterIntroText
-	text_end
+	text_farend _DeleterIntroText
 
 .DeleterAskWhichMonText:
-	text_far _DeleterAskWhichMonText
-	text_end
+	text_farend _DeleterAskWhichMonText
 
 .DeleteMove:
 	ld a, b
