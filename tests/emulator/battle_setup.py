@@ -79,7 +79,14 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
         game.write(name, b"\xff")
     game.press("left", 300, 30)
     if "StartBattle" not in game.hits:
+        y = game.read("wYCoord")[0]
         game.press("down", 32, 30)
+        # two steps down, into the grass: a wild spawn under its puff (going
+        # away, as at a reset) can block a step for a moment
+        for _ in range(4):
+            if "StartBattle" in game.hits or game.read("wYCoord")[0] >= y + 2:
+                break
+            game.press("down", 16, 5)
     for attempt in range(24):
         if "StartBattle" in game.hits:
             break
