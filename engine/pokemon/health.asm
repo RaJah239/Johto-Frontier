@@ -1,4 +1,4 @@
-HealParty:
+HealParty::
 	xor a
 	ld [wCurPartyMon], a
 	ld hl, wPartySpecies
@@ -48,7 +48,7 @@ HealPartyMon:
 
 	jmp RestoreAllPP
 
-ComputeHPBarPixels:
+ComputeHPBarPixels::
 ; e = bc * HP_BAR_LENGTH_PX / de
 	ld a, b
 	or c
@@ -99,7 +99,7 @@ ComputeHPBarPixels:
 	ld e, 0
 	ret
 
-AnimateHPBar:
+AnimateHPBar::
 	call WaitBGMap
 	call _AnimateHPBar
 	jmp WaitBGMap

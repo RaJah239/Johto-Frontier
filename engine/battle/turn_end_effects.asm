@@ -436,7 +436,7 @@ BattleItemAnimCommon:
 	ld [wFXAnimID], a
 	xor a
 	ld [wNumHits], a
-	predef_jump PlayBattleAnim
+	farjp PlayBattleAnim
 
 HandleMysteryberry:
 	ld hl, .do_it

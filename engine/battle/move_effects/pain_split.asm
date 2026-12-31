@@ -11,7 +11,7 @@ BattleCommand_PainSplit:
 	ld a, $1
 	ld [wWhichHPBar], a
 	hlcoord 10, 9
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	ld hl, wEnemyMonHP
 	ld a, [hli]
 	ld [wHPBuffer2 + 1], a
@@ -26,7 +26,7 @@ BattleCommand_PainSplit:
 	ld [wWhichHPBar], a
 	call ResetDamage
 	hlcoord 2, 2
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	farcall _UpdateBattleHUDs
 
 	ld hl, SharedPainText

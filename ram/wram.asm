@@ -1505,9 +1505,9 @@ wOverworldDelay:: db
 wTextDelayFrames:: db
 wVBlankOccurred:: db
 
-wPredefID:: db
-wPredefHL:: dw
-wPredefAddress:: dw
+	ds 2 ; unused (was predef state; kept so later addresses don't move)
+wBattleRandomTemp:: db
+	ds 2 ; unused
 
 wUnusedLinkCommunicationByte:: db
 

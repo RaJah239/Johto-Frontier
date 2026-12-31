@@ -33,7 +33,7 @@ SpecialsPointers::
 	add_special GiveSafariBalls
 	add_special CheckMagikarpLength
 	add_special MagikarpHouseSign
-	add_special HealParty ; this is both a special and a predef
+	add_special HealParty
 	add_special PokemonCenterPC
 	add_special PlayersHousePC
 	add_special DayCareMan

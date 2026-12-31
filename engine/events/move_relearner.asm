@@ -75,7 +75,7 @@ MoveRelearner:
 	; The "LearnMove" label sets the value of the "b" register to "1"
 	; when a move is successfully learned and sets it to "0" if
 	; cancelled at any point in the move learning process.
-	predef LearnMove
+	farcall LearnMove
 
 	; Relative jump to the ".move_learned" local jump if
 	; a move has been learned and continue if not.

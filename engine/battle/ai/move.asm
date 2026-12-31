@@ -112,7 +112,7 @@ ChooseAIMove:
 
 	push bc
 	ld d, BANK(TrainerClassAttributes)
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	ld d, c
 	pop bc
 

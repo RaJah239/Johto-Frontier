@@ -11,7 +11,7 @@ GiveShuckle:
 	ld a, 15
 	ld [wCurPartyLevel], a
 
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	jr nc, .NotGiven
 
 ; Caught data.

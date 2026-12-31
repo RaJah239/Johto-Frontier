@@ -137,7 +137,7 @@ PlaceWaitingTextAndSyncAndExchangeNybble:
 .PlaceWaitingText:
 	hlcoord 4, 10
 	lb bc, 1, 10
-	predef LinkTextboxAtHL
+	farcall LinkTextboxAtHL
 	hlcoord 5, 11
 	ld de, .Waiting
 	rst PlaceString

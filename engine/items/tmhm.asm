@@ -44,7 +44,7 @@ ConvertCurItemIntoCurTMHM:
 
 GetTMHMItemMove:
 	call ConvertCurItemIntoCurTMHM
-	predef_jump GetTMHMMove
+	farjp GetTMHMMove
 
 AskTeachTMHM:
 	ld hl, wOptions
@@ -119,7 +119,7 @@ ChooseMonToLearnTMHM_NoRefresh:
 	jr .loopback
 
 TeachTMHM:
-	predef CanLearnTMHMMove
+	farcall CanLearnTMHMMove
 
 	push bc
 	ld a, [wCurPartyMon]
@@ -142,7 +142,7 @@ TeachTMHM:
 	farcall KnowsMove
 	jr c, .nope
 
-	predef LearnMove
+	farcall LearnMove
 	ld a, b
 	and a
 	jr z, .nope
@@ -264,7 +264,7 @@ TMHM_ShowTMMoveDescription:
 	cp NUM_TMS + NUM_HMS + 1
 	jmp nc, .cancel
 	ld [wTempTMHM], a
-	predef GetTMHMMove
+	farcall GetTMHMMove
 	ld a, [wTempTMHM]
 	ld [wCurSpecies], a
 
@@ -343,7 +343,7 @@ TMHM_ShowTMMoveDescription:
 ; Print move description
 .description
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	farcall PrintMoveDescription
 	farcall LoadTMHMIconPalette
 	jr .commit
 
@@ -548,7 +548,7 @@ TMHM_DisplayPocketItems:
 	pop af
 	ld [wTempTMHM], a
 .okay
-	predef GetTMHMMove
+	farcall GetTMHMMove
 	ld a, [wNamedObjectIndex]
 	ld [wPutativeTMHMMove], a
 	call GetMoveName

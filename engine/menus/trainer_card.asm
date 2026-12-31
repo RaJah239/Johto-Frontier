@@ -206,7 +206,7 @@ TrainerCard_PrintTopHalfOfCard:
 	lb bc, 5, 7
 	xor a
 	ldh [hGraphicStartTile], a
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 .Money:
 	db "Money@"

@@ -104,7 +104,7 @@ DoPoisonStep::
 	ld de, SFX_POISON
 	call PlaySFX
 	ld b, $2
-	predef LoadPoisonBGPals
+	farcall LoadPoisonBGPals
 	jmp DelayFrame
 
 .Script_MonFaintedToPoison:

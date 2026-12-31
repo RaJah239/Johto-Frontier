@@ -485,7 +485,7 @@ DayCare_GiveEgg:
 	pop hl
 	push bc
 	ld b, FALSE
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop bc
 	ld hl, MON_HP
 	add hl, bc
@@ -588,7 +588,7 @@ DayCare_InitBreeding:
 	ld de, wEggMonMoves
 	xor a ; FALSE
 	ld [wSkipMovesBeforeLevelUp], a
-	predef FillMoves
+	farcall FillMoves
 	call InitEggMoves
 	ld hl, wEggMonID
 	ld a, [wPlayerID]
@@ -682,7 +682,7 @@ DayCare_InitBreeding:
 	rst CopyBytes
 	ld hl, wEggMonMoves
 	ld de, wEggMonPP
-	predef FillPP
+	farcall FillPP
 	ld hl, wMonOrItemNameBuffer
 	ld de, wStringBuffer1
 	ld bc, NAME_LENGTH

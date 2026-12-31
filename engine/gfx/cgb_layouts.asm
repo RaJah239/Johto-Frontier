@@ -3,7 +3,7 @@ CheckCGB:
 	and a
 	ret
 
-LoadSGBLayout:
+LoadSGBLayout::
 	ld a, b
 	cp SCGB_DEFAULT
 	jr nz, .not_default

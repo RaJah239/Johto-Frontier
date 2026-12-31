@@ -1163,7 +1163,7 @@ CrystalBoltTypes:
 	ld a, NORMAL
 	ret
 
-CheckTypeMatchup:
+CheckTypeMatchup::
 ; wTypeMatchup = the effectiveness of type a against the types at hl.
 ; Preserves bc, de, hl.
 	ld e, 0
@@ -2039,7 +2039,7 @@ BattleCommand_CheckFaint:
 	ld [wHPBuffer3 + 1], a
 	ld h, b
 	ld l, c
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	call RefreshBattleHuds
 
 	call BattleCommand_SwitchTurn
@@ -3466,7 +3466,7 @@ DoEnemyDamage:
 	hlcoord 2, 2
 	xor a
 	ld [wWhichHPBar], a
-	predef AnimateHPBar
+	farcall AnimateHPBar
 .did_no_damage
 	jmp RefreshBattleHuds
 
@@ -3542,7 +3542,7 @@ DoPlayerDamage:
 	hlcoord 10, 9
 	ld a, 1
 	ld [wWhichHPBar], a
-	predef AnimateHPBar
+	farcall AnimateHPBar
 .did_no_damage
 	jmp RefreshBattleHuds
 
@@ -3984,7 +3984,7 @@ SapHealth:
 	xor a
 .hp_bar
 	ld [wWhichHPBar], a
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	call RefreshBattleHuds
 	jmp UpdateBattleMonInParty
 
@@ -6111,7 +6111,7 @@ BattleCommand_Recoil:
 	xor a
 .animate_hp_bar
 	ld [wWhichHPBar], a
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	call RefreshBattleHuds
 
 	; skip recoil text

@@ -1061,7 +1061,7 @@ _GetCursorMon:
 	; refresh the pokepic and the palette in a single frame (decompression
 	; is unpredictable, but bpp copy can be relied upon).
 	ld hl, wBufferMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld a, [wBufferMonAltSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a

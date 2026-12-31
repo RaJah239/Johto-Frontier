@@ -326,7 +326,7 @@ MoveDetailsMenu_PrintMoveDetails:
 	dec a
 	ld [wCurSpecies], a
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	farcall PrintMoveDescription
 
 	ld a, [wCurSpecies]
 	ld b, a
@@ -507,19 +507,19 @@ MoveDetailsMenu_PreviewMove:
 	ld [wTempEnemyMonSpecies], a
 	ld [wCurPartySpecies], a
 	ld de, vTiles2
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	ld de, vTiles2 tile $31
-	predef GetMonBackpic
+	farcall GetMonBackpic
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
 	hlcoord 12, 0
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, $31
 	ldh [hGraphicStartTile], a
 	lb bc, 6, 6
 	hlcoord 2, 6
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, [wMenuSelection]
 	ld [wNamedObjectIndex], a
 	call GetMoveName
@@ -528,7 +528,7 @@ MoveDetailsMenu_PreviewMove:
 	ld a, [wMenuSelection]
 	ld [wCurSpecies], a
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	farcall PrintMoveDescription
 	hlcoord 9, 17
 	ld de, .CancelHint
 	rst PlaceString

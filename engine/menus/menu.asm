@@ -967,7 +967,7 @@ DisplayEnemyTypes:
 
 	; coordinates of types
 	hlcoord 2, 1 
-	predef PrintEnemyMonTypes
+	farcall PrintEnemyMonTypes
 	ld a, 1
 	ld [wEnemyTypeDisplayActive], a
 	call ApplyTilemap

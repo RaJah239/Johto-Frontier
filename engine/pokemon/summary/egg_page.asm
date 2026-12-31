@@ -74,11 +74,11 @@ endr
 	ld [wBoxAlignment], a
 	farcall StatsScreen_LoadTextboxSpaceGFX
 	ld de, vTiles2 tile $00
-	predef GetAnimatedFrontpic
+	farcall GetAnimatedFrontpic
 	pop de
 	hlcoord 0, 1
 	ld d, $0
-	predef LoadMonAnimation
+	farcall LoadMonAnimation
 	ld hl, wStatsScreenFlags
 	set SUMMARY_FLAGS_DO_ANIM_F, [hl]
 	ret

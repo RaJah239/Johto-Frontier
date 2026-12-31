@@ -44,7 +44,7 @@ PokeAnims:
 	db (PokeAnim_Play_SetupCommand - PokeAnim_SetupCommands) / 2
 	db (PokeAnim_FinishVBank1_SetupCommand - PokeAnim_SetupCommands) / 2
 
-AnimateFrontpic:
+AnimateFrontpic::
 	call AnimateMon_CheckIfPokemon
 	ret c
 	call LoadMonAnimation
@@ -56,7 +56,7 @@ AnimateFrontpic:
 	jr nc, .loop
 	ret
 
-LoadMonAnimation:
+LoadMonAnimation::
 	push hl
 	ld c, e
 	ld b, 0
@@ -1068,7 +1068,7 @@ PokeAnim_GetSpeciesOrUnown:
 	ld a, [wPokeAnimUnownLetter]
 	ret
 
-HOF_AnimateFrontpic:
+HOF_AnimateFrontpic::
 	call AnimateMon_CheckIfPokemon
 	jr c, .fail
 	ld h, d
@@ -1076,7 +1076,7 @@ HOF_AnimateFrontpic:
 	push bc
 	push hl
 	ld de, vTiles2
-	predef GetAnimatedFrontpic
+	farcall GetAnimatedFrontpic
 	pop hl
 	pop bc
 	ld d, 0

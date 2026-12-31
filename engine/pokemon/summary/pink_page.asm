@@ -138,7 +138,7 @@ SummaryScreen_PinkPage:
 	ld a, [wTempMonLevel]
 	ld b, a
 	ld de, wTempMonExp + 2
-	predef FillInExpBar
+	farcall FillInExpBar
 	ld a, SUMMARY_TILE_EXP_LEFT
 	ldcoord_a 2, 17
 	ld a, SUMMARY_TILE_EXP_RIGHT

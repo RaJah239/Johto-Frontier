@@ -31,7 +31,7 @@ EggMaster:
     ld [wNamedObjectIndex], a
     call GetMoveName
     call CopyName1
-    predef LearnMove
+    farcall LearnMove
     ld a, b
     dec a
     jr z, .move_learned

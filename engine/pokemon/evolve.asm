@@ -6,7 +6,7 @@ EvolvePokemon:
 	ld c, a
 	ld b, SET_FLAG
 	call EvoFlagAction
-EvolveAfterBattle:
+EvolveAfterBattle::
 	xor a
 	ld [wMonTriedToEvolve], a
 	dec a
@@ -72,7 +72,7 @@ CheckHowToEvolve:
 	push hl
 	xor a
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 	pop hl
 
 .loop
@@ -310,7 +310,7 @@ TryToEvolve:
 	ld hl, wTempMonExp + 2
 	ld de, wTempMonMaxHP
 	ld b, TRUE
-	predef CalcMonStats
+	farcall CalcMonStats
 
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMons
@@ -357,7 +357,7 @@ TryToEvolve:
 	jr nz, .skip_unown
 
 	ld hl, wTempMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	farcall UpdateUnownDex
 
 .skip_unown
@@ -405,7 +405,7 @@ LearnEvolutionMove:
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	call CopyName1
-	predef LearnMove
+	farcall LearnMove
 	ld a, [wCurPartySpecies]
 	ld [wTempSpecies], a
 
@@ -477,7 +477,7 @@ EvolvingText:
 	text_far _EvolvingText
 	text_end
 
-LearnLevelMoves:
+LearnLevelMoves::
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
 	call GetEvosAttacksPointer
@@ -530,7 +530,7 @@ LearnLevelMoves:
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	call CopyName1
-	predef LearnMove
+	farcall LearnMove
 	pop hl
 	jr .find_move
 
@@ -539,7 +539,7 @@ LearnLevelMoves:
 	ld [wTempSpecies], a
 	ret
 
-FillMoves:
+FillMoves::
 ; Fill in moves at de for wCurPartySpecies at wCurPartyLevel
 
 	push hl
@@ -649,7 +649,7 @@ ShiftMoves:
 EvoFlagAction:
 	push de
 	ld d, $0
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	pop de
 	ret
 

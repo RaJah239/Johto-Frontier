@@ -277,7 +277,7 @@ FollowerGreeting:
 	adc 0
 	ld [wPokepicShiny], a
 	pop hl
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld a, [wFollowerSpecies]
 	ld [wCurPartySpecies], a
 	farcall Pokepic

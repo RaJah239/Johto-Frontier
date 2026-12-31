@@ -462,7 +462,7 @@ ReadTrainerPartyPieces:
 	ld a, OTPARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 
 ; traits?
@@ -773,7 +773,7 @@ ReadTrainerPartyPieces:
 ; recalculate stats
 	ld b, TRUE
 	push de
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop hl
 
 ; copy max HP to current HP
@@ -983,7 +983,7 @@ ReadPlayerPartyAsTrainerPartyPieces:
 ; add to party
 	ld a, OTPARTYMON
 	ld [wMonType], a
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 
 ; DVs and EVs
     pop bc
@@ -1231,7 +1231,7 @@ ReadPlayerPartyAsTrainerPartyPieces:
 ; recalculate stats
 	ld b, TRUE
 	push de
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop hl
 
 ; copy max HP to current HP
@@ -1439,7 +1439,7 @@ ReadCopyOfTrainerParty:
 	ld a, PARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 	pop bc
 	dec b
@@ -1453,7 +1453,7 @@ ReadCopyOfTrainerParty:
 	ld a, PARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 	pop bc
 	dec b
@@ -1467,7 +1467,7 @@ ReadCopyOfTrainerParty:
 	ld a, PARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 	pop bc
 	dec b
@@ -1481,7 +1481,7 @@ ReadCopyOfTrainerParty:
 	ld a, PARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 	pop bc
 	dec b
@@ -1495,7 +1495,7 @@ ReadCopyOfTrainerParty:
 	ld a, PARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 	pop bc
 	dec b
@@ -1508,7 +1508,7 @@ ReadCopyOfTrainerParty:
 	ld a, PARTYMON
 	ld [wMonType], a
 	push hl
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	pop hl
 
 .items

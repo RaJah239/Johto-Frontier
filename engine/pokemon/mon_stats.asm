@@ -1,4 +1,4 @@
-DrawPlayerHP:
+DrawPlayerHP::
 	ld a, $1
 	; fallthrough
 
@@ -40,7 +40,7 @@ DrawHP:
 	ld c, e
 
 .not_boxmon
-	predef ComputeHPBarPixels
+	farcall ComputeHPBarPixels
 	ld a, 6
 	ld d, a
 	ld c, a
@@ -108,7 +108,7 @@ DEF LVUP_SHOW_GAIN EQUS "wStringBuffer3 + 4" ; db
 	assert wTempMonSpclDef - wTempMonMaxHP == (NUM_STATS - 1) * 2, \
 		"wTempMon's stats must be MaxHP, Atk, Def, Spe, SpA, SpD"
 
-PrintTempMonLevelUpStats:
+PrintTempMonLevelUpStats::
 ; After a level-up (wTempMon = the mon now, wLevelUpOldStats from
 ; SaveLevelUpOldStats), as in Polished Crystal: a box with each stat's
 ; old value and its gain, then one with the new values. Each waits for
@@ -281,7 +281,7 @@ PrintTempMonLevelUpStats:
 	db "Sp.Def@"
 	db "Speed@"
 
-PrintTempMonStats:
+PrintTempMonStats::
 ; Print wTempMon's stats at hl, with spacing bc.
 	push bc
 	push hl
@@ -320,7 +320,7 @@ PrintTempMonStats:
 	next "Speed"
 	next "@"
 
-GetGender:
+GetGender::
 ; Return the gender of a given monster (wCurPartyMon/wCurOTMon/wCurWildMon).
 ; When calling this function, a should be set to an appropriate wMonType value.
 
@@ -425,7 +425,7 @@ GetGender:
 	scf
 	ret
 
-ListMovePP:
+ListMovePP::
 	ld a, [wNumMoves]
 	inc a
 	ld c, a
@@ -512,7 +512,7 @@ ListMovePP:
 	jr nz, .load_loop
 	ret
 
-PlaceStatusString:
+PlaceStatusString::
 ; Return nz if the status is not OK
 	push de
 	inc de
@@ -589,7 +589,7 @@ FrbString: db "FRB@"
 ParString: db "PAR@"
 ToxString: db "TOX@"
 
-ListMoves:
+ListMoves::
 ; List moves at hl, spaced every [wListMovesLineSpacing] tiles.
 	ld de, wListMoves_MoveIndicesBuffer
 	ld b, 0

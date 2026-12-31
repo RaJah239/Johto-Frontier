@@ -2864,7 +2864,7 @@ HasVisitedSpawn:
 	ld hl, wVisitedSpawns
 	ld b, CHECK_FLAG
 	ld d, 0
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	ld a, c
 	ret
 
@@ -2909,7 +2909,7 @@ FlyMap:
 	ld [wTownMapCursorCoordinates + 1], a
 	ret
 
-Pokedex_GetArea:
+Pokedex_GetArea::
 ; e: Current landmark
 	ld a, [wTownMapPlayerIconLandmark]
 	push af

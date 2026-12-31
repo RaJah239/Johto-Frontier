@@ -490,7 +490,7 @@ PlayerWithdrawItemMenu:
 	ld [wCurItemQuantity], a
 	ld hl, wNumPCItems
 	call TossItem
-	predef PartyMonItemName
+	farcall PartyMonItemName
 	ld hl, .PlayersPCWithdrewItemsText
 	call MenuTextbox
 	xor a
@@ -670,7 +670,7 @@ PlayerDepositItemMenu:
 	ld [wCurItemQuantity], a
 	ld hl, wNumItems
 	call TossItem
-	predef PartyMonItemName
+	farcall PartyMonItemName
 	ld hl, .PlayersPCDepositItemsText
 	jmp PrintText
 

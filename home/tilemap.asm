@@ -223,7 +223,7 @@ GetSGBLayout::
 	ldh a, [hCGB]
 	and a
 	ret z
-	predef_jump LoadSGBLayout
+	farjp LoadSGBLayout
 
 SetHPPal::
 ; Set palette for hp bar pixel length e at hl.

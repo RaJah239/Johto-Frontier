@@ -57,7 +57,7 @@ RunBattleTowerTrainer:
 	ld hl, wStateFlags
 	res BT_RECORDS_F, [hl]
 
-	predef StartBattle
+	farcall StartBattle
 
 	farcall LoadPokemonData
 	farcall HealParty

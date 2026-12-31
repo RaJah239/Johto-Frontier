@@ -775,7 +775,7 @@ Area_Page_map:
 	call Pokedex_GetSelectedMon
 	ld a, [wDexCurLocation]
 	ld e, a
-	predef Pokedex_GetArea
+	farcall Pokedex_GetArea
 	call Pokedex_BlackOutBG
 	call DelayFrame
 	xor a
@@ -3472,7 +3472,7 @@ Pokedex_LoadSelectedMonTiles:
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	ld de, vTiles2
-	predef_jump GetMonFrontpic
+	farjp GetMonFrontpic
 
 .QuestionMark:
 	ld a, BANK(sScratch)
@@ -3719,7 +3719,7 @@ Pokedex_LoadUnownFrontpicTiles:
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	ld de, vTiles2 tile $00
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	jr .done
 .no_show
 	call Pokedex_LoadSelectedMonTiles.QuestionMark
@@ -3761,7 +3761,7 @@ _NewPokedexEntry:
 	call WaitBGMap
 	call GetBaseData
 	ld de, vTiles2
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	ld a, SCGB_POKEDEX
 	call Pokedex_GetSGBLayout
 	ld a, [wCurPartySpecies]

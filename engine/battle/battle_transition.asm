@@ -10,7 +10,7 @@ DEF BATTLETRANSITION_END              EQU $80
 DEF BATTLETRANSITION_SQUARE EQU "8" ; $fe
 DEF BATTLETRANSITION_BLACK  EQU "9" ; $ff
 
-DoBattleTransition:
+DoBattleTransition::
 	farcall PrepareWeatherForFullScreen
 	call .InitGFX
 	ldh a, [rBGP]

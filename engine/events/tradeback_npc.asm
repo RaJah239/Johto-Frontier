@@ -113,7 +113,7 @@ TradeWithTradebackKid:
 ; wTradeDialog aliases wFrameCounter, which TradeAnimation uses.
 	ld a, [wTradeDialog]
 	push af
-	predef TradeAnimation
+	farcall TradeAnimation
 	farcall EvolvePokemon
 	pop af
 	ld [wTradeDialog], a

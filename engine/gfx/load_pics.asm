@@ -1,4 +1,4 @@
-GetUnownLetter:
+GetUnownLetter::
 ; Return Unown letter (1-26) in wUnownLetter.
 ; hl points at the DVs; the letter is not part of them: it is stored in the
 ; byte just before (MON_UNOWN_FORM holds the letter minus one, and the
@@ -12,7 +12,7 @@ GetUnownLetter:
 	inc hl
 	ret
 
-GetMonFrontpic:
+GetMonFrontpic::
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call IsAPokemon
@@ -24,7 +24,7 @@ GetMonFrontpic:
 	ldh [rSVBK], a
 	jmp CloseSRAM
 
-GetAnimatedFrontpic:
+GetAnimatedFrontpic::
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call IsAPokemon
@@ -233,7 +233,7 @@ LoadFrontpicTiles:
 	jr nz, .loop
 	ret
 
-GetMonBackpic:
+GetMonBackpic::
 	ld a, [wCurPartySpecies]
 	call IsAPokemon
 	ret c
@@ -339,7 +339,7 @@ _GetTrainerPic:
 	ldh [hBGMapMode], a
 	ret
 
-DecompressGet2bpp:
+DecompressGet2bpp::
 ; Decompress lz data from b:hl to wDecompressScratch, then copy it to address de.
 
 	ldh a, [rSVBK]

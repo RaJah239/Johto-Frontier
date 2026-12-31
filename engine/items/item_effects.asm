@@ -636,7 +636,7 @@ ENDC
 
 	ld a, [wEnemyMonSpecies]
 	ld [wTempSpecies], a
-	predef NewPokedexEntry
+	farcall NewPokedexEntry
 
 .skip_pokedex
 	farcall DexTracker_EndChain
@@ -657,7 +657,7 @@ ENDC
 	ld [wMonType], a
 	call ClearSprites
 
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 
 	farcall SetCaughtData
 
@@ -727,7 +727,7 @@ ENDC
 .SendToPC:
 	call ClearSprites
 
-	predef SendMonIntoBox
+	farcall SendMonIntoBox
 
 	ld a, [wCurItem]
 	farcall CaughtBallItemToNumber
@@ -901,7 +901,7 @@ ENDC
 	ld [wNumHits], a
 	pop af
 	ld [wThrownBallWobbleCount], a
-	predef_jump PlayBattleAnim
+	farjp PlayBattleAnim
 
 GetHighestPartyLevel:
 	ld a, [wPartyCount]
@@ -1393,7 +1393,7 @@ UpdateStatsAfterItem:
 	ld a, MON_EVS - 1
 	call GetPartyParamLocation
 	ld b, TRUE
-	predef_jump CalcMonStats
+	farjp CalcMonStats
 
 RareCandy_StatBooster_ExitMenu:
 	xor a
@@ -1524,15 +1524,15 @@ RareCandyEffect:
 
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 
-	predef PrintTempMonLevelUpStats
+	farcall PrintTempMonLevelUpStats
 
 	xor a ; PARTYMON
 	ld [wMonType], a
 	ld a, [wCurPartySpecies]
 	ld [wTempSpecies], a
-	predef LearnLevelMoves
+	farcall LearnLevelMoves
 
 	xor a
 	ld [wForceEvolution], a
@@ -1625,7 +1625,7 @@ ExpCandyEffect:
 	; its new level
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 	farcall CalcLevel
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
@@ -1675,9 +1675,9 @@ ExpCandyEffect:
 
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 
-	predef PrintTempMonLevelUpStats
+	farcall PrintTempMonLevelUpStats
 
 	; the moves of every level it gained
 	pop bc ; b = the old level
@@ -1692,7 +1692,7 @@ ExpCandyEffect:
 	ld [wMonType], a
 	ld a, [wCurPartySpecies]
 	ld [wTempSpecies], a
-	predef LearnLevelMoves
+	farcall LearnLevelMoves
 	pop bc
 	ld a, b
 	cp c
@@ -1902,7 +1902,7 @@ RevivePokemon:
 	ld d, 0
 	ld hl, wBattleParticipantsIncludingFainted
 	ld b, CHECK_FLAG
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	ld a, c
 	and a
 	jr z, .skip_to_revive
@@ -1911,7 +1911,7 @@ RevivePokemon:
 	ld c, a
 	ld hl, wBattleParticipantsNotFainted
 	ld b, SET_FLAG
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 
 .skip_to_revive
 	xor a
@@ -2108,7 +2108,7 @@ HealHP_SFX_GFX:
 	rst AddNTimes
 	ld a, $2
 	ld [wWhichHPBar], a
-	predef_jump AnimateHPBar
+	farjp AnimateHPBar
 
 UseItem_SelectMon:
 	xor a
@@ -2968,7 +2968,7 @@ ApplyPPUp:
 	call GetPartyParamLocation
 	push hl
 	ld de, wPPUpPPBuffer
-	predef FillPP
+	farcall FillPP
 	pop hl
 	ld bc, MON_PP - MON_MOVES
 	add hl, bc

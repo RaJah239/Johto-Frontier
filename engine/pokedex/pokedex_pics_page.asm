@@ -7,7 +7,7 @@ Pokedex_PlaceAnimatedFrontpic:
 	farcall Pokedex_GetSelectedMon
 	call GetBaseData
 	ld hl, wTempMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld bc, wTempSpecies
 	call SetDefaultBGPAndOBP
 	call .AnimateMon
@@ -23,12 +23,12 @@ Pokedex_PlaceAnimatedFrontpic:
 ;;; Taken from _PrepMonFrontPic
 	push hl
 	ld de, vTiles2
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	pop hl
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	xor a
 	ld [wBoxAlignment], a
 
@@ -38,11 +38,11 @@ Pokedex_PlaceAnimatedFrontpic:
 
 	farcall Pokedex_LoadTextboxSpaceGFX
 	ld de, vTiles2 tile $00
-	predef GetAnimatedFrontpic
+	farcall GetAnimatedFrontpic
 	hlcoord 1, 1
 	ld d, $0
 	ld e, ANIM_MON_DEX_PICS ; ends on VRAM 1 (VRAM 0 $00-$27 is the backpic and B > BACK)
-	predef LoadMonAnimation
+	farcall LoadMonAnimation
 	ld hl, wStatsScreenFlags
 	set 6, [hl]
 	ret
@@ -91,14 +91,14 @@ Pokedex_PlaceBackPic:
 	ld [wTempMonSpecies], a
 	call GetBaseData
 	ld hl, wTempMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld de, vTiles2 tile $00
-	predef GetMonBackpic
+	farcall GetMonBackpic
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 6, 6
 	hlcoord 11, 2
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 Pokedex_place_Mon_Icon:
 	push af

@@ -11,7 +11,7 @@ PrintItemDescription:
 	pop hl
 	ld a, [wTempTMHM]
 	ld [wCurSpecies], a
-	predef_jump PrintMoveDescription
+	farjp PrintMoveDescription
 
 .not_a_tm
 	push de

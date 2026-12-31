@@ -1568,7 +1568,7 @@ UpdateHPBar:
 .ok
 	push bc
 	ld [wWhichHPBar], a
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	pop bc
 	ret
 
@@ -2268,7 +2268,7 @@ UpdateFaintedPlayerMon:
 	ld c, a
 	ld hl, wBattleParticipantsNotFainted
 	ld b, RESET_FLAG
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	ld hl, wEnemySubStatus3
 	res SUBSTATUS_IN_LOOP, [hl]
 	xor a
@@ -2856,10 +2856,10 @@ AddBattleParticipant:
 	ld hl, wBattleParticipantsNotFainted
 	ld b, SET_FLAG
 	push bc
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	pop bc
 	ld hl, wBattleParticipantsIncludingFainted
-	predef_jump SmallFarFlagAction
+	farjp SmallFarFlagAction
 
 LoadEnemyMonToSwitchTo:
 	; 'b' contains the PartyNr of the mon the AI will switch to
@@ -2900,7 +2900,7 @@ LoadEnemyMonToSwitchTo:
 	and a
 	jr nz, .skip_unown
 	ld hl, wEnemyMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld a, [wUnownLetter]
 	ld [wFirstUnownSeen], a
 .skip_unown
@@ -3026,7 +3026,7 @@ ShowSetEnemyMonAndSendOutAnimation:
 	call GetBaseData
 	ld a, OTPARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 	call GetEnemyMonFrontpic
 
 	xor a
@@ -3054,7 +3054,7 @@ ShowSetEnemyMonAndSendOutAnimation:
 
 	hlcoord 12, 0
 	lb de, $0, ANIM_MON_SLOW
-	predef AnimateFrontpic
+	farcall AnimateFrontpic
 	jr .skip_cry
 
 .cry_no_anim
@@ -3241,7 +3241,7 @@ ReplayEnemyCry:
 	; animate the frontpic with a script that doesn't start another cry
 	hlcoord 12, 0
 	lb de, $0, ANIM_MON_SLOW_NOCRY
-	predef AnimateFrontpic
+	farcall AnimateFrontpic
 
 .finish
 	ld a, $1
@@ -3653,7 +3653,7 @@ SwitchPlayerMon:
 
 SendOutPlayerMon:
 	ld hl, wBattleMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	hlcoord 1, 5
 	lb bc, 7, 8
 	call ClearBox
@@ -4298,7 +4298,7 @@ HandleHPHealingItem:
 
 .got_hp_bar_coords
 	ld [wWhichHPBar], a
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	; fallthrough
 
 UseOpponentItem:
@@ -4355,7 +4355,7 @@ ItemAnim_Play:
 	call SwitchTurnCore
 	xor a
 	ld [wNumHits], a
-	predef PlayBattleAnim
+	farcall PlayBattleAnim
 	call SwitchTurnCore
 	jmp PopBCDEHL
 
@@ -4371,7 +4371,7 @@ BattleDodgeAnimation:
 	call SwitchTurnCore
 	xor a
 	ld [wNumHits], a
-	predef PlayBattleAnim
+	farcall PlayBattleAnim
 	call SwitchTurnCore
 	jmp PopBCDEHL
 
@@ -4388,7 +4388,7 @@ BattleFlinchAnimation:
 	call SwitchTurnCore
 	xor a
 	ld [wNumHits], a
-	predef PlayBattleAnim
+	farcall PlayBattleAnim
 	call SwitchTurnCore
 	jmp PopBCDEHL
 
@@ -4547,7 +4547,7 @@ DrawPlayerHUD:
 	ld b, 1
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef DrawPlayerHP
+	farcall DrawPlayerHP
 
 	; Exp bar
 	push de
@@ -5448,7 +5448,7 @@ MoveSelectionScreen:
 .got_start_coord
 	ld a, SCREEN_WIDTH
 	ld [wListMovesLineSpacing], a
-	predef ListMoves
+	farcall ListMoves
 
 	ld b, 5
 	ld a, [wMoveSelectionMenuType]
@@ -6253,7 +6253,7 @@ endr
 	or b
 	ld [wEnemyMonUnownForm], a
 	ld hl, wEnemyMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 ; Can't use any letters that haven't been unlocked
 	call CheckUnownLetter
 	jr c, .UnownLetter ; try again
@@ -6341,7 +6341,7 @@ endr
 	call GetPartyLocation
 	ld b, TRUE
 .no_evs
-	predef CalcMonStats
+	farcall CalcMonStats
 
 ; If we're in a trainer battle,
 ; get the rest of the parameters from the party struct
@@ -6435,7 +6435,7 @@ endr
 	ld [hl], a
 	ld [wSkipMovesBeforeLevelUp], a
 ; Fill moves based on level
-	predef FillMoves
+	farcall FillMoves
 	farcall ApplyWildAreaSpecialMove
 
 .PP:
@@ -6447,7 +6447,7 @@ endr
 ; Fill wild PP
 	ld hl, wEnemyMonMoves
 	ld de, wEnemyMonPP
-	predef FillPP
+	farcall FillPP
 	jr .Finish
 
 .TrainerPP:
@@ -7169,7 +7169,7 @@ Call_PlayBattleAnim:
 	ld a, d
 	ld [wFXAnimID + 1], a
 	call WaitBGMap
-	predef_jump PlayBattleAnim
+	farjp PlayBattleAnim
 
 FinishBattleAnim:
 	push af
@@ -7214,7 +7214,7 @@ GiveExperiencePoints:
 	ld c, a
 	ld b, CHECK_FLAG
 	ld d, 0
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	ld a, c
 	and a
 	pop bc
@@ -7540,7 +7540,7 @@ GiveExperiencePoints:
 ; Check if the mon leveled up
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 	farcall CalcLevel
 	pop bc
 	ld hl, MON_LEVEL
@@ -7588,7 +7588,7 @@ GiveExperiencePoints:
 	pop hl
 	pop de
 	ld b, TRUE
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop bc
 	pop de
 	ld hl, MON_MAXHP + 1
@@ -7669,14 +7669,14 @@ GiveExperiencePoints:
 .skip_exp_bar_animation
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 
 	; Skip lv up stat text and textbox if fast battles is on
 	ld a, [wOptions4]
 	bit EXP_N_LV_UP, a
 	jr nz, .skip
 
-	predef PrintTempMonLevelUpStats
+	farcall PrintTempMonLevelUpStats
 .skip
 	call SafeLoadTempTilemapToTilemap
 	xor a ; PARTYMON
@@ -7694,7 +7694,7 @@ GiveExperiencePoints:
 	ld a, b
 	ld [wCurPartyLevel], a
 	push bc
-	predef LearnLevelMoves
+	farcall LearnLevelMoves
 	pop bc
 	ld a, b
 	cp c
@@ -7857,7 +7857,7 @@ AnimateExpBar:
 	ld [wExperienceGained], a
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 	ld a, [wTempMonLevel]
 	ld b, a
 	ld e, a
@@ -8200,7 +8200,7 @@ ComeBackText:
 	text_far _ComeBackText
 	text_end
 
-FillInExpBar:
+FillInExpBar::
 	push hl
 	call CalcExpBar
 	pop hl
@@ -8353,9 +8353,9 @@ DropPlayerSub:
 	ld a, [wBattleMonSpecies]
 	ld [wCurPartySpecies], a
 	ld hl, wBattleMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld de, vTiles2 tile $31
-	predef GetMonBackpic
+	farcall GetMonBackpic
 	pop af
 	ld [wCurPartySpecies], a
 	ret
@@ -8391,9 +8391,9 @@ DropEnemySub:
 	ld [wCurPartySpecies], a
 	call GetBaseData
 	ld hl, wEnemyMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld de, vTiles2
-	predef GetAnimatedFrontpic
+	farcall GetAnimatedFrontpic
 	pop af
 	ld [wCurPartySpecies], a
 	ret
@@ -8408,7 +8408,7 @@ GetEnemyMonFrontpic_DoAnim:
 	ldh [hBattleTurn], a
 	ret
 
-StartBattle:
+StartBattle::
 ; This check prevents you from entering a battle without any Pokemon.
 ; Those using walk-through-walls to bypass getting a Pokemon experience
 ; the effects of this check.
@@ -8514,7 +8514,7 @@ InitEnemyTrainer:
 	ldh [hGraphicStartTile], a
 	hlcoord 12, 0
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, -1
 	ld [wCurOTMon], a
 	ld a, TRAINER_BATTLE
@@ -8560,7 +8560,7 @@ InitEnemy:
 	ld bc, NUM_MOVES
 	rst CopyBytes
 	ld hl, wEnemyMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld a, [wCurPartySpecies]
 	cpspecies UNOWN
 	jr nz, .skip_unown
@@ -8571,13 +8571,13 @@ InitEnemy:
 	ld [wFirstUnownSeen], a
 .skip_unown
 	ld de, vTiles2
-	predef GetAnimatedFrontpic
+	farcall GetAnimatedFrontpic
 	xor a
 	ld [wTrainerClass], a
 	ldh [hGraphicStartTile], a
 	hlcoord 12, 0
 	lb bc, 7, 7
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 BackUpBGMap2:
 	ldh a, [rSVBK]
@@ -8730,7 +8730,7 @@ InitBattleDisplay:
 	ldh [hGraphicStartTile], a
 	hlcoord 2, 6
 	lb bc, 6, 6
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	xor a
 	ldh [hWY], a
 	ldh [rWY], a
@@ -8809,7 +8809,7 @@ BattleStartMessage:
 
 	hlcoord 12, 0
 	lb de, $0, ANIM_MON_NORMAL
-	predef AnimateFrontpic
+	farcall AnimateFrontpic
 	jr .skip_cry ; cry is played during the animation
 
 .cry_no_anim

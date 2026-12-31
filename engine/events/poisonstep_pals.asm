@@ -1,4 +1,4 @@
-LoadPoisonBGPals:
+LoadPoisonBGPals::
 	call .LoadPals
 	ldh a, [hCGB]
 	and a

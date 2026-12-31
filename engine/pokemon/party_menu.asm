@@ -336,7 +336,7 @@ PlacePartymonHPBar:
 	ld d, a
 	ld a, [hli]
 	ld e, a
-	predef_jump ComputeHPBarPixels
+	farjp ComputeHPBarPixels
 
 PlacePartyMenuHPDigits:
 	ld a, [wPartyCount]
@@ -463,7 +463,7 @@ PlacePartyMonTMHMCompatibility:
 	ld [wCurPartySpecies], a
 	ld a, b
 	ld [wCurPartyMon], a
-	predef CanLearnTMHMMove
+	farcall CanLearnTMHMMove
 	pop hl
 	call .PlaceAbleNotAble
 	rst PlaceString

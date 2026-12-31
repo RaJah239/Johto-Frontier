@@ -11,7 +11,7 @@ CopyBackpic:
 	ldh [hGraphicStartTile], a
 	hlcoord 2, 6
 	lb bc, 6, 6
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 .LoadTrainerBackpicAsOAM:
 	ld hl, wShadowOAMSprite00
@@ -74,7 +74,7 @@ ExitBattle:
 	farcall CheckPayDay
 	xor a
 	ld [wForceEvolution], a
-	predef EvolveAfterBattle
+	farcall EvolveAfterBattle
 	farjp GivePokerusAndConvertBerries
 
 ReturnLentItems:
@@ -147,7 +147,7 @@ GetTrainerBackpicToDE:
 
 .Decompress:
 	ld c, 7 * 7
-	predef_jump DecompressGet2bpp
+	farjp DecompressGet2bpp
 
 GetMovePower:
 	ld a, b
@@ -1179,7 +1179,7 @@ BattlerDetailsInfoBox:
 	ld a, SCREEN_WIDTH
 	ld [wListMovesLineSpacing], a
 	hlcoord 2, 7
-	predef ListMoves
+	farcall ListMoves
 	hlcoord 15, 7
 	call .ListCurrentMovePP
 

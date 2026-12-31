@@ -1,4 +1,4 @@
-CopyMonToTempMon:
+CopyMonToTempMon::
 ; gets the BaseData of a mon
 ; and copies the party_struct to wTempMon
 
@@ -48,7 +48,7 @@ _TempMonStatsCalculation:
 	add hl, bc
 	push bc
 	ld b, TRUE
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop bc
 	ld hl, MON_HP
 	add hl, bc

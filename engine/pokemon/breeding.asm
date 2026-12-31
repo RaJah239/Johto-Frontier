@@ -10,7 +10,7 @@ CheckBreedmonCompatibility:
 	ld [wTempMonDVs + 1], a
 	ld a, TEMPMON
 	ld [wMonType], a
-	predef GetGender
+	farcall GetGender
 	jr c, .genderless
 	ld b, $1
 	jr nz, .breedmon2
@@ -26,7 +26,7 @@ CheckBreedmonCompatibility:
 	ld [wTempMonDVs + 1], a
 	ld a, TEMPMON
 	ld [wMonType], a
-	predef GetGender
+	farcall GetGender
 	pop bc
 	jr c, .genderless
 	ld a, $1
@@ -334,7 +334,7 @@ HatchEggs:
 	ld bc, MON_EVS - 1
 	add hl, bc
 	ld b, FALSE
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop bc
 	ld hl, MON_MAXHP
 	add hl, bc
@@ -525,7 +525,7 @@ GetEggMove:
 .inherit_tmhm
 	ld a, [de] ; CanLearnTMHMMove gives c = 0 for a move not in TMHMMoves (and move 0)
 	ld [wPutativeTMHMMove], a
-	predef CanLearnTMHMMove
+	farcall CanLearnTMHMMove
 	ld a, c
 	and a
 	jr z, .done
@@ -569,7 +569,7 @@ LoadEggMove:
 	ld [hl], b
 	ld hl, wEggMonMoves
 	ld de, wEggMonPP
-	predef FillPP
+	farcall FillPP
 	pop bc
 	pop de
 	ret
@@ -599,7 +599,7 @@ GetHeritableMoves:
 	ld [wTempMonDVs + 1], a
 	ld a, TEMPMON
 	ld [wMonType], a
-	predef GetGender
+	farcall GetGender
 	jr c, .inherit_mon2_moves
 	jr nz, .inherit_mon2_moves
 	jr .inherit_mon1_moves
@@ -615,7 +615,7 @@ GetHeritableMoves:
 	ld [wTempMonDVs + 1], a
 	ld a, TEMPMON
 	ld [wMonType], a
-	predef GetGender
+	farcall GetGender
 	jr c, .inherit_mon1_moves
 	jr nz, .inherit_mon1_moves
 
@@ -654,9 +654,9 @@ GetEggFrontpic:
 	call GetBaseData
 	ld a, MON_DVS
  	call GetPartyParamLocation
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	pop de
-	predef_jump GetMonFrontpic
+	farjp GetMonFrontpic
 
 GetHatchlingFrontpic:
 	push de
@@ -665,9 +665,9 @@ GetHatchlingFrontpic:
 	call GetBaseData
 	ld a, MON_DVS
  	call GetPartyParamLocation
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	pop de
-	predef_jump GetAnimatedFrontpic
+	farjp GetAnimatedFrontpic
 
 Hatch_UpdateFrontpicBGMapCenter:
 	push af
@@ -685,7 +685,7 @@ Hatch_UpdateFrontpicBGMapCenter:
 	ld a, c
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	pop af
 	call Hatch_LoadFrontpicPal
 	call SetDefaultBGPAndOBP
@@ -783,7 +783,7 @@ EggHatch_AnimationSequence:
 	ld [wCurPartySpecies], a
 	hlcoord 6, 3
 	lb de, $0, ANIM_MON_HATCH
-	predef AnimateFrontpic
+	farcall AnimateFrontpic
 	pop af
 	ld [wCurSpecies], a
 	ret

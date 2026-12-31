@@ -1108,7 +1108,7 @@ endr
 
 SummaryScreen_PlaceFrontpic:
 	ld hl, wTempMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	call .GetAnimationParam
 	jr c, .animate
 	and a
@@ -1154,10 +1154,10 @@ SummaryScreen_PlaceFrontpic:
 	ret c
 	farcall StatsScreen_LoadTextboxSpaceGFX
 	ld de, vTiles2 tile $00
-	predef GetAnimatedFrontpic
+	farcall GetAnimatedFrontpic
 	hlcoord 0, 1
 	lb de, $0, ANIM_MON_MENU
-	predef LoadMonAnimation
+	farcall LoadMonAnimation
 	ld hl, wStatsScreenFlags
 	set SUMMARY_FLAGS_DO_ANIM_F, [hl]
 	ret

@@ -605,7 +605,7 @@ StandardMartAskPurchaseQuantity:
 	jmp ExitMenu
 
 MartConfirmPurchase:
-	predef PartyMonItemName
+	farcall PartyMonItemName
 	ld a, MARTTEXT_COSTS_THIS_MUCH
 	call LoadBuyMenuText
 	jmp YesNoBox
@@ -1048,7 +1048,7 @@ SellMenu:
 	ld a, [wMartItemID]
 	ld hl, wNumItems
 	call TossItem
-	predef PartyMonItemName
+	farcall PartyMonItemName
 	hlcoord 1, 14
 	lb bc, 3, 18
 	call ClearBox

@@ -10,7 +10,7 @@ MACRO tradeanim
 	db (\1_TradeCmd - DoTradeAnimation.Jumptable) / 2
 ENDM
 
-TradeAnimation:
+TradeAnimation::
 	xor a
 	ld [wUnusedTradeAnimPlayEvolutionMusic], a
 	ld hl, wPlayerTrademonSenderName
@@ -63,7 +63,7 @@ TradeAnimation:
 	tradeanim TradeAnim_ScrollOutRight
 	tradeanim TradeAnim_End
 
-TradeAnimationPlayer2:
+TradeAnimationPlayer2::
 	xor a
 	ld [wUnusedTradeAnimPlayEvolutionMusic], a
 	ld hl, wOTTrademonSenderName
@@ -843,13 +843,13 @@ TradeAnim_AnimateFrontpic:
 TradeAnim_GetFrontpic:
 	push de
 	push af
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	pop af
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	call GetBaseData
 	pop de
-	predef_jump GetMonFrontpic
+	farjp GetMonFrontpic
 
 TradeAnim_GetNicknamename:
 	push de
@@ -877,7 +877,7 @@ TradeAnim_ShowFrontpic:
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	jmp WaitBGMap
 
 TradeAnim_Wait80:

@@ -463,7 +463,7 @@ DrawMoveInfoBox::
 ; ...and its description in the pocket's rows 15-16, flush against
 ; the bottom border with no spare interior row left over.
 	hlcoord 1, 15
-	predef_jump PrintMoveDescription
+	farjp PrintMoveDescription
 
 .BlankString db "---@"
 

@@ -46,7 +46,7 @@ FindFirstAliveMonAndStartBattle:
 	xor a
 	ldh [hMapAnims], a
 	call DelayFrame
-	predef DoBattleTransition
+	farcall DoBattleTransition
 	call ClearSprites
 	hlcoord 0, 0
 	ld a, " "

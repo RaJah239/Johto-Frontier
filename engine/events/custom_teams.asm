@@ -105,7 +105,7 @@ CustomTeamBattle::
 	add hl, bc
 	ld [hl], -1
 
-	predef StartBattle
+	farcall StartBattle
 
 	farcall HealParty
 	call CustomTeams_RestoreParty
@@ -924,14 +924,14 @@ endr
 
 	ld hl, wBT_OTTempMon1Moves
 	ld de, wBT_OTTempMon1PP
-	predef FillPP
+	farcall FillPP
 	ld a, 100
 	ld [wBT_OTTempMon1Happiness], a
 
 	ld de, wBT_OTTempMon1MaxHP
 	ld hl, wBT_OTTempMon1EVs - 1
 	ld b, TRUE
-	predef CalcMonStats
+	farcall CalcMonStats
 
 	ld hl, wBT_OTTempMon1MaxHP
 	ld de, wBT_OTTempMon1HP

@@ -130,12 +130,12 @@ _ViewUnown:
 	xor a
 	ld [wBoxAlignment], a
 	ld de, vTiles2
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	hlcoord 1, 6
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 .vacant
 	hlcoord 1, 6

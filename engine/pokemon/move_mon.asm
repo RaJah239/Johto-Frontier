@@ -91,7 +91,7 @@ UpdatePartyStats::
 	pop bc
 	jr .party_loop
 
-TryAddMonToParty:
+TryAddMonToParty::
 ; Check if to copy wild mon or generate a new one
 	; Whose is it?
 	ld de, wPartyCount
@@ -224,7 +224,7 @@ rept NUM_MOVES - 1
 endr
 	ld [hl], a
 	ld [wSkipMovesBeforeLevelUp], a
-	predef FillMoves
+	farcall FillMoves
 
 .next
 	pop de
@@ -474,14 +474,14 @@ endr
 	dec a
 	ld bc, PARTYMON_STRUCT_LENGTH
 	rst AddNTimes
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	farcall UpdateUnownDex
 
 .done
 	scf ; When this function returns, the carry flag indicates success vs failure.
 	ret
 
-FillPP:
+FillPP::
 	push bc
 	ld b, NUM_MOVES
 .loop
@@ -498,7 +498,7 @@ FillPP:
 	pop bc
 	ret
 
-AddTempmonToParty:
+AddTempmonToParty::
 	ld hl, wPartyCount
 	ld a, [hl]
 	cp PARTY_LENGTH
@@ -569,7 +569,7 @@ AddTempmonToParty:
 	dec a
 	ld bc, PARTYMON_STRUCT_LENGTH
 	rst AddNTimes
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	farcall UpdateUnownDex
 	ld a, [wFirstUnownSeen]
 	and a
@@ -686,7 +686,7 @@ RetrieveBreedmon:
 	ld e, l
 	ld a, TRUE
 	ld [wSkipMovesBeforeLevelUp], a
-	predef FillMoves
+	farcall FillMoves
 
 	ld a, [wPartyCount]
 	dec a
@@ -760,7 +760,7 @@ DepositBreedmon:
 	ld bc, BOXMON_STRUCT_LENGTH
 	jmp _CopyBytes
 
-SendMonIntoBox:
+SendMonIntoBox::
 ; Sends the mon into one of Bills Boxes
 ; the data comes mainly from 'wEnemyMon:'
 	farcall NewStorageBoxPointer
@@ -859,7 +859,7 @@ SendMonIntoBox:
 	call IsUnown
 	jr nz, .not_unown
 	ld hl, wBufferMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	farcall UpdateUnownDex
 
 .not_unown
@@ -1306,7 +1306,7 @@ ComputeNPCTrademonStats:
 	ld [hl], a
 	ret
 
-CalcMonStats:
+CalcMonStats::
 ; Calculates all 6 Stats of a mon
 ; b: Take into account EVs if TRUE
 ; 'c' counts from 1-6 and points with 'wBaseStats' to the base value

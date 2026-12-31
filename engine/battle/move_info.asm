@@ -35,7 +35,7 @@ ShowBattleMoveInfo:
 
 .do_desc
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	farcall PrintMoveDescription
 	ld a, $1
 	ldh [hBGMapMode], a
 	call WaitBGMap

@@ -80,12 +80,12 @@ _PrepMonFrontpic::
 
 	push hl
 	ld de, vTiles2
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	pop hl
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	xor a
 	ld [wBoxAlignment], a
 	ret

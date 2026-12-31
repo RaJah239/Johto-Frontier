@@ -107,7 +107,7 @@ AnimateHallOfFame:
 	call WaitBGMap
 	decoord 6, 5
 	ld c, ANIM_MON_HOF
-	predef HOF_AnimateFrontpic
+	farcall HOF_AnimateFrontpic
 	ld c, 60
 	call DelayFrames
 	and a
@@ -133,18 +133,18 @@ AnimateHOFMonEntrance:
 	ld a, [hli]
 	ld [wTempMonDVs + 1], a
 	ld hl, wTempMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
 	rst ByteFill
 	ld de, vTiles2 tile $31
-	predef GetMonBackpic
+	farcall GetMonBackpic
 	ld a, $31
 	ldh [hGraphicStartTile], a
 	hlcoord 6, 6
 	lb bc, 6, 6
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, $d0
 	ldh [hSCY], a
 	ld a, $90
@@ -290,7 +290,7 @@ _HallOfFamePC:
 	call SetDefaultBGPAndOBP
 	decoord 6, 5
 	ld c, ANIM_MON_HOF
-	predef HOF_AnimateFrontpic
+	farcall HOF_AnimateFrontpic
 	and a
 	ret
 
@@ -370,7 +370,7 @@ DisplayHOFMon:
 	ld [wCurPartySpecies], a
 	ld [wTextDecimalByte], a
 	ld hl, wTempMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	xor a
 	ld [wBoxAlignment], a
 	hlcoord 6, 5
@@ -457,7 +457,7 @@ HOF_AnimatePlayerPic:
 	ldh [hGraphicStartTile], a
 	hlcoord 6, 6
 	lb bc, 6, 6
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, $d0
 	ldh [hSCY], a
 	ld a, $90
@@ -481,7 +481,7 @@ HOF_AnimatePlayerPic:
 	ldh [hGraphicStartTile], a
 	hlcoord 12, 5
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, $c0
 	ldh [hSCX], a
 	call WaitBGMap

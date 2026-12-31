@@ -1,6 +1,6 @@
 ; Battle animation command interpreter.
 
-PlayBattleAnim:
+PlayBattleAnim::
 	ldh a, [rSVBK]
 	push af
 
@@ -975,18 +975,18 @@ BattleAnimCmd_Transform:
 	ld a, [wTempBattleMonSpecies]
 	ld [wCurPartySpecies], a
 	ld hl, wBattleMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld de, vTiles0 tile $00
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	jr .done
 
 .player
 	ld a, [wTempEnemyMonSpecies]
 	ld [wCurPartySpecies], a
 	ld hl, wEnemyMonDVs
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld de, vTiles0 tile $00
-	predef GetMonBackpic
+	farcall GetMonBackpic
 
 .done
 	pop af

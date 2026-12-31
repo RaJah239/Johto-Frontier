@@ -42,7 +42,7 @@ CheckCanLearnMoveTutorMove:
 	ld hl, .MenuHeader
 	call LoadMenuHeader
 
-	predef CanLearnTMHMMove
+	farcall CanLearnTMHMMove
 
 	push bc
 	ld a, [wCurPartyMon]
@@ -70,7 +70,7 @@ CheckCanLearnMoveTutorMove:
 	farcall KnowsMove
 	jr c, .didnt_learn
 
-	predef LearnMove
+	farcall LearnMove
 	ld a, b
 	and a
 	jr z, .didnt_learn

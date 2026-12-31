@@ -52,7 +52,7 @@ EvolveDuringBattle::
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, SET_FLAG
-	predef_jump SmallFarFlagAction
+	farjp SmallFarFlagAction
 
 .SaveScene
 ; Keep hl (the evolution target). Move learning reuses wTempTilemap, and

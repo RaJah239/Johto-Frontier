@@ -58,7 +58,7 @@ WonderTrade::
 	; wTradeDialog aliases wFrameCounter, which TradeAnimation uses
 	ld a, [wTradeDialog]
 	push af
-	predef TradeAnimation
+	farcall TradeAnimation
 	pop af
 	ld [wTradeDialog], a
 	call ReturnToMapWithSpeechTextbox
@@ -163,7 +163,7 @@ DoWonderTrade:
 	ld [wMonType], a ; PARTYMON
 	ld [wPokemonWithdrawDepositParameter], a ; REMOVE_PARTY
 	farcall RemoveMonFromParty
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 
 ; random OT ID
 	call Random

@@ -423,7 +423,7 @@ HandleWrap:
 	farcall SwitchTurnCore
 	xor a
 	ld [wNumHits], a
-	predef PlayBattleAnim
+	farcall PlayBattleAnim
 	farcall SwitchTurnCore
 
 .skip_anim

@@ -1,4 +1,4 @@
-PrintMonTypes:
+PrintMonTypes::
 ; Print one or both types of [wCurSpecies]
 ; on the stats screen at hl.
 
@@ -38,7 +38,7 @@ PrintMonTypes:
 	ld bc, NAME_LENGTH_JAPANESE - 1
 	jmp _ByteFill
 
-PrintEnemyMonTypes:
+PrintEnemyMonTypes::
 ; Print one or both types of [wCurSpecies]
 ; on the stats screen at hl.
 

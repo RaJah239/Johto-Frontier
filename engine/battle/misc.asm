@@ -34,7 +34,7 @@ AppearUser:
 	ld a, $31
 .okay
 	ldh [hGraphicStartTile], a
-	predef PlaceGraphic
+	farcall PlaceGraphic
 FinishAppearDisappearUser:
 	ld a, $1
 	ldh [hBGMapMode], a

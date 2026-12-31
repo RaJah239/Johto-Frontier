@@ -1,4 +1,4 @@
-LearnMove:
+LearnMove::
 	call LoadTilemapToTempTilemap
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames

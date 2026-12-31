@@ -236,10 +236,10 @@ BattleRandom::
 
 	call _BattleRandom
 
-	ld [wPredefHL + 1], a
+	ld [wBattleRandomTemp], a
 	pop af
 	rst Bankswitch
-	ld a, [wPredefHL + 1]
+	ld a, [wBattleRandomTemp]
 	ret
 
 RandomRange::

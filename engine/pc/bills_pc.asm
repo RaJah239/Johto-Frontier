@@ -511,7 +511,7 @@ GetStorageBoxPointer:
 if NUM_POKEDB_BANKS > 2
 	push bc
 endc
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	jr z, .got_low_bit
 	inc d
 .got_low_bit
@@ -522,7 +522,7 @@ if NUM_POKEDB_BANKS > 2
 	ld de, sNewBox1BanksHi - sNewBox1Banks
 	add hl, de
 	pop de
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	jr z, .got_bank
 	inc d
 	inc d
@@ -631,7 +631,7 @@ SetStorageBoxPointer:
 .got_flag_action
 if NUM_POKEDB_BANKS > 2
 	push bc
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	pop bc ; slot - 1, clobbered by SmallFarFlagAction
 	push de
 	ld de, sNewBox1BanksHi - sNewBox1Banks
@@ -643,7 +643,7 @@ if NUM_POKEDB_BANKS > 2
 	ld b, SET_FLAG
 .got_high_flag_action
 endc
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	jr .done
 
 .party
@@ -1058,7 +1058,7 @@ SetTempPartyMonData:
 	ld de, wBufferMonMaxHP
 	ld a, [wBufferMonLevel]
 	ld [wCurPartyLevel], a
-	predef CalcMonStats
+	farcall CalcMonStats
 
 	; Reset status condition
 	xor a
@@ -1547,4 +1547,4 @@ StorageFlagAction:
 	dec a
 	jr nz, .bank_loop
 	ld d, a ; 0
-	predef_jump SmallFarFlagAction
+	farjp SmallFarFlagAction

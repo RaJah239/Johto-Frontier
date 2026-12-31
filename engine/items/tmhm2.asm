@@ -1,4 +1,4 @@
-CanLearnTMHMMove:
+CanLearnTMHMMove::
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -11,7 +11,7 @@ CanLearnTMHMMove:
 	ld b, CHECK_FLAG
 	push de
 	ld d, 0
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	pop de
 	ret
 
@@ -50,7 +50,7 @@ FindTMHMMove:
 	pop de
 	ret
 
-GetTMHMMove:
+GetTMHMMove::
 	ld a, [wTempTMHM]
 	dec a
 	ld hl, TMHMMoves

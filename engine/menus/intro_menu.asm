@@ -833,17 +833,17 @@ Intro_PrepTrainerPic:
 	ldh [hGraphicStartTile], a
 	hlcoord 6, 4
 	lb bc, 7, 7
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 ShrinkFrame:
 	ld de, vTiles2
 	ld c, 7 * 7
-	predef DecompressGet2bpp
+	farcall DecompressGet2bpp
 	xor a
 	ldh [hGraphicStartTile], a
 	hlcoord 6, 4
 	lb bc, 7, 7
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 Intro_PlacePlayerSprite:
 	farcall GetPlayerIcon

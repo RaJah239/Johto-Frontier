@@ -1405,7 +1405,7 @@ Print_casinomon:
 		; ld hl, wTradeFlags
 		; ld a, [wJumptableIndex]
 		; ld c, a
-		; predef SmallFarFlagAction
+		; farcall SmallFarFlagAction
 		; ld a, c
 		; and a
 		; ret

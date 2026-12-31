@@ -2821,7 +2821,6 @@ AI_Smart_Encore:
 	ldh [hBattleTurn], a
 	ld a, [wPlayerMoveStruct + MOVE_ANIM] ; the move
 	ld hl, wEnemyMonType1
-	; (not predef: that would pass the predef id as the type)
 	farcall CheckMoveTypeMatchup ; (Crystal Bolt's Ground matchup too)
 	pop af
 	ldh [hBattleTurn], a

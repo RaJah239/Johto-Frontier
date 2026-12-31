@@ -260,12 +260,12 @@ DebugColor_InitScreen:
 	hlcoord 12, 2
 	call _PrepMonFrontpic
 	ld de, vTiles2 tile $31
-	predef GetMonBackpic
+	farcall GetMonBackpic
 	ld a, $31
 	ldh [hGraphicStartTile], a
 	hlcoord 2, 3
 	lb bc, 6, 6
-	predef PlaceGraphic
+	farcall PlaceGraphic
 
 	ld a, [wDebugColorIsShiny]
 	and a
@@ -303,7 +303,7 @@ DebugColor_InitScreen:
 	ldh [hGraphicStartTile], a
 	hlcoord 2, 2
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 
 .done
 	ld a, DEBUGCOLORMAIN_UPDATESCREEN

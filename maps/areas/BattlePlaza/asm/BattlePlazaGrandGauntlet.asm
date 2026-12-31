@@ -208,7 +208,7 @@ GrandGauntletGiveUpPenalty:
 	xor a
 	ld [wMonType], a ; our party, not an opposing one
 	ld [wBattleMode], a ; no wild item, level-appropriate moves
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	call SetLastPartyMonGauntletBall
 	farjp GGDungeonBag_Exit
 
@@ -506,7 +506,7 @@ RerollPartyKeeperTeam:
 	xor a
 	ld [wMonType], a ; our party, not an opposing one
 	ld [wBattleMode], a ; no wild item, level-appropriate moves
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 	call SetLastPartyMonGauntletBall
 	pop bc
 	dec b

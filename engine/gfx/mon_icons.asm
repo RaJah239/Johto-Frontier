@@ -533,7 +533,7 @@ GetMiniGFXWithDVs:
 GetUnownMini:
 ; hl = Unown's DVs. Return the mini in b:de and the tile count in c.
 ; Sets wUnownLetter.
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld a, [wUnownLetter]
 	dec a
 	ld de, MiniUnownPointers
@@ -620,7 +620,7 @@ GetMiniMask_a:
 
 GetUnownIcon:
 ; hl = Unown's DVs. Return the graphics in b:de and the tile count in c.
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	ld a, [wUnownLetter]
 	dec a
 	ld l, a

@@ -67,11 +67,11 @@ SummaryScreen_GreenPage:
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
 	ld a, BG_MAP_WIDTH * 2
 	ld [wListMovesLineSpacing], a
-	predef ListMoves
+	farcall ListMoves
 	hlbgcoord 4, 1, wSummaryScreenWindowBuffer
 	ld a, BG_MAP_WIDTH * 2
 	ld [wListMovesLineSpacing], a
-	predef ListMovePP
+	farcall ListMovePP
 	; ListMovePP's PP glyph ($3e twice) is the old stats screen's: use the
 	; 3-tile "PP" (SummaryScreen_LoadFont), before each move's numbers
 	hlbgcoord 4, 1, wSummaryScreenWindowBuffer
@@ -222,7 +222,7 @@ SummaryScreen_ShowMove:
 	call .PlaceDashes
 .description
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	farcall PrintMoveDescription
 	jr SummaryScreen_FixDescriptionLine2
 
 .Badge:

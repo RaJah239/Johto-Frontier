@@ -13,7 +13,7 @@ AppendTMHMMoveName::
 	ld a, c
 ; a = move ID
 	ld [wTempTMHM], a
-	predef GetTMHMMove
+	farcall GetTMHMMove
 	ld a, [wTempTMHM]
 ; wStringBuffer1 = move name
 	ld [wNamedObjectIndex], a
@@ -1426,7 +1426,7 @@ Script_loadtrainer:
 
 Script_startbattle:
 	call BufferScreen
-	predef StartBattle
+	farcall StartBattle
 	ld a, [wBattleResult]
 	and ~BATTLERESULT_BITMASK
 	ld [wScriptVar], a

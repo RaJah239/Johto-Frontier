@@ -58,7 +58,7 @@ NPCTrade::
 	; wTradeDialog aliases wFrameCounter, which TradeAnimation uses
 	ld a, [wTradeDialog]
 	push af
-	predef TradeAnimation
+	farcall TradeAnimation
 	pop af
 	ld [wTradeDialog], a
 	pop af
@@ -97,7 +97,7 @@ TradeFlagAction:
 	ld hl, wTradeFlags
 	ld a, [wJumptableIndex]
 	ld c, a
-	predef SmallFarFlagAction
+	farcall SmallFarFlagAction
 	ld a, c
 	and a
 	ret
@@ -194,7 +194,7 @@ DoNPCTrade:
 	ld [wMonType], a ; PARTYMON
 	ld [wPokemonWithdrawDepositParameter], a ; REMOVE_PARTY
 	farcall RemoveMonFromParty
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 
 	ld e, NPCTRADE_DIALOG
 	call GetTradeAttr

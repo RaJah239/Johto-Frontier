@@ -10,7 +10,7 @@ PlaceWaitingText::
 	jr .proceed
 
 .notinbattle
-	predef LinkTextboxAtHL
+	farcall LinkTextboxAtHL
 
 .proceed
 	hlcoord 4, 11

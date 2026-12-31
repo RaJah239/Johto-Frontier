@@ -4,13 +4,13 @@ GetTrademonFrontpic:
 	ld de, vTiles2
 	push de
 	push af
-	predef GetUnownLetter
+	farcall GetUnownLetter
 	pop af
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	call GetBaseData
 	pop de
-	predef_jump GetAnimatedFrontpic
+	farjp GetAnimatedFrontpic
 
 AnimateTrademonFrontpic:
 	ld a, [wOTTrademonSpecies]
@@ -34,4 +34,4 @@ AnimateTrademonFrontpic:
 	ld [wCurPartySpecies], a
 	hlcoord 7, 2
 	lb de, $0, ANIM_MON_TRADE
-	predef_jump AnimateFrontpic
+	farjp AnimateFrontpic

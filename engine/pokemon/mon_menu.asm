@@ -95,7 +95,7 @@ ItemsOakWarningText:
 	text_far _ItemsOakWarningText
 	text_end
 
-PartyMonItemName:
+PartyMonItemName::
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -1205,7 +1205,7 @@ SetUpMoveList:
 	ldh [hBGMapMode], a
 	ld [wSwappingMove], a
 	ld [wMonType], a
-	predef CopyMonToTempMon
+	farcall CopyMonToTempMon
 	ld hl, wTempMonMoves
 	ld de, wListMoves_MoveIndicesBuffer
 	ld bc, NUM_MOVES
@@ -1213,9 +1213,9 @@ SetUpMoveList:
 	ld a, SCREEN_WIDTH * 2
 	ld [wListMovesLineSpacing], a
 	hlcoord 2, 3
-	predef ListMoves
+	farcall ListMoves
 	hlcoord 10, 4
-	predef ListMovePP
+	farcall ListMovePP
 	call SetDefaultBGPAndOBP
 	ld a, [wNumMoves]
 	inc a
@@ -1343,7 +1343,7 @@ PlaceMoveData:
 ; Print move description
 .description
 	hlcoord 1, 15
-	predef PrintMoveDescription
+	farcall PrintMoveDescription
 	; Show the icons, values, description and move list in the same frame.
 	farjp MoveIcons_CommitPage
 

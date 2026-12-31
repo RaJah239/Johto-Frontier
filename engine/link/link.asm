@@ -300,7 +300,7 @@ Gen2ToGen2LinkComms:
 	ldh [rIF], a
 
 	; LET'S DO THIS
-	predef StartBattle
+	farcall StartBattle
 
 	ldh a, [rIF]
 	ld h, a
@@ -1346,11 +1346,11 @@ LinkTrade:
 	ldh a, [hSerialConnectionStatus]
 	cp USING_EXTERNAL_CLOCK
 	jr z, .player_2
-	predef TradeAnimation
+	farcall TradeAnimation
 	jr .done_animation
 
 .player_2
-	predef TradeAnimationPlayer2
+	farcall TradeAnimationPlayer2
 
 .done_animation
 	pop af
@@ -1368,7 +1368,7 @@ LinkTrade:
 	ld de, wTempMonSpecies
 	ld bc, PARTYMON_STRUCT_LENGTH
 	rst CopyBytes
-	predef AddTempmonToParty
+	farcall AddTempmonToParty
 	ld a, [wPartyCount]
 	dec a
 	ld [wCurPartyMon], a
@@ -1435,7 +1435,7 @@ String_TooBadTheTradeWasCanceled:
 	db   "Too bad! The trade"
 	next "was canceled!@"
 
-LinkTextboxAtHL:
+LinkTextboxAtHL::
 	ld d, h
 	ld e, l
 	farjp LinkTextbox

@@ -75,7 +75,7 @@ ChangeMonNature::
 	ld a, MON_EVS - 1
 	call GetPartyParamLocation
 	ld b, TRUE
-	predef CalcMonStats
+	farcall CalcMonStats
 	pop bc
 
 	ld e, c

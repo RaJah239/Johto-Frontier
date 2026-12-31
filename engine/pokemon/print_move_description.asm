@@ -1,4 +1,4 @@
-PrintMoveDescription:
+PrintMoveDescription::
 	push hl
 	ld a, [wCurSpecies]
 	ld de, MoveDescriptions

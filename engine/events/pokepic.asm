@@ -13,7 +13,7 @@ Pokepic::
 	ld [wCurSpecies], a
 	call GetBaseData
 	ld de, vTiles1
-	predef GetMonFrontpic
+	farcall GetMonFrontpic
 	ld a, [wMenuBorderTopCoord]
 	inc a
 	ld b, a
@@ -24,7 +24,7 @@ Pokepic::
 	ld a, $80
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	jmp WaitBGMap
 
 ClosePokepic::
