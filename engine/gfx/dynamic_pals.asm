@@ -314,7 +314,7 @@ MarkUsedPal:
 .used_loop
 	dec c
 	jr z, .found_used
-	rla
+	add a ; (not rla: .LoadSlot may leave carry set, which marked a second slot)
 	jr .used_loop
 .found_used
 	or [hl]

@@ -76,9 +76,9 @@ CopySpritePal::
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 .skip_apply
-	pop af
+	pop hl ; (de was taken off for ApplyWeatherTint)
 	pop bc
-	pop hl
+	pop af
 	ret
 
 .check_spawn

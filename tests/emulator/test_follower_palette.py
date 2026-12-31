@@ -116,3 +116,39 @@ def test_follower_palette_uses_its_preferred_slot():
         game.tick(60)
         _, slot, _, _ = load_follower(game, 1, NORMAL_DVS)
         assert slot == 6
+
+
+SCAN_OBJECTS_FIRST_F = 1  # wPalFlags
+PAL_OW_EMOTE_GRAY = 0x12
+
+
+def test_loading_a_palette_marks_only_its_slot():
+    """MarkUsedPal built the slot's bit with rla, after .LoadSlot left carry
+    set (CopySpritePal returned with af and hl swapped, so it depended on the
+    slot): the slot below was marked used too. With every slot then taken,
+    the follower had none and hid (when a spawn's puff or a shaking patch of
+    grass came in). Only the slot loaded is marked, whichever it is."""
+    with Game() as game:
+        reach_town(game)
+        flags = game.read("wPalFlags")[0] & ~(1 << SCAN_OBJECTS_FIRST_F)
+        for slot in range(1, NUM_OVERWORLD_OBJ_PALETTES):
+            out = game.call("MarkUsedPal", A=PAL_OW_EMOTE_GRAY, writes={
+                "wHeldObjectPals": bytes(((1 << slot) - 1,)),  # the slots below are free, but held
+                "wPalFlags": bytes((flags,)),
+                "wUsedObjectPals": bytes((0,)),
+                "wLoadedObjPal0": bytes((0xFF,) * NUM_OVERWORLD_OBJ_PALETTES),
+            })
+            assert out["A"] == slot
+            assert game.read("wLoadedObjPal0", NUM_OVERWORLD_OBJ_PALETTES)[slot] == PAL_OW_EMOTE_GRAY
+            assert game.read("wUsedObjectPals")[0] == 1 << slot, slot
+
+
+def test_copy_sprite_pal_preserves_registers():
+    """CopySpritePal saved af, bc, hl and de, but popped them back in the
+    wrong order: it returned hl's value in af and af's in hl."""
+    with Game() as game:
+        reach_town(game)
+        dest = game.symbol("wOBPals1")[1] + 4 * 8
+        out = game.call("CopySpritePal", A=0x5A, B=0x12, C=0x34, D=dest >> 8, E=dest & 0xFF, HL=0xC0DE,
+                        writes={"wNeededPalIndex": bytes((PAL_OW_EMOTE_GRAY,))})
+        assert (out["A"], out["B"], out["C"], out["HL"]) == (0x5A, 0x12, 0x34, 0xC0DE)
