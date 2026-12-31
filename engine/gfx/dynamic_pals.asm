@@ -259,11 +259,26 @@ ScanObjectStructPals:
 	ld a, [hl]
 	ld [wNeededPalIndex], a
 
+	; An effect (an emote, a jump shadow) never takes the follower's held
+	; slot: with no other free, it borrows the player's palette, as the
+	; follower's own emote does.
+	ld hl, OBJECT_FLAGS1
+	add hl, de
+	bit EMOTE_OBJECT_F, [hl]
+	jr z, .mark
+	call CheckFreeObjPal
+	ld a, [wNeededPalIndex]
+	jr nc, .mark
+	xor a ; the player's slot
+	jr .got_slot
+
+.mark
 	; Mark the palette in use and/or load the palette
 	call MarkUsedPal
 	; Then load the return into OBJECT_PALETTE, which corresponds
 	; to OBJ 0 - OBJ 7
 	jr nc, .skip
+.got_slot
 	and PALETTE_MASK
 	ld c, a
 	ld hl, OBJECT_PALETTE

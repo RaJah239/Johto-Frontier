@@ -3,6 +3,8 @@ colours (normal or shiny) after a white."""
 
 import re
 
+import pytest
+
 from harness import Game, ROOT
 from opening import reach_town
 from test_battle import call_rom_routine
@@ -174,3 +176,41 @@ def test_effects_leave_the_follower_its_slot():
         assert not check(PAL_OW_COPY_BG_GREEN, 0xBF, 0x00)  # nobody holds it
         assert not check(PAL_OW_COPY_BG_GREEN, 0x3F, 0x40)  # slot 7 is free too
         assert not check(3, 0xBF, 0x40)  # already loaded: shared
+
+
+PAL_OW_FOLLOWER = 0x21
+PAL_OW_EMOTE_BLACK = 0x13
+EMOTE_OBJECT = 0x80  # OBJECT_FLAGS1
+NUM_OBJECT_STRUCTS = 13
+
+
+@pytest.mark.parametrize("flags1, free_slot7, slot", [
+    (EMOTE_OBJECT, False, 0),  # borrows the player's palette
+    (EMOTE_OBJECT, True, 7),  # a free slot nobody holds
+    (0, False, 6),  # a map object still comes before the follower
+])
+def test_effect_struct_borrows_the_players_palette(flags1, free_slot7, slot):
+    """With every slot used but the follower's, a spawn's "!" (or the shadow
+    of a ledge jump) took the follower's held slot: the follower turned black
+    for a frame, then hid until a slot came free."""
+    with Game() as game:
+        reach_town(game)
+        bank, base = game.symbol("wObjectStructs")
+        length = game.symbol("wObject1Struct")[1] - base
+        structs = bytearray(NUM_OBJECT_STRUCTS * length)
+        struct = 3 * length
+        structs[struct + 0x00] = 1  # OBJECT_SPRITE
+        structs[struct + 0x04] = flags1  # OBJECT_FLAGS1
+        structs[struct + 0x06] = 5  # OBJECT_PALETTE
+        structs[struct + 0x21] = PAL_OW_EMOTE_BLACK  # OBJECT_PAL_INDEX
+        flags = game.read("wPalFlags")[0] & ~(1 << SCAN_OBJECTS_FIRST_F)
+        game.call("ScanObjectStructPals", writes={
+            "wObjectStructs": bytes(structs),
+            "wPalFlags": bytes((flags,)),
+            "wUsedObjectPals": bytes((0x3F if free_slot7 else 0xBF,)),
+            "wHeldObjectPals": bytes((0x40,)),  # the follower's
+            "wLoadedObjPal0": bytes((0, 1, 2, 3, 4, 5, PAL_OW_FOLLOWER, 0xFF if free_slot7 else 7)),
+        })
+        assert game.gb.memory[bank, base + struct + 0x06] & 7 == slot
+        follower_kept = game.read("wLoadedObjPal0", NUM_OVERWORLD_OBJ_PALETTES)[6] == PAL_OW_FOLLOWER
+        assert follower_kept == (slot != 6)
