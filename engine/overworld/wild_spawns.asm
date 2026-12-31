@@ -3,7 +3,8 @@
 ; and in towns on tall grass, in caves and dungeons on any floor the player can
 ; reach (fewer where NPCs fill the objects near the player: CheckWildSpawnRoom).
 ; While the map has room, more come in from outside the screen, one a step
-; (or nearer, where no grass outside it is close enough: WildSpawnFrame).
+; (or nearer, under a puff, where no grass outside it is close enough:
+; WildSpawnFrame).
 ; Once the player is a screen and a half from where they were last reset (on
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
@@ -46,7 +47,7 @@ DEF WILD_SPAWN_NEAR_DISTANCE EQU 4 ; or, on its last search round, this near (Wi
 ; a reset (ResetWildSpawns): a screen and a half (10 x 9 steps) from the last
 DEF WILD_SPAWN_RESET_X EQU 15 ; steps across
 DEF WILD_SPAWN_RESET_Y EQU 14 ; steps up or down (13.5, rounded up)
-DEF WILD_SPAWN_POOF_FRAMES EQU 24
+DEF WILD_SPAWN_POOF_FRAMES EQU 16
 DEF WILD_SPAWN_RADIUS EQU $22 ; wander radius: 2 steps each way
 
 ; WildSpawnBrain ranges, in steps from the player (Bold: +2, Timid: -1)
@@ -966,20 +967,29 @@ WildSpawnFrame::
 	jr c, .done
 	call CheckWildSpawnRoom
 	jr c, .done
-; outside the screen, but on the last round nearer, so a small patch of grass
-; around the player still refills
+; outside the screen, but on the last round nearer (with a puff), so a small
+; patch of grass around the player still refills; not while an emote or the
+; map name sign is up (the puff needs them gone)
+	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
+	ld a, [wSpawnEmote]
+	ld hl, wLandmarkSignTimer
+	or [hl]
+	jr nz, .got_distance
 	ld a, [wWildSpawnStepPending]
 	and %11 * WILD_SPAWN_PENDING_ROUND
 	cp (WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES - 1) * WILD_SPAWN_PENDING_ROUND
-	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
 	jr c, .got_distance
 	ld e, WILD_SPAWN_NEAR_DISTANCE
 .got_distance
 	ld d, WILD_SPAWN_FRAME_TRIES
 	call AddWildSpawn
-	ld hl, wWildSpawnStepPending
-	jr nc, .done
+	jr c, .no_spot
+	call ShowNewWildSpawn
+	jr .done
+
+.no_spot
 ; no spot yet: search again on the next frame, up to WILD_SPAWN_TRIES in all
+	ld hl, wWildSpawnStepPending
 	ld a, [hl]
 	add WILD_SPAWN_PENDING_ROUND
 	ld [hl], a
@@ -992,6 +1002,66 @@ WildSpawnFrame::
 	ld a, [hl]
 	and ~(%11 * WILD_SPAWN_PENDING_ROUND | 1 << WILD_SPAWN_PENDING_RESPAWN_F)
 	ld [hl], a
+	ret
+
+ShowNewWildSpawn:
+; A respawn on map object a inside the object structs' range around the player
+; gets its object struct now (one outside it gets it when it scrolls in), and
+; on screen it comes in under a puff (SPAWN_EMOTE_POOF; WildSpawnEmote then
+; shows it). WildSpawnFrame only places one this near with no emote up.
+	ld e, a
+	call GetMapObject
+	ld hl, MAPOBJECT_X_COORD
+	add hl, bc
+	ld a, [hl]
+	inc a
+	ld hl, wXCoord
+	sub [hl]
+	cp MAPOBJECT_SCREEN_WIDTH
+	ret nc
+	ld hl, MAPOBJECT_Y_COORD
+	add hl, bc
+	ld a, [hl]
+	inc a
+	ld hl, wYCoord
+	sub [hl]
+	cp MAPOBJECT_SCREEN_HEIGHT
+	ret nc
+	ldh a, [hMapObjectIndex]
+	push af
+	ldh a, [hObjectStructIndex]
+	push af
+	push de
+	ld a, e
+	call UnmaskCopyMapObjectStruct
+	pop de
+	ld a, e
+	call GetMapObject
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr z, .done ; no object struct free
+	push de
+	call SpawnStructOnScreen
+	pop de
+	jr nc, .done ; off screen (or the top row: it's shown at once)
+	ld a, [wSpawnEmote]
+	and a
+	jr nz, .done
+; hidden until its puff (WildSpawnEmoteRequest: it loads the puff's tiles,
+; which takes a frame, so not here)
+	ld hl, OBJECT_FLAGS1
+	add hl, bc
+	set INVISIBLE_F, [hl]
+	ld a, e
+	or SPAWN_EMOTE_POOF
+	ld [wSpawnEmote], a
+.done
+	pop af
+	ldh [hObjectStructIndex], a
+	pop af
+	ldh [hMapObjectIndex], a
 	ret
 
 SpawnStructOnScreen:
@@ -1254,13 +1324,26 @@ WildSpawnEmote:
 	ret nz
 	ld a, b
 	and WILDSPAWN_EVENT_OBJECT_MASK
-	push af
+	ld d, a
 	call GetMapObject
 	call IsWildSpawn
-	pop bc ; b = map object
 	ret nz
-	ld a, b
-	jmp RemoveWildSpawn
+; a reset's puff takes the spawn away; a respawn's shows it
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	bit OW_RESET_F, [hl]
+	ld a, d
+	jmp nz, RemoveWildSpawn
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	ret z ; (scrolled out meanwhile: shown when it's back)
+	call GetObjectStruct
+	ld hl, OBJECT_FLAGS1
+	add hl, bc
+	res INVISIBLE_F, [hl]
+	ret
 
 DeleteSpawnEmote:
 ; delete the emote objects (SPRITEMOVEDATA_EMOTE)
@@ -1296,14 +1379,13 @@ DeleteSpawnEmote:
 	ret
 
 WildSpawnEmoteRequest:
-; With no spawn emote shown: show the sparkle of a shiny spawn on screen, or
-; the emote a spawn asked for over it.
-	call WildSpawnSparkle
-	ret c
+; With no spawn emote shown: show the emote a spawn asked for over it, or else
+; the sparkle of a shiny spawn on screen (first the request: the sparkle would
+; overwrite it, and a respawn waits hidden for its puff).
 	ld hl, wSpawnEmote
 	ld a, [hl]
 	and a
-	ret z
+	jmp z, WildSpawnSparkle
 	ld [hl], 0
 	ld e, a
 	and WILDSPAWN_EVENT_OBJECT_MASK
@@ -1376,8 +1458,9 @@ _ShowSpawnEmote:
 ShowSpawnPoof:
 ; Spawn e (map object, with SPAWN_EMOTE_POOF) with object struct d goes
 ; invisible under a puff (PuffEmoteGFX, with SFX_BALL_POOF) for
-; WILD_SPAWN_POOF_FRAMES frames, then WildSpawnEmote takes it away. The puff
-; starts invisible: ShowPoofEmote shows it.
+; WILD_SPAWN_POOF_FRAMES frames, then WildSpawnEmote takes it away (one a reset
+; marked) or shows it (a respawn: ShowNewWildSpawn). The puff starts
+; invisible: ShowPoofEmote shows it.
 	push de
 	ld a, d
 	call GetObjectStruct

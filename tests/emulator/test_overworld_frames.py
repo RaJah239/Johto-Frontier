@@ -17,6 +17,7 @@ PENDING_STEP, PENDING_RESET, PENDING_RESPAWN = 1 << 0, 1 << 1, 1 << 2
 ROUND = 1 << 6
 FRAME_TRIES, TRIES = 16, 48
 OFFSCREEN_DISTANCE, NEAR_DISTANCE = 6, 4  # WILD_SPAWN_OFFSCREEN_DISTANCE, WILD_SPAWN_NEAR_DISTANCE
+SPAWN_EMOTE, SPAWN_EMOTE_SHOWN = 0x26, 1 << 7  # wSpawnEmote: in the player's object struct
 RESET_X_STEPS = 15  # WILD_SPAWN_RESET_X
 
 SCX, SCY = 0xFF43, 0xFF42
@@ -143,21 +144,31 @@ def test_a_respawn_searches_a_third_of_its_spots_a_frame(route_grass_state):
         assert game.read("wWildSpawnStepPending")[0] == 0  # it gave up (the next step tries again)
 
 
-def test_a_respawns_last_round_searches_nearer(route_grass_state):
-    """Off screen first; the last round may be nearer, so a small patch of
-    grass around the player still refills."""
+@pytest.mark.parametrize("busy", [None, "wLandmarkSignTimer", "emote"])
+def test_a_respawns_last_round_searches_nearer(route_grass_state, busy):
+    """Off screen first; the last round may be nearer (under a puff), so a
+    small patch of grass around the player still refills; not while an emote
+    or the map name sign is up."""
     with Game() as game:
         game.load_state(route_grass_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         remove_wild_spawns(game)  # room for one
         game.write("wMapWidth", b"\x00")  # every spot is outside the map
         game.write("wMapHeight", b"\x00")
+        if busy == "emote":
+            bank, base = game.symbol("wPlayerStruct")
+            game.gb.memory[bank, base + SPAWN_EMOTE] = 1 | SPAWN_EMOTE_SHOWN  # a sparkle up...
+            game.gb.memory[bank, base + SPAWN_EMOTE + 1] = 0x7F  # ...for a while (wSpawnEmoteTimer)
+        elif busy:
+            game.write(busy, b"\x7f")
         distances = []
         game.gb.hook_register(*game.symbol("CheckSpawnSpot"),
                               lambda _: distances.append(game.gb.register_file.C), None)
         game.write("wWildSpawnStepPending", bytes((PENDING_RESPAWN,)))
         game.tick(5)
         last = TRIES - FRAME_TRIES
-        assert distances == [OFFSCREEN_DISTANCE] * last + [NEAR_DISTANCE] * FRAME_TRIES
+        near = OFFSCREEN_DISTANCE if busy else NEAR_DISTANCE
+        assert distances == [OFFSCREEN_DISTANCE] * last + [near] * FRAME_TRIES
 
 
 def test_no_spawn_search_on_the_frame_a_step_ends(route_grass_state):
