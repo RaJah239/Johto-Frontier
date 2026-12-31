@@ -143,3 +143,51 @@ def test_no_spawn_search_on_the_frame_a_step_ends(route_grass_state):
         game.write("wPlayerStepFlags", b"\x00")
         game.call("WildSpawnFrame")  # any other frame: its share of the search
         assert 0 < tries[0] <= FRAME_TRIES
+
+
+SPECIES_TRIES, ROLL_SPOTS = 8, 6  # SPAWN_SPECIES_TRIES, SPAWN_ROLL_SPOTS
+LOAD_BUDGET = TRIES + (SPECIES_TRIES - 1) * ROLL_SPOTS
+XOR_A_RET, SCF_RET = [0xAF, 0xC9], [0x37, 0xC9]
+
+
+def choose_spawn_mon(game, budget, shown, free):
+    """ChooseSpawnMon for a free map object with d = budget; FindSpawnSlotWithKey
+    and FindUnusedSpawnSprite patched to find a slot (shown, free) or not.
+    Returns (rolls made, carry, d)."""
+    for name, found in (("FindSpawnSlotWithKey", shown), ("FindUnusedSpawnSprite", free)):
+        bank, address = game.symbol(name)
+        game.gb.memory[bank, address:address + 2] = XOR_A_RET if found else SCF_RET
+    rolls = [0]
+    game.gb.hook_register(*game.symbol("ChooseWildSpawnMon"), lambda _: rolls.__setitem__(0, rolls[0] + 1), None)
+    bank, base = game.symbol("wMapObjects")
+    length = game.symbol("wMap1Object")[1] - base
+    index = next(i for i in range(20, 0, -1) if not game.gb.memory[bank, base + i * length + 1])
+    obj = base + index * length
+    out = game.call("ChooseSpawnMon", D=budget, B=obj >> 8, C=obj & 0xFF)
+    return rolls[0], out["carry"], out["D"]
+
+
+@pytest.mark.parametrize("shown, free, budget, rolls, spots", [
+    # a free slot at once: one roll, every spot
+    (False, True, FRAME_TRIES, 1, FRAME_TRIES),
+    (False, True, LOAD_BUDGET, 1, TRIES),
+    # shown species while a slot is free: rolls again for another, then shares
+    (True, True, FRAME_TRIES, 3, FRAME_TRIES - 2 * ROLL_SPOTS),
+    (True, True, LOAD_BUDGET, SPECIES_TRIES, TRIES),
+])
+def test_species_rolls_take_their_time_from_the_spots(route_grass_state, shown, free, budget, rolls, spots):
+    """Regression: with every sprite slot in use (more than 3 spawns), a
+    respawn's frame rolled up to 8 species on top of its 16 spots and dropped
+    a frame. Each roll past the first now takes SPAWN_ROLL_SPOTS of the spots;
+    a map load's search keeps all its rolls and WILD_SPAWN_TRIES spots."""
+    with Game() as game:
+        game.load_state(route_grass_state)
+        assert choose_spawn_mon(game, budget, shown, free) == (rolls, False, spots)
+
+
+@pytest.mark.parametrize("budget, rolls", [(FRAME_TRIES, 3), (LOAD_BUDGET, SPECIES_TRIES)])
+def test_no_species_found_stops_at_the_frames_rolls(route_grass_state, budget, rolls):
+    with Game() as game:
+        game.load_state(route_grass_state)
+        made, carry, _ = choose_spawn_mon(game, budget, shown=False, free=False)
+        assert (made, carry) == (rolls, True)

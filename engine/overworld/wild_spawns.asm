@@ -1,8 +1,8 @@
 ; Wild Pokémon that wander on the map. On every map load, maps with land wild
-; Pokémon get up to MAX_WILD_SPAWNS of them (MAX_CAVE_WILD_SPAWNS in caves and
-; dungeons) in free map object slots: on routes and in towns on tall grass, in
-; caves and dungeons on any floor the player can reach. More come in from outside the screen as the
-; player walks, and while the map is full one is now and then taken away
+; Pokémon get up to MAX_WILD_SPAWNS of them in free map object slots: on routes
+; and in towns on tall grass, in caves and dungeons on any floor the player can
+; reach (fewer where NPCs fill the objects near the player: CheckWildSpawnRoom).
+; More come in from outside the screen as the player walks, and while the map is full one is now and then taken away
 ; (off screen, or with a puff on screen) to make room for a new one. Shiny
 ; ones stay until the player leaves. Random grass encounters still happen as
 ; before.
@@ -27,11 +27,11 @@ DEF wSpawnEmote      EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 3)" ; map object b
 DEF wSpawnEmoteTimer EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 4)"
 	assert OBJECT_SPAWN_DY + 5 <= OBJECT_LENGTH
 
-DEF MAX_WILD_SPAWNS EQU 3
-DEF MAX_CAVE_WILD_SPAWNS EQU 5
+DEF MAX_WILD_SPAWNS EQU 5
 DEF FIRST_SPAWN_OBJECT EQU 1
 DEF LAST_SPAWN_OBJECT EQU NUM_OBJECTS - 1
 DEF SPAWN_SPECIES_TRIES EQU 8 ; table rolls to find a species for a sprite slot
+DEF SPAWN_ROLL_SPOTS EQU 6 ; a roll takes about as long as this many spots tried
 DEF WILD_SPAWN_TRIES EQU 48 ; random spots tried per spawn
 DEF WILD_SPAWN_FRAME_TRIES EQU 16 ; of them, per frame while walking (WildSpawnFrame)
 	assert WILD_SPAWN_TRIES % WILD_SPAWN_FRAME_TRIES == 0
@@ -147,7 +147,8 @@ SpawnWildMons::
 .loop
 	call CheckWildSpawnRoom
 	ret c
-	lb de, WILD_SPAWN_TRIES, WILD_SPAWN_MIN_DISTANCE
+	; time doesn't count here: enough for every roll and all the spots
+	lb de, WILD_SPAWN_TRIES + (SPAWN_SPECIES_TRIES - 1) * SPAWN_ROLL_SPOTS, WILD_SPAWN_MIN_DISTANCE
 	call AddWildSpawn
 	jr nc, .loop
 	ret
@@ -251,23 +252,16 @@ CheckWildSpawnRoom:
 	cp NUM_OBJECT_STRUCTS - 2 ; the player's, and one for an emote
 	ccf
 	ret c
-	ld b, MAX_WILD_SPAWNS
-	ld a, [wEnvironment]
-	cp CAVE
-	jr z, .cave
-	cp DUNGEON
-	jr nz, .got_cap
-.cave
-	ld b, MAX_CAVE_WILD_SPAWNS
-.got_cap
 	ld a, e
-	cp b
+	cp MAX_WILD_SPAWNS
 	ccf
 	ret
 
 AddWildSpawn:
-; Add one spawn at least e steps from the player (on either axis), trying d
-; random spots for it. Carry if there's no room, no wild Pokémon or no spot.
+; Add one spawn at least e steps from the player (on either axis), with time
+; for d random spots for it (ChooseSpawnMon's rolls past the first use some,
+; and at most WILD_SPAWN_TRIES are tried). Carry if there's no room, no wild
+; Pokémon or no spot.
 	push de ; the tries and distance
 	call FindFreeSpawnSlot
 	jr c, .fail
@@ -276,7 +270,9 @@ AddWildSpawn:
 	call ChooseSpawnMon
 	jr c, .fail2
 	pop hl ; h = the map object
-	pop de ; d = the tries, e = the distance
+	ld l, d ; the spots left to try
+	pop de ; e = the distance
+	ld d, l
 	push hl
 	push af ; the sprite slot
 	push bc
@@ -331,7 +327,25 @@ ChooseSpawnMon:
 ; no sprite yet): write its species and level there, and return a = its
 ; sprite slot, a free one if a few rolls find a species not shown yet, else
 ; one showing the same species and shininess. Carry if none. Preserves bc.
-	ld a, SPAWN_SPECIES_TRIES
+; d = the spots AddWildSpawn has time for: each roll past the first takes as
+; long as SPAWN_ROLL_SPOTS of them (a frame's share in WildSpawnFrame fits
+; then), and none is rolled that would leave none. Returns d = the spots left
+; to try, at most WILD_SPAWN_TRIES.
+	ld e, 1 ; the rolls
+	ld a, d
+.count
+	sub SPAWN_ROLL_SPOTS ; what one more would leave
+	jr c, .counted
+	jr z, .counted
+	inc e
+	ld h, a
+	ld a, e
+	cp SPAWN_SPECIES_TRIES
+	ld a, h
+	jr c, .count
+.counted
+	push de ; d = the spots, e = the rolls
+	ld a, e
 .try
 	push af
 	push bc
@@ -376,9 +390,8 @@ ChooseSpawnMon:
 	jr nc, .next
 .shared
 	pop af
-	ld a, e
-	and a
-	ret
+	ld l, e ; the sprite slot
+	jr .done
 
 .not_shown
 	call FindUnusedSpawnSprite
@@ -386,7 +399,27 @@ ChooseSpawnMon:
 	ld e, a
 	call ResetSpawnSlotPal
 	pop af
+	ld l, e ; the sprite slot
+.done
+; a = the rolls left: the ones made past the first take their spots
+	pop de
+	ld h, a
 	ld a, e
+	sub h
+	ld h, a
+	ld a, d
+	jr z, .cap
+.cost
+	sub SPAWN_ROLL_SPOTS
+	dec h
+	jr nz, .cost
+.cap
+	cp WILD_SPAWN_TRIES + 1
+	jr c, .got_spots
+	ld a, WILD_SPAWN_TRIES
+.got_spots
+	ld d, a
+	ld a, l
 	and a
 	ret
 
@@ -394,11 +427,13 @@ ChooseSpawnMon:
 	pop af
 	dec a
 	jr nz, .try
+	pop de
 	scf
 	ret
 
 .none
 	pop af
+	pop de
 	scf
 	ret
 

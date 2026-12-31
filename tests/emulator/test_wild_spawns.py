@@ -22,7 +22,7 @@ NUM_OBJECTS = 21
 SHINY_MASK = 0x80
 SPAWN_SHINY = 0x8000
 OW_SPARKLED = 1 << 6
-MAX_WILD_SPAWNS = 3
+MAX_WILD_SPAWNS = 5
 # map object fields
 STRUCT_ID, SPRITE, Y, X, MOVEMENT, RADIUS, PALETTE, TIMEOFDAY, TYPE, MODS = range(10)
 SPECIES, EVENT_FLAG, LEVEL, STATE = 0xA, 0xC, 0xE, 0xF
@@ -174,7 +174,7 @@ def bring_spawns_on_screen(game):
         if obj[STRUCT_ID] != 0xFF:  # one already in view would keep its struct's spot
             game.call("ApplyDeletionToMapObject", A=index)  # (unmasked, unlike DeleteObjectStruct)
         _, (bank, start) = map_object(game, index)
-        game.gb.memory[bank, start + X] = px - 2 + 3 * n
+        game.gb.memory[bank, start + X] = px - 4 + 2 * n  # up to 5 across the screen
         game.gb.memory[bank, start + Y] = py + 2
     game.call("InitializeVisibleSprites")
     game.tick(2)
@@ -504,11 +504,22 @@ def step(game, count=1):
     return len(spawns(game))
 
 
+def no_room(game):
+    """CheckWildSpawnRoom: carry when the map has its cap of spawns, or no more
+    objects can be shown near the player."""
+    return game.call("CheckWildSpawnRoom")["carry"]
+
+
 def fill(game):
+    """Step until the map has no room for another spawn; returns how many it has
+    (MAX_WILD_SPAWNS, or fewer where NPCs fill the objects near the player)."""
     set_player_byte(game, SPAWN_STEPS, 0)
-    for _ in range(16):
-        if step(game, 4) == MAX_WILD_SPAWNS:
-            return
+    for _ in range(32):
+        if no_room(game):
+            count = len(spawns(game))
+            assert 1 <= count <= MAX_WILD_SPAWNS, count
+            return count
+        step(game, 4)
     raise AssertionError(len(spawns(game)))
 
 
@@ -533,14 +544,18 @@ def test_spawns_come_back_after_all_are_gone(route_state):
         for index, _ in spawns(game):
             game.call("RemoveWildSpawn", A=index)
         set_player_byte(game, SPAWN_STEPS, 0)
-        counts = [step(game) for _ in range(64)]
+        counts = []
+        while not no_room(game):
+            counts.append(step(game))
+            assert len(counts) <= 16 * MAX_WILD_SPAWNS + 16, counts
         assert counts[14] == 0, counts  # none before step 16
         assert counts[15] == 1 or counts[19] == 1, counts  # step 16, or a retry 4 later
-        for n in range(1, 64):
+        for n in range(1, len(counts)):
             if counts[n] != counts[n - 1]:
                 assert (n + 1) % 4 == 0, counts
-        # full by step 48 (later only after retries); then step 64 takes one away
-        assert MAX_WILD_SPAWNS in counts[:60], str(counts)
+                assert counts[n] == counts[n - 1] + 1, counts
+        # one every 16 steps (later only after retries) until there's no room
+        assert counts[-1] >= 3, counts
 
 
 def test_retry_after_no_spot_comes_four_steps_later(route_state):
@@ -568,16 +583,16 @@ def test_retry_after_no_spot_comes_four_steps_later(route_state):
 def test_full_map_takes_one_away_every_32_steps(route_state):
     with Game() as game:
         game.load_state(route_state)
-        fill(game)
+        full = fill(game)
         for index, _ in spawns(game):
             take_off_screen(game, index)
         set_player_byte(game, SPAWN_STEPS, 0)
-        assert step(game, 31) == MAX_WILD_SPAWNS
+        assert step(game, 31) == full
         # the 32nd step: one off screen goes (none is on screen for a puff)
-        assert step(game) == MAX_WILD_SPAWNS - 1
+        assert step(game) == full - 1
         assert player_byte(game, SPAWN_EMOTE) == 0
         # a new one comes in at the next respawn, 16 steps on (or a retry)
-        assert step(game, 28) == MAX_WILD_SPAWNS
+        assert step(game, 28) == full
 
 
 def test_shiny_spawns_are_never_taken_away(route_state):
@@ -641,10 +656,10 @@ def test_rotation_can_puff_a_spawn_on_screen(route_state):
     goes off screen otherwise)."""
     with Game() as game:
         game.load_state(route_state)
-        fill(game)
+        full = fill(game)
         make_wanderers(game)  # none spots the player (its "!" is an emote too)
         on = {i for i, _ in bring_spawns_on_screen(game)}
-        assert len(on) == MAX_WILD_SPAWNS
+        assert len(on) == full
         puffed = 0
         for _ in range(40):
             set_player_byte(game, SPAWN_EMOTE, 0)
@@ -654,8 +669,36 @@ def test_rotation_can_puff_a_spawn_on_screen(route_state):
                 assert emote & ~0x1F == SPAWN_EMOTE_POOF and emote & 0x1F in on
                 puffed += 1
         set_player_byte(game, SPAWN_EMOTE, 0)
-        assert len(spawns(game)) == MAX_WILD_SPAWNS
+        assert len(spawns(game)) == full
         assert 2 <= puffed <= 25, puffed
+
+
+@pytest.mark.parametrize("where", [
+    (16, 1, 17, 5),  # Route 2
+    (3, 37, 17, 31),  # Union Cave 1F
+])
+def test_routes_and_caves_fill_to_the_same_cap(town_state, where):
+    """Routes used to stop at 3 spawns while caves and dungeons got 5."""
+    with Game() as game:
+        game.load_state(town_state)
+        group, number, x, y = where
+        queue_warp(game, group, number, x, y)
+        game.tick(300)
+        assert game.read("wMapGroup", 2) == bytes((group, number))
+        assert fill(game) == MAX_WILD_SPAWNS
+        set_player_byte(game, SPAWN_STEPS, 0)
+        assert step(game, 31) == MAX_WILD_SPAWNS  # never more
+
+
+def test_npcs_near_the_player_leave_less_room(route_state):
+    """Route 1's NPCs: no spawn past the objects shown near the player that
+    the object structs can hold (the player's and an emote's kept free)."""
+    with Game() as game:
+        game.load_state(route_state)
+        full = fill(game)
+        assert full < MAX_WILD_SPAWNS
+        set_player_byte(game, SPAWN_STEPS, 0)
+        assert step(game, 31) == full
 
 
 def test_pidgeotto_side_walk_frame_is_its_side_frame_lower():
