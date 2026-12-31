@@ -196,15 +196,15 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - Traded Pokémon: Pokémon with another trainer's ID never count.
 
 ## Wandering wild Pokémon
-- Wild Pokémon walk around in the overworld: on routes and in towns they stand on tall grass, and in caves and dungeons they can be on any floor. A map holds up to 3 of them (5 in caves and dungeons).
+- Wild Pokémon walk around in the overworld: on routes and in towns they stand on tall grass, and in caves and dungeons they can be on any floor they can reach. A map holds up to 5 of them (fewer where many people stand near you).
 - Walking into one, pressing A on it, or being walked into by it starts a single wild battle with that Pokémon.
 - Shiny ones sparkle the first time they're on screen, and stay until you leave the map.
 
 - Coming and going
-  - Top-up: while the map has room, a new one comes in from outside the screen every 16 steps (every 4 if the last try found no spot).
-  - Rotation: while the map is full, one is taken away every 32 steps so a new one can come in.
-  - Swap after 36 steps: every 36 steps since your last battle, one is swapped out. It vanishes at once if it's off screen, or with a puff if it's on screen. A new one then appears at least 3 steps from you, as soon as there's room (after the puff ends).
-  - Any battle, wild or trainer, resets the 36-step count. The count isn't saved.
+  - Entering a map through a door or warp fills it at once. Walking in from a neighbouring route or town brings them in one per step from outside the screen.
+  - Filling up: while the map has room (after a battle, say), a new one comes in from outside the screen with each step you take.
+  - Reset every screen and a half: once you're 15 steps left or right, or 14 steps up or down, from where the last reset happened, every one that isn't shiny is taken away. Ones off screen vanish at once; ones on screen go with a puff, one at a time. New ones then come in from outside the screen, one per step.
+  - The distance counts from where you entered the map, then from each reset. Walking back and forth in one place never resets them, and battles don't affect the count.
   - Shiny ones are never taken away.
 
 ## Safari Zone battles
