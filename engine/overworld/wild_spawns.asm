@@ -2,7 +2,8 @@
 ; Pokémon get up to MAX_WILD_SPAWNS of them in free map object slots: on routes
 ; and in towns on tall grass, in caves and dungeons on any floor the player can
 ; reach (fewer where NPCs fill the objects near the player: CheckWildSpawnRoom).
-; While the map has room, more come in from outside the screen, one a step.
+; While the map has room, more come in from outside the screen, one a step
+; (or nearer, where no grass outside it is close enough: WildSpawnFrame).
 ; Once the player is a screen and a half from where they were last reset (on
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
@@ -40,6 +41,8 @@ DEF WILD_SPAWN_FRAME_TRIES EQU 16 ; of them, per frame while walking (WildSpawnF
 DEF SPAWN_AREA_SIZE EQU 32 ; steps across: the area around the player for spots
 DEF WILD_SPAWN_MIN_DISTANCE EQU 3 ; from the player, in steps
 DEF WILD_SPAWN_OFFSCREEN_DISTANCE EQU 6 ; a respawn appears outside the screen
+DEF WILD_SPAWN_NEAR_DISTANCE EQU 4 ; or, on its last search round, this near (WildSpawnFrame)
+	assert WILD_SPAWN_NEAR_DISTANCE < WILD_SPAWN_OFFSCREEN_DISTANCE
 ; a reset (ResetWildSpawns): a screen and a half (10 x 9 steps) from the last
 DEF WILD_SPAWN_RESET_X EQU 15 ; steps across
 DEF WILD_SPAWN_RESET_Y EQU 14 ; steps up or down (13.5, rounded up)
@@ -963,7 +966,16 @@ WildSpawnFrame::
 	jr c, .done
 	call CheckWildSpawnRoom
 	jr c, .done
-	lb de, WILD_SPAWN_FRAME_TRIES, WILD_SPAWN_OFFSCREEN_DISTANCE
+; outside the screen, but on the last round nearer, so a small patch of grass
+; around the player still refills
+	ld a, [wWildSpawnStepPending]
+	and %11 * WILD_SPAWN_PENDING_ROUND
+	cp (WILD_SPAWN_TRIES / WILD_SPAWN_FRAME_TRIES - 1) * WILD_SPAWN_PENDING_ROUND
+	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
+	jr c, .got_distance
+	ld e, WILD_SPAWN_NEAR_DISTANCE
+.got_distance
+	ld d, WILD_SPAWN_FRAME_TRIES
 	call AddWildSpawn
 	ld hl, wWildSpawnStepPending
 	jr nc, .done

@@ -16,6 +16,7 @@ from test_battle import town_state  # noqa: F401 (fixture)
 PENDING_STEP, PENDING_RESET, PENDING_RESPAWN = 1 << 0, 1 << 1, 1 << 2
 ROUND = 1 << 6
 FRAME_TRIES, TRIES = 16, 48
+OFFSCREEN_DISTANCE, NEAR_DISTANCE = 6, 4  # WILD_SPAWN_OFFSCREEN_DISTANCE, WILD_SPAWN_NEAR_DISTANCE
 RESET_X_STEPS = 15  # WILD_SPAWN_RESET_X
 
 SCX, SCY = 0xFF43, 0xFF42
@@ -140,6 +141,23 @@ def test_a_respawn_searches_a_third_of_its_spots_a_frame(route_grass_state):
             counts.append(tries[0])
         assert counts == [FRAME_TRIES] * (TRIES // FRAME_TRIES) + [0, 0]
         assert game.read("wWildSpawnStepPending")[0] == 0  # it gave up (the next step tries again)
+
+
+def test_a_respawns_last_round_searches_nearer(route_grass_state):
+    """Off screen first; the last round may be nearer, so a small patch of
+    grass around the player still refills."""
+    with Game() as game:
+        game.load_state(route_grass_state)
+        remove_wild_spawns(game)  # room for one
+        game.write("wMapWidth", b"\x00")  # every spot is outside the map
+        game.write("wMapHeight", b"\x00")
+        distances = []
+        game.gb.hook_register(*game.symbol("CheckSpawnSpot"),
+                              lambda _: distances.append(game.gb.register_file.C), None)
+        game.write("wWildSpawnStepPending", bytes((PENDING_RESPAWN,)))
+        game.tick(5)
+        last = TRIES - FRAME_TRIES
+        assert distances == [OFFSCREEN_DISTANCE] * last + [NEAR_DISTANCE] * FRAME_TRIES
 
 
 def test_no_spawn_search_on_the_frame_a_step_ends(route_grass_state):
