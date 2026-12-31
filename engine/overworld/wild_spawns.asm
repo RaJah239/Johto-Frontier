@@ -150,6 +150,9 @@ CheckWildSpawnsAllowed:
 	jr nz, .no ; not during the Bug-Catching Contest or the Safari Game
 	farcall CheckNomadSigil
 	jr nz, .no ; the Nomad Sigil mod: no wild battles
+	ld a, [wRepelEffect]
+	and a
+	jr nz, .no ; nor while a Repel lasts (WildSpawnStep takes the shown ones away)
 	ld a, [wEnvironment]
 	cp TOWN
 	jr z, .ok
@@ -805,7 +808,8 @@ WildSpawnStep::
 ; WILD_SPAWN_RESET_Y steps up or down from where the spawns were last reset,
 ; reset them (ResetWildSpawns). Then, while the map has room, a new spawn comes
 ; in from outside the screen: its spot is searched for on the next frames
-; (WildSpawnFrame).
+; (WildSpawnFrame). While a Repel lasts, none comes in, and all but the shiny
+; ones are taken away (MarkWildSpawns).
 	ld a, [wXCoord]
 	ld hl, wWildSpawnResetX
 	sub [hl]
@@ -822,17 +826,27 @@ WildSpawnStep::
 	call ResetWildSpawns
 .respawn
 	call CheckWildSpawnsAllowed
-	ret c
+	jr c, .not_allowed
 	call CheckWildSpawnRoom
 	ret c
 	ld hl, wWildSpawnStepPending
 	set WILD_SPAWN_PENDING_RESPAWN_F, [hl]
 	ret
 
+.not_allowed
+	ld a, [wRepelEffect]
+	and a
+	ret z
+	jr MarkWildSpawns
+
 ResetWildSpawns:
-; Count the next reset from here, and mark every spawn but the shiny ones
-; (OW_RESET_F) to be taken away on the next frames (WildSpawnResetFrame).
+; Count the next reset from here, and take the spawns away (MarkWildSpawns).
 	call SetWildSpawnResetSpot
+	; fallthrough
+
+MarkWildSpawns:
+; Mark every spawn but the shiny ones (OW_RESET_F) to be taken away on the
+; next frames (WildSpawnResetFrame).
 	ld a, FIRST_SPAWN_OBJECT
 .loop
 	push af

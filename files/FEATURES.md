@@ -207,6 +207,11 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - The distance counts from where you entered the map, then from each reset. Walking back and forth in one place never resets them, and battles don't affect the count.
   - Shiny ones are never taken away.
 
+- Keeping them away
+  - Repels (Repel, Super Repel, Max Repel) keep wandering Pokémon away while they last, as the Nomad Sigil mod does. Within a step of using one, every one that isn't shiny is taken away (off screen at once, on screen with a puff), and no new ones appear. Entering a map with a Repel active brings none.
+  - When the Repel wears off, they come back in from outside the screen, one per step.
+  - Shiny ones stay, as always. A shiny one weaker than your lead Pokémon (unless it's Bold) won't come after you to start a battle while the Repel lasts, though you can still walk up to it.
+
 ## Safari Zone battles
 In the Safari Game you don't send out a Pokémon. Each turn you pick Ball, Bait, Rock or Run. Wild Pokémon here never flee by luck: each one has **patience**, a number of turns it's willing to stay.
 

@@ -312,6 +312,35 @@ def test_nomad_sigil_and_no_wild_flag_stop_spawns(town_state):
         assert spawns(game) == []
 
 
+def test_repel_stops_spawns_on_map_entry(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wRepelEffect", b"\x32")
+        warp_to_route(game)
+        assert spawns(game) == []
+
+
+def test_repel_takes_spawns_away_until_it_wears_off(route_state):
+    """Like the Nomad Sigil, a Repel keeps spawns away: the shown ones go (but
+    the shiny ones) and none comes in until it wears off."""
+    with Game() as game:
+        game.load_state(route_state)
+        found = spawns(game)
+        assert len(found) >= 2
+        for index, _ in found:
+            take_off_screen(game, index)
+        shiny = found[0][0]
+        make_shiny(game, shiny)
+        spot = reset_spot(game)
+        game.write("wRepelEffect", b"\x32")
+        step(game)
+        assert [i for i, _ in spawns(game)] == [shiny]
+        assert reset_spot(game) == spot  # not a reset: the count goes on
+        assert step(game, 8) == 1  # none comes in
+        game.write("wRepelEffect", b"\x00")
+        assert step(game, 4) > 1  # worn off: they come back
+
+
 def test_bumping_a_spawn_queues_its_battle(route_state):
     with Game() as game:
         game.load_state(route_state)
