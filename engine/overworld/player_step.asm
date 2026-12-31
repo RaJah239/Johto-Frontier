@@ -87,12 +87,6 @@ UpdatePlayerCoords:
 	ret
 
 ScrollMapRight:
-	hlcoord SCREEN_WIDTH - 2, 0
-	ld de, wBGMapBuffer
-	call BackupBGMapColumn
-	hlcoord SCREEN_WIDTH - 2, 0, wAttrmap
-	ld de, wBGMapPalBuffer
-	call BackupBGMapColumn
 	ld a, [wBGMapAnchor]
 	ld e, a
 	and %11100000
@@ -110,12 +104,6 @@ ScrollMapRight:
 	ret
 
 ScrollMapLeft:
-	hlcoord 0, 0
-	ld de, wBGMapBuffer
-	call BackupBGMapColumn
-	hlcoord 0, 0, wAttrmap
-	ld de, wBGMapPalBuffer
-	call BackupBGMapColumn
 	ld a, [wBGMapAnchor]
 	ld e, a
 	ld a, [wBGMapAnchor + 1]
@@ -139,23 +127,23 @@ UpdateOverworldMap:
 
 .step_down
 	call .ScrollOverworldMapDown
-	call LoadOverworldTilemap
+	farcall StreamOverworldEdge
 	jmp ScrollMapDown
 
 .step_up
 	call .ScrollOverworldMapUp
-	call LoadOverworldTilemap
+	farcall StreamOverworldEdge
 	jmp ScrollMapUp
 
 .step_left
 	call .ScrollOverworldMapLeft
-	call LoadOverworldTilemap
+	farcall StreamOverworldEdge
 	jr ScrollMapLeft
 
 .step_right
 	call .ScrollOverworldMapRight
-	call LoadOverworldTilemap
-	jmp ScrollMapRight
+	farcall StreamOverworldEdge
+	jr ScrollMapRight
 
 .ScrollOverworldMapDown:
 	ld a, [wBGMapAnchor]
@@ -272,12 +260,6 @@ UpdateOverworldMap:
 	ret
 
 ScrollMapUp:
-	hlcoord 0, 0
-	ld de, wBGMapBuffer
-	call BackupBGMapRow
-	hlcoord 0, 0, wAttrmap
-	ld de, wBGMapPalBuffer
-	call BackupBGMapRow
 	ld a, [wBGMapAnchor]
 	ld e, a
 	ld a, [wBGMapAnchor + 1]
@@ -288,12 +270,6 @@ ScrollMapUp:
 	ret
 
 ScrollMapDown:
-	hlcoord 0, SCREEN_HEIGHT - 2
-	ld de, wBGMapBuffer
-	call BackupBGMapRow
-	hlcoord 0, SCREEN_HEIGHT - 2, wAttrmap
-	ld de, wBGMapPalBuffer
-	call BackupBGMapRow
 	ld a, [wBGMapAnchor]
 	ld l, a
 	ld a, [wBGMapAnchor + 1]
@@ -309,36 +285,6 @@ ScrollMapDown:
 	call UpdateBGMapRow
 	ld a, $1
 	ldh [hBGMapUpdate], a
-	ret
-
-BackupBGMapRow:
-	ld c, 2 * SCREEN_WIDTH
-.loop
-	ld a, [hli]
-	ld [de], a
-	inc de
-	dec c
-	jr nz, .loop
-	ret
-
-BackupBGMapColumn:
-	ld c, SCREEN_HEIGHT
-.loop
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
-	inc de
-	ld a, SCREEN_WIDTH - 1
-	add l
-	ld l, a
-	jr nc, .skip
-	inc h
-
-.skip
-	dec c
-	jr nz, .loop
 	ret
 
 UpdateBGMapRow:

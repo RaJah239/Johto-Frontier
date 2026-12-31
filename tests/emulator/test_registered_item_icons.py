@@ -166,6 +166,7 @@ def test_select_wheel_cancel_restores_overworld(town_state):
     with Game() as game:
         game.load_state(town_state)
         setup_registered_items(game, [BICYCLE, ITEMFINDER])
+        game.sync_overworld_tilemap()
         orig_tilemap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
         orig_attrmap = game.read("wAttrmap", SCREEN_WIDTH * SCREEN_HEIGHT)
 
@@ -196,6 +197,7 @@ def test_select_wheel_pokegear_hint_and_select_opens_pokegear(town_state):
         game.load_state(town_state)
         setup_registered_items(game, [BICYCLE, ITEMFINDER])
         set_pokegear(game, True)
+        game.sync_overworld_tilemap()
         orig_tilemap = game.read("wTilemap", SCREEN_WIDTH * SCREEN_HEIGHT)
         game.gb.tick(1, True)
         ow_corner = game.gb.screen.image.getpixel((0, 0))[:3]

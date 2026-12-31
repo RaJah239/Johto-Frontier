@@ -916,6 +916,28 @@ does not emulate. Deterministic, no thresholds. Baseline: `benchmarks/tileset_lo
 (median 0.072 frames, worst 0.153, Johto Modern); `benchmarks/tileset_load_lz.json`
 is the LZ-compressed build before (median 2.919, worst 3.814, Ruins of Alph).
 
+## Overworld step benchmark
+
+```sh
+PIP_NO_INDEX=1 make benchmark-step
+PIP_NO_INDEX=1 make benchmark-step BENCHMARK_ARGS="--repeats 3 --output benchmarks/step.json --compare benchmarks/step_full_redraw.json"
+```
+
+A step streams only the screen edge it brings in (`StreamOverworldEdge`,
+`engine/overworld/stream_map_part.asm`) into the VBlank upload buffers; wTilemap and
+wAttrmap are not kept up to date while walking, and full-screen users rebuild them
+(`LoadOverworldTilemap`); tests that snapshot them as the overworld screen call
+`game.sync_overworld_tilemap()` first. `tests/emulator/test_map_streaming.py` (in `make test`)
+checks that after every step the visible VRAM BG map (tiles and attributes) matches
+a full `_LoadOverworldTilemap` redraw: all four directions on both metatile halves,
+across New Bark Town's connection to Route 1, and after the Start menu.
+`tools/benchmark_step.py` (`--rom`, `--compare`) walks a fixed New Bark Town route and
+prints the CPU cycles of each `UpdateOverworldMap` call per direction (median and
+minimum; a VBlank inside a call counts with it). Deterministic, no thresholds.
+Baseline: `benchmarks/step.json` (median 8,476-10,256 cycles, 0.060-0.073 frames);
+`benchmarks/step_full_redraw.json` is the full 20x18 redraw before
+(30,380-31,356 cycles, 0.216-0.223 frames).
+
 ## Home routines and the crash screen
 
 `tests/emulator/test_home_copy.py` (part of `make test`) calls the home copy routines

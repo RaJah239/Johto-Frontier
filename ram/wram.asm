@@ -276,6 +276,9 @@ wShadowOAMEnd::
 
 SECTION "Tilemap", WRAM0
 
+; Walking streams the screen edge straight to the BG map (StreamOverworldEdge)
+; and does not keep wTilemap/wAttrmap up to date: rebuild them with
+; LoadOverworldTilemap(AndAttrmapPals) before reading the overworld screen.
 wTilemap::
 ; 20x18 grid of 8x8 tiles
 	ds SCREEN_WIDTH * SCREEN_HEIGHT

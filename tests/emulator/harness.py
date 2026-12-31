@@ -460,6 +460,14 @@ class Game:
                 self.gb.hook_deregister(*entry)
         raise AssertionError(f"{name} did not return within {limit} frames")
 
+    def sync_overworld_tilemap(self):
+        """Redraw wTilemap/wAttrmap from the map, as the game does before it reads them.
+
+        Walking streams the screen edge straight to VRAM (StreamOverworldEdge), so in
+        the overworld these buffers can be steps behind the screen. Call this before
+        snapshotting them as "the overworld screen"."""
+        self.call("_LoadOverworldTilemap")
+
     def _tick(self, frames, render=False):
         self._ticking += 1
         try:

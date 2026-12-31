@@ -831,6 +831,7 @@ def test_summary_keeps_the_ram_it_shares(town_state):
         size = game.symbol("wSummaryScreenEnd")[1] - start
         before = bytes(game.read("wSummaryScreenWindowBuffer", size))
         blocks = bytes(game.read("wOverworldMapBlocks", 1300))
+        game.sync_overworld_tilemap()
         tilemap = bytes(game.read("wTilemap", 20 * 18))
         open_summary(game)
         assert bytes(game.read("wSummaryScreenWindowBuffer", size)) != before

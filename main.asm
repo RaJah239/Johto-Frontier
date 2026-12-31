@@ -312,6 +312,9 @@ INCLUDE "data/maps/scenes.asm"
 INCLUDE "engine/overworld/load_map_part.asm"
 INCLUDE "engine/phone/phonering_copytilemapatonce.asm"
 
+SECTION "Stream Map Edge", ROMX
+INCLUDE "engine/overworld/stream_map_part.asm"
+
 
 SECTION "bank13_2", ROMX
 INCLUDE "engine/link/link_2.asm"

@@ -60,6 +60,7 @@ def test_label_centred_on_top_border(town_state):
 def test_old_box_is_gone(town_state):
     with Game() as game:
         game.load_state(town_state)
+        game.sync_overworld_tilemap()
         before = row(game, 4)[:11] + row(game, 5)[:11] + row(game, 6)[:11]
         set_hard_mode(game)
         open_start_menu(game)

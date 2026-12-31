@@ -1,0 +1,26 @@
+{
+  "rom": "johtofrontier.gbc",
+  "frame_cycles": 140448,
+  "cycles": {
+    "down": {
+      "median": 30384.0,
+      "min": 30272,
+      "steps": 18
+    },
+    "up": {
+      "median": 30380.0,
+      "min": 30168,
+      "steps": 18
+    },
+    "left": {
+      "median": 31296.0,
+      "min": 30004,
+      "steps": 12
+    },
+    "right": {
+      "median": 31356.0,
+      "min": 30120,
+      "steps": 12
+    }
+  }
+}
