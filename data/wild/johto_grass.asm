@@ -1290,6 +1290,62 @@ JohtoGrassWildMons:
 	wildmon 25, CLEFAIRY
 	end_grass_wildmons
 
+	def_grass_wildmons ROUTE_14
+	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
+	; morn
+	wildmon 23, SPEAROW
+	wildmon 23, PIDGEOTTO
+	wildmon 23, MANKEY
+	wildmon 23, GEODUDE_A
+	wildmon 23, MAKUHITA
+	wildmon 23, CRABRAWLER
+	wildmon 23, SKARMORY
+	; day
+	wildmon 23, SPEAROW
+	wildmon 23, FEAROW
+	wildmon 23, MANKEY
+	wildmon 23, GEODUDE_A
+	wildmon 23, MAKUHITA
+	wildmon 23, CRABRAWLER
+	wildmon 23, SKARMORY
+	; nite
+	wildmon 23, NOCTOWL
+	wildmon 23, GOLBAT
+	wildmon 23, MEOWTH
+	wildmon 23, GEODUDE_A
+	wildmon 23, MAKUHITA
+	wildmon 23, CRABRAWLER
+	wildmon 23, SABLEYE
+	end_grass_wildmons
+
+	def_grass_wildmons ROUTE_15
+	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
+	; morn
+	wildmon 24, PIDGEOTTO
+	wildmon 24, NIDORINA
+	wildmon 24, NIDORINO
+	wildmon 24, PONYTA
+	wildmon 24, YANMA
+	wildmon 24, ROSELIA
+	wildmon 24, HERACROSS
+	; day
+	wildmon 24, PIDGEOTTO
+	wildmon 24, NIDORINA
+	wildmon 24, NIDORINO
+	wildmon 24, PONYTA
+	wildmon 24, YANMA
+	wildmon 24, ROSELIA
+	wildmon 24, PINSIR
+	; nite
+	wildmon 24, NOCTOWL
+	wildmon 24, NIDORINA
+	wildmon 24, NIDORINO
+	wildmon 24, MURKROW
+	wildmon 24, HOUNDOUR
+	wildmon 24, ROSELIA
+	wildmon 24, ABSOL
+	end_grass_wildmons
+
 	def_grass_wildmons ROUTE_16
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
 	; morn

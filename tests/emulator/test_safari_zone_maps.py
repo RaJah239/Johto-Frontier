@@ -286,6 +286,55 @@ def arrival(map_name):
     return min(floor, key=lambda p: abs(p[0] - width) + abs(p[1] - height))
 
 
+ROUTES_WITH_GRASS = ("ROUTE_14", "ROUTE_15")
+
+
+def grass_tiles(map_name):
+    _, _, width, height = CONSTS[map_name]
+    tall_grass = collision_values()["TALL_GRASS"]
+    return [(x, y) for y in range(height * 2) for x in range(width * 2)
+            if collision_at(map_name, x, y) == tall_grass]
+
+
+@pytest.mark.parametrize("map_name", ROUTES_WITH_GRASS)
+def test_route_grass_has_encounters(map_name):
+    # without a table, neither grass battles nor wandering spawns happen
+    assert grass_tiles(map_name)
+    grass = (ROOT / "data/wild/johto_grass.asm").read_text(encoding="utf-8")
+    table = re.search(rf"def_grass_wildmons {map_name}\n(.*?)end_grass_wildmons", grass, re.S)
+    assert table, map_name
+    assert len(re.findall(r"wildmon \d+, \w+", table.group(1))) == 21
+
+
+def near_grass(map_name):
+    """an open floor tile 4-6 steps from the nearest grass, so spawns fit
+    within the area around the player but outside the minimum distance"""
+    _, _, width, height = CONSTS[map_name]
+    grass = grass_tiles(map_name)
+    for y in range(height * 2):
+        for x in range(width * 2):
+            if collision_at(map_name, x, y) != 0:
+                continue
+            if 4 <= min(max(abs(x - gx), abs(y - gy)) for gx, gy in grass) <= 6:
+                return x, y
+    raise AssertionError(map_name)
+
+
+@pytest.mark.parametrize("map_name", ROUTES_WITH_GRASS)
+def test_route_grass_gets_wild_spawns(town, map_name):
+    from test_wild_spawns import spawns
+    # spots are rolled at random around the player, and Route 14's one small
+    # patch can be missed on a load: try a few Random states
+    game, snapshot = town
+    counts = []
+    for delay in range(1, 40, 13):
+        game.load_state(snapshot)
+        game.tick(delay)
+        visit(game, map_name, *near_grass(map_name))
+        counts.append(len(spawns(game)))
+    assert any(counts), (map_name, counts)
+
+
 def music_id(name):
     text = (ROOT / "constants/music_constants.asm").read_text(encoding="utf-8")
     return re.findall(r"^\tconst (MUSIC_\w+)", text, re.M).index(name)
