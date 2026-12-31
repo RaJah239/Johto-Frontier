@@ -30,7 +30,7 @@ This command builds `johtofrontier.gbc` and its matching `.sym` file,
 checks the actual 4 MiB MBC30 ROM with `tests/emulator/probe.py`, then runs every
 `test_*.py` in `tests/emulator` (the full suite; new test files need no
 registration). pytest-xdist runs it on every core, each test file on one worker
-(about 27 minutes on 4 cores, 5188 tests); `make test TEST_JOBS=0` runs it
+(about 30 minutes on 4 cores, 5262 tests); `make test TEST_JOBS=0` runs it
 serially, `TEST_JOBS=2` on two workers. A test must not depend on another
 file's tests having run first. After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
