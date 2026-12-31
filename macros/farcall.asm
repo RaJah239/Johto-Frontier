@@ -20,13 +20,3 @@ MACRO farjp ; address
 	rst BetterFarCall
 	dwb \1 | $8000, BANK(\1)
 ENDM
-
-MACRO homecall
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(\1)
-	rst Bankswitch
-	call \1
-	pop af
-	rst Bankswitch
-ENDM

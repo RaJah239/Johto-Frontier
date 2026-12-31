@@ -87,8 +87,7 @@ LoadOverworldTilemapAndAttrmapPals::
 	; fallthrough
 
 LoadOverworldTilemap::
-	homecall _LoadOverworldTilemap
-	ret
+	farjp _LoadOverworldTilemap
 
 ReturnToMapFromSubmenu::
 	ld a, MAPSETUP_SUBMENU

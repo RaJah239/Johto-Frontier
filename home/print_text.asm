@@ -96,8 +96,7 @@ CopyDataUntil::
 	ret
 
 PrintNum::
-	homecall _PrintNum
-	ret
+	farjp _PrintNum
 
 FarPrintText::
 	call StackCallInBankA

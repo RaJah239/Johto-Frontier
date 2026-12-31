@@ -445,7 +445,7 @@ VBlank7:
 	; copies tilemap in one frame without any tearing
 	; also updates oam, and pals if specified
 	push af
-	homecall VBlankSafeCopyTilemapAtOnce
+	farcall VBlankSafeCopyTilemapAtOnce
 	xor a
 	ld [wVBlankOccurred], a
 	pop af

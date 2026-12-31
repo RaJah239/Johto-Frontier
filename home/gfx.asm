@@ -7,18 +7,14 @@ Get2bppViaHDMA::
 	bit rLCDC_ENABLE, a
 	jmp z, Copy2bpp
 
-	homecall HDMATransfer2bpp
-
-	ret
+	farjp HDMATransfer2bpp
 
 Get1bppViaHDMA::
 	ldh a, [rLCDC]
 	bit rLCDC_ENABLE, a
 	jmp z, Copy1bpp
 
-	homecall HDMATransfer1bpp
-
-	ret
+	farjp HDMATransfer1bpp
 
 
 SafeHDMATransfer::
