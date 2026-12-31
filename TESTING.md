@@ -955,8 +955,9 @@ front pics, 2.49 frames, was 3.31).
 `tests/emulator/test_home_copy.py` (part of `make test`) calls the home copy routines
 directly: `CopyBytes` (4 bytes a pass) for every length mod 4 and around 256 (bytes,
 guard bytes, bc = 0, z, a = last byte, hl/de after), `ByteFill`, `AddNTimes`, the rst
-vectors (PlaceString, Bankswitch, the farcall, CopyBytes, ByteFill, AddNTimes at $08-$30,
-each a `jp` to its body), `JumpTable`, the far helpers (`GetFarByte`, `GetFarWord`,
+vectors (Bankswitch, the farcall, AddNTimes, CopyBytes, ByteFill, PlaceString at $08-$30,
+each a `jp` to its body), the routines in their spare bytes (`SwitchToMapScriptsBank` and
+`FarCopyWRAM` falling through into Bankswitch and CopyBytes, `_de_`, `SwapHLDE`), `JumpTable`, the far helpers (`GetFarByte`, `GetFarWord`,
 `FarCopyBytes`, `FarCopyBytesDouble`, `Call_a_de`, `GetFarWRAMByte`, `FarCopyWRAM`, and
 the caller's ROM and WRAM banks after them) and `Decompress`: from normal VBlank it runs
 in VBlank 2 (sound only) and goes back to 0; other modes and an active VBlank hook keep

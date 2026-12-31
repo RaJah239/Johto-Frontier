@@ -11,10 +11,49 @@ CrashRst0::
 ; `rst X` is 1 byte where `call X` is 3. Each vector jumps to its body, _X;
 ; tail calls and conditional calls use _X directly. Call a:hl with
 ; `call FarCall_hl` and jump tables with `call JumpTable`.
+; Small routines fill the vectors' spare bytes, some falling through into the
+; next vector (the vectors are ordered for that; `rst` takes their names).
+
+SwitchToMapScriptsBank::
+	ld a, [wMapScriptsBank]
+	assert @ == Bankswitch, "cannot fall through to Bankswitch"
+	; fallthrough
 
 SECTION "rst8", ROM0[$0008]
-PlaceString::
-	jmp _PlaceString
+Bankswitch::
+	ldh [hROMBank], a
+	ld [MBC3RomBank], a
+	ret
+
+_de_::
+	push de
+	ret
+
+SECTION "rst10", ROM0[$0010]
+BetterFarCall::
+; Call the following dwb pointer (address, bank); farcall and farjp macros.
+; Preserves af, bc, de, hl.
+	dec sp ; push space for the return bank
+	call _RstFarCall
+	jmp _ReturnFarCall
+
+SECTION "rst18", ROM0[$0018]
+AddNTimes::
+	jmp _AddNTimes
+
+FarCopyColorWRAM::
+; copy bc bytes from hl to de in WRAM bank "GBC Video"
+	ld a, BANK("GBC Video")
+	; fallthrough
+FarCopyWRAM::
+; copy bc bytes from hl to de in WRAM bank a
+	call StackCallInWRAMBankA
+	assert @ == CopyBytes, "cannot fall through to CopyBytes"
+	; fallthrough
+
+SECTION "rst20", ROM0[$0020]
+CopyBytes::
+	jmp _CopyBytes
 
 SwapHLDE::
 	push de
@@ -23,31 +62,13 @@ SwapHLDE::
 	pop hl
 	ret
 
-SECTION "rst10", ROM0[$0010]
-Bankswitch::
-	ldh [hROMBank], a
-	ld [MBC3RomBank], a
-	ret
-
-SECTION "rst18", ROM0[$0018]
-BetterFarCall::
-; Call the following dwb pointer (address, bank); farcall and farjp macros.
-; Preserves af, bc, de, hl.
-	dec sp ; push space for the return bank
-	call _RstFarCall
-	jmp _ReturnFarCall
-
-SECTION "rst20", ROM0[$0020]
-CopyBytes::
-	jmp _CopyBytes
-
 SECTION "rst28", ROM0[$0028]
 ByteFill::
 	jmp _ByteFill
 
 SECTION "rst30", ROM0[$0030]
-AddNTimes::
-	jmp _AddNTimes
+PlaceString::
+	jmp _PlaceString
 
 SECTION "rst38", ROM0[$0038]
 CrashRst38::

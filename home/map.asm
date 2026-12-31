@@ -1818,10 +1818,7 @@ CopyMapPartial::
 	rst Bankswitch
 	ret
 
-SwitchToMapScriptsBank::
-	ld a, [wMapScriptsBank]
-	rst Bankswitch
-	ret
+; SwitchToMapScriptsBank is in home/header.asm (rst0's spare bytes).
 
 GetMapScriptsBank::
 	ld a, [wMapScriptsBank]

@@ -59,8 +59,39 @@ def test_copy_bytes(game, length):
     assert out["A"] == (pattern(length)[-1] if length else 0x5A)
 
 
-RST_VECTORS = {"PlaceString": 0x08, "Bankswitch": 0x10, "BetterFarCall": 0x18,
-               "CopyBytes": 0x20, "ByteFill": 0x28, "AddNTimes": 0x30}
+RST_VECTORS = {"Bankswitch": 0x08, "BetterFarCall": 0x10, "AddNTimes": 0x18,
+               "CopyBytes": 0x20, "ByteFill": 0x28, "PlaceString": 0x30}
+# small routines in the vectors' spare bytes: (address, size); the first two
+# fall through into the next vector
+VECTOR_FILLERS = {"SwitchToMapScriptsBank": (0x05, 3), "_de_": (0x0E, 2),
+                  "FarCopyColorWRAM": (0x1B, 2), "FarCopyWRAM": (0x1D, 3), "SwapHLDE": (0x23, 5)}
+
+
+def test_vector_fillers(game):
+    for name, (address, _) in VECTOR_FILLERS.items():
+        assert game.symbol(name) == (0, address), name
+    assert sum(VECTOR_FILLERS["SwitchToMapScriptsBank"]) == RST_VECTORS["Bankswitch"]
+    assert sum(VECTOR_FILLERS["FarCopyWRAM"]) == RST_VECTORS["CopyBytes"]
+
+
+def test_switch_to_map_scripts_bank(game):
+    bank = game.read("wMapScriptsBank")[0] ^ 0x15 or 1
+    out = game.call("SwitchToMapScriptsBank", raw_writes={"wMapScriptsBank": bytes([bank])},
+                    reads=[("hROMBank", 1)])
+    assert out["A"] == bank
+    assert out["hROMBank"][0] == bank
+
+
+def test_swap_hl_de(game):
+    out = game.call("SwapHLDE", A=0x5A, B=0x12, C=0x34, D=0xAB, E=0xCD, HL=0x6789)
+    assert (out["HL"], out["D"], out["E"]) == (0xABCD, 0x67, 0x89)
+    assert (out["A"], out["B"], out["C"]) == (0x5A, 0x12, 0x34)
+
+
+def test_de_jumps_to_de(game):
+    target = game.symbol("DoNothing")[1]
+    out = game.call("_de_", A=0x5A, D=target >> 8, E=target & 0xFF, HL=0x1234)
+    assert (out["A"], out["HL"]) == (0x5A, 0x1234)
 
 
 def test_rst_vectors(game):

@@ -135,14 +135,7 @@ GetFarWord::
 	pop bc
 	ret
 
-FarCopyColorWRAM::
-; copy bc bytes from hl to de in WRAM bank "GBC Video"
-	ld a, BANK("GBC Video")
-	; fallthrough
-FarCopyWRAM::
-; copy bc bytes from hl to de in WRAM bank a
-	call StackCallInWRAMBankA
-	jmp _CopyBytes
+; FarCopyColorWRAM and FarCopyWRAM are in home/header.asm (rst18's spare bytes).
 
 GetFarWRAMByte::
 ; retrieve a single byte from WRAM bank a at hl, and return it in a.

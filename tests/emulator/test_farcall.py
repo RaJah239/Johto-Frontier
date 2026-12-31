@@ -13,7 +13,11 @@ NO_RTC_BIT = 1 << 4  # wOptions5: hRTC* under test control
 COLL_WALL = 0x07  # not in TileCollisionStdScripts, not a cut tree or whirlpool
 
 CALLER, TARGET = 0x85, 0x86  # high banks: past a 7-bit bank register's reach
-RST_FARCALL = 0xDF  # rst $18 (BetterFarCall)
+
+def rst_opcode(address):
+    """The `rst` instruction calling vector address ($c7 + address)."""
+    assert address % 8 == 0 and address < 0x40
+    return 0xC7 + address
 
 # bank $86 $4000: inc a/b/c/d/e/h/l, scf, ret
 BUMP = b"\x3c\x04\x0c\x14\x1c\x24\x2c\x37\xc9"
@@ -30,7 +34,9 @@ def game(tmp_path_factory):
     data = bytearray(ROM.read_bytes())
     with Game(ROM) as plain:
         wram_call = plain.symbol("StackCallInWRAMBankA")
-    assert wram_call[0] == 0
+        farcall = plain.symbol("BetterFarCall")
+    assert wram_call[0] == 0 and farcall[0] == 0
+    RST_FARCALL = rst_opcode(farcall[1])  # noqa: N806
     stub(data, TARGET, 0x4000, BUMP)
     stub(data, TARGET, 0x4010, CARRY_TO_B)
     # farcall $86:$4000 / ret
