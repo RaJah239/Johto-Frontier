@@ -1,10 +1,9 @@
 ; PPS (pager) card: one row per Call, listed in the order of these tables.
 ; PagerRowFlags maps a row to its engine flag (wPagerFlags bits 0-7, then
-; wPokegearFlags bits 5 and 6), as an offset from ENGINE_PAGER_CUT.
+; wPokegearFlags bit 5), as an offset from ENGINE_PAGER_CUT.
 
 PagerCardNames:
 	db "Pidgeot Call@"
-	db "Roselia Call@"
 	db "Scyther Call@"
 	db "Lanturn Call@"
 	db "Donphan Call@"
@@ -19,7 +18,6 @@ PagerMissingName:
 
 PagerCardIconSpecies: ; 16-bit species indexes
 	dw PIDGEOT
-	dw ROSELIA
 	dw SCYTHER
 	dw LANTURN
 	dw DONPHAN
@@ -31,7 +29,6 @@ PagerCardIconSpecies: ; 16-bit species indexes
 
 PagerCallEffects:
 	dw PidgeotCallEffect
-	dw TangelaCallEffect
 	dw ScytherCallEffect
 	dw LanturnCallEffect
 	dw DonphanCallEffect
@@ -44,7 +41,6 @@ PagerCallEffects:
 ; the engine flag (offset from ENGINE_PAGER_CUT) of each row
 PagerRowFlags:
 	db ENGINE_PAGER_FLY - ENGINE_PAGER_CUT
-	db ENGINE_PAGER_SWEET_SCENT - ENGINE_PAGER_CUT
 	db ENGINE_PAGER_CUT - ENGINE_PAGER_CUT
 	db ENGINE_PAGER_SURF - ENGINE_PAGER_CUT
 	db ENGINE_PAGER_STRENGTH - ENGINE_PAGER_CUT
@@ -57,7 +53,6 @@ PagerRowFlags:
 ; what the text box shows for each row's Call
 PagerCallDescriptions:
 	dw .Pidgeot
-	dw .Tangela
 	dw .Scyther
 	dw .Lanturn
 	dw .Donphan
@@ -70,9 +65,6 @@ PagerCallDescriptions:
 .Pidgeot:
 	db   "Soar to any town"
 	next "you have visited.@"
-.Tangela:
-	db   "Lures wild #mon"
-	next "using sweet scent.@"
 .Scyther:
 	db   "Slashes down thin"
 	next "trees in your way.@"
@@ -98,4 +90,4 @@ PagerCallDescriptions:
 	db   "Headbutts trees"
 	next "for wild #mon.@"
 
-	assert ENGINE_PAGER_SWEET_SCENT - ENGINE_PAGER_CUT + 1 == NUM_PAGER_ROWS
+	assert ENGINE_PAGER_HEADBUTT - ENGINE_PAGER_CUT + 1 == NUM_PAGER_ROWS

@@ -129,7 +129,7 @@ ItemNames::
 	li "GauntletBall"
 	li "Heavy Boots"
 	li "Mulch"
-	li "Roselia Call"
+	li "?????"
 	li "Stardust"
 	li "Star Piece"
 	li "PP Max"

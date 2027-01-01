@@ -614,20 +614,6 @@ _PoisonFaintText::
 	prompt
 
 
-SECTION "_UseSweetScentText", ROMX
-_UseSweetScentText::
-	text "Roselia sends out"
-	line "a viney lure!"
-	done
-
-
-SECTION "_SweetScentNothingText", ROMX
-_SweetScentNothingText::
-	text "Looks like there's"
-	line "nothing here…"
-	done
-
-
 SECTION "_SquirtbottleNothingText", ROMX
 _SquirtbottleNothingText::
 	text "<PLAYER> sprinkled"

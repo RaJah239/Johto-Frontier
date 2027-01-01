@@ -293,7 +293,7 @@ DEF NUM_BADGES       EQU NUM_JOHTO_BADGES + NUM_KANTO_BADGES
 	const POKEGEAR_PAGER_CARD_F ; 3 (was the EXPN card)
 	const ENGINE_START_MENU_WARP_F ; 4
 	const POKEGEAR_PAGER_HEADBUTT_F    ; 5 (PPS row 8)
-	const POKEGEAR_PAGER_SWEET_SCENT_F ; 6 (PPS row 9)
+	const_skip                         ; 6: unused
 	const POKEGEAR_OBTAINED_F   ; 7
 
 ; wPagerFlags:: (PPS rows 0-7, in list order)
@@ -306,9 +306,9 @@ DEF NUM_BADGES       EQU NUM_JOHTO_BADGES + NUM_KANTO_BADGES
 	const PAGER_WHIRLPOOL_F  ; 5 Kingdra Call
 	const PAGER_WATERFALL_F  ; 6 Milotic Call
 	const PAGER_ROCK_SMASH_F ; 7 Gallade Call
-; rows 8 (Tauros Call: Headbutt) and 9 (Roselia Call: Sweet Scent) are bits 5
-; and 6 of wPokegearFlags: wPagerFlags is the only spare saved byte
-DEF NUM_PAGER_ROWS EQU 10
+; row 8 (Tauros Call: Headbutt) is bit 5 of wPokegearFlags (wPagerFlags is
+; full)
+DEF NUM_PAGER_ROWS EQU 9
 
 ; registered item slots
 DEF NUM_REGISTERED_ITEMS EQU 4

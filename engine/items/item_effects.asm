@@ -142,7 +142,7 @@ ItemEffects:
 	dw PokeBallEffect      ; GAUNTLET_BALL
 	dw NoEffect            ; HEAVY_BOOTS
 	dw NoEffect            ; MULCH
-	dw TangelaCallEffect   ; TANGELA_CALL
+	dw NoEffect            ; ITEM_82
 	dw NoEffect            ; STARDUST
 	dw NoEffect            ; STAR_PIECE
 	dw RestorePPEffect     ; PP_MAX
@@ -3184,11 +3184,6 @@ MiloticCallEffect:
 	ld a, 1
 	ld [wUsingHMItem], a
 	jmp WaterfallFunction
-
-TangelaCallEffect:
-	ld a, 1
-	ld [wUsingHMItem], a
-	farjp SweetScentFromMenu
 
 TaurosCallEffect:
 	ld a, 1

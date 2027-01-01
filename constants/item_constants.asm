@@ -135,7 +135,7 @@
 	const GAUNTLET_BALL; 7f
 	const HEAVY_BOOTS  ; 80
 	const MULCH        ; 81
-	const TANGELA_CALL ; 82
+	const ITEM_82      ; 82: placeholder
 	const STARDUST     ; 83
 	const STAR_PIECE   ; 84
 	const PP_MAX       ; 85

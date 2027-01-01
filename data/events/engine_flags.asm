@@ -143,6 +143,5 @@ EngineFlags:
 	engine_flag wPagerFlags, PAGER_WATERFALL_F
 	engine_flag wPagerFlags, PAGER_ROCK_SMASH_F
 	engine_flag wPokegearFlags, POKEGEAR_PAGER_HEADBUTT_F
-	engine_flag wPokegearFlags, POKEGEAR_PAGER_SWEET_SCENT_F
 
 	assert_table_length NUM_ENGINE_FLAGS

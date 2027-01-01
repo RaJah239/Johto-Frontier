@@ -911,24 +911,25 @@ def test_sim_status_move_hit_chance_uses_its_own_run_turns(town_state):
 def test_ai_return_uses_happiness_power(town_state):
     # Enemy Return: at max happiness (255 -> 102 power) it out-damages Tackle
     # and wins a 1HKO race; at 0 happiness (1 power) Tackle out-damages it.
+    # (fixed_stats: each calibration run faces the numbers of the run it calibrates)
     _, dmg_max = trainer_ai_turn(
         town_state, (RETURN, TACKLE), enemy_type=NORMAL,
-        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\xff"))
+        on_choose=lambda game: (fixed_stats(game), game.write("wEnemyMonHappiness", b"\xff")))
     assert dmg_max[RETURN] > dmg_max[TACKLE], dmg_max
     choice_max, _ = trainer_ai_turn(
         town_state, (RETURN, TACKLE), enemy_type=NORMAL,
         hp=dmg_max[TACKLE] + 1,
-        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\xff"))
+        on_choose=lambda game: (fixed_stats(game), game.write("wEnemyMonHappiness", b"\xff")))
     assert choice_max == RETURN
 
     _, dmg_min = trainer_ai_turn(
         town_state, (RETURN, TACKLE), enemy_type=NORMAL,
-        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\x00"))
+        on_choose=lambda game: (fixed_stats(game), game.write("wEnemyMonHappiness", b"\x00")))
     assert dmg_min[RETURN] < dmg_min[TACKLE], dmg_min
     choice_min, _ = trainer_ai_turn(
         town_state, (RETURN, TACKLE), enemy_type=NORMAL,
         hp=dmg_min[TACKLE],
-        on_choose=lambda game: game.write("wEnemyMonHappiness", b"\x00"))
+        on_choose=lambda game: (fixed_stats(game), game.write("wEnemyMonHappiness", b"\x00")))
     assert choice_min == TACKLE
 
     # Player Return evaluated by AI damage race scales with wBattleMonHappiness.

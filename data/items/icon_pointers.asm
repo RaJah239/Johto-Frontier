@@ -131,7 +131,7 @@ ItemIconPointers::
 	dba GauntletBallIcon ; GAUNTLET_BALL
 	dba HeavyBootsIcon ; HEAVY_BOOTS
 	dba MulchIcon ; MULCH
-	dba PokeCallIcon ; TANGELA_CALL
+	dba NoItemIcon ; ITEM_82
 	dba SandIcon ; STARDUST
 	dba StarPieceIcon ; STAR_PIECE
 	dba PpMaxIcon ; PP_MAX

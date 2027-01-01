@@ -51,30 +51,15 @@ Route6IlexForestGateTeacherScript:
 	faceplayeropentext
 	checkevent EVENT_FOREST_IS_RESTLESS
 	iftrue .ForestIsRestless
-	checkevent EVENT_GOT_TANGELA_CALL
-	iftrue .GotTangelaCall
-	writethistext
+	jumpthisopenedtext
 		text "Oh, honey. You're"
 		line "making a #dex?"
 
-		para "It must be hard if"
-		line "#mon won't"
-		cont "appear."
+		para "Wild #mon roam"
+		line "out in the open."
 
-		para "Try using this."
-		done
-	promptbutton
-	setflag ENGINE_PAGER_SWEET_SCENT
-	setevent EVENT_GOT_TANGELA_CALL
-.GotTangelaCall:
-	jumpthisopenedtext
-		text "It's Roselia Call."
-
-		para "Use it wherever"
-		line "#mon appear."
-
-		para "#mon will be"
-		line "ensnared."
+		para "Keep your eyes"
+		line "peeled for them!"
 		done
 
 .ForestIsRestless:

@@ -1,6 +1,6 @@
 ; Wild Pokemon in a Safari Game: the wandering ones (engine/overworld/
-; wild_spawns.asm, Sweet Scent's too) and the rods pick them from
-; SafariZoneMons (data/wild/safari_mons.asm).
+; wild_spawns.asm) and the rods pick them from SafariZoneMons
+; (data/wild/safari_mons.asm).
 
 SafariSpawnGround::
 ; a = the ground (SPAWN_ON_* bits) of this area's wandering Pokemon in a Safari

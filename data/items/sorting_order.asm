@@ -260,7 +260,6 @@ ItemNameOrder:
 ; HM items
 	db MAREEP_CALL
 	db SCYTHER_CALL
-	db TANGELA_CALL
 	db LANTURN_CALL
 	db DONPHAN_CALL
 	db GALLADE_CALL
@@ -280,6 +279,7 @@ ItemNameOrder:
 ; Placeholders
 	db ITEM_5B
 	db ITEM_6A
+	db ITEM_82
 	db ITEM_88
 	db ITEM_B9
 	db ITEM_BA
@@ -296,6 +296,7 @@ ItemAlphaOrder:
 	db NO_ITEM
 	db ITEM_5B ; unused
 	db ITEM_6A ; unused
+	db ITEM_82 ; unused
 	db ITEM_88 ; unused
 	db ITEM_B9 ; unused
 	db ITEM_BA ; unused
@@ -480,7 +481,6 @@ ItemAlphaOrder:
 	db SUPER_REPEL
 	db SUPER_ROD
 	db SURF_MAIL
-	db TANGELA_CALL
 	db THUNDERSTONE
 	db TINYMUSHROOM
 	db TOXIC_ORB

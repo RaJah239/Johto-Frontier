@@ -3,8 +3,8 @@ engine/events/safari_zone/wild.asm), apart from the Bug-Catching Contest's.
 
 Each area has a list for the morning, the day (and evening) and the night,
 and the areas with water one for surfing and one per rod; a list's chances add
-up to 100. In a Safari Game, the wandering Pokemon (on land and water, Sweet
-Scent's too) and the rods pick from the area's lists, there are no random step
+up to 100. In a Safari Game, the wandering Pokemon (on land and water) and
+the rods pick from the area's lists, there are no random step
 encounters, and the battle is a Safari battle.
 """
 
@@ -17,8 +17,6 @@ from opening import reach_town
 from test_field_guide import CELLS, CHANCE_ROUTINES, GUIDE_FISH, GUIDE_GRASS, GUIDE_SURF, built_lists
 from test_safari_game import SAFARI_GAME_F, warp_to
 from test_safari_zone_maps import CONSTS, ROOT, arrival
-from test_safari_zone_maps import collision_at as map_collision
-from test_wild_spawns import MOVEMENT as SPAWN_MOVEMENT, SPECIES as SPAWN_SPECIES, spawns
 
 DATA = ROOT / "data/wild/safari_mons.asm"
 MORN, DAY, NITE, EVE = 0, 1, 2, 3
@@ -191,49 +189,6 @@ def test_nomad_sigil_stops_safari_spawns(game):
     game.write("wModsOwned", bytes(owned))
     game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0, 0)))
     assert game.call("CheckWildSpawnsAllowed")["carry"]
-
-
-COLL_WATER, GRASS = 0x29, (0x18, 0x14)  # COLL_TALL_GRASS, COLL_LONG_GRASS
-
-
-def sweet_scent_in_a_game(game, area, x, y, time=DAY):
-    """Use Sweet Scent (SweetScentSpawns) in a game at x, y of area, with no
-    spawns there before: the (species index, movement) of those that came."""
-    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
-    warp_to(game, area, x, y)  # (the game's ground: SafariSpawnGround)
-    for index, _ in spawns(game):
-        game.call("RemoveWildSpawn", A=index)
-    game.call("SweetScentSpawns", writes={"wTimeOfDay": bytes((time,))})
-    assert game.read("wScriptVar")[0] == 1
-    return [(obj[SPAWN_SPECIES] | obj[SPAWN_SPECIES + 1] << 8 & 0x7F00, obj[SPAWN_MOVEMENT])
-            for _, obj in spawns(game)]
-
-
-def test_sweet_scent_in_a_game_brings_out_safari_mons(game):
-    came = sweet_scent_in_a_game(game, "SAFARI_ZONE_AREA_4", *best_spot("SAFARI_ZONE_AREA_4", GRASS), time=NITE)
-    assert len(came) > 1
-    nite = {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_4", "Nite")]}
-    for species, movement in came:
-        assert species in nite and movement == SPRITEMOVEDATA_WILDSPAWN, (species, movement)
-
-
-def best_spot(area, colls):
-    """A tile of area with collision in colls, with the most such tiles on
-    screen at least 3 steps from it (where Sweet Scent's spawns may come)."""
-    _, _, width, height = CONSTS[area]
-    tiles = {(x, y) for y in range(height * 2) for x in range(width * 2) if map_collision(area, x, y) in colls}
-    return max(tiles, key=lambda p: sum((p[0] + dx, p[1] + dy) in tiles
-                                        for dx in range(-4, 6) for dy in range(-4, 5)
-                                        if max(abs(dx), abs(dy)) >= 3))
-
-
-def test_sweet_scent_on_water_brings_out_the_surf_list(game):
-    area = "SAFARI_ZONE_AREA_3"  # land and water
-    came = sweet_scent_in_a_game(game, area, *best_spot(area, (COLL_WATER,)))
-    assert len(came) > 1
-    surf = {SPECIES[s] for _, s, *_ in LISTS[(area, "Surf")]}
-    for species, movement in came:
-        assert species in surf and movement == SPRITEMOVEDATA_WILDSPAWN_SWIM, (species, movement)
 
 
 GUIDE_KINDS = {GUIDE_GRASS: ("Morn", "Day", "Nite"), GUIDE_SURF: ("Surf",),

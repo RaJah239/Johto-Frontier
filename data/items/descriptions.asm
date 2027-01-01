@@ -130,7 +130,7 @@ ItemDescriptions:
 	dw GauntletBallDesc
 	dw HeavyBootsDesc
 	dw MulchDesc
-	dw TangelaCallDesc
+	dw Item82Desc
 	dw StardustDesc
 	dw StarPieceDesc
 	dw PPMaxDesc
@@ -787,10 +787,6 @@ MulchDesc:
 	db   "Makes a picked"
 	next "tree grow again.@"
 
-TangelaCallDesc:
-	db   "Calls a ROSELIA to"
-	next "ensnare #mon.@"
-
 StardustDesc:
 	db   "Pretty, red sand."
 	next "Sell high.@"
@@ -1038,6 +1034,7 @@ GauntletBallDesc:
 
 Item5BDesc:
 Item6ADesc:
+Item82Desc:
 Item88Desc:
 ItemB9Desc:
 ItemBADesc:

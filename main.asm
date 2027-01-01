@@ -358,7 +358,6 @@ INCLUDE "data/pokemon/names.asm"
 
 SECTION "bank15", ROMX
 INCLUDE "engine/events/poisonstep.asm"
-INCLUDE "engine/events/sweet_scent.asm"
 INCLUDE "engine/events/squirtbottle.asm"
 INCLUDE "engine/events/sacred_ash.asm"
 

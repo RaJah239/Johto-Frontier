@@ -154,8 +154,7 @@ opening and Route 1 setup are shared in `tests/emulator/opening.py` and
 `tests/emulator/battle_setup.py`. There are no random step encounters, so the
 fixture walks into Route 1 grass and touches a wandering spawn there (its
 `WildSpawnScript` battle, as when the player walks into it); with none on the
-map, it first queues Sweet Scent's script (`SweetScentFromMenu.skip`) to bring
-some out. For Sand Stream, the enemy species is replaced at
+map, it first adds one (`AddWildSpawn`). For Sand Stream, the enemy species is replaced at
 `StartBattle` before BattleIntro initializes it. Frostbite is set on the party
 mon before battle initialization. The assertions inspect the battle engine's
 resulting stats, HP, weather, and Trick Room counter. The Sand Stream case also
@@ -356,10 +355,9 @@ Safari battle (a caught mon keeps the Safari Ball and gives no Exp.; the time ic
 leave with the menu), each area's name on its map sign, and Baoba's one Lucky Egg.
 `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
 which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
-Field Guide's 15 cells) and calls `ChooseWildSpawnMon_Safari`, `SafariSpawnGround`,
-`SweetScentSpawns` and `Fish` in a game: land spawns (Sweet Scent's on grass too) come from
-the area's list for the time of day, water spawns (Sweet Scent's on water too) and each
-rod from their own lists at the lists' levels (the desert has none, and a rod keeps the fish
+Field Guide's 15 cells) and calls `ChooseWildSpawnMon_Safari`, `SafariSpawnGround`
+and `Fish` in a game: land spawns come from the area's list for the time of day, water
+spawns and each rod from their own lists at the lists' levels (the desert has none, and a rod keeps the fish
 group's bite chance), and the Nomad Sigil stops spawns.
 It also checks that the Field Guide lists and rates each area's Pokemon from those lists.
 `test_wild_spawns.py` covers the Bug-Catching Contest's spawns (ContestMons, a contest battle,
@@ -371,11 +369,9 @@ lower shiny one that stayed, Bold or not, starts no battle itself.
 `test_no_step_encounters.py` checks that a step never rolls a random encounter (tall and long
 grass, a cave floor, surfing: `CheckTileEvent` picks no wild Pokémon), that walking through
 Route 1 grass starts no battle, and that the old routines are gone.
-`test_sweet_scent.py` checks Sweet Scent in the field (`SweetScentSpawns`): it fills the map's
-room for spawns on screen, at least 3 steps away, on the player's ground, each with its tell
-and a fresh lifetime, keeping the ones already there; it does nothing with no room, with the
-no-wild flag or the Nomad Sigil; under a Repel only higher levels come (none: nothing here);
-its script brings them in under their puffs with no battle; and the old encounter code is gone. `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
+`test_no_sweet_scent.py` checks that Sweet Scent's field code and the Roselia Call are gone:
+the PPS card lists 9 Calls, the item's slot is the `ITEM_82` placeholder (no effect), the
+Route 6 gate's teacher gives no Call, and the old encounter code is gone. `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
 night weathers. Route 14 trainers' battles are not tested: like most JA route trainers they
 have no party data yet.
 

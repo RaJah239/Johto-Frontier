@@ -72,7 +72,7 @@ def test_mon_menu_field_move_names(game):
     assert seen == 7
 
 
-@pytest.mark.parametrize("table,count", [("SpriteMons", 9), ("PagerCardIconSpecies", 10)])
+@pytest.mark.parametrize("table,count", [("SpriteMons", 9), ("PagerCardIconSpecies", 9)])
 def test_species_word_lists(game, table, count):
     """Every entry is a real species index (1 to NUM_POKEMON), not two packed IDs."""
     mem = game.gb.memory
