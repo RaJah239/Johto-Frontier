@@ -1,5 +1,6 @@
 """The debug ROM's start menu Debug entry (at the top): Debug Basics, the
-Freebies submenu's Give #mon, Give Item, Give Battle Pts and Give Stars editors
+Freebies submenu's Give #mon, Give Item, Give Battle Pts and Give Stars editors,
+Make Shiny and Give Pokerus
 (engine/menus/debug_menu.asm), the Unlock Flags submenu, and B stopping
 View Animations' sweep. The normal ROM has no Debug entry."""
 
@@ -59,7 +60,8 @@ def open_debug_menu(game):
 
 
 MENU_FREEBIES, MENU_UNLOCK_FLAGS, MENU_VIEW_ANIMATIONS = 1, 5, 7  # rows below Debug Basics
-FREEBIES_GIVE_EGG, FREEBIES_MAKE_SHINY, FREEBIES_GIVE_ITEM, FREEBIES_GIVE_SCORE = 1, 2, 3, 4  # rows below Give #mon
+FREEBIES_GIVE_EGG, FREEBIES_MAKE_SHINY, FREEBIES_GIVE_POKERUS = 1, 2, 3  # rows below Give #mon
+FREEBIES_GIVE_ITEM, FREEBIES_GIVE_SCORE = 4, 5
 
 
 def pick(game, downs, frames=60):
@@ -387,6 +389,91 @@ def test_make_shiny_sets_shiny_bit_skips_eggs_and_b_cancels():
         assert party_mon(game, 2, "UnownForm")[0] == 0x07
 
 
+E_ACUTE = 0xEA  # "é"
+POKERUS_3_DAYS = 0xE0  # MON_CAUGHTBALL bits 7-5: had it, 3 days left
+
+
+def set_party_caught_ball(game, slot, value):
+    size = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    bank, address = game.symbol("wPartyMon1CaughtBall")
+    game.gb.memory[bank, address + slot * size] = value
+
+
+def textbox(game):
+    return bytes(game.read("wTilemap", 20 * 18))[12 * 20:]
+
+
+def pick_for_pokerus(game, slot=0, button="a"):
+    """Freebies -> Give Pokerus; pick party slot `slot` (the party menu keeps its
+    last cursor). Returns wScriptVar."""
+    game.hook("PartyMenuSelect")
+    game.hits.discard("PartyMenuSelect")
+    pick(game, FREEBIES_GIVE_POKERUS, 0)
+    game.until(lambda: "PartyMenuSelect" in game.hits, limit=300)
+    game.tick(30)
+    while game.read("wMenuCursorY")[0] - 1 != slot:
+        game.press("down" if game.read("wMenuCursorY")[0] - 1 < slot else "up", 2, 12)
+    game.press(button, 2, 90)
+    return game.read("wScriptVar")[0]
+
+
+@needs_debug_rom
+def test_give_pokerus_infects_any_mon_but_an_egg_and_says_if_infected():
+    with Game(DEBUG_ROM) as game:
+        new_debug_game(game)
+        assert game.read("wPartyCount")[0] == 0
+        open_debug_menu(game)
+        pick(game, MENU_FREEBIES)
+        game.hook("SelectMonFromPartyNoMap")
+        game.hits.discard("SelectMonFromPartyNoMap")
+        pick(game, FREEBIES_GIVE_POKERUS)
+        assert "SelectMonFromPartyNoMap" not in game.hits
+        assert game.read("wScriptVar")[0] == 2  # "You have no #mon!"
+        game.press("a", 2, 60)  # back to Freebies
+
+        # a mon, an Egg and a mon
+        for entry in (0, FREEBIES_GIVE_EGG, 0):
+            game.hook("DebugGive_Draw")
+            game.hits.discard("DebugGive_Draw")
+            pick(game, entry, 0)
+            game.until(lambda: "DebugGive_Draw" in game.hits, limit=300)
+            game.tick(20)
+            game.press("a", 2, 60)
+            game.press("a", 2, 60)  # back to Freebies
+        assert game.read("wPartyCount")[0] == 3
+        set_party_caught_ball(game, 0, 0x05)  # ball 5, never had it
+        set_party_caught_ball(game, 1, 0x02)  # the Egg
+        set_party_caught_ball(game, 2, 0x83)  # ball 3, cured
+
+        # 1. a clean mon catches it for 3 days, its ball kept
+        assert pick_for_pokerus(game) == 1
+        assert party_mon(game, 0, "CaughtBall")[0] == POKERUS_3_DAYS | 0x05
+        assert encode_text("caught") in textbox(game)
+        assert encode_text("Pok") + bytes((E_ACUTE,)) + encode_text("rus!") in textbox(game)
+        game.press("a", 2, 60)
+
+        # 2. again: already infected, unchanged
+        assert pick_for_pokerus(game) == 4
+        assert party_mon(game, 0, "CaughtBall")[0] == POKERUS_3_DAYS | 0x05
+        assert encode_text("already infected!") in textbox(game)
+        game.press("a", 2, 60)
+
+        # 3. the Egg: refused
+        assert pick_for_pokerus(game, 1) == 3
+        assert party_mon(game, 1, "CaughtBall")[0] == 0x02
+        assert encode_text("Egg") in textbox(game)
+        game.press("a", 2, 60)
+
+        # 4. a cured mon is infected again
+        assert pick_for_pokerus(game, 2) == 1
+        assert party_mon(game, 2, "CaughtBall")[0] == POKERUS_3_DAYS | 0x03
+        game.press("a", 2, 60)
+
+        # 5. B backs out
+        set_party_caught_ball(game, 2, 0x83)
+        assert pick_for_pokerus(game, 2, "b") == 0
+        assert party_mon(game, 2, "CaughtBall")[0] == 0x83
+
 @needs_debug_rom
 def test_give_item_with_quantity():
     with Game(DEBUG_ROM) as game:
@@ -487,7 +574,7 @@ def test_give_score_adds_points_and_clamps():
         assert read_score(game) == 9_999_999
 
 
-FREEBIES_GIVE_STARS = 5
+FREEBIES_GIVE_STARS = 6
 
 
 def star_set(game):

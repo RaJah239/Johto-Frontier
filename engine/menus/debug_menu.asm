@@ -195,9 +195,10 @@ DebugMenuScript::
 	ifequal 1, .GiveMon
 	ifequal 2, .GiveEgg
 	ifequal 3, .MakeShiny
-	ifequal 4, .GiveItem
-	ifequal 5, .GiveScore
-	ifequal 6, .GiveStars
+	ifequal 4, .GivePokerus
+	ifequal 5, .GiveItem
+	ifequal 6, .GiveScore
+	ifequal 7, .GiveStars
 	sjump .menu
 
 .FreebiesMenuHeader:
@@ -208,10 +209,11 @@ DebugMenuScript::
 
 .FreebiesMenuData:
 	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
-	db 6 ; items
+	db 7 ; items
 	db "Give #mon@"
 	db "Give Egg@"
 	db "Make Shiny@"
+	db "Give #rus@"
 	db "Give Item@"
 	db "Give Battle Pts@"
 	db "Give Stars@"
@@ -285,6 +287,39 @@ DebugMenuScript::
 	writethistext
 		text "Can't make an"
 		line "Egg shiny!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.GivePokerus
+	special DebugGivePokerus
+	iffalse .Freebies
+	ifequal 2, .NoPokemon
+	ifequal 3, .PokerusEgg
+	ifequal 4, .AlreadyInfected
+	writethistext
+		text "@"
+		text_ram wStringBuffer3
+		text " caught"
+		line "Pokérus!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.AlreadyInfected
+	writethistext
+		text "@"
+		text_ram wStringBuffer3
+		text " is"
+		line "already infected!"
+		done
+	waitbutton
+	sjump .Freebies
+
+.PokerusEgg
+	writethistext
+		text "Can't give an"
+		line "Egg Pokérus!"
 		done
 	waitbutton
 	sjump .Freebies
@@ -916,35 +951,68 @@ DebugMakeShiny::
 ; wScriptVar = 0 if backed out, 1 if made shiny (wStringBuffer3 = its nickname),
 ; 2 if the party is empty, 3 if the selected slot is an Egg, 4 if already shiny
 ; (wStringBuffer3 = its nickname).
-	ld a, [wPartyCount]
-	and a
-	jmp z, DebugGive_NoRoom
-	farcall SelectMonFromPartyNoMap
-	jmp c, DebugGive_BackedOut
-	ld a, [wCurPartySpecies]
-	cp EGG
-	jr nz, .check_shiny
-	call ReturnToMapWithSpeechTextbox
-	ld a, 3
-	ld [wScriptVar], a
-	ret
-
-.check_shiny
+	call DebugPickPartyMon
+	ret c
 	ld a, MON_UNOWN_FORM
 	call GetPartyParamLocation
 	bit MON_SHINY_F, [hl]
-	jr nz, .already_shiny
+	jr nz, DebugPickPartyMon_Already
 	set MON_SHINY_F, [hl]
-	call ReturnToMapWithSpeechTextbox
-	call GetCurNickname
 	jmp DebugGive_Given
 
-.already_shiny
-	call ReturnToMapWithSpeechTextbox
-	call GetCurNickname
+DebugGivePokerus::
+; As DebugMakeShiny: infect the picked mon with Pokerus for 3 days (cured mons
+; too), or wScriptVar = 4 if it's already infected.
+	call DebugPickPartyMon
+	ret c
+	ld a, MON_CAUGHTBALL
+	call GetPartyParamLocation
+	ld a, [hl]
+	and POKERUS_DAYS_MASK
+	jr nz, DebugPickPartyMon_Already
+	ld a, [hl]
+	and CAUGHT_BALL_MASK
+	or POKERUS_MASK ; 3 days left
+	ld [hl], a
+	jmp DebugGive_Given
+
+DebugPickPartyMon_Already:
 	call DebugGive_Given
 	ld a, 4
 	ld [wScriptVar], a
+	ret
+
+DebugPickPartyMon:
+; Pick a party mon that isn't an Egg: wCurPartyMon, and its nickname in
+; wStringBuffer1. Return carry with wScriptVar = 0 if backed out, 2 if the
+; party is empty, 3 if it's an Egg.
+	ld a, [wPartyCount]
+	and a
+	jr z, .empty
+	farcall SelectMonFromPartyNoMap
+	jr c, .backed_out
+	call ReturnToMapWithSpeechTextbox
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .egg
+	call GetCurNickname
+	and a
+	ret
+
+.empty
+	call DebugGive_NoRoom
+	scf
+	ret
+
+.backed_out
+	call DebugGive_BackedOut
+	scf
+	ret
+
+.egg
+	ld a, 3
+	ld [wScriptVar], a
+	scf
 	ret
 
 DebugGiveMonRows:

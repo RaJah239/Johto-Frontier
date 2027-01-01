@@ -158,6 +158,7 @@ if DEF(_DEBUG)
 	add_special DebugGiveMon
 	add_special DebugGiveEgg
 	add_special DebugMakeShiny
+	add_special DebugGivePokerus
 	add_special DebugGiveItem
 	add_special DebugGiveScore
 	add_special DebugGiveStars
