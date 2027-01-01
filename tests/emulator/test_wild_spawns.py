@@ -316,16 +316,18 @@ def test_nomad_sigil_and_no_wild_flag_stop_spawns(town_state):
 
 
 def test_repel_stops_spawns_on_map_entry(town_state):
+    """A party higher than all of Route 1's Pokémon: none comes in."""
     with Game() as game:
         game.load_state(town_state)
-        game.write("wRepelEffect", b"\x32")
+        repel_on(game)
         warp_to_route(game)
         assert spawns(game) == []
 
 
 def test_repel_takes_spawns_away_until_it_wears_off(route_state):
-    """Like the Nomad Sigil, a Repel keeps spawns away: the shown ones go (but
-    the shiny ones) and none comes in until it wears off."""
+    """With a party higher than all of Route 1's Pokémon, a Repel keeps spawns
+    away: the shown ones go (but the shiny ones) and none comes in until it
+    wears off."""
     with Game() as game:
         game.load_state(route_state)
         found = spawns(game)
@@ -336,13 +338,42 @@ def test_repel_takes_spawns_away_until_it_wears_off(route_state):
         shiny = found[0][0]
         make_shiny(game, shiny)
         spot = reset_spot(game)
-        game.write("wRepelEffect", b"\x32")
+        repel_on(game)
         step(game)
         assert [i for i, _ in spawns(game)] == [shiny]
         assert reset_spot(game) == spot  # not a reset: the count goes on
         assert step(game, 8) == 1  # none comes in
         game.write("wRepelEffect", b"\x00")
         assert step(game, 4) > 1  # worn off: they come back
+
+
+EGG_ID = 0xFE  # EGG, in wPartySpecies
+EGG = "egg"
+
+
+def set_party(game, levels):
+    """A party with these levels, each the first Pokémon's species: an entry
+    (EGG, level) is an Egg, and (level, 0) one with no HP."""
+    first = game.read_raw("wPartySpecies")[0]
+    species = []
+    for n, entry in enumerate(levels, 1):
+        kind, level, hp = first, entry, 20
+        if isinstance(entry, tuple):
+            if entry[0] == EGG:
+                kind, level = EGG_ID, entry[1]
+            else:
+                level, hp = entry
+        species.append(kind)
+        game.write(f"wPartyMon{n}Level", bytes((level,)))
+        game.write(f"wPartyMon{n}HP", hp.to_bytes(2, "big"))
+    game.write("wPartyCount", bytes((len(levels),)))
+    game.write_raw("wPartySpecies", bytes(species + [0xFF]))
+
+
+def repel_on(game, levels=(100,)):
+    """A Repel, with a party whose highest level is max(levels)."""
+    set_party(game, list(levels))
+    game.write("wRepelEffect", b"\x32")
 
 
 def equip_nomad_sigil(game):
@@ -370,7 +401,7 @@ def test_shiny_spawns_on_screen_stay_until_a_new_map(route_state, keeper):
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         set_player_byte(game, SPAWN_EMOTE, 0)
         if keeper == "repel":
-            game.write("wRepelEffect", b"\x32")
+            repel_on(game)  # higher than all of them
         else:
             equip_nomad_sigil(game)
         game.call("WildSpawnStep")
@@ -603,26 +634,137 @@ def test_behavior_table_covers_every_species(town_state):
             assert lo & 0xF < 13 and lo >> 4 < 13, index
 
 
-@pytest.mark.parametrize("lead, spawn, mods, repelled", [
-    (10, 9, 0, True),
-    (10, 10, 0, False),
-    (10, 12, 0, False),
-    (10, 5, OW_BOLD, False),
-], ids=["weaker", "same-level", "stronger", "bold"])
-def test_repel_keeps_weaker_spawns_from_starting_battles(route_state, lead, spawn, mods, repelled):
+@pytest.mark.parametrize("party, spawn, mods, repelled", [
+    ([10], 9, 0, True),
+    ([10], 10, 0, False),
+    ([10], 12, 0, False),
+    ([10], 5, OW_BOLD, True),
+    ([5, 10], 9, 0, True),
+    ([5, (10, 0)], 9, 0, True),
+    ([5, (EGG, 50)], 9, 0, False),
+], ids=["weaker", "same-level", "stronger", "bold", "highest-not-lead", "fainted-counts", "egg-skipped"])
+def test_repel_keeps_weaker_spawns_from_starting_battles(route_state, party, spawn, mods, repelled):
+    """By the party's highest level (an Egg's doesn't count), Bold or not."""
     with Game() as game:
         game.load_state(route_state)
         index, _ = spawns(game)[0]
         _, (bank, start) = map_object(game, index)
         game.gb.memory[bank, start + LEVEL] = spawn
         game.gb.memory[bank, start + MODS] = mods
-        game.write("wPartyMon1Level", bytes((lead,)))
+        set_party(game, party)
         game.write("wRepelEffect", b"\x10")
         out = game.call("WildSpawnBrain.Repelled", B=start >> 8, C=start & 0xFF)
         assert out["carry"] == repelled
         game.write("wRepelEffect", b"\x00")
         out = game.call("WildSpawnBrain.Repelled", B=start >> 8, C=start & 0xFF)
         assert not out["carry"]
+
+
+@pytest.mark.parametrize("party, level", [
+    ([5, 30, 12], 30),
+    ([5, (30, 0)], 30),  # a fainted one counts
+    ([5, (EGG, 50), 12], 12),  # an Egg doesn't
+])
+def test_repel_level_is_the_partys_highest(route_state, party, level):
+    with Game() as game:
+        game.load_state(route_state)
+        set_party(game, party)
+        game.write("wRepelEffect", b"\x10")
+        assert game.call("GetRepelLevel")["A"] == level
+        game.write("wRepelEffect", b"\x00")
+        assert game.call("GetRepelLevel")["A"] == 0
+
+
+def spawn_levels(game):
+    return {index: obj[LEVEL] & 0x7F for index, obj in spawns(game)}  # SPAWN_LEVEL_MASK
+
+
+def test_repel_takes_away_only_lower_spawns(route_state):
+    """A step with a Repel takes away the spawns lower than the party's
+    highest level, but not the shiny ones nor the ones as high or higher; a
+    level up takes the newly lower ones away on the next step."""
+    with Game() as game:
+        game.load_state(route_state)
+        for _ in range(12):  # three at least (random spots: some searches find no grass)
+            if len(spawns(game)) >= 3:
+                break
+            game.call("AddWildSpawn", D=48, E=3)
+        found = [i for i, _ in spawns(game)]
+        assert len(found) >= 3
+        low, high, shiny = found[:3]
+        for index in found:
+            take_off_screen(game, index)
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + LEVEL] = 20
+        for index in found[3:]:
+            game.call("RemoveWildSpawn", A=index)
+        found = found[:3]
+        for index, level in ((low, 9), (shiny, 9)):
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + LEVEL] = level
+        make_shiny(game, shiny)
+        set_idle(game, 0)
+        repel_on(game, (10,))
+        patch_add = game.symbol("AddWildSpawn")
+        code = list(game.gb.memory[patch_add[0], patch_add[1]:patch_add[1] + 2])
+        game.gb.memory[patch_add[0], patch_add[1]:patch_add[1] + 2] = [0x37, 0xC9]  # no new ones (scf / ret)
+        step(game)
+        assert sorted(spawn_levels(game)) == sorted((high, shiny))
+        set_party(game, [5, 25])  # a level up (the highest needn't lead)
+        step(game)
+        assert list(spawn_levels(game)) == [shiny]
+        game.gb.memory[patch_add[0], patch_add[1]:patch_add[1] + 2] = code
+
+
+def test_repel_keeps_only_lower_spawns_from_coming_in(route_state):
+    """While a Repel lasts, a spawn rolled lower than the party's highest
+    level doesn't come in (no other roll); higher ones still do."""
+    with Game() as game:
+        game.load_state(route_state)
+
+        def rolled_levels(tries):
+            levels = []
+            for _ in range(tries):
+                for index, _ in spawns(game):
+                    game.call("RemoveWildSpawn", A=index)
+                out = game.call("AddWildSpawn", D=48, E=3)
+                if not out["carry"]:
+                    levels.append(map_object(game, out["A"])[0][LEVEL] & 0x7F)
+            return levels
+
+        plain = rolled_levels(40)
+        assert len(set(plain)) > 1, plain
+        cut = sorted(plain)[len(plain) // 2]
+        repel_on(game, (cut,))
+        repelled = rolled_levels(40)
+        assert repelled and min(repelled) >= cut, (cut, repelled)
+        assert len(repelled) < len(plain)  # the lower rolls added none
+        repel_on(game, (100,))
+        assert rolled_levels(10) == []
+
+
+def test_idle_tick_takes_lower_spawns_away_under_a_repel(grass_state):
+    """Standing still, the idle tick takes away the spawns that became lower
+    than the party's highest level (say, after a swap), not the shiny ones."""
+    with Game() as game:
+        game.load_state(grass_state)
+        found = [i for i, _ in spawns(game)]
+        assert len(found) >= 2
+        low, shiny = found[:2]
+        for index in found:
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + LEVEL] = 30
+        for index in (low, shiny):
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + LEVEL] = 5
+        make_shiny(game, shiny)
+        repel_on(game, (10,))
+        set_idle(game, 119)  # WILD_SPAWN_IDLE_FRAMES - 1
+        game.call("WildSpawnIdleFrame")
+        mods = {i: map_object(game, i)[0][MODS] for i in found}
+        assert mods[low] & OW_RESET
+        assert not mods[shiny] & OW_RESET
+        assert not any(mods[i] & OW_RESET for i in found[2:])
 
 
 # respawns and take-aways (WildSpawnStep, WildSpawnResetFrame)
@@ -1921,7 +2063,7 @@ def test_a_step_starts_the_idle_count_again(grass_state):
 def test_walking_brings_no_idle_ticks(grass_state):
     with Game() as game:
         game.load_state(grass_state)
-        game.write("wRepelEffect", b"\xff")  # no grass battles (the ticks count all the same)
+        repel_on(game)  # no spawn in the way (the ticks count all the same)
         ticks = [0]
         game.gb.hook_register(*game.symbol("AgeWildSpawns"), lambda _: ticks.__setitem__(0, ticks[0] + 1), None)
         spots = [game.read("wXCoord")[0]]
@@ -2247,7 +2389,7 @@ def test_a_tell_doesnt_change_the_spawns_level(grass_state):
         game.gb.memory[bank, start + MODS] = 0
         game.call("WildSpawnLoadBattle", writes={"hLastTalked": bytes((index,))})
         assert game.read("wCurPartyLevel")[0] == 9
-        game.write("wPartyMon1Level", bytes((10,)))
+        set_party(game, [10])
         game.write("wRepelEffect", b"\x10")
         assert game.call("WildSpawnBrain.Repelled", B=start >> 8, C=start & 0xFF)["carry"]  # weaker, as 9
 

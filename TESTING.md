@@ -363,6 +363,10 @@ group's bite chance), and the Nomad Sigil stops spawns.
 It also checks that the Field Guide lists and rates each area's Pokemon from those lists.
 `test_wild_spawns.py` covers the Bug-Catching Contest's spawns (ContestMons, a contest battle,
 the last Park Ball ending the contest).
+`test_wild_spawns.py` also covers Repels: their level is the party's highest (a fainted one
+counts, an Egg doesn't); a step or an idle tick takes away the non-shiny spawns lower than it
+(again after a level up), a lower roll adds no spawn while higher ones still come in, and a
+lower shiny one that stayed, Bold or not, starts no battle itself.
 `test_no_step_encounters.py` checks that a step never rolls a random encounter (tall and long
 grass, a cave floor, surfing: `CheckTileEvent` with every rate at its highest picks no wild
 Pokémon), that walking through Route 1 grass starts no battle, that the old routines are gone,

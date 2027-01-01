@@ -211,9 +211,7 @@ CheckWildSpawnsAllowed:
 	jr nz, .no
 	farcall CheckNomadSigil
 	jr nz, .no ; the Nomad Sigil mod: no wild battles
-	ld a, [wRepelEffect]
-	and a
-	jr nz, .no ; nor while a Repel lasts (WildSpawnStep takes the shown ones away)
+	; (a Repel keeps away only the lower-level ones: GetRepelLevel)
 	ld a, [wEnvironment]
 	cp TOWN
 	jr z, .ok
@@ -229,6 +227,92 @@ CheckWildSpawnsAllowed:
 
 .ok
 	and a
+	ret
+
+GetRepelLevel:
+; a = the level a Repel keeps spawns under: the party's highest (eggs
+; skipped, fainted ones counted); 0 with no Repel. Preserves bc and de.
+	ld a, [wRepelEffect]
+	and a
+	ret z
+	push bc
+	push de
+	ld hl, wPartySpecies
+	ld de, wPartyMon1Level
+	ld a, [wPartyCount]
+	ld b, a
+	ld c, 0 ; the highest
+	inc b
+	jr .start
+.loop
+	ld a, [hli]
+	cp EGG
+	jr z, .next
+	ld a, [de]
+	cp c
+	jr c, .next
+	ld c, a
+.next
+	ld a, e
+	add PARTYMON_STRUCT_LENGTH
+	ld e, a
+	adc d
+	sub e
+	ld d, a
+.start
+	dec b
+	jr nz, .loop
+	ld a, c
+	pop de
+	pop bc
+	ret
+
+RepelKeepsAway:
+; carry if a Repel keeps a spawn of level a away: it's lower than
+; GetRepelLevel. Preserves bc and de.
+	ld l, a
+	push hl
+	call GetRepelLevel
+	pop hl
+	cp l
+	ret z ; the same level
+	ccf ; c if the Repel's level is higher (with no Repel, 0: never)
+	ret
+
+MarkRepelledSpawns:
+; While a Repel lasts, mark the spawns lower in level than GetRepelLevel to be
+; taken away (WildSpawnResetFrame), but not the shiny ones: they stay until
+; the player leaves the map.
+	call GetRepelLevel
+	and a
+	ret z
+	ld e, a
+	ld a, FIRST_SPAWN_OBJECT
+.loop
+	push af
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_SPECIES + 1
+	add hl, bc
+	bit SPAWN_SHINY_F, [hl]
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_LEVEL
+	add hl, bc
+	ld a, [hl]
+	and SPAWN_LEVEL_MASK
+	cp e
+	jr nc, .next
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	set OW_RESET_F, [hl]
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_RESET_F, [hl]
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
 	ret
 
 SetWildSpawnResetSpot:
@@ -414,7 +498,8 @@ ChooseSpawnMon:
 ; sprite yet; its MAPOBJECT_MOVEMENT picks the land or water table,
 ; ChooseWildSpawnMon): write its species and level there, and return a = its
 ; sprite slot, a free one if a few rolls find a species not shown yet, else
-; one showing the same species and shininess. Carry if none. Preserves bc.
+; one showing the same species and shininess. Carry if none, or if a roll is
+; lower in level than a Repel keeps away (RepelKeepsAway). Preserves bc.
 ; d = the spots AddWildSpawn has time left for: each roll past the first takes
 ; as long as SPAWN_ROLL_SPOTS of them (a frame's share in WildSpawnFrame fits
 ; then), and none is rolled that would leave none. Returns d = the spots left,
@@ -466,6 +551,8 @@ ChooseSpawnMon:
 	add hl, bc
 	ld a, [wCurPartyLevel]
 	ld [hl], a
+	call RepelKeepsAway
+	jr c, .none ; lower than a Repel's level: no spawn, and no other roll
 	call FindSpawnSlotWithKey
 	jr c, .not_shown
 ; shown already: share its slot on the last roll, or if no slot is free
@@ -1014,10 +1101,11 @@ WildSpawnStep::
 ; WILD_SPAWN_RESET_Y steps up or down from where the spawns were last reset,
 ; reset them (ResetWildSpawns). Then, while the map has room, a new spawn comes
 ; in from outside the screen: its spot is searched for on the next frames
-; (WildSpawnFrame). While a Repel lasts or the Nomad Sigil is equipped, none
-; comes in, and all but the shiny ones are taken away (MarkWildSpawns): the
-; shiny ones stay until the player leaves the map. A step starts the idle
-; count again (WildSpawnIdleFrame).
+; (WildSpawnFrame). While the Nomad Sigil is equipped, none comes in, and all
+; but the shiny ones are taken away (MarkWildSpawns); while a Repel lasts, the
+; ones lower in level than the party's highest are (MarkRepelledSpawns), and
+; none of them comes in (ChooseSpawnMon). Shiny ones stay until the player
+; leaves the map. A step starts the idle count again (WildSpawnIdleFrame).
 	xor a
 	ldh [hWildSpawnIdle], a
 	ld hl, wWildSpawnStepPending
@@ -1039,6 +1127,7 @@ WildSpawnStep::
 .respawn
 	call CullOffGroundSpawns
 	call CullFarWildSpawns
+	call MarkRepelledSpawns
 	call CheckWildSpawnsAllowed
 	jr c, .not_allowed
 	call CheckWildSpawnRoom
@@ -1048,10 +1137,7 @@ WildSpawnStep::
 	ret
 
 .not_allowed
-; a Repel or the Nomad Sigil (equipped on this map) takes the shown ones away
-	ld a, [wRepelEffect]
-	and a
-	jr nz, MarkWildSpawns
+; the Nomad Sigil (equipped on this map) takes the shown ones away
 	farcall CheckNomadSigil
 	ret z
 	jr MarkWildSpawns
@@ -1165,6 +1251,7 @@ WildSpawnIdleFrame::
 	xor a
 	ldh [hWildSpawnIdle], a
 	call AgeWildSpawns
+	call MarkRepelledSpawns ; (the party may have changed: a level up, a swap)
 	ld hl, wWildSpawnStepPending
 	bit WILD_SPAWN_PENDING_RESPAWN_F, [hl]
 	ret nz
@@ -3450,50 +3537,14 @@ WildSpawnBrain::
 	ret
 
 .Repelled:
-; c if a Repel keeps it from starting a battle: it's weaker than the first
-; PokÃ©mon that isn't fainted (as CheckRepelEffect), and not Bold
-	ld a, [wRepelEffect]
-	and a
-	ret z
-	call .Mods
-	and OW_BOLD
-	ret nz
+; c if a Repel keeps it from starting a battle (a shiny one that stayed): it's
+; lower in level than the party's highest (RepelKeepsAway), Bold or not
 	push hl
-	push bc
-	ld hl, wPartyMon1HP
-	ld bc, PARTYMON_STRUCT_LENGTH - 1
-	ld a, [wPartyCount]
-	and a
-	jr z, .no_lead
-.lead_loop
-	push af
-	ld a, [hli]
-	or [hl]
-	jr nz, .got_lead
-	add hl, bc
-	pop af
-	dec a
-	jr nz, .lead_loop
-.no_lead
-	pop bc
-	pop hl
-	and a
-	ret
-
-.got_lead
-	pop af
-rept MON_HP + 1 - MON_LEVEL
-	dec hl
-endr
-	ld a, [hl] ; its level
-	pop bc
 	ld hl, MAPOBJECT_SPAWN_LEVEL
 	add hl, bc
-	ld h, [hl]
-	res SPAWN_TELL_F, h
-	dec a
-	cp h ; nc if the lead is stronger
-	ccf
+	ld a, [hl]
+	and SPAWN_LEVEL_MASK
+	call RepelKeepsAway
 	pop hl
 	ret
 

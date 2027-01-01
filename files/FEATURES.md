@@ -211,9 +211,12 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - Shiny ones are never taken away.
 
 - Keeping them away
-  - Repels (Repel, Super Repel, Max Repel) and the Nomad Sigil mod keep wandering Pokémon away. Within a step of using a Repel or equipping the Sigil, every one that isn't shiny is taken away (off screen at once, on screen with a puff), and no new ones appear. Entering a map while either is on brings none.
+  - Repels (Repel 100 steps, Super Repel 200, Max Repel 250) keep away the wandering Pokémon lower in level than the highest-level Pokémon in your party. Fainted Pokémon count; Eggs don't. Bold ones are kept away too. Ones of the same level or higher still appear and come after you as usual.
+  - Within a step of using a Repel (or a couple of seconds standing still), every lower-level one that isn't shiny is taken away (off screen at once, on screen with a puff), and no new lower-level one appears; entering a map with a Repel on brings only the higher ones. If your highest level goes up while a Repel lasts (a level up, a new Pokémon, a party swap), the ones now lower are taken away the same way.
+  - The Nomad Sigil mod keeps every wandering Pokémon away: within a step of equipping it, every one that isn't shiny is taken away, and no new ones appear.
   - When the Repel wears off, or the Sigil is taken off, they come back in from outside the screen, one per step.
-  - Shiny ones already on the map stay, on screen or off, until you go to another map. A shiny one weaker than your lead Pokémon (unless it's Bold) won't come after you to start a battle while a Repel lasts, though you can still walk up to it.
+  - Fishing, Headbutt, Rock Smash and Sweet Scent ignore Repels.
+  - Shiny ones already on the map stay, on screen or off, until you go to another map. A lower-level shiny one won't come after you to start a battle while a Repel lasts, though you can still walk up to it.
 
 ## Safari Zone battles
 In the Safari Game you don't send out a Pokémon. Each turn you pick Ball, Bait, Rock or Run. Wild Pokémon here never flee by luck: each one has **patience**, a number of turns it's willing to stay.
