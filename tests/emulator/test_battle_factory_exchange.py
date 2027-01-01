@@ -37,11 +37,26 @@ def _codes():
 
 
 CODES = _codes()
+# as RGBASM reads a string: the longest charmap entry first ("'s" is one character)
+_TOKEN = re.compile("|".join(re.escape(k) for k in sorted(CODES, key=len, reverse=True)))
+
+
+def tokens(text):
+    """text split as RGBASM's charmap reads it; None for a part with no entry."""
+    out, pos = [], 0
+    while pos < len(text):
+        m = _TOKEN.match(text, pos)
+        if not m:
+            return None
+        out.append(m.group())
+        pos = m.end()
+    return out
 
 
 def encode(text):
-    """Character codes of text, with <...> names as one character each."""
-    return [CODES[t] for t in re.findall(r"<[^>]+>|.", text)]
+    """Character codes of text, as the assembler writes them: <...> names and
+    entries such as "'s" are one character each."""
+    return [CODES[t] for t in tokens(text)]
 
 
 def rows(game):
@@ -371,10 +386,18 @@ def test_info_box_shows_type_icons_and_held_item(menu):
             assert bank1_tiles(menu, ITEM_TILE + blocks[slot] * ITEM_TILES, ITEM_TILES) == expected, slot
 
 
+def test_encode_reads_the_charmap_as_the_assembler_does():
+    """Regression: "King's Rock" was encoded with "'" and "s" apart, but the
+    assembler writes "'s" as one character, drawn narrower."""
+    assert encode("King's") == [CODES["K"], CODES["i"], CODES["n"], CODES["g"], CODES["'s"]]
+    assert encode("'") == [CODES["'"]]
+    assert encode("<se>") == [CODES["<se>"]]
+
+
 def test_every_item_name_fits(menu):
     names = (ROOT / "data/items/names.asm").read_text(encoding="utf-8")
     widths = [render_vwf(encode(n.rstrip("@")), 12, ITEM_INDENT)[1]
-              for n in re.findall(r'li\s+"([^"]*)"', names) if all(t in CODES for t in re.findall(r"<[^>]+>|.", n))]
+              for n in re.findall(r'li\s+"([^"]*)"', names) if tokens(n.rstrip("@")) is not None]
     assert len(widths) > 200 and max(widths) <= ITEM_TILES * 8 + 1  # the last pixel is a gap
 
 
