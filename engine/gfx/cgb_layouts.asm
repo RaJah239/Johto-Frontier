@@ -1231,11 +1231,10 @@ _CGB_TrainerCard:
 	ld a, MORTY
 	call GetTrainerPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
-	ld a, CHUCK
+	ld a, CHUCK ; also JASMINE
 	call GetTrainerPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
-	ld a, JASMINE
-	call GetTrainerPalettePointer
+	call .GetCardPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
 	ld a, PRYCE
 	call GetTrainerPalettePointer
@@ -1245,15 +1244,10 @@ _CGB_TrainerCard:
 	ld a, BANK(wOBPals1)
 	call FarCopyWRAM
 
-	; fill screen with opposite-gender palette for the card border
+	; fill screen with the dedicated card border palette (palette 6)
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, [wPlayerGender]
-	and a
-	ld a, $1 ; kris
-	jr z, .got_gender
-	ld a, $0 ; chris
-.got_gender
+	ld a, $6
 	rst ByteFill
 	; fill trainer sprite area with same-gender palette
 	hlcoord 14, 1, wAttrmap
@@ -1261,13 +1255,13 @@ _CGB_TrainerCard:
 	ld a, [wPlayerGender]
 	and a
 	ld a, $0 ; no-optimize a = 0 (flags used): chris
-	jr z, .got_gender2
+	jr z, .got_gender
 	ld a, $1 ; kris
-.got_gender2
+.got_gender
 	call FillBoxCGB
 	; top-right corner still uses the border's palette
 	hlcoord 18, 1, wAttrmap
-	ld [hl], $1
+	ld [hl], $6
 	hlcoord 3, 10, wAttrmap
 	lb bc, 3, 3
 	ld a, $1 ; falkner
@@ -1290,35 +1284,78 @@ _CGB_TrainerCard:
 	call FillBoxCGB
 	hlcoord 7, 13, wAttrmap
 	lb bc, 3, 3
-	ld a, $6 ; jasmine
+	ld a, $5 ; jasmine shares chuck's palette
 	call FillBoxCGB
 	hlcoord 11, 13, wAttrmap
 	lb bc, 3, 3
 	ld a, $7 ; pryce
 	call FillBoxCGB
-	; clair uses kris's palette
-	ld a, [wPlayerGender]
-	and a
-	push af
-	jr z, .got_gender3
 	hlcoord 15, 13, wAttrmap
 	lb bc, 3, 3
-	ld a, $1
+	ld a, $1 ; clair shares falkner/kris's palette
 	call FillBoxCGB
-.got_gender3
-	pop af
-	ld c, $0
-	jr nz, .got_gender4
-	inc c
-.got_gender4
-	ld a, c
-	hlcoord 18, 1, wAttrmap
-	ld [hl], a
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	ret
+
+.GetCardPalettePointer:
+; Return the 2-color RGB pointer for the trainer card border in hl,
+; preserving de. Uses the opposite-gender default at 0 stars, or
+; .StarCardPalettes[stars - 1] for 1..5 stars.
+	push de
+	ld hl, EVENT_TRAINER_CARD_RED_STAR
+	lb bc, 0, NUM_TRAINER_CARD_STARS ; b = earned count, c = remaining
+.count_stars
+	push bc
+	push hl
+	ld d, h
+	ld e, l
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	pop hl
+	pop bc
+	and a
+	jr z, .not_earned
+	inc b
+.not_earned
+	inc hl
+	dec c
+	jr nz, .count_stars
+	pop de
+	ld a, b
+	and a
+	jr z, .default_card_pal
+	dec a
+	add a
+	add a
+	ld hl, .StarCardPalettes
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ret
+
+.default_card_pal
+	ld a, [wPlayerGender]
+	and a
+	ld a, FALKNER ; KRIS
+	jr z, .got_default_pal
+	xor a ; CHRIS
+.got_default_pal
+	jmp GetTrainerPalettePointer
+
+.StarCardPalettes:
+	RGB 31, 16, 14, 24, 04, 04 ; 1 star: red
+	RGB 15, 22, 31, 04, 10, 24 ; 2 stars: blue
+	RGB 24, 25, 27, 15, 17, 19 ; 3 stars: silver
+	RGB 31, 27, 10, 24, 16, 02 ; 4 stars: gold
+	RGB 13, 13, 15, 06, 06, 08 ; 5 stars: black-ish
+.StarCardPalettesEnd
+	assert .StarCardPalettesEnd - .StarCardPalettes == NUM_TRAINER_CARD_STARS * 2 * PAL_COLOR_SIZE
 
 .BadgePalettes:
 INCLUDE "gfx/trainer_card/badges.pal"

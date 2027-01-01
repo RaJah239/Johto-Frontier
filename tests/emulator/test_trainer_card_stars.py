@@ -85,3 +85,72 @@ def test_stars_palette_and_mineralbadge_shares_zephyrs(booted):
     palettes = [data[i * 11 + 2] for i in range(8)]  # badge order of the table
     assert palettes == [0, 1, 2, 3, 0, 4, 6, 7]  # Mineralbadge (5th) uses Zephyr's
     assert 5 not in palettes
+
+
+def _white_middle_black(four_bytes):
+    return b"\xff\x7f" + four_bytes + b"\x00\x00"
+
+
+@pytest.mark.parametrize("gender", [0, 1])
+@pytest.mark.parametrize("lit", [
+    (),
+    (4,),               # 1 star (out of order) -> red
+    (1, 3),             # 2 stars -> blue
+    (0, 2, 4),          # 3 stars -> silver
+    (0, 1, 2, 3),       # 4 stars -> gold
+    tuple(range(5)),    # 5 stars -> black-ish
+])
+def test_card_color_follows_star_count(booted, gender, lit):
+    with Game() as game:
+        game.load_state(booted)
+        events = star_events(game)
+        bank, star_pals_addr = game.symbol("_CGB_TrainerCard.StarCardPalettes")
+        star_pals = bytes(game.gb.memory[bank, star_pals_addr:star_pals_addr + NUM_STARS * 4])
+        badge_bank, badge_addr = game.symbol("_CGB_TrainerCard.BadgePalettes")
+        expected_obpals = bytes(game.gb.memory[badge_bank, badge_addr:badge_addr + 64])
+        regs = game.call(
+            "_CGB_TrainerCard",
+            writes={
+                "wPlayerGender": bytes([gender]),
+                "wEventFlags": event_flags(game, [events[i] for i in lit]),
+            },
+            reads=[
+                ("wBGPals1", 64),
+                ("wOBPals1", 64),
+                ("wAttrmap", SCREEN_WIDTH * 18),
+            ],
+        )
+
+    bgpals = regs["wBGPals1"]
+    card_pal = bgpals[6 * 8:7 * 8]
+    if not lit:
+        # 0 stars: opposite-gender default (Chris -> Kris/pal 1, Kris -> Chris/pal 0)
+        default_slot = 1 if gender == 0 else 0
+        assert card_pal == bgpals[default_slot * 8:(default_slot + 1) * 8]
+    else:
+        idx = len(lit) - 1
+        assert card_pal == _white_middle_black(star_pals[idx * 4:(idx + 1) * 4])
+
+    # Badge/star OBJ palettes stay intact
+    assert regs["wOBPals1"] == expected_obpals
+
+    # Attrmap: border & top-right corner use pal 6; player sprite uses gender pal;
+    # Jasmine shares Chuck's pal 5; Clair uses Falkner/Kris's pal 1 for both genders.
+    attrs = regs["wAttrmap"]
+    at = lambda x, y: attrs[y * SCREEN_WIDTH + x]
+    assert at(0, 0) == 6
+    assert at(18, 1) == 6
+    assert at(14, 1) == gender
+    assert at(17, 7) == gender
+    expected_leaders = [
+        (3, 10, 1),   # Falkner
+        (7, 10, 2),   # Bugsy
+        (11, 10, 3),  # Whitney
+        (15, 10, 4),  # Morty
+        (3, 13, 5),   # Chuck
+        (7, 13, 5),   # Jasmine (shares Chuck)
+        (11, 13, 7),  # Pryce
+        (15, 13, 1),  # Clair
+    ]
+    for lx, ly, pal in expected_leaders:
+        assert at(lx, ly) == pal, (lx, ly)
