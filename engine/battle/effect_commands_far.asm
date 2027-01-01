@@ -403,7 +403,8 @@ _BattleCommand_CheckHit:
 ; ===========================
 ; === Ability: Frost Lock ===
 ; ===========================
-	surefire_ability BLIZZARD, FrostLockPokemon, SEND_OUT_POPUP_FROST_LOCK, FrostLockText
+; Its Ice moves never miss.
+	surefire_type_ability ICE, FrostLockPokemon, SEND_OUT_POPUP_FROST_LOCK, FrostLockText
 
 ; ==========================
 ; === Ability: Hydro Aim ===
@@ -962,12 +963,12 @@ SpeciesHasSureHitAbility::
 ; the types whose moves never miss for these species (surefire_type_ability)
 	dbw ELECTRIC, StormboundPokemon
 	dbw FIRE, TrueFlamePokemon
+	dbw ICE, FrostLockPokemon
 	db -1
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
-	dw BLIZZARD,    FrostLockPokemon
 	dw HYDRO_PUMP,  HydroAimPokemon
 	dw ROCK_SLIDE,  StonefallPokemon
 	dw STONE_EDGE,  StoneboundPokemon

@@ -1,4 +1,4 @@
-; List of all Pokemon whose blizzard never misses
+; List of all Pokemon whose Ice moves never miss
 
 FrostLockPokemon:
 ;    dw ARTICUNO
