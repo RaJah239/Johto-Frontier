@@ -495,6 +495,33 @@ def test_box_text_after_a_nickname_is_over_the_frontpic(game):
         battle.close()
 
 
+def test_nickname_yes_keeps_the_dex_screen(game):
+    # Yes at the nickname prompt redrew the enemy HUD (the main battle menu's
+    # type box refresh) over the Pokedex's frontpic, in the fonts' tiles.
+    start_game_in_area_1(game)
+    # a new Pokedex entry: the flag per species index - 1
+    flag = WILD - 1
+    caught = game.read("wPokedexCaught", flag // 8 + 1)
+    game.write("wPokedexCaught", caught[:-1] + bytes((caught[-1] & ~(1 << flag % 8) & 0xFF,)))
+    battle = SafariBattle(game)
+    for name in ("YesNoBox", "NamingScreen", "UpdateEnemyHUD"):
+        game.hook(name)
+        game.hits.discard(name)
+    try:
+        game.write("wEnemyMonCatchRate", b"\xff")
+        battle.choose(BALL)
+        game.until(lambda: "YesNoBox" in game.hits, limit=6000, button="a")
+        game.hits.discard("UpdateEnemyHUD")
+        game.tick(30)
+        game.until(lambda: "NamingScreen" in game.hits, limit=600, button="a")
+        assert "UpdateEnemyHUD" not in game.hits
+        tilemap = game.read("wTilemap", 20 * 18)
+        for row in range(7):
+            assert tilemap[20 * (row + 1) + 1:20 * (row + 1) + 8] == bytes(range(row, 49, 7))
+    finally:
+        battle.close()
+
+
 def test_safari_battle_run_always_escapes(game):
     start_game_in_area_1(game)
     battle = SafariBattle(game)

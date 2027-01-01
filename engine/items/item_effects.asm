@@ -820,7 +820,6 @@ ENDC
 
 	ld c, 15
 	call FadeToWhite
-	call LoadStandardFont
 	jr .return_from_capture
 
 .catch_bug_contest_mon

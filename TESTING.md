@@ -49,7 +49,7 @@ test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
 `test_hit_cues.py`, `test_ultimate.py` and `test_ai_budget.py` (the AI's thinking-time budget, about 25
 seconds). The list is `BATTLE_TESTS` in the Makefile.
-About 14 minutes on 4 cores (2204 tests). It runs with `--dist loadgroup`: each file
+About 13 minutes on 4 cores (2204 tests). It runs with `--dist loadgroup`: each file
 stays on one worker, except `test_battle.py`, whose tests are spread over all of them
 (about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
 files spread this way; their tests must not depend on each other.
@@ -353,7 +353,8 @@ Quit from the start menu, the status box, wandering spawns from Area 1's lists (
 starts a Safari battle), Bait / Ball / Rock / Run in a
 Safari battle (a caught mon keeps the Safari Ball and gives no Exp.; the time icon's sprites
 leave with the menu; with a full party, a nicknamed catch's "sent to BOX" text is over its
-frontpic, not the naming screen), each area's name on its map sign, and Baoba's one Lucky Egg.
+frontpic, not the naming screen; Yes at the nickname prompt leaves the new Pokedex entry's
+frontpic, without redrawing the enemy HUD), each area's name on its map sign, and Baoba's one Lucky Egg.
 `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
 which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
 Field Guide's 15 cells) and calls `ChooseWildSpawnMon_Safari`, `SafariSpawnGround`

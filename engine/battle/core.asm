@@ -4986,6 +4986,9 @@ BattleMenu_Pack:
 
 	call LoadStandardMenuHeader
 
+	ld a, 2
+	ld [wCurrentBattleWindow], a
+
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	jr z, .tutorial
@@ -4994,8 +4997,6 @@ BattleMenu_Pack:
 	cp BATTLETYPE_SAFARI
 	jr z, .safari
 
-	ld a, 2
-	ld [wCurrentBattleWindow], a
 	farcall BattlePack
 	ld a, [wBattlePlayerAction]
 	and a ; BATTLEPLAYERACTION_USEMOVE?
