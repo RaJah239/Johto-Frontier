@@ -170,6 +170,22 @@ def make_wanderers(game):
         game.gb.memory[bank, start + STATE] = state & ~0xF  # OW_WANDERER
 
 
+def keep_spawns_harmless(game):
+    """Every spawn, and every new one, wanders and is Timid: none spots the
+    player or walks into it to start a battle, whatever the RNG rolls."""
+    make_wanderers(game)
+    for index, _ in spawns(game):
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + MODS] |= OW_TIMID
+
+    def wanderer(_):
+        # SetSpawnBehavior.awake: e = the behavior, d = the modifiers
+        rf = game.gb.register_file
+        rf.E = 0  # OW_WANDERER
+        rf.D |= OW_TIMID
+    game.gb.hook_register(*game.symbol("SetSpawnBehavior.awake"), wanderer, None)
+
+
 def bring_spawns_on_screen(game):
     """Move every spawn's map object near the player, and give them object
     structs (as when they scroll into view)."""
@@ -552,6 +568,7 @@ def test_reset_puffs_on_screen_spawns_one_at_a_time(route_state):
             _, (bank, start) = map_object(game, index)
             game.gb.memory[bank, start + MODS] = OW_TIMID
         on = {i for i, _ in bring_spawns_on_screen(game)}
+        set_idle(game, 0)
         assert len(on) == full
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         set_player_byte(game, SPAWN_EMOTE, 0)
@@ -565,6 +582,7 @@ def test_reset_puffs_on_screen_spawns_one_at_a_time(route_state):
         shown = []
 
         def done():
+            set_idle(game, 0)  # no idle spawn (its tell and puff) meanwhile
             shown.append(len(emote_structs(game)))
             return not game.read("wWildSpawnStepPending")[0] & PENDING_RESET
 
@@ -2189,11 +2207,14 @@ def test_standing_still_fills_the_map_a_spawn_a_tick(grass_state):
 def test_idle_respawn_waits_while_an_emote_is_up(grass_state):
     with Game() as game:
         game.load_state(grass_state)
-        index, _ = spawns(game)[0]
+        found = spawns(game)
+        # the puff goes on one in view (one off screen has none: its emote is dropped)
+        shown = next(i for i, obj in found if obj[STRUCT_ID] != 0xFF)
+        index = next(i for i, _ in found if i != shown)
         game.call("RemoveWildSpawn", A=index)
         before = len(spawns(game))
         game.write("wWildSpawnStepPending", bytes((PENDING_RESPAWN | PENDING_IDLE,)))
-        set_player_byte(game, SPAWN_EMOTE, spawns(game)[0][0] | SPAWN_EMOTE_POOF)
+        set_player_byte(game, SPAWN_EMOTE, shown | SPAWN_EMOTE_POOF)
         tries = [0]
         game.gb.hook_register(*game.symbol("CheckSpawnSpot"), lambda _: tries.__setitem__(0, tries[0] + 1), None)
         for _ in range(4):
@@ -2246,7 +2267,7 @@ def test_water_spawns_dive_and_ripple(grass_state, shore_state, water, tell):
     player's new one shows a rustle, or a ripple on water, before its puff."""
     with Game() as game:
         game.load_state(shore_state if water else grass_state)
-        make_wanderers(game)
+        keep_spawns_harmless(game)  # no battle holds the emote up
         if water:
             game.until(lambda: any(o[STRUCT_ID] != 0xFF for _, o in spawns(game)), limit=600)
             index = next(i for i, o in spawns(game) if o[STRUCT_ID] != 0xFF)
@@ -2469,15 +2490,17 @@ def test_standing_still_keeps_bringing_spawns_past_their_lifetime(grass_state):
     search waits while a marked one is left)."""
     with Game() as game:
         game.load_state(grass_state)
-        make_wanderers(game)
+        keep_spawns_harmless(game)  # new ones too: no battle
         placed = [0]
         game.gb.hook_register(*game.symbol("PlaceWildSpawn"), lambda _: placed.__setitem__(0, placed[0] + 1), None)
         spot = player_spot(game)
-        stuck = 0
+        # ticks each spawn has stayed marked to go (ones that came a tick apart
+        # also go a tick apart, so a reset can be pending tick after tick)
+        marked = {}
         for _ in range(3 * LIFETIME):  # 3 lifetimes, a tick at a time
             game.tick(IDLE_FRAMES)
-            stuck = stuck + 1 if game.read("wWildSpawnStepPending")[0] & PENDING_RESET else 0
-            assert stuck < 3, placed
+            marked = {i: marked.get(i, 0) + 1 for i, obj in spawns(game) if obj[MODS] & OW_RESET}
+            assert max(marked.values(), default=0) < 3, (marked, placed)
         assert placed[0] >= 2 * MAX_WILD_SPAWNS, placed
         assert not game.read("wBattleMode")[0]
         assert player_spot(game) == spot
