@@ -29,12 +29,12 @@ NewPokedexEntry::
 	ldh a, [hSCX]
 	add -POKEDEX_SCX
 	ldh [hSCX], a
-	call .ReturnFromDexRegistration
+	call ReturnFromDexRegistration
 	pop af
 	ldh [hMapAnims], a
 	ret
 
-.ReturnFromDexRegistration:
+ReturnFromDexRegistration::
 	call ClearTilemap
 	call LoadFontsExtra
 	call LoadStandardFont

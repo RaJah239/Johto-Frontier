@@ -460,6 +460,41 @@ def test_the_time_icon_leaves_with_the_menu(game, option):
         battle.close()
 
 
+def test_box_text_after_a_nickname_is_over_the_frontpic(game):
+    # With a full party, the caught mon's "sent to BOX" text was printed over
+    # the naming screen it left behind, with its graphics still loaded.
+    start_game_in_area_1(game)
+    stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    game.write("wPartyCount", bytes((6,)))
+    game.write("wPartySpecies", game.read("wPartySpecies", 1) * 6 + b"\xff")
+    game.write("wPartyMon1", game.read("wPartyMon1", stride) * 6)
+    battle = SafariBattle(game)
+    game.hook("NamingScreen")
+    game.hits.discard("NamingScreen")
+    try:
+        game.write("wEnemyMonCatchRate", b"\xff")
+        battle.choose(BALL)
+        # A through the catch (and any Pokedex page), Yes to a nickname
+        game.until(lambda: "NamingScreen" in game.hits, limit=6000, button="a")
+        game.tick(60)
+        border = 0xD7  # NAMINGSCREEN_BORDER, over the font's tile
+        border_gfx = bytes(game.gb.memory[0, 0x8000 + border * 16:0x8000 + (border + 1) * 16])
+        assert border in game.read("wTilemap", 20 * 18)
+        game.press("start", MENU_PRESS_FRAMES, 20)  # to END
+        game.press("a", MENU_PRESS_FRAMES, 1)
+        sent = encode_text("sent to BOX")
+        game.until(lambda: sent in game.read("wTilemap", 20 * 18), limit=2000)
+        game.tick(30)
+        tilemap = game.read("wTilemap", 20 * 18)
+        assert border not in tilemap
+        # the frontpic's 7x7 tiles in the top-left corner, columns first
+        for row in range(7):
+            assert tilemap[20 * (row + 1) + 1:20 * (row + 1) + 8] == bytes(range(row, 49, 7))
+        assert bytes(game.gb.memory[0, 0x8000 + border * 16:0x8000 + (border + 1) * 16]) != border_gfx
+    finally:
+        battle.close()
+
+
 def test_safari_battle_run_always_escapes(game):
     start_game_in_area_1(game)
     battle = SafariBattle(game)

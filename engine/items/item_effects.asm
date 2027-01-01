@@ -766,6 +766,11 @@ ENDC
 	ld b, NAME_MON
 	farcall NamingScreen
 
+	; the naming screen is still up: the box text goes over the frontpic
+	ld c, 15
+	call FadeToWhite
+	farcall ReturnFromDexRegistration
+
 	ld hl, wMonOrItemNameBuffer
 	ld de, wBufferMonNickname
 	ld bc, MON_NAME_LENGTH
