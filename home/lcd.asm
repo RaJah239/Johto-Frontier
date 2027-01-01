@@ -254,6 +254,8 @@ endr
 	ldh [hFunctionTargetHi], a
 	ld a, JP_INSTRUCTION
 	ldh [hFunctionInstruction], a
+	ld hl, rIF
+	res LCD_STAT, [hl]
 	pop de
 	pop bc
 	pop hl
@@ -265,30 +267,24 @@ LCDBillsPC3:
 	push af
 	push hl
 	push bc
-	push de
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK("GBC Video")
 	ldh [rSVBK], a
 
 	ld c, LOW(rBGPD)
-	ldh a, [rLY]
-	cp $8a
+	ldh a, [rLYC]
+	cp 71 + 1
 	ld hl, wBGPals1
-	jr nc, .got_pal
+	jr c, .got_pal
 	ld hl, wBGPals1 palette $4
 .got_pal
-
-	; start of VRAM writes
-	; BG3 color 0
 	ld a, $80 | $18
 	ldh [rBGPI], a
 rept 2
 	ld a, [hli]
 	ldh [c], a
 endr
-	; end of VRAM writes
-
 	pop af
 	ldh [rSVBK], a
 	ld a, LOW(LCDBillsPC1)
@@ -297,7 +293,6 @@ endr
 	ldh [hFunctionTargetHi], a
 	ld a, JP_INSTRUCTION
 	ldh [hFunctionInstruction], a
-	pop de
 	pop bc
 	pop hl
 	pop af
