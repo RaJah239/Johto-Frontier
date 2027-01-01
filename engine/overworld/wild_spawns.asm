@@ -7,6 +7,10 @@
 ; While the map has room, more come in from outside the screen, one a step
 ; (or nearer, under a puff, where no grass outside it is close enough:
 ; WildSpawnFrame).
+; On a map with land and water wild Pokémon, at most MAX_OFF_GROUND_SPAWNS of
+; them are on the ground the player isn't on (GetQuotaSpawnGround); when the
+; player starts or stops surfing, the ones off screen on the ground they left
+; are taken away (CullOffGroundSpawns).
 ; Once the player is a screen and a half from where they were last reset (on
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
@@ -42,6 +46,7 @@ DEF wSpawnEmoteTimer EQUS "(wPlayerStruct + OBJECT_SPAWN_DY + 4)"
 	assert OBJECT_SPAWN_DY + 5 <= OBJECT_LENGTH
 
 DEF MAX_WILD_SPAWNS EQU 5
+DEF MAX_OFF_GROUND_SPAWNS EQU 1 ; on a map with both grounds: on the one the player isn't on
 DEF FIRST_SPAWN_OBJECT EQU 1
 DEF LAST_SPAWN_OBJECT EQU NUM_OBJECTS - 1
 DEF SPAWN_SPECIES_TRIES EQU 8 ; table rolls to find a species for a sprite slot
@@ -180,6 +185,7 @@ SpawnWildMons::
 	ld hl, wWildSpawnGround
 	set SPAWN_ON_WATER_F, [hl]
 .no_water
+	call CullOffGroundSpawns ; (no spawns yet: it only notes the player's ground)
 	call SetWildSpawnResetSpot
 	call CheckWildSpawnsAllowed
 	ret c
@@ -302,10 +308,10 @@ AddWildSpawn:
 ; Add one spawn at least e steps from the player (on either axis), with time
 ; for d random spots for it (ChooseSpawnMon's rolls past the first use some,
 ; and at most WILD_SPAWN_TRIES are tried), on the map's ground
-; (wWildSpawnGround): land, water or either. Carry if there's no room, no wild
-; PokÃ©mon or no spot.
+; (wWildSpawnGround): land, water or either, within the quota
+; (GetQuotaSpawnGround). Carry if there's no room, no wild PokÃ©mon or no spot.
 	ld a, [wWildSpawnGround]
-	and a
+	and SPAWN_GROUND_MASK
 	scf
 	ret z ; no wild PokÃ©mon
 ; its spot (at most WILD_SPAWN_TRIES tries), then its species from the
@@ -324,7 +330,15 @@ AddWildSpawn:
 	sub l
 	ld d, a
 	push hl
+	call GetQuotaSpawnGround
+	ld hl, wWildSpawnGround
+	ld c, [hl]
+	ld [hl], a ; for the search only
+	push bc
 	call FindSpawnSpot
+	pop bc
+	ld hl, wWildSpawnGround
+	ld [hl], c
 	pop hl
 	jr c, .fail
 	add l
@@ -1010,6 +1024,7 @@ WildSpawnStep::
 .reset
 	call ResetWildSpawns
 .respawn
+	call CullOffGroundSpawns
 	call CullFarWildSpawns
 	call CheckWildSpawnsAllowed
 	jr c, .not_allowed
@@ -1155,6 +1170,114 @@ AgeWildSpawns:
 ; with none left is taken away as a reset's are (WildSpawnResetFrame).
 	ld d, WILD_SPAWN_AGE
 	jr _MarkWildSpawns
+
+CullOffGroundSpawns:
+; When the player's ground (GetPlayerSpawnGround) isn't the one noted
+; (SPAWN_PLAYER_ON_WATER_F), note it, and on a map with both grounds take away
+; the spawns (but the shiny ones) off screen (no object struct) on the other
+; ground: the player started
+; or stopped surfing, and new ones come in on their ground (GetQuotaSpawnGround).
+	call GetPlayerSpawnGround
+	ld d, a
+	add a
+	assert 1 << SPAWN_ON_WATER_F << 1 == 1 << SPAWN_PLAYER_ON_WATER_F
+	ld hl, wWildSpawnGround
+	xor [hl]
+	and 1 << SPAWN_PLAYER_ON_WATER_F
+	ret z ; the same ground
+	xor [hl]
+	ld [hl], a
+	and SPAWN_GROUND_MASK
+	cp SPAWN_GROUND_MASK
+	ret nz ; one ground: no quota, they stay
+	ld a, FIRST_SPAWN_OBJECT
+.loop
+	push af
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld a, [bc] ; MAPOBJECT_OBJECT_STRUCT_ID
+	inc a
+	jr nz, .next ; shown
+	call GetSpawnGround
+	cp d
+	jr z, .next
+	ld hl, MAPOBJECT_SPAWN_SPECIES + 1
+	add hl, bc
+	bit SPAWN_SHINY_F, [hl]
+	jr nz, .next
+	pop af
+	push af
+	push de
+	call RemoveWildSpawn
+	pop de
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ret
+
+GetPlayerSpawnGround:
+; a = the ground (SPAWN_ON_* bit) of the player's spot, from the map: on map
+; entry, wPlayerTileCollision (CheckOnWater) isn't the new map's yet.
+; Preserves de and hl.
+	push de
+	push hl
+	ld a, [wXCoord]
+	add 4
+	ld d, a
+	ld a, [wYCoord]
+	add 4
+	ld e, a
+	call GetCoordTileCollision
+	call GetTilePermission
+	pop hl
+	pop de
+	cp WATER_TILE
+	ld a, 1 << SPAWN_ON_WATER_F
+	ret z
+	ld a, 1 << SPAWN_ON_LAND_F
+	ret
+
+GetQuotaSpawnGround:
+; a = the ground (SPAWN_ON_* bits) a new spawn may come on: the map's, but on a
+; map with both, only the player's once MAX_OFF_GROUND_SPAWNS spawns (not ones
+; going away) are on the other. Preserves de.
+	ld a, [wWildSpawnGround]
+	and SPAWN_GROUND_MASK
+	cp SPAWN_GROUND_MASK
+	ret nz ; one ground: no quota
+	push de
+	call GetPlayerSpawnGround
+	ld d, a
+	ld e, 0 ; spawns on the other ground
+	ld a, FIRST_SPAWN_OBJECT
+.loop
+	push af
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	bit OW_RESET_F, [hl]
+	jr nz, .next ; going away
+	call GetSpawnGround
+	cp d
+	jr z, .next
+	inc e
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ld a, e
+	cp MAX_OFF_GROUND_SPAWNS
+	ld a, d
+	pop de
+	ret nc ; the player's only
+	ld a, SPAWN_GROUND_MASK
+	ret
 
 WildSpawnResetFrame:
 ; Take away one spawn a reset marked (OW_RESET_F): at once if it's off screen

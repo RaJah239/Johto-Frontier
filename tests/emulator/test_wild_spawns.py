@@ -1674,6 +1674,147 @@ def test_a_spawn_moving_away_keeps_its_ground(town_state, swim):
         assert moved
 
 
+# the ground quota (GetQuotaSpawnGround, CullOffGroundSpawns): on a map with
+# both, at most MAX_OFF_GROUND_SPAWNS spawns are on the ground the player isn't on
+MAX_OFF_GROUND_SPAWNS = 1
+SPAWN_PLAYER_ON_WATER = 1 << 2
+
+
+@pytest.fixture(scope="module")
+def both_state(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        warp_to_shore(game, ROUTE_6, grass=True)
+        assert game.read("wWildSpawnGround")[0] == SPAWN_ON_LAND | SPAWN_ON_WATER
+        return game.save_state()
+
+
+def set_player_on(game, water):
+    """GetPlayerSpawnGround returns water or land (ld a, n / ret)."""
+    patch_returns(game, "GetPlayerSpawnGround", [0x3E, SPAWN_ON_WATER if water else SPAWN_ON_LAND, 0xC9])
+
+
+def test_player_ground_is_the_maps_tile_at_their_spot(shore_state):
+    """From the map, not wPlayerTileCollision (stale on map entry)."""
+    with Game() as game:
+        game.load_state(shore_state)
+        assert not game.read("wWildSpawnGround")[0] & SPAWN_PLAYER_ON_WATER  # noted on entry: land
+        game.write("wPlayerTileCollision", bytes((COLL_WATER,)))
+        assert game.call("GetPlayerSpawnGround")["A"] == SPAWN_ON_LAND
+        x, y = open_water(game)
+        game.write("wXCoord", bytes((x - 4,)))
+        game.write("wYCoord", bytes((y - 4,)))
+        game.write("wPlayerTileCollision", bytes((COLL_FLOOR,)))
+        out = game.call("GetPlayerSpawnGround", D=0x12, E=0x34, HL=0x5678)
+        assert out["A"] == SPAWN_ON_WATER
+        assert (out["D"], out["E"], out["HL"]) == (0x12, 0x34, 0x5678)
+
+
+def set_ground(game, index, water):
+    _, (bank, start) = map_object(game, index)
+    game.gb.memory[bank, start + MOVEMENT] = SPRITEMOVEDATA_WILDSPAWN_SWIM if water else SPRITEMOVEDATA_WILDSPAWN
+
+
+def off_ground(game, water):
+    """The spawns not going away on the ground the player isn't on."""
+    other = SPRITEMOVEDATA_WILDSPAWN if water else SPRITEMOVEDATA_WILDSPAWN_SWIM
+    return [i for i, o in spawns(game) if o[MOVEMENT] == other and not o[MODS] & OW_RESET]
+
+
+@pytest.mark.parametrize("water", [False, True], ids=["on_land", "on_water"])
+def test_quota_ground_is_the_players_once_one_is_on_the_other(both_state, water):
+    mine, other = (SPAWN_ON_WATER, SPAWN_ON_LAND) if water else (SPAWN_ON_LAND, SPAWN_ON_WATER)
+    with Game() as game:
+        game.load_state(both_state)
+        set_player_on(game, water)
+        found = [i for i, _ in spawns(game)]
+        assert len(found) >= 2
+        for index in found:
+            set_ground(game, index, water)
+        assert game.call("GetQuotaSpawnGround")["A"] == mine | other
+        set_ground(game, found[0], not water)
+        assert game.call("GetQuotaSpawnGround")["A"] == mine
+        _, (bank, start) = map_object(game, found[0])
+        game.gb.memory[bank, start + MODS] |= OW_RESET  # going away: doesn't count
+        assert game.call("GetQuotaSpawnGround")["A"] == mine | other
+        # a map with one ground has no quota
+        game.gb.memory[bank, start + MODS] &= ~OW_RESET
+        game.write("wWildSpawnGround", bytes((other,)))
+        assert game.call("GetQuotaSpawnGround")["A"] == other
+
+
+def test_quota_keeps_off_ground_spawns_to_one(both_state):
+    """Coming in, at most one spawn is on water while the player is on land,
+    and at most one on land while they're on water."""
+    with Game() as game:
+        game.load_state(both_state)
+        assert len(off_ground(game, False)) <= MAX_OFF_GROUND_SPAWNS
+        for water in (False, True):
+            for index, _ in spawns(game):
+                game.call("RemoveWildSpawn", A=index)
+            set_player_on(game, water)
+            game.call("CullOffGroundSpawns")  # (none to cull: it notes the ground)
+            mine = 0
+            for _ in range(40):
+                step(game)
+                assert len(off_ground(game, water)) <= MAX_OFF_GROUND_SPAWNS
+                mine = max(mine, len(spawns(game)) - len(off_ground(game, water)))
+            assert mine >= 2, water
+
+
+def test_surfing_culls_off_screen_spawns_on_the_other_ground(both_state):
+    """A step after the player's ground changes, the spawns off screen on the
+    ground they left go, but not shiny ones, nor ones in view, nor ones on the
+    new ground; the ground is noted, so the next step culls none."""
+    with Game() as game:
+        game.load_state(both_state)
+        fill(game)
+        found = [i for i, _ in bring_spawns_on_screen(game)]
+        assert len(found) >= 4, found
+        shown, gone, shiny, swimmer = found[:4]
+        for index in found:
+            set_ground(game, index, False)
+        set_ground(game, swimmer, True)
+        for index in (gone, shiny, swimmer):
+            take_off_screen(game, index)
+        make_shiny(game, shiny)
+        assert not game.read("wWildSpawnGround")[0] & SPAWN_PLAYER_ON_WATER
+        set_player_on(game, True)
+        game.call("WildSpawnStep")
+        left = {i for i, _ in spawns(game)}
+        assert gone not in left
+        assert {shown, shiny, swimmer} <= left
+        assert game.read("wWildSpawnGround")[0] & SPAWN_PLAYER_ON_WATER
+        # noted: another off-screen land spawn stays
+        take_off_screen(game, shown)
+        game.call("CullOffGroundSpawns")
+        assert shown in {i for i, _ in spawns(game)}
+        # back on land: the off-screen swimmer goes, the shiny land one stays
+        set_player_on(game, False)
+        game.call("CullOffGroundSpawns")
+        left = {i for i, _ in spawns(game)}
+        assert swimmer not in left and {shown, shiny} <= left
+        assert not game.read("wWildSpawnGround")[0] & SPAWN_PLAYER_ON_WATER
+
+
+def test_one_ground_map_culls_nothing_on_a_ground_change(shore_state):
+    """Cherrygrove has only water wild Pokémon: no quota, so stopping surfing
+    takes none of them away."""
+    with Game() as game:
+        game.load_state(shore_state)
+        found = [i for i, _ in spawns(game)]
+        assert found
+        for index, obj in spawns(game):
+            if obj[STRUCT_ID] != 0xFF:
+                take_off_screen(game, index)
+        set_player_on(game, True)
+        game.call("CullOffGroundSpawns")
+        set_player_on(game, False)
+        game.call("CullOffGroundSpawns")
+        assert [i for i, _ in spawns(game)] == found
+        assert game.read("wWildSpawnGround")[0] == SPAWN_ON_WATER
+
+
 # idle spawns (WildSpawnIdleFrame): while the player takes no step
 IDLE_FRAMES, TELL_FRAMES, DIVE_FRAMES, POOF_FRAMES = 120, 60, 24, 16  # WILD_SPAWN_*_FRAMES
 LIFETIME, AGE = 15, 0x10  # WILD_SPAWN_LIFETIME, WILD_SPAWN_AGE (MAPOBJECT_TIMEOFDAY's high nibble)

@@ -201,6 +201,8 @@ DEF WILD_SPAWN_PENDING_ROUND   EQU 1 << 6 ; bits 6-7: searches for its spot done
 ; spawn moving away, only its own: WildSpawnNewSpot)
 DEF SPAWN_ON_LAND_F  EQU 0 ; the map has land wild Pokémon
 DEF SPAWN_ON_WATER_F EQU 1 ; it has water wild Pokémon
+DEF SPAWN_GROUND_MASK EQU 1 << SPAWN_ON_LAND_F | 1 << SPAWN_ON_WATER_F
+DEF SPAWN_PLAYER_ON_WATER_F EQU 2 ; the player was on water at the last check (CullOffGroundSpawns)
 
 ; wSpawnBuild: the stage done (bits 5-6) of a spawn's sprite (bits 0-4: map
 ; object), one a frame: its follower sprite decompressed, then masked and
