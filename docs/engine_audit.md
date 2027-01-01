@@ -198,7 +198,7 @@ Line ranges are this audit's reads. "AI audit" means read in `docs/battle_audit.
 | Rivalry: 1.25x on the same gender, 0.75x on the opposite, neither against a genderless mon or under Neutralizing Gas | `HandleRivalry`, `CheckOppositeGender` | | list comment | fixed E27 (`test_rivalry`) |
 | Iron Fist (Metagross): +20% on `PunchingMoves` only | `HandleIronFist` | | list comment | correct (`test_iron_fist`); DynamicPunch: N12 |
 | Rock Head (Aerodactyl): no recoil | `effect_commands.asm` `RockHeadPokemon` | | list comment | correct (`test_rock_head_takes_no_recoil`) |
-| Stonebound / Stonefall (Aerodactyl): Stone Edge / Rock Slide never miss | `surefire_ability` | | list comments | correct (`test_stonebound_and_stonefall_never_miss`) |
+| Stonebound (Aerodactyl): its Rock moves never miss | `surefire_type_ability` | | list comments | correct (`test_stonebound_never_miss`) |
 | Crit Guard (Omastar): no crits against it | `_BattleCommand_Critical .CritGuard` | | list comment | correct (`test_crit_guard`) |
 | Hazard Guard (Aggron), Heavy Boots: no entry hazard damage | `SpikesDamage .Hazards` | | list comment, description | correct (`test_hazard_guard_and_heavy_boots`) |
 | Bloodlust (Salamence): +1 Attack and Sp.Atk after a KO | `KOBoost .bloodlust` | | list comment | correct (`test_bloodlust`) |

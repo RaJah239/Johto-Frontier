@@ -878,9 +878,10 @@ def test_rock_head_takes_no_recoil(lab, side, species, recoil):
 
 @pytest.mark.parametrize("side", [PLAYER, ENEMY])
 @pytest.mark.parametrize("species, move, lands", [("AERODACTYL", "STONE_EDGE", True), ("AERODACTYL", "ROCK_SLIDE", True),
+                                                  ("AERODACTYL", "ROCK_TOMB", True), ("AERODACTYL", "TACKLE", False),
                                                   ("MACHAMP", "STONE_EDGE", False), ("MACHAMP", "ROCK_SLIDE", False)])
-def test_stonebound_and_stonefall_never_miss(lab, side, species, move, lands):
-    """Stonebound: Stone Edge never misses; Stonefall: Rock Slide (Aerodactyl). +6 evasion, the worst roll."""
+def test_stonebound_never_miss(lab, side, species, move, lands):
+    """Stonebound (Aerodactyl): its Rock moves never miss, its others can. +6 evasion, the worst roll."""
     lab.silence()
     dealt, _ = hit_can_miss(lab, mon(species, move), mon("SNORLAX"), side, 0xFF, **(EVASIVE if side == PLAYER else mirror(EVASIVE)))
     assert (dealt > 0) == lands

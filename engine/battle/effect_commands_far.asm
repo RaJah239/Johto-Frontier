@@ -413,11 +413,6 @@ _BattleCommand_CheckHit:
 	surefire_type_ability WATER, HydroAimPokemon, SEND_OUT_POPUP_HYDRO_AIM, HydroAimText
 
 ; ============================
-; === Ability: Stonefall =====
-; ============================
-	surefire_ability ROCK_SLIDE, StonefallPokemon, SEND_OUT_POPUP_STONE_FALL, Stone_FallText
-
-; ============================
 ; === Ability: Stonebound =====
 ; ============================
 ; Its Rock moves never miss.
@@ -770,7 +765,6 @@ INCLUDE "data/abilities/accuracy_abilities/stormbound_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/true_flame_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/true_blizzard_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/sure_stream_mons.asm"
-INCLUDE "data/abilities/accuracy_abilities/stonefall_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/stonebound_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/drowsy_aura_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/meteor_lock_mons.asm"
@@ -978,7 +972,6 @@ SpeciesHasSureHitAbility::
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
-	dw ROCK_SLIDE,  StonefallPokemon
 	dw METEOR_MASH, AstralAimPokemon
 	dw -1
 

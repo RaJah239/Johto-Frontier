@@ -135,22 +135,22 @@ def test_compare_move_index(game):
 def test_sure_hit_ability_pairs(game):
     pairs = word_table("engine/battle/effect_commands_far.asm",
                        "SpeciesHasSureHitAbility.SureHitAbilities")
-    species = SPECIES
-    lists = {}
+    assert pairs
+    mem = game.gb.memory
+    mon = SPECIES["MAGIKARP"]
     for move, label in pairs:
-        path = next(p for p in (ROOT / "data/abilities").rglob("*.asm")
-                    if re.search(rf"^{label}::?\s*$", p.read_text(encoding="utf-8"), re.M))
-        lists[label] = {species[n] for n in source_list(label, path.relative_to(ROOT).as_posix())}
-    assert any(lists.values())
-    for move, label in pairs:
-        if not lists[label]:
-            continue  # no species has this ability yet
-        mon = min(lists[label])
-        for probe in (MOVES[move], MOVES["TACKLE"]):
-            sure = any(MOVES[m] == probe and mon in lists[l] for m, l in pairs)
-            regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=game.move_id(probe), C=0x34, D=0x56, E=0x78)
-            assert regs["carry"] == sure, (move, label, probe)
-            assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(probe), 0x34, 0x56, 0x78)
+        # the list given only to Magikarp (most of these lists are empty for now)
+        bank, addr = game.symbol(label)
+        saved = [mem[bank, addr + i] for i in range(4)]
+        mem[bank, addr:addr + 4] = [mon & 0xFF, mon >> 8, 0xFF, 0xFF]
+        try:
+            for probe, sure in ((MOVES[move], True), (MOVES["TACKLE"], False)):
+                probe_id = game.move_id(probe)
+                regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=probe_id, C=0x34, D=0x56, E=0x78)
+                assert regs["carry"] == sure, (move, label, probe)
+                assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (probe_id, 0x34, 0x56, 0x78)
+        finally:
+            mem[bank, addr:addr + 4] = saved
 
 
 @pytest.mark.parametrize("mon", ["DODRIO", "LOPUNNY", "MAGIKARP"])
