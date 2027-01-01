@@ -165,6 +165,18 @@ def test_combatant_sure_hit(game, mon):
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(MOVES[probe]), 0x34, 0x56, 0x78)
 
 
+@pytest.mark.parametrize("mon", ["DROWZEE", "HYPNO", "CLEFAIRY", "CLEFABLE", "MAGIKARP"])
+def test_drowsy_aura_sure_hit(game, mon):
+    """Drowsy Aura: the AI's accuracy and the move screens see its sleep moves (EFFECT_SLEEP) never miss."""
+    has_it = mon != "MAGIKARP"
+    for probe, sure in (("HYPNOSIS", has_it), ("SING", has_it), ("LOVELY_KISS", has_it), ("SLEEP_POWDER", has_it),
+                        ("DARK_VOID", has_it), ("SPORE", has_it), ("TACKLE", False), ("DREAM_EATER", False)):
+        regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(SPECIES[mon]), B=game.move_id(MOVES[probe]),
+                         C=0x34, D=0x56, E=0x78)
+        assert regs["carry"] == sure, (mon, probe)
+        assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(MOVES[probe]), 0x34, 0x56, 0x78)
+
+
 def test_ai_has_move_in_array(game):
     bank, addr = game.symbol("RainDanceMoves")
     rain = rom_list(game, "RainDanceMoves")

@@ -418,15 +418,22 @@ _BattleCommand_CheckHit:
 ; ============================
 	surefire_ability STONE_EDGE, StoneboundPokemon, SEND_OUT_POPUP_STONEBOUND, StoneboundText
 
-; ===========================
-; === Ability: Dream Gaze ===
-; ===========================
-	surefire_ability HYPNOSIS, DreamGazePokemon, SEND_OUT_POPUP_DREAM_GAZE, DreamGazeText
-
-; ===========================
-; === Ability: Dream Song ===
-; ===========================
-	surefire_ability SING, DreamSongPokemon, SEND_OUT_POPUP_DREAM_SONG, DreamSongText
+; ============================
+; === Ability: Drowsy Aura ===
+; ============================
+; Its sleep moves (EFFECT_SLEEP) never miss.
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_SLEEP
+	jr nz, .not_drowsy_aura
+	call GetCurrentMon
+	ld hl, DrowsyAuraPokemon
+	call IsInSpeciesList
+	jr nc, .not_drowsy_aura
+	; its popup over the user's HUD, once per send-out
+	ShowOncePerSendOutPopup SEND_OUT_POPUP_DROWSY_AURA, DrowsyAuraText, KEEP
+	ret nc
+.not_drowsy_aura
 
 ; ===========================
 ; === Ability: Astral Aim ===
@@ -760,8 +767,7 @@ INCLUDE "data/abilities/accuracy_abilities/true_blizzard_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/sure_stream_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/stonefall_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/stonebound_mons.asm"
-INCLUDE "data/abilities/accuracy_abilities/hypnotic_aura_mons.asm"
-INCLUDE "data/abilities/accuracy_abilities/lullaby_mastery_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/drowsy_aura_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/meteor_lock_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/combatant_mons.asm"
 
@@ -899,6 +905,15 @@ SpeciesHasSureHitAbility::
 	ld hl, CombatantPokemon
 	jmp IsInSpeciesList
 .not_combatant
+	; Drowsy Aura: its sleep moves
+	ld a, b
+	farcall MoveData_GetEffect
+	cp EFFECT_SLEEP
+	jr nz, .not_drowsy_aura
+	pop af
+	ld hl, DrowsyAuraPokemon
+	jmp IsInSpeciesList
+.not_drowsy_aura
 	pop af
 	and a
 	ret
@@ -912,8 +927,6 @@ SpeciesHasSureHitAbility::
 	dw HYDRO_PUMP,  HydroAimPokemon
 	dw ROCK_SLIDE,  StonefallPokemon
 	dw STONE_EDGE,  StoneboundPokemon
-	dw HYPNOSIS,    DreamGazePokemon
-	dw SING,        DreamSongPokemon
 	dw METEOR_MASH, AstralAimPokemon
 	dw -1
 

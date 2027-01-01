@@ -578,6 +578,82 @@ def test_combatant_suppressed_by_neutralizing_gas(battle):
     assert not player_move_hits(battle, "HI_JUMP_KICK")
 
 
+SLEEP_MOVES = ["HYPNOSIS", "SING", "LOVELY_KISS", "SLEEP_POWDER", "DARK_VOID", "SPORE"]
+DROWSY_AURA = ["DROWZEE", "HYPNO", "CLEFAIRY", "CLEFABLE"]
+
+
+def player_sleep_move_hits(battle, move):
+    """player_move_hits with the move's effect loaded as well (Drowsy Aura checks it)."""
+    effect = const_value(EFFECTS, "EFFECT_SLEEP") if move in SLEEP_MOVES else const_value(EFFECTS, "EFFECT_NORMAL_HIT")
+    bank, address = battle.symbol("wPlayerMoveStruct")
+    battle.gb.memory[bank, address + 1] = effect  # MOVE_EFFECT
+    return player_move_hits(battle, move)
+
+
+def test_drowsy_aura_list():
+    text = (ROOT / "data/abilities/accuracy_abilities/drowsy_aura_mons.asm").read_text(encoding="utf-8")
+    assert re.findall(r"^\s*dw ([\w-]+)", text, re.M) == DROWSY_AURA + ["-1"]
+    moves = (ROOT / "data/moves/moves.asm").read_text(encoding="utf-8")
+    assert sorted(re.findall(r"^\tmove (\w+),\s*EFFECT_SLEEP,", moves, re.M)) == sorted(SLEEP_MOVES)
+
+
+@pytest.mark.parametrize("mon", DROWSY_AURA + ["MAGIKARP"])
+def test_drowsy_aura_sleep_moves_never_miss(battle, mon):
+    # its popup slides in the first time it uses one since it came in
+    has_it = mon != "MAGIKARP"
+    battle.write("wBattleMonSpecies", [SPECIES[mon]])
+    battle.write("wEnemyTauntCount", b"\0")  # counts the popups
+    _, count = battle.symbol("wEnemyTauntCount")
+    stub(battle, "BattleRandom", code=(0x3E, 0xFF, RET))  # ld a, $ff: a miss
+    stub(battle, "ShowAbilityPopup", code=(0x21, count & 0xFF, count >> 8, 0x34, XOR_A, RET))  # inc [hl]
+    call_rom_routine(battle, "ResetPlayerSendOutPopups")
+    popups = lambda: battle.read("wEnemyTauntCount")[0]
+    assert not player_sleep_move_hits(battle, "TACKLE") and popups() == 0  # not its other moves
+    for move in SLEEP_MOVES:
+        assert player_sleep_move_hits(battle, move) == has_it, move
+    assert popups() == has_it  # once per send-out
+    call_rom_routine(battle, "ResetPlayerSendOutPopups")  # sent out again
+    assert player_sleep_move_hits(battle, "SING") == has_it
+    assert popups() == 2 * has_it
+
+
+def test_drowsy_aura_suppressed_by_neutralizing_gas(battle):
+    battle.write("wBattleMonSpecies", [SPECIES["HYPNO"]])
+    stub(battle, "BattleRandom", code=(0x3E, 0xFF, RET))
+    stub(battle, "_ShowOncePerSendOutPopup", code=(0x37, RET))  # scf: suppressed
+    assert not player_sleep_move_hits(battle, "HYPNOSIS")
+
+
+@pytest.mark.parametrize("mon, move, sure", [(mon, move, True) for mon in DROWSY_AURA for move in ("HYPNOSIS", "SING")] +
+                         [("HYPNO", "LOVELY_KISS", True), ("CLEFABLE", "SLEEP_POWDER", True),
+                          ("HYPNO", "ZEN_HEADBUTT", False), ("MAGIKARP", "HYPNOSIS", False)])
+def test_ai_knows_drowsy_aura_never_misses(battle, mon, move, sure):
+    # every AI accuracy estimate (scoring layers, matchup, move sim) goes through this
+    battle.write("wEnemyMonSpecies", [SPECIES[mon]])
+    call_rom_routine(battle, "AIGetEnemyMove", a=battle.move_id(move_id(move)))
+    bank, address = battle.symbol("wEnemyMoveStruct")
+    battle.gb.memory[bank, address + 4] = 100  # MOVE_ACC (~39%: Zen Headbutt is 100% here)
+    call_rom_routine(battle, "AI_EnemyMoveAccuracy")
+    assert (battle.gb.register_file.A == 0xFF) == sure
+
+
+@pytest.mark.parametrize("mon, move, perfect", [("HYPNO", "HYPNOSIS", True), ("CLEFAIRY", "SING", True),
+                                                ("DROWZEE", "DARK_VOID", True), ("HYPNO", "ZEN_HEADBUTT", False),
+                                                ("MAGIKARP", "HYPNOSIS", False)])
+def test_battle_menu_shows_drowsy_aura_perfect_accuracy(battle, mon, move, perfect):
+    # the Fight menu's accuracy reads "---" for a move that can't miss
+    battle.write("wBattleMonSpecies", [SPECIES[mon]])
+    battle.write("wMenuCursorY", b"\x01")
+    battle.write("wPlayerDisableCount", b"\0")
+    battle.write("wTextboxFlags", b"\0")
+    battle.write("wBattleMonMoves", [move_id(move), 0, 0, 0])
+    battle.write("wBattleMonPP", b"\x0f\0\0\0")
+    call_rom_routine(battle, "_MoveInfoBox")
+    tilemap = battle.symbol("wTilemap")[1]
+    shown = bytes(battle.gb.memory[0, tilemap + 10 * 20 + 6:tilemap + 10 * 20 + 9])  # hlcoord 6, 10
+    assert (shown == b"\xe3\xe3\xe3") == perfect, shown.hex()
+
+
 def no_moves_but(game, side, *names):
     """That side's moves (all with PP)."""
     mon = ("wBattleMon", "wEnemyMon")[side]

@@ -2103,7 +2103,9 @@ SUREFIRE = [  # list, its move ('whose <move> never misses'), a status move (sle
     ("TrueHornPokemon", "MEGAHORN", False), ("StormboundPokemon", "THUNDER", False),
     ("TrueFlamePokemon", "FIRE_BLAST", False), ("FrostLockPokemon", "BLIZZARD", False),
     ("HydroAimPokemon", "HYDRO_PUMP", False), ("AstralAimPokemon", "METEOR_MASH", False),
-    ("DreamGazePokemon", "HYPNOSIS", True), ("DreamSongPokemon", "SING", True),
+    # Drowsy Aura: all its sleep moves (EFFECT_SLEEP)
+    ("DrowsyAuraPokemon", "HYPNOSIS", True), ("DrowsyAuraPokemon", "SING", True),
+    ("DrowsyAuraPokemon", "SLEEP_POWDER", True), ("DrowsyAuraPokemon", "DARK_VOID", True),
 ]
 
 
