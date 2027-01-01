@@ -144,6 +144,30 @@ def test_a_respawn_searches_a_third_of_its_spots_a_frame(route_grass_state):
         assert game.read("wWildSpawnStepPending")[0] == 0  # it gave up (the next step tries again)
 
 
+def test_a_respawn_rolls_its_species_once_it_has_a_spot(route_grass_state):
+    """Regression: on a map with one ground, each round rolled the species
+    before its spots, so a round with no spot rolled for nothing: a respawn's
+    frame ran past the frame. Now the spot comes first, as with both grounds."""
+    with Game() as game:
+        game.load_state(route_grass_state)
+        remove_wild_spawns(game)  # room for one
+        assert game.read("wWildSpawnGround")[0] == 1  # SPAWN_ON_LAND: one ground
+        width, height = game.read("wMapWidth")[0], game.read("wMapHeight")[0]
+        game.write("wMapWidth", b"\x00")  # every spot is outside the map
+        game.write("wMapHeight", b"\x00")
+        rolls = [0]
+        game.gb.hook_register(*game.symbol("ChooseWildSpawnMon"), lambda _: rolls.__setitem__(0, rolls[0] + 1), None)
+        game.write("wWildSpawnStepPending", bytes((PENDING_RESPAWN,)))
+        game.tick(5)
+        assert rolls[0] == 0
+        # with spots, it rolls (and the search ends)
+        game.write("wMapWidth", bytes((width,)))
+        game.write("wMapHeight", bytes((height,)))
+        game.write("wWildSpawnStepPending", bytes((PENDING_RESPAWN,)))
+        game.until(lambda: rolls[0] and not game.read("wWildSpawnStepPending")[0] & PENDING_RESPAWN,
+                   limit=12, step=1)
+
+
 @pytest.mark.parametrize("busy", [None, "wLandmarkSignTimer", "emote"])
 def test_a_respawns_last_round_searches_nearer(route_grass_state, busy):
     """Off screen first; the last round may be nearer (under a puff), so a

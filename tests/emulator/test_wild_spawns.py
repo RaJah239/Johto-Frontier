@@ -685,6 +685,9 @@ def emote_structs(game):
             if s[0] and s[OBJECT_MOVEMENT_TYPE] == SPRITEMOVEDATA_EMOTE]
 
 
+WILD_SPAWN_TRIES = 48
+
+
 def test_spawns_come_back_one_a_step(route_state):
     """While the map has room, each step brings a new spawn (if it finds a
     spot), with no timer in between."""
@@ -692,12 +695,16 @@ def test_spawns_come_back_one_a_step(route_state):
         game.load_state(route_state)
         for index, _ in spawns(game):
             game.call("RemoveWildSpawn", A=index)
+        tries = [0]
+        game.gb.hook_register(*game.symbol("CheckSpawnSpot"), lambda _: tries.__setitem__(0, tries[0] + 1), None)
         counts = [0]
         while not no_room(game):
             counts.append(step(game))
+            if len(counts) == 2:
+                # the first step already searches: all its spots, unless it found one
+                assert tries[0] == WILD_SPAWN_TRIES or counts[1] == 1, (tries, counts)
             assert len(counts) <= 4 * MAX_WILD_SPAWNS, counts
         assert all(b - a in (0, 1) for a, b in zip(counts, counts[1:])), counts
-        assert counts[1] == 1, counts  # the first step already brings one
         assert reset_spot(game) == player_spot(game)  # no reset while standing
 
 
@@ -764,7 +771,10 @@ def new_spawn_at(game, dx, dy):
     dx, dy steps from the player; returns its map object."""
     for index, _ in spawns(game):
         game.call("RemoveWildSpawn", A=index)
-    out = game.call("AddWildSpawn", D=48, E=3)
+    for _ in range(4):  # random spots: some searches find no grass
+        out = game.call("AddWildSpawn", D=48, E=3)
+        if not out["carry"]:
+            break
     assert not out["carry"]
     index = out["A"]
     _, (bank, start) = map_object(game, index)

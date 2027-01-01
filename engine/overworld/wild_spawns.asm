@@ -274,49 +274,9 @@ AddWildSpawn:
 	and a
 	scf
 	ret z ; no wild PokÃ©mon
-	cp 1 << SPAWN_ON_LAND_F | 1 << SPAWN_ON_WATER_F
-	jr z, .either
-; one ground: its species, then its spot
-	push de ; the tries and distance
-	call FindFreeSpawnSlot
-	jr c, .fail
-	push af ; the map object
-	call GetMapObject
-	ld a, [wWildSpawnGround]
-	cp 1 << SPAWN_ON_WATER_F
-	ld a, SPRITEMOVEDATA_WILDSPAWN
-	jr nz, .got_one_movement
-	inc a ; SPRITEMOVEDATA_WILDSPAWN_SWIM
-.got_one_movement
-	ld hl, MAPOBJECT_MOVEMENT
-	add hl, bc
-	ld [hl], a ; (ChooseSpawnMon's table)
-	call ChooseSpawnMon
-	jr c, .fail2
-	pop hl ; h = the map object
-	ld l, d ; the spots left to try
-	pop de ; e = the distance
-	ld d, l
-	push hl
-	push af ; the sprite slot
-	push bc
-	call FindSpawnSpot
-	pop bc
-	pop hl ; h = the sprite slot
-	jr c, .fail
-	ld a, h
-	jr .place
-
-.fail2
-	pop af
-.fail
-	pop af
-	scf
-	ret
-
-.either
-; land or water: its spot (at most WILD_SPAWN_TRIES tries), then its species
-; from the spot's ground with the time left
+; its spot (at most WILD_SPAWN_TRIES tries), then its species from the
+; spot's ground with the time left: a round with no spot rolls none (a roll
+; took a fifth of a respawn's search frame)
 	call FindFreeSpawnSlot
 	ret c
 	push af ; the map object
@@ -360,7 +320,6 @@ AddWildSpawn:
 	call ChooseSpawnMon
 	pop de
 	jr c, .fail
-.place
 	call PlaceWildSpawn
 ; visible
 	pop af
@@ -370,6 +329,11 @@ AddWildSpawn:
 	add hl, de
 	ld [hl], 0
 	and a
+	ret
+
+.fail
+	pop af
+	scf
 	ret
 
 FindFreeSpawnSlot:
