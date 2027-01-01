@@ -38,8 +38,8 @@ def list_labels():
                 labels.update((label, m.group(1)) for label in pending)
             if code:
                 pending = []
-    # ability names (popups) share some files
-    return {label: f for label, f in labels.items() if not label.endswith("Text")}
+    # ability names (popups) and move lists (CombatantMoves: test_16bit_move_checks.py) share some files
+    return {label: f for label, f in labels.items() if not label.endswith(("Text", "Moves"))}
 
 
 def ability_flags():
