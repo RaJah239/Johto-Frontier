@@ -13,17 +13,17 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | Area | Lines | 8-bit lines | Files |
 |---|---|---|---|
 | constants | 80 | 0 | 1 |
-| data | 7613 | 0 | 504 |
-| engine | 750 | 0 | 58 |
+| data | 7614 | 0 | 504 |
+| engine | 734 | 0 | 58 |
 | home | 3 | 0 | 3 |
 | maps | 253 | 0 | 42 |
-| **total** | 8699 | 0 | 608 |
+| **total** | 8684 | 0 | 608 |
 
 ### By mnemonic (code areas only)
 
 | Mnemonic | Lines |
 |---|---|
-| `dw` | 439 |
+| `dw` | 431 |
 | `cpmove` | 109 |
 | `add_tm` | 50 |
 | `follower_interaction` | 48 |
@@ -36,7 +36,6 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | `cry` | 12 |
 | `cphl16` | 10 |
 | `ldanim` | 10 |
-| `surefire_ability` | 8 |
 | `cp` | 8 |
 | `sub` | 3 |
 | `sbc` | 3 |
@@ -603,35 +602,6 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 6412 macro: `cpmove SLACK_OFF`
 - 7205 macro: `cpmove STRUGGLE`
 
-### `engine/battle/effect_commands_far.asm` (26)
-
-- 33 macro: `cpmove IRON_HEAD`
-- 47 macro: `cpmove ZEN_HEADBUTT`
-- 99 macro: `cpspecies CHANSEY`
-- 127 macro: `cpmove SLASH`
-- 129 macro: `cpmove LEAF_BLADE`
-- 383 macro: `cpmove STRUGGLE`
-- 389 macro: `surefire_ability MEGAHORN, TrueHornPokemon, SEND_OUT_POPUP_TRUE_HORN, TrueHornText`
-- 394 macro: `surefire_ability THUNDER, StormboundPokemon, SEND_OUT_POPUP_STORMBOUND, StormboundText`
-- 399 macro: `surefire_ability FIRE_BLAST, TrueFlamePokemon, SEND_OUT_POPUP_TRUE_FLAME, TrueFlameText`
-- 404 macro: `surefire_ability BLIZZARD, FrostLockPokemon, SEND_OUT_POPUP_FROST_LOCK, FrostLockText`
-- 409 macro: `surefire_ability HYDRO_PUMP, HydroAimPokemon, SEND_OUT_POPUP_HYDRO_AIM, HydroAimText`
-- 414 macro: `surefire_ability ROCK_SLIDE, StonefallPokemon, SEND_OUT_POPUP_STONE_FALL, Stone_FallText`
-- 419 macro: `surefire_ability STONE_EDGE, StoneboundPokemon, SEND_OUT_POPUP_STONEBOUND, StoneboundText`
-- 441 macro: `surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText`
-- 847 macro: `cpmove STRUGGLE`
-- 923: `dw MEGAHORN,    TrueHornPokemon`
-- 924: `dw THUNDER,     StormboundPokemon`
-- 925: `dw FIRE_BLAST,  TrueFlamePokemon`
-- 926: `dw BLIZZARD,    FrostLockPokemon`
-- 927: `dw HYDRO_PUMP,  HydroAimPokemon`
-- 928: `dw ROCK_SLIDE,  StonefallPokemon`
-- 929: `dw STONE_EDGE,  StoneboundPokemon`
-- 930: `dw METEOR_MASH, AstralAimPokemon`
-- 970 macro: `cpspecies CHANSEY`
-- 987 macro: `cpmove SLASH`
-- 990 macro: `cpmove LEAF_BLADE`
-
 ### `engine/events/overworld.asm` (25)
 
 - 271 macro: `pokepic SCYTHER`
@@ -800,6 +770,19 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 308 macro: `cpmove WHIRLPOOL`
 - 502: `ld de, RAIN_DANCE`
 - 507: `ld de, SUNNY_DAY`
+
+### `engine/battle/effect_commands_far.asm` (10)
+
+- 33 macro: `cpmove IRON_HEAD`
+- 47 macro: `cpmove ZEN_HEADBUTT`
+- 99 macro: `cpspecies CHANSEY`
+- 127 macro: `cpmove SLASH`
+- 129 macro: `cpmove LEAF_BLADE`
+- 383 macro: `cpmove STRUGGLE`
+- 860 macro: `cpmove STRUGGLE`
+- 1007 macro: `cpspecies CHANSEY`
+- 1024 macro: `cpmove SLASH`
+- 1027 macro: `cpmove LEAF_BLADE`
 
 ### `engine/events/move_details_menu.asm` (10)
 
@@ -1161,6 +1144,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `maps/routes/asm/Route19.asm` | 3 | `wildpokepic` 1, `cry` 1, `loadwildmon` 1 |
 | `maps/routes/asm/Route6IlexForestGate.asm` | 3 | `setmonval` 1, `pokepic` 1, `cry` 1 |
 | `data/abilities/accuracy_abilities/no_guard_mons.asm` | 2 | `dw` 2 |
+| `data/abilities/accuracy_abilities/true_horn_mons.asm` | 2 | `dw` 2 |
 | `data/abilities/speed_abilities/preempt_zen_headbutt_mons.asm` | 2 | `dw` 2 |
 | `data/pc/bad_egg.asm` | 2 | `stored_mon_ids` 1, `def_stored_index_high` 1 |
 | `data/pokemon/base_stats/abra.asm` | 2 | `base_species` 1, `tmhm` 1 |
@@ -1330,7 +1314,6 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/abilities/ability_interactions/mold_breaker_mons.asm` | 1 | `dw` 1 |
 | `data/abilities/ability_interactions/ultimate_mons.asm` | 1 | `dw` 1 |
 | `data/abilities/accuracy_abilities/stonebound_mons.asm` | 1 | `dw` 1 |
-| `data/abilities/accuracy_abilities/stonefall_mons.asm` | 1 | `dw` 1 |
 | `data/abilities/attack_boosting_abilities/iron_fist_mons.asm` | 1 | `dw` 1 |
 | `data/abilities/defense_boosting_abilities/defense_mode_mons.asm` | 1 | `dw` 1 |
 | `data/abilities/defense_boosting_abilities/fur_coat_mons.asm` | 1 | `dw` 1 |
@@ -2030,7 +2013,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ```
 ROM0: 16016 bytes used / 368 free
-ROMX: 2020825 bytes used / 2157095 free in 255 banks
+ROMX: 2020769 bytes used / 2157151 free in 255 banks
 SRAM: 46965 bytes used / 2187 free in 6 banks
 WRAM0: 4094 bytes used / 2 free
 WRAMX: 28538 bytes used / 134 free in 7 banks
