@@ -945,7 +945,10 @@ def test_stale_spawn_build_starts_again(route_state):
         set_player_byte(game, SPAWN_BUILD, index | BUILD_READY)
         set_player_byte(game, SPAWN_BUILD_FRAME, (counter - 5) & 0xFF)
         game.write("wWildSpawnStepPending", bytes((PENDING_SHOW,)))
+        # (the decompress may take a frame and a bit, as in
+        # test_spawn_sprite_is_built_a_stage_a_frame)
         game.tick(1)
+        game.until(lambda: player_byte(game, SPAWN_BUILD), limit=1, step=1)
         assert player_byte(game, SPAWN_BUILD) == index | BUILD_DECOMPRESSED
         assert "FarDecompress" in game.hits
         assert map_object(game, index)[0][STRUCT_ID] == 0xFF
@@ -2070,6 +2073,108 @@ def test_water_spawns_dive_and_ripple(grass_state, shore_state, water, tell):
             assert obj[SPRITE] and player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_POOF  # its puff next
         else:
             assert obj[SPRITE] == 0  # gone
+
+
+def swim_ripple_gfx(game):
+    """SwimRippleGFX: the bottom tiles (left, right) as it stands, then as it
+    walks or bobs."""
+    bank, address = game.symbol("SwimRippleGFX")
+    gfx = bytes(game.gb.memory[bank, address:address + 4 * 16])
+    return gfx[:32], gfx[32:]
+
+
+def with_ripple(tiles, ripple):
+    """A swimming spawn's 24 tiles (AddSwimRipple) from a land one's."""
+    out = bytearray(tiles)
+    stand, walk = ripple
+    for d in range(3):  # down, up, side
+        s, w = d * 4 * 16, (12 + d * 4) * 16
+        out[s + 32:s + 64] = stand
+        for t in (w, w + 16):  # its walking top half, a pixel lower
+            out[t:t + 16] = b"\x00\x00" + bytes(tiles[t:t + 14])
+        out[w + 32:w + 64] = walk
+    return bytes(out)
+
+
+def test_swimming_spawn_sprite_has_its_ripple(town_state):
+    """A spawn on water shows only its top half over a white ripple, and its
+    walking frames sit a pixel lower over the ripple's second frame (its bob);
+    a land spawn's tiles are unchanged."""
+    key = min(CHERRYGROVE_WATER_MONS)
+    with Game() as game:
+        game.load_state(town_state)
+        ripple = swim_ripple_gfx(game)
+        assert ripple[0] != ripple[1] and any(ripple[0]) and any(ripple[1])
+        built = {}
+        for movement in (SPRITEMOVEDATA_WILDSPAWN, SPRITEMOVEDATA_WILDSPAWN_SWIM):
+            game.call("DecompressSpawnSprite", HL=key)
+            game.call("FinishSpawnSprite", A=movement)
+            built[movement] = built_tiles(game)
+        land = built[SPRITEMOVEDATA_WILDSPAWN]
+        assert any(land[2 * 16:4 * 16])  # its bottom half has pixels to hide
+        assert built[SPRITEMOVEDATA_WILDSPAWN_SWIM] == with_ripple(land, ripple)
+
+
+def test_swimming_spawn_in_vram_has_its_ripple(shore_state):
+    with Game() as game:
+        game.load_state(shore_state)
+        make_wanderers(game)
+        game.until(lambda: any(o[STRUCT_ID] != 0xFF for _, o in spawns(game)), limit=600)
+        stand, walk = swim_ripple_gfx(game)
+        checked = 0
+        for _, obj in spawns(game):
+            if obj[STRUCT_ID] == 0xFF:
+                continue
+            tile = object_struct(game, obj[STRUCT_ID])[OBJECT_SPRITE_TILE]
+            if tile & 0x80:
+                continue  # VRAM bank 0: no walking frames
+            for d in range(3):
+                start = 0x8000 + (tile + d * 4 + 2) * 16
+                assert bytes(game.gb.memory[1, start:start + 32]) == stand
+                start += 0x800  # its walking frame (vTiles1)
+                assert bytes(game.gb.memory[1, start:start + 32]) == walk
+            checked += 1
+        assert checked
+
+
+def test_land_and_water_spawns_dont_share_a_sprite_slot(route_state):
+    """A spawn on water doesn't share a land spawn's sprite slot (its tiles
+    have no ripple), even of the same species."""
+    with Game() as game:
+        game.load_state(route_state)
+        index, obj = spawns(game)[0]
+        key = obj[SPECIES] | obj[SPECIES + 1] << 8
+        free = game.call("FindFreeSpawnSlot")["A"]
+        assert free != index
+        _, (bank, start) = map_object(game, free)
+        for movement, shared in ((SPRITEMOVEDATA_WILDSPAWN, True), (SPRITEMOVEDATA_WILDSPAWN_SWIM, False)):
+            game.gb.memory[bank, start + MOVEMENT] = movement
+            out = game.call("FindSpawnSlotWithKey", B=start >> 8, C=start & 0xFF, D=key >> 8, E=key & 0xFF)
+            assert out["carry"] != shared
+            if shared:
+                assert out["A"] == obj[SPRITE] - SPRITE_SPAWN_1
+
+
+@pytest.mark.parametrize("swim, vram0, counter, tiles", [
+    (True, False, 0x10, (0x8C, 0x8D, 0x8E, 0x8F)),  # bobbing: its walking frame
+    (True, False, 0x00, (0x0C, 0x0D, 0x0E, 0x0F)),
+    (False, False, 0x10, (0x0C, 0x0D, 0x0E, 0x0F)),  # a land one stands still
+    (True, True, 0x10, (0x0C, 0x0D, 0x0E, 0x0F)),  # bank 0: no walking frames
+])
+def test_swimming_spawn_bobs_as_it_stands(town_state, swim, vram0, counter, tiles):
+    with Game() as game:
+        game.load_state(town_state)
+        start = game.symbol("wObject11Struct")[1]
+        struct = bytearray(0x28)
+        struct[0x00] = 1  # a sprite
+        struct[OBJECT_MOVEMENT_TYPE] = SPRITEMOVEDATA_WILDSPAWN_SWIM if swim else SPRITEMOVEDATA_WILDSPAWN
+        struct[OBJECT_SPRITE_TILE] = 12 | (0x80 if vram0 else 0)
+        struct[OBJECT_FACING] = FACING_STEP_DOWN_0
+        oam = game.call("InitSprites.InitSprite", B=start >> 8, C=start & 0xFF,
+                        writes={"hUsedSpriteIndex": b"\x00", "hVBlankCounter": bytes((counter,)),
+                                "wObject11Struct": bytes(struct)},
+                        reads=[("wShadowOAM", 16)])["wShadowOAM"]
+        assert tuple(oam[i + 2] for i in range(0, 16, 4)) == tiles
 
 
 def test_a_tell_doesnt_change_the_spawns_level(grass_state):

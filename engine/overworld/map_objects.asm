@@ -2970,7 +2970,26 @@ InitSprites:
 	add hl, bc
 	bit 7, [hl] ; VRAM bank 0
 	ld a, e
+	jr nz, .standing_frame
+; A swimming wild spawn bobs: its walking frame (AddSwimRipple) every other
+; 16 frames as it stands.
+	rra
+	ld a, e
+	jr c, .got_facing
+	ld hl, OBJECT_MOVEMENT_TYPE
+	add hl, bc
+	ld a, [hl]
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM
+	ld a, e
+	jr nz, .got_facing
+	ldh a, [hVBlankCounter]
+	and 1 << 4
+	ld a, e
 	jr z, .got_facing
+	inc a
+	jr .got_facing
+
+.standing_frame
 	and ~1
 .got_facing
 	ld l, a

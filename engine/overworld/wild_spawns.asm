@@ -555,7 +555,8 @@ GetSpawnSlotSpecies::
 	ret
 
 _GetSpawnSlotSpecies:
-; GetSpawnSlotSpecies with WRAM bank 1 mapped
+; GetSpawnSlotSpecies with WRAM bank 1 mapped; if it's used, a = its spawns'
+; MAPOBJECT_MOVEMENT
 	push bc
 	push de
 	add SPRITE_SPAWN_1
@@ -589,25 +590,35 @@ _GetSpawnSlotSpecies:
 
 .found
 	pop hl
-	ld bc, MAPOBJECT_SPAWN_SPECIES
+	ld bc, MAPOBJECT_MOVEMENT
+	add hl, bc
+	ld d, [hl]
+	ld bc, MAPOBJECT_SPAWN_SPECIES - MAPOBJECT_MOVEMENT
+	assert MAPOBJECT_SPAWN_SPECIES > MAPOBJECT_MOVEMENT
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	ld a, d ; its movement (land or water)
 .done
 	pop de
 	pop bc
 	ret
 
 FindSpawnSlotWithKey:
-; a = the sprite slot whose spawns have species key de, or carry.
+; a = the sprite slot whose spawns have species key de, on the ground of the
+; spawn in map object bc (a swimming one's tiles have its ripple), or carry.
 ; Preserves bc and de.
 	xor a
 .loop
 	push af
 	call _GetSpawnSlotSpecies
-	pop af
-	push af
+	push hl
+	ld hl, MAPOBJECT_MOVEMENT
+	add hl, bc
+	cp [hl]
+	pop hl
+	jr nz, .next
 	ld a, h
 	cp d
 	jr nz, .next
@@ -1478,6 +1489,9 @@ WildSpawnShowFrame:
 	jr nz, .copy
 ; mask and reorder
 	push de
+	ld hl, MAPOBJECT_MOVEMENT
+	add hl, bc
+	ld a, [hl]
 	call FinishSpawnSprite
 	pop de
 	ld a, e
@@ -2535,15 +2549,79 @@ DecompressSpawnSprite:
 
 FinishSpawnSprite:
 ; DecompressSpawnSprite's sprite, masked and reordered into SPAWN_MASK_BUFFER
-; as LoadSpawnSprite copies it
+; as LoadSpawnSprite copies it; a = the spawn's movement: a swimming one's
+; (SPRITEMOVEDATA_WILDSPAWN_SWIM) takes its ripple (AddSwimRipple)
+	ld d, a
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wDecompressScratch)
 	ldh [rSVBK], a
+	push de
 	call LoadSpawnSprite.ApplyMask
 	call LoadSpawnSprite.Reorder
 	pop af
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM
+	call z, AddSwimRipple
+	pop af
 	ldh [rSVBK], a
+	ret
+
+AddSwimRipple:
+; A swimming spawn's tiles in SPAWN_MASK_BUFFER: each standing frame's bottom
+; half is under water (SwimRippleGFX), and each walking frame's top half sits a
+; pixel lower over the ripple's second frame, so it bobs as it steps, or as it
+; stands (InitSprite)
+	ld hl, SPAWN_MASK_BUFFER
+	ld c, 3 ; down, up, side
+.loop
+	push bc
+	push hl
+	ld bc, 2 tiles
+	add hl, bc
+	ld d, h
+	ld e, l
+	ld hl, SwimRippleGFX
+	ld bc, 2 tiles
+	rst CopyBytes
+	pop hl
+	push hl
+	ld bc, 12 tiles ; its walking frame
+	add hl, bc
+	call .ShiftDown
+	call .ShiftDown
+	ld d, h
+	ld e, l
+	ld hl, SwimRippleGFX + 2 tiles
+	ld bc, 2 tiles
+	rst CopyBytes
+	pop hl
+	ld bc, 4 tiles
+	add hl, bc
+	pop bc
+	dec c
+	jr nz, .loop
+	ret
+
+.ShiftDown:
+; tile hl a pixel lower (its last row goes); hl = the next tile
+	ld de, 1 tiles - 1
+	add hl, de
+	ld d, h
+	ld e, l
+	dec de
+	dec de
+	ld b, 1 tiles - 2
+.shift
+	ld a, [de]
+	ld [hld], a
+	dec de
+	dec b
+	jr nz, .shift
+	xor a
+	ld [hld], a
+	ld [hl], a
+	ld de, 1 tiles
+	add hl, de
 	ret
 
 LoadSpawnSprite::
@@ -2555,6 +2633,7 @@ LoadSpawnSprite::
 	ldh a, [hUsedSpriteIndex]
 	sub SPRITE_SPAWN_1
 	call _GetSpawnSlotSpecies
+	ld b, a ; its movement
 	ld a, h
 	or l
 	ret z
@@ -2562,7 +2641,9 @@ LoadSpawnSprite::
 	and WILD_SPAWN_BUILD_STAGE_MASK
 	cp WILD_SPAWN_BUILD_COPY
 	jr z, .ready
+	push bc
 	call DecompressSpawnSprite
+	pop af ; its movement
 	call FinishSpawnSprite
 .ready
 	ld a, [wSpriteFlags]
@@ -3657,3 +3738,12 @@ PuffEmoteGFX: INCBIN "gfx/emotes/puff.2bpp"
 RippleEmoteGFX: INCBIN "gfx/emotes/ripple.2bpp"
 	assert @ % 16 == 0
 RustleEmoteGFX: INCBIN "gfx/emotes/rustle.2bpp"
+
+SwimRippleGFX:
+; AddSwimRipple: the bottom tiles (left, right) of a swimming spawn, as it
+; stands, then as it walks or bobs; white (colour 1) where it meets the water
+	dw `00111111, `11000000, 0, 0, 0, 0, 0, 0
+	dw `11111100, `00000011, 0, 0, 0, 0, 0, 0
+	dw `00111111, `01100000, `10000000, 0, 0, 0, 0, 0
+	dw `11111100, `00000110, `00000001, 0, 0, 0, 0, 0
+	assert @ - SwimRippleGFX == 4 tiles
