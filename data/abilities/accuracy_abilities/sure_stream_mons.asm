@@ -1,4 +1,4 @@
-; List of all Pokemon whose hydro pump never misses
+; List of all Pokemon whose Water moves never miss
 
 HydroAimPokemon:
 ;    dw BLASTOISE

@@ -409,7 +409,8 @@ _BattleCommand_CheckHit:
 ; ==========================
 ; === Ability: Hydro Aim ===
 ; ==========================
-	surefire_ability HYDRO_PUMP, HydroAimPokemon, SEND_OUT_POPUP_HYDRO_AIM, HydroAimText
+; Its Water moves never miss.
+	surefire_type_ability WATER, HydroAimPokemon, SEND_OUT_POPUP_HYDRO_AIM, HydroAimText
 
 ; ============================
 ; === Ability: Stonefall =====
@@ -964,12 +965,12 @@ SpeciesHasSureHitAbility::
 	dbw ELECTRIC, StormboundPokemon
 	dbw FIRE, TrueFlamePokemon
 	dbw ICE, FrostLockPokemon
+	dbw WATER, HydroAimPokemon
 	db -1
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
-	dw HYDRO_PUMP,  HydroAimPokemon
 	dw ROCK_SLIDE,  StonefallPokemon
 	dw STONE_EDGE,  StoneboundPokemon
 	dw METEOR_MASH, AstralAimPokemon
