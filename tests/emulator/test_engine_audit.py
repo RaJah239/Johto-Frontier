@@ -2101,7 +2101,8 @@ def test_fleeing_uses_the_battle_speeds(lab, rain, pointer, fled):
 
 # Accuracy abilities (accuracy_abilities/*.asm; _BattleCommand_CheckHit)
 SUREFIRE = [  # list, its move ('whose <move> never misses'), a status move (sleep) or not
-    ("TrueHornPokemon", "MEGAHORN", False), ("StormboundPokemon", "THUNDER", False),
+    ("TrueHornPokemon", "MEGAHORN", False), ("TrueHornPokemon", "HORN_ATTACK", False),
+    ("StormboundPokemon", "THUNDER", False),
     ("TrueFlamePokemon", "FIRE_BLAST", False), ("FrostLockPokemon", "BLIZZARD", False),
     ("HydroAimPokemon", "HYDRO_PUMP", False), ("IronWillPokemon", "METEOR_MASH", False),
     ("IronWillPokemon", "IRON_HEAD", False),

@@ -56,6 +56,7 @@ LISTS = [
     ("PunchingMoves", "engine/abilities/boosting_abilities.asm"),
     ("StrongJawMoves", "engine/abilities/boosting_abilities.asm"),
     ("CombatantMoves", "data/abilities/accuracy_abilities/combatant_mons.asm"),
+    ("HornMoves", "data/abilities/accuracy_abilities/true_horn_mons.asm"),
     ("OvercoatBlockedMoves", "engine/abilities/overcoat.asm"),
     ("PowderMoves_EffectCommands", "engine/battle/effect_commands.asm"),
     ("AI_StatusMoveFails.PowderMoves", "engine/battle/ai/immune_moves.asm"),
@@ -64,7 +65,6 @@ LISTS = [
 WORD_TABLES = [
     # (label, path, moves in order)
     ("BattleCommand_TrapTarget.Traps", "engine/battle/effect_commands.asm"),
-    ("SpeciesHasSureHitAbility.SureHitAbilities", "engine/battle/effect_commands_far.asm"),
 ]
 
 
@@ -132,25 +132,22 @@ def test_compare_move_index(game):
                 (game.move_id(move), 0x12, 0x34, 0x56, 0x78, target)
 
 
-def test_sure_hit_ability_pairs(game):
-    pairs = word_table("engine/battle/effect_commands_far.asm",
-                       "SpeciesHasSureHitAbility.SureHitAbilities")
-    assert pairs
+def test_true_horn_sure_hit(game):
+    """True Horn: the AI's accuracy and the move screens see its horn moves never miss (the list given
+    only to Magikarp here: it's empty for now)."""
     mem = game.gb.memory
+    bank, addr = game.symbol("TrueHornPokemon")
+    saved = [mem[bank, addr + i] for i in range(4)]
     mon = SPECIES["MAGIKARP"]
-    for move, label in pairs:
-        # the list given only to Magikarp (most of these lists are empty for now)
-        bank, addr = game.symbol(label)
-        saved = [mem[bank, addr + i] for i in range(4)]
-        mem[bank, addr:addr + 4] = [mon & 0xFF, mon >> 8, 0xFF, 0xFF]
-        try:
-            for probe, sure in ((MOVES[move], True), (MOVES["TACKLE"], False)):
-                probe_id = game.move_id(probe)
-                regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=probe_id, C=0x34, D=0x56, E=0x78)
-                assert regs["carry"] == sure, (move, label, probe)
-                assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (probe_id, 0x34, 0x56, 0x78)
-        finally:
-            mem[bank, addr:addr + 4] = saved
+    mem[bank, addr:addr + 4] = [mon & 0xFF, mon >> 8, 0xFF, 0xFF]
+    try:
+        for probe, sure in (("HORN_ATTACK", True), ("MEGAHORN", True), ("TACKLE", False), ("DRILL_PECK", False)):
+            probe_id = game.move_id(MOVES[probe])
+            regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=probe_id, C=0x34, D=0x56, E=0x78)
+            assert regs["carry"] == sure, probe
+            assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (probe_id, 0x34, 0x56, 0x78)
+    finally:
+        mem[bank, addr:addr + 4] = saved
 
 
 @pytest.mark.parametrize("mon", ["DODRIO", "LOPUNNY", "MAGIKARP"])

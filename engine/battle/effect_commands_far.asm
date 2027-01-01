@@ -386,7 +386,20 @@ _BattleCommand_CheckHit:
 ; ==========================
 ; === Ability: True Horn ===
 ; ==========================
-	surefire_ability MEGAHORN, TrueHornPokemon, SEND_OUT_POPUP_TRUE_HORN, TrueHornText
+; Its horn moves (HornMoves) never miss.
+	call GetCurrentMon
+	ld hl, TrueHornPokemon
+	call IsInSpeciesList
+	jr nc, .not_true_horn
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld hl, HornMoves
+	call IsInMoveList
+	jr nc, .not_true_horn
+	; its popup over the user's HUD, once per send-out
+	ShowOncePerSendOutPopup SEND_OUT_POPUP_TRUE_HORN, TrueHornText, KEEP
+	ret nc
+.not_true_horn
 
 ; ===========================
 ; === Ability: Stormbound ===
@@ -871,35 +884,7 @@ BattleHasSureHitAbility::
 SpeciesHasSureHitAbility::
 ; a = species, b = move. Carry if its ability makes this move never miss.
 ; Ignores battle suppression for party move screens. Use with farcall.
-	push bc
-	push de
-	push af
-	ld a, b
-	call GetMoveIndexFromID
-	ld b, h
-	ld c, l
-	ld hl, .SureHitAbilities
-	ld de, 4
-	call IsInWordArray
-	jr nc, .absent
-	inc hl
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	pop af
-	push af
-	call IsInSpeciesList
-	jr nc, .absent ; (another of its abilities may cover the move)
-	pop af
-	pop de
-	pop bc
-	scf
-	ret
-.absent
-	pop af
-	pop de
-	pop bc
+; Tries every ability: the species may have another that covers the move.
 	push bc
 	push de
 	push af
@@ -937,6 +922,17 @@ SpeciesHasSureHitAbility::
 	call IsInSpeciesList
 	jr c, .sure
 .not_combatant
+	; True Horn: its horn moves
+	ld a, b
+	ld hl, HornMoves
+	call IsInMoveList
+	jr nc, .not_true_horn
+	pop af
+	push af
+	ld hl, TrueHornPokemon
+	call IsInSpeciesList
+	jr c, .sure
+.not_true_horn
 	; Drowsy Aura: its sleep moves
 	ld a, b
 	farcall MoveData_GetEffect
@@ -970,11 +966,6 @@ SpeciesHasSureHitAbility::
 	dbw ROCK, StoneboundPokemon
 	dbw STEEL, IronWillPokemon
 	db -1
-
-.SureHitAbilities:
-; the moves that never miss for these species (_BattleCommand_CheckHit)
-	dw MEGAHORN,    TrueHornPokemon
-	dw -1
 
 AI_CritStage::
 ; The critical stage of the move in the attacker's move struct (hBattleTurn:
