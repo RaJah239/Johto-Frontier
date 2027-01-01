@@ -1342,7 +1342,7 @@ RandomEncounter::
 	jr nc, .nope
 	ld hl, wStatusFlags2
 	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
-	jr nz, .bug_contest
+	jr nz, .nope ; the contest's wild Pokémon only wander (wild_spawns.asm)
 	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
 	jr nz, .safari_game
 	farcall TryWildEncounter
@@ -1356,10 +1356,6 @@ RandomEncounter::
 	ld hl, SafariZoneBattleScript
 	jr .done
 
-.bug_contest
-	call _TryWildEncounter_BugContest
-	jr c, .ok_bug_contest
-
 .nope
 	ld a, 1
 	and a
@@ -1368,11 +1364,6 @@ RandomEncounter::
 .ok
 	ld a, BANK(WildBattleScript)
 	ld hl, WildBattleScript
-	jr .done
-
-.ok_bug_contest
-	ld a, BANK(BugCatchingContestBattleScript)
-	ld hl, BugCatchingContestBattleScript
 	; fallthrough
 
 .done
@@ -1409,14 +1400,8 @@ CanEncounterWildMon::
 	and a
 	ret
 
-_TryWildEncounter_BugContest:
-	call TryWildEncounter_BugContest
-	ret nc
-	call ChooseWildEncounter_BugContest
-	farjp CheckRepelEffect
-
 ChooseWildEncounter_BugContest::
-; Pick a random mon out of ContestMons.
+; Pick a random mon out of ContestMons (a spawn's, or Sweet Scent's). Returns z.
 
 .loop
 	call Random
@@ -1468,24 +1453,6 @@ ChooseWildEncounter_BugContest::
 	ld [wCurPartyLevel], a
 
 	xor a
-	ret
-
-TryWildEncounter_BugContest:
-	ld a, [wPlayerTileCollision]
-	call CheckSuperTallGrassTile
-	ld b, 40 percent
-	jr z, .ok
-	ld b, 20 percent
-
-.ok
-	farcall ApplyMusicEffectOnEncounterRate
-	farcall ApplyCleanseTagEffectOnEncounterRate
-	call Random
-	ldh a, [hRandomAdd]
-	cp b
-	ret c
-	ld a, 1
-	and a
 	ret
 
 INCLUDE "data/wild/bug_contest_mons.asm"

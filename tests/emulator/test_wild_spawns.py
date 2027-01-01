@@ -906,8 +906,16 @@ def test_spawn_sprite_is_built_a_stage_a_frame(route_state):
             game.hits.clear()
             game.tick(1)
             frames.append((player_byte(game, SPAWN_BUILD), sorted(game.hits), map_object(game, index)[0][STRUCT_ID]))
-        # each stage on its own frame (one may take a frame and a bit)
-        stages = [f for i, f in enumerate(frames) if i == 0 or f[0] != frames[i - 1][0] or f[1]]
+        # each stage on its own frame (one may take a frame and a bit: then its
+        # routine was hit on one frame and its state is seen on the next; the
+        # rain's cost, which the RNG sets, moves where a frame's work ends)
+        stages, last = [], 0
+        for i, (state, hits, struct_id) in enumerate(frames):
+            if hits and state == last and i + 1 < len(frames):
+                state, struct_id = frames[i + 1][0], frames[i + 1][2]
+            if hits or state != last:
+                stages.append((state, hits, struct_id))
+                last = state
         assert stages[0] == (index | BUILD_DECOMPRESSED, ["FarDecompress"], 0xFF), frames
         assert stages[1] == (index | BUILD_READY, [], 0xFF), frames
         assert stages[2][:2] == (0, ["LoadSpawnSprite"]) and stages[2][2] != 0xFF, frames  # no decompress
@@ -2024,3 +2032,116 @@ def test_standing_still_keeps_bringing_spawns_past_their_lifetime(grass_state):
         assert placed[0] >= 2 * MAX_WILD_SPAWNS, placed
         assert not game.read("wBattleMode")[0]
         assert player_spot(game) == spot
+
+
+# The Bug-Catching Contest: its Pokémon (ContestMons) wander like other spawns,
+# with no random step encounters, and a battle with one is a contest battle.
+BUG_CONTEST_F = 1 << 2  # STATUSFLAGS2_BUG_CONTEST_TIMER_F
+BATTLETYPE_CONTEST = 5
+
+
+def _map_id(name):
+    from test_safari_zone_maps import CONSTS
+    return CONSTS[name][:2]
+
+
+def contest_mons(game):
+    """[(species index, min, max)] of ContestMons"""
+    bank, p = game.symbol("ContestMons")
+    mem, out = game.gb.memory, []
+    while mem[bank, p] != 0xFF:
+        out.append((mem[bank, p + 1] | mem[bank, p + 2] << 8, mem[bank, p + 3], mem[bank, p + 4]))
+        p += 5
+    return out
+
+
+PARK_GRASS = (20, 27)  # tall grass in the middle of the park
+
+
+def no_contest_time_limit(game):
+    """CheckBugContestTimer never runs out (and a, ret): the contest's timer
+    isn't what's tested here."""
+    bank, address = game.symbol("CheckBugContestTimer")
+    game.gb.memory[bank, address:address + 2] = [0xA7, 0xC9]
+
+
+@pytest.fixture(scope="module")
+def contest_state(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        no_contest_time_limit(game)
+        park = _map_id("NATIONAL_PARK_BUG_CONTEST")
+        queue_warp(game, *park, *PARK_GRASS)
+        game.tick(300)
+        assert game.read("wMapGroup", 2) == bytes(park)
+        assert collision_at(game, PARK_GRASS[0] + 4, PARK_GRASS[1] + 4) in (COLL_TALL_GRASS, COLL_LONG_GRASS)
+        assert not spawns(game)  # the park has no wild Pokémon of its own
+        # the contest starts here: its Pokémon fill the park as on entry
+        game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | BUG_CONTEST_F,)))
+        game.write("wParkBallsRemaining", bytes((20,)))
+        game.call("SpawnWildMons")
+        game.tick(60)
+        return game.save_state()
+
+
+def load_contest(game, state):
+    game.load_state(state)
+    no_contest_time_limit(game)  # (the ROM isn't in the save state)
+
+
+def test_contest_spawns_are_contest_mons(contest_state):
+    with Game() as game:
+        load_contest(game, contest_state)
+        assert game.read("wWildSpawnGround")[0] == SPAWN_ON_LAND
+        assert not game.call("CheckWildSpawnsAllowed")["carry"]
+        found = spawns(game)
+        assert found
+        table = contest_mons(game)
+        for _, obj in found:
+            key = (obj[SPECIES] | obj[SPECIES + 1] << 8) & ~SPAWN_SHINY
+            level = obj[LEVEL] & 0x7F  # SPAWN_LEVEL_MASK
+            assert any(sp == key and lo <= level <= hi for sp, lo, hi in table), (hex(key), level)
+
+
+def test_contest_has_no_step_encounters(contest_state):
+    with Game() as game:
+        load_contest(game, contest_state)
+        writes = {"wPlayerTileCollision": bytes((COLL_TALL_GRASS,)), "wWildEncounterCooldown": b"\x00",
+                  "wRepelEffect": b"\x00"}
+        assert not any(game.call("RandomEncounter", writes=writes)["carry"] for _ in range(100))
+
+
+def touch_first_spawn(game):
+    index, obj = spawns(game)[0]
+    set_player_byte(game, SPAWN_EVENT, WILDSPAWN_EVENT_TOUCH | index)
+    return index, obj
+
+
+def test_contest_spawn_battle_is_a_contest_battle(contest_state):
+    with Game() as game:
+        load_contest(game, contest_state)
+        _, obj = touch_first_spawn(game)
+        game.hook("StartBattle")
+        game.until(lambda: "StartBattle" in game.hits, limit=600)
+        assert game.read("wBattleType")[0] == BATTLETYPE_CONTEST
+        assert game.read("wCurPartyLevel")[0] == obj[LEVEL] & 0x7F
+
+
+@pytest.mark.parametrize("balls, over", [(0, True), (5, False)])
+def test_contest_ends_after_a_spawn_battle_with_no_balls_left(contest_state, balls, over):
+    with Game() as game:
+        load_contest(game, contest_state)
+        # the battle itself is skipped: StartBattle wins at once
+        bank, address = game.symbol("StartBattle")
+        result = game.symbol("wBattleResult")[1]
+        game.gb.memory[bank, address:address + 5] = [0xAF, 0xEA, result & 0xFF, result >> 8, 0xC9]
+        game.write("wParkBallsRemaining", bytes((balls,)))
+        index, _ = touch_first_spawn(game)
+        park = bytes(_map_id("NATIONAL_PARK_BUG_CONTEST"))
+        if over:
+            game.until(lambda: game.read("wMapGroup", 2) != park, limit=1500, button="a")
+            return
+        game.until(lambda: map_object(game, index)[0][SPRITE] == 0, limit=600)  # it's gone
+        game.tick(600)
+        assert game.read("wMapGroup", 2) == park
+        assert game.read("wStatusFlags2")[0] & BUG_CONTEST_F

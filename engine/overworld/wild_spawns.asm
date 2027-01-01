@@ -10,7 +10,9 @@
 ; Once the player is a screen and a half from where they were last reset (on
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
-; leaves. Random grass encounters still happen as before.
+; leaves. Random grass encounters still happen as before, but not in the
+; Bug-Catching Contest: its Pokémon (ContestMons) only wander, and a battle
+; with one is a contest battle.
 ; While the player takes no step (turning, bumping, standing on a bike or
 ; surfing all count), every WILD_SPAWN_IDLE_FRAMES frames one more comes in
 ; on screen: first its tell (a rustle, or a ripple on water), then its puff.
@@ -152,6 +154,13 @@ SpawnWildMons::
 	xor a
 	ld [wWildSpawnStepPending], a ; not the last map's step
 	ld [wWildSpawnGround], a
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	jr z, .not_contest
+	ld a, 1 << SPAWN_ON_LAND_F ; the Bug-Catching Contest's ContestMons
+	ld [wWildSpawnGround], a
+	jr .no_water
+.not_contest
 	farcall HasLandWildMons
 	jr nc, .no_land
 	ld hl, wWildSpawnGround
@@ -184,8 +193,8 @@ CheckWildSpawnsAllowed:
 	bit STATUSFLAGS_NO_WILD_ENCOUNTERS_F, a
 	jr nz, .no
 	ld a, [wStatusFlags2]
-	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
-	jr nz, .no ; not during the Bug-Catching Contest or the Safari Game
+	bit STATUSFLAGS2_SAFARI_GAME_F, a
+	jr nz, .no ; not during the Safari Game
 	farcall CheckNomadSigil
 	jr nz, .no ; the Nomad Sigil mod: no wild battles
 	ld a, [wRepelEffect]
@@ -1888,11 +1897,23 @@ WildSpawnScript::
 	startbattle
 	callasm WildSpawnRemoveLastTalked
 	reloadmapafterbattle
+	checkflag ENGINE_BUG_CONTEST_TIMER
+	iftrue .BugCatchingContest
 	end
+
+.BugCatchingContest:
+; the contest is over once the last Park Ball is thrown
+	readmem wParkBallsRemaining
+	iffalse .OutOfBalls
+	end
+
+.OutOfBalls:
+	farsjump BugCatchingContestOutOfBallsScript
 
 WildSpawnLoadBattle:
 ; Set up a single wild battle with the spawn hLastTalked: its species, level
-; and shininess, with new DVs (as PrerollWildPokepic does).
+; and shininess, with new DVs (as PrerollWildPokepic does). In the
+; Bug-Catching Contest, it's a contest battle.
 	ldh a, [hLastTalked]
 	call GetMapObject
 	ld hl, MAPOBJECT_SPAWN_LEVEL
@@ -1920,7 +1941,12 @@ WildSpawnLoadBattle:
 	ld [wTempWildMonSpecies], a
 	ld a, 1 << 7 ; as loadwildmon
 	ld [wBattleScriptFlags], a
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
 	ld a, BATTLETYPE_NORMAL
+	jr z, .got_type
+	ld a, BATTLETYPE_CONTEST
+.got_type
 	ld [wBattleType], a
 	farcall RollWildDVs
 	ld a, b

@@ -199,6 +199,7 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
 - Wild Pokémon walk around in the overworld: on routes and in towns they stand on tall grass, and in caves and dungeons they can be on any floor they can reach. A map holds up to 5 of them (fewer where many people stand near you).
 - Walking into one, pressing A on it, or being walked into by it starts a single wild battle with that Pokémon.
 - Shiny ones sparkle the first time they're on screen, and stay until you leave the map.
+- In the Bug-Catching Contest, the contest's Pokémon wander the park's grass instead, and there are no random grass encounters. Battling one is a contest battle, and throwing your last Park Ball ends the contest.
 
 - Coming and going
   - Entering a map through a door or warp fills it at once. Walking in from a neighbouring route or town brings them in one per step from outside the screen.

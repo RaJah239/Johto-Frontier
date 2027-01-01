@@ -249,7 +249,14 @@ ChooseWildSpawnMon::
 ; ChooseWildEncounter for the wandering wild Pokémon in map object bc
 ; (engine/overworld/wild_spawns.asm), whatever the player stands on: from the
 ; map's water table for one on water (SPRITEMOVEDATA_WILDSPAWN_SWIM), else
-; from its land table. nz if none.
+; from its land table; in the Bug-Catching Contest, from ContestMons. nz if
+; none.
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	jr z, .not_contest
+	farjp ChooseWildEncounter_BugContest
+
+.not_contest
 	ld hl, MAPOBJECT_MOVEMENT
 	add hl, bc
 	ld a, [hl]
