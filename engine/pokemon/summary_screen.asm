@@ -60,7 +60,7 @@ SummaryScreenInit::
 	; Blank the BG map rows the H-Blank steps can show (SummaryScreen_InitMon
 	; draws rows 0-17): row 18 under the bottom panel, which
 	; SummaryScreen_LCDCode scrolls up, and the rows past the panels, seen for
-	; a frame when a step is late (as when the next mon loads)
+	; a frame when a step is skipped or a VBlank missed (rSCY not reset)
 	ld hl, .BlankBGMapRows
 .blank_rows
 	ld a, [hli]

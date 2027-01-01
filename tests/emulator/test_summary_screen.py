@@ -899,7 +899,7 @@ def test_frame_stays_unseen_until_the_first_page(town_state):
         assert attrs[9] & 7 == SIDE_PAL and attrs[19] & 7 == SIDE_PAL  # the page arrows
 
 def test_bg_map_past_the_panels_is_blank(town_state):
-    """A late H-Blank step (as when the next mon loads) shows the window's rows
+    """A skipped H-Blank step or a missed VBlank shows the window's rows
     past its panel, or BG rows past the bottom panel, for a frame: they must
     be blank, not the overworld's."""
     with Game() as game:
@@ -909,6 +909,34 @@ def test_bg_map_past_the_panels_is_blank(town_state):
             assert set(game.gb.memory[0, start:start + rows * 32]) == {SPACE}, hex(start)
         game.press("down", 2, 120)
         assert set(game.gb.memory[0, 0x9C00 + 10 * 32:0x9C00 + 16 * 32]) == {SPACE}
+
+def test_next_mon_keeps_the_top_unscrolled(town_state):
+    """Sound-only VBlank (while the next mon's pic decompresses) left rSCY as
+    the bottom panel's step had scrolled it: the top of the next frames showed
+    4 lines up, more each frame (the frame's top line jumped). A big pic's
+    decompress spans a VBlank."""
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wPartySpecies", [SPECIES["TYRANITAR"], SPECIES["GENGAR"]])
+        game.write("wPartyMon1Species", [SPECIES["TYRANITAR"]])
+        game.write("wPartyMon2Species", [SPECIES["GENGAR"]])
+        open_summary(game)
+        game._tick(30, True)
+        start = game.symbol("SummaryScreen_LCDCode")[1]
+        code = game.symbol("wSummaryScreenLCDCode")[1]
+        scroll = code + game.symbol("SummaryScreen_LCDCode.ScrollBackground")[1] - start
+        seen = []  # rSCY as the pink page's one step comes (the frame's top)
+        sound_only = []
+        game.gb.hook_register(0, scroll, lambda _: seen.append(game.gb.memory[0xFF42]), None)
+        game.gb.hook_register(*game.symbol("VBlank2"), lambda _: sound_only.append(1), None)
+        try:
+            game.press("down", 2, 60)
+        finally:
+            game.gb.hook_deregister(0, scroll)
+            game.gb.hook_deregister(*game.symbol("VBlank2"))
+        assert game.read("wCurPartyMon")[0] == 1
+        assert sound_only  # (the case: a decompress in these frames)
+        assert seen and set(seen) == {0}, seen
 
 def held_up_frame(town_state, lines):
     """The pink page's frame as shown normally, then with the step at line 43

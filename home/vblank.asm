@@ -167,7 +167,13 @@ VBlank0::
 	ret
 
 VBlank2::
+; scy
 ; sound only
+; (rSCY so H-Blank scroll steps, as on the summary screen, can't carry over
+; into the next frame while Decompress holds normal VBlank here)
+
+	ldh a, [hSCY]
+	ldh [rSCY], a
 
 	ldh a, [hROMBank]
 	ldh [hROMBankBackup], a

@@ -954,8 +954,8 @@ each a `jp` to its body), the routines in their spare bytes (`SwitchToMapScripts
 `FarCopyWRAM` falling through into Bankswitch and CopyBytes, `_de_`, `SwapHLDE`), `JumpTable`, the far helpers (`GetFarByte`, `GetFarWord`,
 `FarCopyBytes`, `FarCopyBytesDouble`, `Call_a_de`, `GetFarWRAMByte`, `FarCopyWRAM`, and
 the caller's ROM and WRAM banks after them) and `Decompress`: from normal VBlank it runs
-in VBlank 2 (sound only) and goes back to 0; other modes and an active VBlank hook keep
-theirs.
+in VBlank 2 (sound only, plus `rSCY` from `hSCY`) and goes back to 0; other modes and an
+active VBlank hook keep theirs.
 
 `tests/emulator/test_common_text.py` (part of `make test`, no emulator) checks the common
 text in `data/text/common_*.asm`: each text is its own ROMX section (any bank), ends in
