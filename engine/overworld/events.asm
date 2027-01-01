@@ -30,11 +30,6 @@ EnableEvents::
 	ld [wEnabledPlayerEvents], a
 	ret
 
-EnableWildEncounters:
-	ld hl, wEnabledPlayerEvents
-	set 4, [hl]
-	ret
-
 CheckWarpConnectionsEnabled:
 	ld hl, wEnabledPlayerEvents
 	bit 2, [hl]
@@ -50,11 +45,6 @@ CheckStepCountEnabled:
 	bit 0, [hl]
 	ret
 
-CheckWildEncountersEnabled:
-	ld hl, wEnabledPlayerEvents
-	bit 4, [hl]
-	ret
-
 StartMap:
 	xor a
 	ld [wScriptVar], a
@@ -68,7 +58,6 @@ EnterMap:
 	xor a
 	ld [wXYComparePointer], a
 	ld [wXYComparePointer + 1], a
-	call SetUpFiveStepWildEncounterCooldown
 	farcall RunMapSetupScript
 	call DisableEvents
 
@@ -287,13 +276,7 @@ CheckTileEvent:
 	ret c
 
 .step_count_disabled
-	call CheckWildEncountersEnabled
-	jr z, .ok
-
-	call RandomEncounter
-	ret c
-
-.ok
+; no random wild encounters: wild Pokémon only wander (wild_spawns.asm)
 	xor a
 	ret
 
@@ -322,21 +305,6 @@ CheckTileEvent:
 	ld l, a
 	call GetMapScriptsBank
 	jmp CallScript
-
-CheckWildEncounterCooldown::
-	ld hl, wWildEncounterCooldown
-	ld a, [hl]
-	and a
-	ret z
-	dec [hl]
-	ret z
-	scf
-	ret
-
-SetUpFiveStepWildEncounterCooldown:
-	ld a, 5
-	ld [wWildEncounterCooldown], a
-	ret
 
 RunSceneScript:
 	ld a, [wCurMapSceneScriptCount]
@@ -434,7 +402,6 @@ OWPlayerInput:
 	jr c, .Action
 
 	call IdleSpin
-	jr c, .Action
 
 .NoAction:
 	xor a
@@ -1103,7 +1070,6 @@ EdgeWarpScript:
 
 ChangeDirectionScript:
 	deactivatefacing 3
-	callasm EnableWildEncounters
 	end
 
 INCLUDE "engine/overworld/scripting.asm"
@@ -1282,11 +1248,10 @@ DEF IDLE_SPIN_FRAMES EQU 5
 
 IdleSpin:
 ; "Idle Spin" option: while no button is held, turn the player clockwise
-; (Up, Right, Down, Left) every IDLE_SPIN_FRAMES frames, and roll for a
-; wild encounter on every turn, like a manual turn. Spins are not
-; steps: Repel, poison, eggs and the step counter are untouched.
+; (Up, Right, Down, Left) every IDLE_SPIN_FRAMES frames. Spins are not
+; steps: Repel, poison, eggs and the step counter are untouched, and the
+; wild spawns' idle ticks go on (wild_spawns.asm).
 ; Only reached from OWPlayerInput, so scripts and menus stop the spin.
-; Returns carry with a script queued if a wild battle starts.
 	ld hl, wIdleSpinTimer
 	ld a, [wTextboxFrame]
 	bit IDLE_SPIN_F, a
@@ -1317,7 +1282,7 @@ IdleSpin:
 	and %11110011
 	or d
 	ld [hl], a
-	jr RandomEncounter
+	; fallthrough
 
 .no_turn
 	and a
@@ -1335,36 +1300,8 @@ IdleSpin:
 	db UP    ; LEFT
 	db DOWN  ; RIGHT
 
-RandomEncounter::
-	call CheckWildEncounterCooldown
-	jr c, .nope
-	call CanEncounterWildMon
-	jr nc, .nope
-	ld a, [wStatusFlags2]
-	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
-	jr nz, .nope ; their wild Pokémon only wander (wild_spawns.asm)
-	farcall TryWildEncounter
-	jr z, .ok
-
-.nope
-	ld a, 1
-	and a
-	ret
-
-.ok
-	ld a, BANK(WildBattleScript)
-	ld hl, WildBattleScript
-	call CallScript
-	scf
-	ret
-
-WildBattleScript:
-	randomwildmon
-	startbattle
-	reloadmapafterbattle
-	end
-
 CanEncounterWildMon::
+; Sweet Scent's check: standing where a wild Pokémon could be found
 	ld hl, wStatusFlags
 	bit STATUSFLAGS_NO_WILD_ENCOUNTERS_F, [hl]
 	jr nz, .no

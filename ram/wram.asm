@@ -2677,7 +2677,7 @@ wDeferredScriptAddr::
 wScriptTextAddr::
 	dw
 wWildBattlePanic:: db
-wWildEncounterCooldown:: db
+	ds 1 ; unused
 wXYComparePointer:: dw
 
 wBattleScriptFlags:: db

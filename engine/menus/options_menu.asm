@@ -2323,7 +2323,7 @@ OptionsMenu_DrawDescription:
 
 .DescIdleSpin:
 	db "Stand still to<LF>spin on the spot.@"
-	db "Spins find #mon<LF>but aren't steps.@"
+	db "Spins are just for<LF>show: not steps.@"
 
 .DescOWTurboA:
 	db "Stand still to<LF>keep pressing A.@"

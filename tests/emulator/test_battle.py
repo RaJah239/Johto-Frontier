@@ -6,7 +6,7 @@ import re
 import pytest
 
 from battle_setup import (enter_route1_grass, start_wild_battle, traverse_route1_grass, queue_script,
-                          queue_warp, block_wild_spawns, remove_wild_spawns, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
+                          queue_warp, remove_wild_spawns, wait_for_battle_menu_input, MENU_PRESS_FRAMES)
 from harness import MOVES, ROOT, SPECIES, Game, moves as move_list
 from opening import reach_town
 
@@ -100,81 +100,6 @@ def test_no_wild_encounters_flag_suppresses_grass_battles(town_state):
         game.write("wStatusFlags", bytes((game.read("wStatusFlags")[0] | 0x20,)))
         remove_wild_spawns(game)  # grass battles only (the flag keeps new spawns away)
         assert not traverse_route1_grass(game, expect_encounter=False)
-
-
-@pytest.mark.parametrize("party_level, expect_encounter", [(50, False), (1, True)],
-                         ids=["repel-suppresses-lower-wild", "repel-allows-higher-wild"])
-def test_repel_checks_lead_level_against_wild(town_state, party_level, expect_encounter):
-    with Game() as game:
-        game.load_state(town_state)
-        enter_route1_grass(game)
-        game.write("wPartyMon1Level", bytes((party_level,)))
-        game.write("wRepelEffect", b"\x64")
-        block_wild_spawns(game)  # grass encounters only (the player may walk into a spawn)
-        assert traverse_route1_grass(game, expect_encounter=expect_encounter) is expect_encounter
-
-
-def test_cleanse_tag_halves_encounter_rate(town_state):
-    with Game() as game:
-        game.load_state(town_state)
-        game.write("wPartyCount", b"\x01")
-        game.write("wPartyMon1Item", b"\x00")
-        call_rom_routine(game, "ApplyCleanseTagEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 100
-
-        game.write("wPartyMon1Item", b"\x5e")  # CLEANSE_TAG
-        call_rom_routine(game, "ApplyCleanseTagEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 50
-
-
-def test_encounter_rate_movement_and_music_modifiers(town_state):
-    with Game() as game:
-        game.load_state(town_state)
-        game.write("wPlayerState", b"\x00")  # on foot
-        game.write("wPlayerRunning", b"\x00")
-        call_rom_routine(game, "ApplyMovementEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 100
-
-        game.write("wPlayerState", b"\x01")  # bike doubles the rate
-        call_rom_routine(game, "ApplyMovementEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 200
-        game.write("wPlayerState", b"\x00")
-        game.write("wPlayerRunning", b"\x01")
-        call_rom_routine(game, "ApplyMovementEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 200
-
-        game.write("wMapMusic", b"\x46")  # MUSIC_POKEMON_LULLABY
-        assert game.read("wMapMusic") == b"\x46"
-        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 50
-        game.write("wMapMusic", b"\x47")  # MUSIC_POKEMON_MARCH
-        call_rom_routine(game, "ApplyMusicEffectOnEncounterRate", bc=0x6400)
-        assert game.gb.register_file.B == 200
-
-
-def test_wild_encounter_rate_has_expected_statistical_frequency(town_state):
-    with Game() as game:
-        game.load_state(town_state)
-        game.write("wPlayerState", b"\x00")
-        game.write("wPlayerTileCollision", b"\x00")
-        game.write("wTimeOfDay", b"\x01")
-        for slot in range(1, game.read("wPartyCount")[0] + 1):
-            game.write(f"wPartyMon{slot}Item", b"\x00")
-        for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
-            game.write(name, b"\x40")
-        game.write("wMapMusic", b"\x00")
-        game.write("wPlayerRunning", b"\x00")
-        game.write("wPartyMon1Item", b"\x00")
-        encounters = 0
-        samples = 512
-
-        for _ in range(samples):
-            call_rom_routine(game, "TryWildEncounter.EncounterRate")
-            encounters += bool(game.gb.register_file.F & 0x10)
-
-        # A 64/256 encounter threshold over 512 rolls has mean 128; this wide
-        # fixed bound tolerates RNG variance while catching major rate errors.
-        assert 88 <= encounters <= 168, encounters
 
 
 def test_grand_gauntlet_entry_locks_settings_and_give_up_restores_state(town_state):

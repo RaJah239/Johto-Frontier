@@ -48,7 +48,11 @@ def enter_route1_grass(game):
 
 def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
                           menu_step=24, exact=True):
-    """Force the encounter rate and traverse grass; return whether battle began.
+    """Walk into grass and use Sweet Scent there; return whether battle began.
+
+    There are no random step encounters (wild Pokémon only wander), so the
+    battle comes from Sweet Scent's script (SweetScentFromMenu.skip): the map's
+    wild table picks the Pokémon, as a grass encounter did.
 
     menu_step is the frame granularity of the wait for the first battle menu.\n    A is pressed to get through the intro text, but not once the auto wild AI\n    has taken over (a real press would hand the battle back to the player).
     """
@@ -73,10 +77,6 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
     game.hits.discard("BattleMenuInput")
     game.hook("BattleMenu")
     game.hook("AutoWild_BattleStart")
-    # Force the encounter rate, not the encounter result. Grass collision and
-    # the game's wild encounter script still decide when a battle starts.
-    for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
-        game.write(name, b"\xff")
     game.press("left", 300, 30)
     if "StartBattle" not in game.hits:
         y = game.read("wYCoord")[0]
@@ -87,10 +87,15 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
             if "StartBattle" in game.hits or game.read("wYCoord")[0] >= y + 2:
                 break
             game.press("down", 16, 5)
-    for attempt in range(24):
-        if "StartBattle" in game.hits:
-            break
-        game.press("up" if attempt % 2 == 0 else "down", 16, 5)
+    if "StartBattle" not in game.hits:  # (a spawn may have started one)
+        # Sweet Scent finds a Pokémon only where the map's rate isn't 0
+        for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
+            game.write(name, b"\xff")
+        queue_script(game, "SweetScentFromMenu.skip")
+        for _ in range(60):  # up to 240 frames: none may come (expect_encounter=False)
+            if "StartBattle" in game.hits:
+                break
+            game.tick(4)
     if not expect_encounter:
         assert "StartBattle" not in game.hits
         return False

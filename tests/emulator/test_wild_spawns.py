@@ -1317,7 +1317,6 @@ def test_biking_into_a_spawn_starts_its_battle(route_state):
     and no step takes longer than the others (no dropped frame)."""
     with Game() as game:
         game.load_state(route_state)
-        patch_returns(game, "RandomEncounter", [0x3E, 0x01, 0xA7, 0xC9])  # no grass battle
         warp_to_route(game, 16, 14)  # an open row of grass and floor to the right
         game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
         px, py = game.read("wXCoord")[0] + 4, game.read("wYCoord")[0] + 4
@@ -1429,7 +1428,6 @@ def test_spawn_made_mid_step_is_drawn_on_its_tile(route_state, bike, frames):
     is, and the player walked over it. It's drawn on its tile."""
     with Game() as game:
         game.load_state(route_state)
-        patch_returns(game, "RandomEncounter", [0x3E, 0x01, 0xA7, 0xC9])  # no grass battle
         warp_to_route(game, 16, 14)  # an open row to the right
         index = new_spawn_at(game, 6, 1)  # in range, a step outside the screen
         patch_returns(game, "AddWildSpawn", [0x37, 0xC9])  # no respawn
@@ -2353,14 +2351,6 @@ def test_contest_spawns_are_contest_mons(contest_state):
             key = (obj[SPECIES] | obj[SPECIES + 1] << 8) & ~SPAWN_SHINY
             level = obj[LEVEL] & 0x7F  # SPAWN_LEVEL_MASK
             assert any(sp == key and lo <= level <= hi for sp, lo, hi in table), (hex(key), level)
-
-
-def test_contest_has_no_step_encounters(contest_state):
-    with Game() as game:
-        load_contest(game, contest_state)
-        writes = {"wPlayerTileCollision": bytes((COLL_TALL_GRASS,)), "wWildEncounterCooldown": b"\x00",
-                  "wRepelEffect": b"\x00"}
-        assert not any(game.call("RandomEncounter", writes=writes)["carry"] for _ in range(100))
 
 
 def touch_first_spawn(game):

@@ -198,6 +198,7 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
 ## Wandering wild Pokémon
 - Wild Pokémon walk around in the overworld: on routes and in towns they stand on tall grass, and in caves and dungeons they can be on any floor they can reach. A map holds up to 5 of them (fewer where many people stand near you).
 - Walking into one, pressing A on it, or being walked into by it starts a single wild battle with that Pokémon.
+- There are no random encounters from walking or surfing anywhere: wild battles on land and water come only from the wandering Pokémon. Fishing, Headbutt, Rock Smash and Sweet Scent still find Pokémon as before.
 - Shiny ones sparkle the first time they're on screen, and stay until you leave the map.
 - In the Bug-Catching Contest, the contest's Pokémon wander the park's grass instead, and there are no random grass encounters. Battling one is a contest battle, and throwing your last Park Ball ends the contest.
 - In the Safari Game, each area's Safari Pokémon wander its grass (for the time of day) and its water (its surf list), and there are no random grass or surfing encounters. Battling one is a Safari battle. Sweet Scent and fishing still work as before.

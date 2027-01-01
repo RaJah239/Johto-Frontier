@@ -14,10 +14,11 @@
 ; Once the player is a screen and a half from where they were last reset (on
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
-; leaves. Random grass encounters still happen as before, but not in the
-; Bug-Catching Contest or a Safari Game: their Pokémon (ContestMons, the
-; area's SafariZoneMons) only wander, and a battle with one is a contest or
-; Safari battle (StartBattle makes it one).
+; leaves. There are no random encounters on a step, on land or water: wild
+; Pokémon only wander (fishing, Headbutt, Rock Smash and Sweet Scent still
+; find them). In the Bug-Catching Contest or a Safari Game, the wanderers are
+; its Pokémon (ContestMons, the area's SafariZoneMons), and a battle with one
+; is a contest or Safari battle (StartBattle makes it one).
 ; While the player takes no step (turning, bumping, standing on a bike or
 ; surfing all count), every WILD_SPAWN_IDLE_FRAMES frames one more comes in
 ; on screen: first its tell (a rustle, or a ripple on water), then its puff.

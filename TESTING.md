@@ -49,7 +49,7 @@ test for each battle fix), `test_battle.py` (real battles and whole turns),
 `test_battle_audit.py` (the engine's rules against the AI's copies),
 `test_hit_cues.py`, `test_ultimate.py` and `test_ai_budget.py` (the AI's thinking-time budget, about 25
 seconds). The list is `BATTLE_TESTS` in the Makefile.
-About 12 minutes on 4 cores (2209 tests). It runs with `--dist loadgroup`: each file
+About 14 minutes on 4 cores (2204 tests). It runs with `--dist loadgroup`: each file
 stays on one worker, except `test_battle.py`, whose tests are spread over all of them
 (about 21 minutes on one worker). `SPLIT` in `tests/emulator/conftest.py` lists the
 files spread this way; their tests must not depend on each other.
@@ -151,9 +151,10 @@ probe, then tests save/reload,
 one genuine Route 1 wild battle, frostbite, Tyranitar's Sand Stream, Trick Room,
 Mystic Dance, Protect, capture, No Guard, Spikes, EXP options, and trainer AI. The
 opening and Route 1 setup are shared in `tests/emulator/opening.py` and
-`tests/emulator/battle_setup.py`. The encounter rate is forced in the fixture
-to avoid a random wait; grass collision and the game's battle script still
-start the battle. For Sand Stream, the enemy species is replaced at
+`tests/emulator/battle_setup.py`. There are no random step encounters, so the
+fixture walks into Route 1 grass and queues Sweet Scent's script
+(`SweetScentFromMenu.skip`): the grass check and the map's wild table still
+pick the battle. For Sand Stream, the enemy species is replaced at
 `StartBattle` before BattleIntro initializes it. Frostbite is set on the party
 mon before battle initialization. The assertions inspect the battle engine's
 resulting stats, HP, weather, and Trick Room counter. The Sand Stream case also
@@ -296,12 +297,6 @@ backlog. All four hazard placement flags and switch-in effects are now covered:
 Spikes damage, super-effective Stealth Rock damage, Toxic Spikes poisoning, and
 Sticky Web's Speed drop. Route 1 traversal also verifies that the
 no-wild-encounters flag suppresses battles even with the encounter rate forced.
-Repel traversal cases also verify that a higher-level lead suppresses lower
-level wild battles while a level-1 lead still encounters higher-level wilds.
-Cleanse Tag's encounter-rate routine is checked with and without the held item
-at a fixed rate of 100.
-Movement and music encounter modifiers also check walking, running, biking,
-Pokémon Lullaby, and Pokémon March at a fixed base rate.
 The production encounter threshold is sampled 512 times at a 64/256 rate and
 checked against a broad statistical interval. Grand Gauntlet source validation
 checks the lobby entry, all 49 linked floor transitions with three trainers
@@ -361,13 +356,17 @@ leave with the menu), each area's name on its map sign, and Baoba's one Lucky Eg
 `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
 which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
 Field Guide's 15 cells) and calls `ChooseWildEncounter_Safari`, `ChooseWildSpawnMon_Safari`,
-`SafariSpawnGround`, `RandomEncounter`, `SweetScentEncounter` and `Fish` in a game: land picks
+`SafariSpawnGround`, `SweetScentEncounter` and `Fish` in a game: land picks
 and land spawns come from the area's list for the time of day, surfing, water spawns and each
 rod from their own lists at the lists' levels (the desert has none, and a rod keeps the fish
-group's bite chance), there are no random step encounters, and the Nomad Sigil stops spawns.
+group's bite chance), and the Nomad Sigil stops spawns.
 It also checks that the Field Guide lists and rates each area's Pokemon from those lists.
 `test_wild_spawns.py` covers the Bug-Catching Contest's spawns (ContestMons, a contest battle,
-the last Park Ball ending the contest, no step encounters). `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
+the last Park Ball ending the contest).
+`test_no_step_encounters.py` checks that a step never rolls a random encounter (tall and long
+grass, a cave floor, surfing: `CheckTileEvent` with every rate at its highest picks no wild
+Pokémon), that walking through Route 1 grass starts no battle, that the old routines are gone,
+and that Sweet Scent still starts a battle. `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
 night weathers. Route 14 trainers' battles are not tested: like most JA route trainers they
 have no party data yet.
 
@@ -390,15 +389,14 @@ treat objects (boulders, rocks) as passable and water as surfable, and don't see
 `tests/emulator/test_idle_spin.py` (part of `make test-regression`) covers the
 Idle Spin option (`wTextboxFrame` bit 6, `IDLE_SPIN_F`; off by default). With it
 on and no button held, the overworld player turns clockwise (Up, Right, Down,
-Left) every 5 frames, on foot and on the bicycle, and each turn calls
-`RandomEncounter` once, like a manual turn. Holding A or B stops the
+Left) every 5 frames, on foot and on the bicycle. Holding A or B stops the
 spin, and so does an open Start or Select menu, because menus run as scripts.
 Spinning does not change the step counters, poison steps or Repel. In Route 1
-grass with the encounter rate forced, the spin starts a wild battle without a
-press and without moving the player; with the option off, no battle starts.
+grass with the encounter rate forced and no spawns, spinning starts no battle
+and picks no wild Pokémon (a turn used to roll one), and the player never moves;
+with the option off, no battle starts either.
 The toggle is checked by calling `Options_IdleSpin`, and `Options_Frame` must
-keep the bit. Surf, caves and map scripts are not tested directly: they use
-the same `OWPlayerInput` path and `RandomEncounter`.
+keep the bit.
 
 ## OW Turbo A
 

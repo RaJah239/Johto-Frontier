@@ -134,7 +134,7 @@ def in_grass(state=PLAYER_NORMAL, **more):
     """writes for a call: standing in tall grass (the overworld resets these
     every frame, so they go in just before the call)"""
     return {"wPlayerState": bytes((state,)), "wPlayerTileCollision": bytes((COLL_TALL_GRASS,)),
-            "wWildEncounterCooldown": b"\x00", "wRepelEffect": b"\x00", **more}
+            "wRepelEffect": b"\x00", **more}
 
 
 def allowed_levels(mons):
@@ -243,26 +243,6 @@ def test_nomad_sigil_stops_safari_spawns(game):
     game.write("wModsOwned", bytes(owned))
     game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0, 0)))
     assert game.call("CheckWildSpawnsAllowed")["carry"]
-
-
-def random_encounter_scripts(game, tries):
-    scripts = []
-    for _ in range(tries):
-        if game.call("RandomEncounter", writes=in_grass())["carry"]:
-            scripts.append((game.read("wScriptBank")[0], int.from_bytes(game.read("wScriptPos", 2), "little")))
-    return scripts
-
-
-def test_no_random_encounter_in_a_game(game):
-    warp_to(game, "SAFARI_ZONE_AREA_1", 18, 24)
-    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
-    assert random_encounter_scripts(game, 120) == []  # its Pokemon only wander
-
-
-def test_random_encounter_outside_a_game_is_an_ordinary_wild_battle(game):
-    warp_to(game, "SAFARI_ZONE_AREA_1", 18, 24)
-    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] & ~SAFARI_GAME_F & 0xFF,)))
-    assert set(random_encounter_scripts(game, 120)) <= {game.symbol("WildBattleScript")}
 
 
 def test_sweet_scent_in_a_game_picks_a_safari_mon(game):

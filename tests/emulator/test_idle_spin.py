@@ -1,9 +1,9 @@
 """Idle Spin option: the idle player turns clockwise every 5 frames in the
-overworld and rolls for a wild encounter on every turn (IdleSpin)."""
+overworld (IdleSpin). There are no random encounters, so a spin finds none."""
 
 import pytest
 
-from battle_setup import enter_route1_grass, remove_wild_spawns
+from battle_setup import block_wild_spawns, enter_route1_grass, remove_wild_spawns
 from harness import Game
 from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 
@@ -55,17 +55,6 @@ def test_idle_player_spins_clockwise_every_5_frames(town_state):
         for _, direction in turns:
             expected = NEXT_CLOCKWISE[expected]
             assert direction == expected, turns
-
-
-def test_every_spin_turn_rolls_for_an_encounter(town_state):
-    with Game() as game:
-        game.load_state(town_state)
-        rolls = []
-        game.gb.hook_register(*game.symbol("RandomEncounter"), rolls.append, None)
-        spin_on(game)
-        turns = watch_turns(game, 100)
-        assert len(turns) >= 18, turns
-        assert len(rolls) == len(turns)
 
 
 def test_spin_is_off_by_default(town_state):
@@ -129,19 +118,24 @@ def stand_in_route1_grass(game):
     assert game.read("wPlayerTileCollision")[0] in GRASS
 
 
-def test_spinning_in_grass_finds_a_wild_mon_without_a_press(town_state):
+def test_spinning_in_grass_finds_no_wild_mon(town_state):
+    """Regression: a spin turn used to roll for a random encounter."""
     with Game() as game:
         game.load_state(town_state)
         stand_in_route1_grass(game)
+        block_wild_spawns(game)  # no spawn that spots the player, nor any coming in
         game.hook("StartBattle")
+        game.hook("ChooseWildEncounter")
         game.hits.discard("StartBattle")
+        game.hits.discard("ChooseWildEncounter")
         before = step_state(game)
         position = game.read("wXCoord", 2)
         for name in RATES:
             game.write(name, b"\xff")
         spin_on(game)
-        game.until(lambda: "StartBattle" in game.hits, limit=200, step=1)
-        assert "StartBattle" in game.hits
+        assert len(watch_turns(game, 200)) >= 38
+        assert "StartBattle" not in game.hits
+        assert "ChooseWildEncounter" not in game.hits
         assert game.read("wXCoord", 2) == position  # it never moved
         assert step_state(game) == before
 

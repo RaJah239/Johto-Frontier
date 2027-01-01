@@ -629,17 +629,6 @@ def test_tohjo_falls_spot_gives_the_ambrosia_mod(town_state):
         assert pals_after[PAL_BG_TEXT * 8 + 2:PAL_BG_TEXT * 8 + 6] == saved_pal
 
 
-def test_nomad_sigil_prevents_wild_encounters(town_state):
-    with Game() as game:
-        game.load_state(town_state)
-        game.hook("TryWildEncounter.EncounterRate")
-        game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0)))
-        game.write("wTempWildMonSpecies", [SPECIES["QUILAVA"]])
-        call_rom_routine(game, "TryWildEncounter")
-        assert game.read_species("wTempWildMonSpecies") == 0
-        assert "TryWildEncounter.EncounterRate" not in game.hits
-
-
 def test_nomad_sigil_prevents_trainer_sight_battles(town_state):
     with Game() as game:
         game.load_state(town_state)

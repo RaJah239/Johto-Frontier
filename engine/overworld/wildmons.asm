@@ -144,59 +144,8 @@ FindNest:
 	and a
 	ret
 
-TryWildEncounter::
-if DEF(_DEBUG)
-	ldh a, [hJoypadDown]
-	and A_BUTTON
-	cp A_BUTTON
-	jr z, .no_battle ; ignore encounters
-endc
-
-	; prevent wild encounters with the Nomad Sigil mod
-	farcall CheckNomadSigil
-	jr nz, .no_battle ; ignore encounters
-
-; Try to trigger a wild encounter.
-	call .EncounterRate
-	jr nc, .no_battle
-	call ChooseWildEncounter
-	jr nz, .no_battle
-	call CheckRepelEffect
-	jr nc, .no_battle
-	xor a
-	ret
-
-.no_battle
-	xor a ; BATTLETYPE_NORMAL
-	ld [wTempWildMonSpecies], a
-	ld [wBattleType], a
-	ld a, 1
-	and a
-	ret
-
-.EncounterRate:
-	call GetMapEncounterRate
-	call ApplyMovementEffectOnEncounterRate
-	call ApplyMusicEffectOnEncounterRate
-	call ApplyCleanseTagEffectOnEncounterRate
-	call Random
-	cp b
-	ret
-
-ApplyMovementEffectOnEncounterRate::
-; Cycling and running double encounter rate.
-	ld a, [wPlayerState]
-	cp PLAYER_BIKE
-	jr z, .double
-
-	ld a, [wPlayerRunning]
-	and a
-	ret z
-.double
-	sla b
-	ret
-
 GetMapEncounterRate:
+; b = the map's encounter rate where the player stands (Sweet Scent: 0, none)
 	ld hl, wMornEncounterRate
 	call CheckOnWater
 	ld a, wWaterEncounterRate - wMornEncounterRate
@@ -207,42 +156,6 @@ GetMapEncounterRate:
 	ld b, 0
 	add hl, bc
 	ld b, [hl]
-	ret
-
-ApplyMusicEffectOnEncounterRate::
-; Pokemon March and Ruins of Alph signal double encounter rate.
-; Pokemon Lullaby halves encounter rate.
-	ld a, [wMapMusic]
-	cp MUSIC_POKEMON_MARCH
-	jr z, .double
-	cp MUSIC_RUINS_OF_ALPH_RADIO
-	jr z, .double
-	cp MUSIC_POKEMON_LULLABY
-	ret nz
-	srl b
-	ret
-
-.double
-	sla b
-	ret
-
-ApplyCleanseTagEffectOnEncounterRate::
-; Cleanse Tag halves encounter rate.
-	ld hl, wPartyMon1Item
-	ld de, PARTYMON_STRUCT_LENGTH
-	ld a, [wPartyCount]
-	ld c, a
-.loop
-	ld a, [hl]
-	cp CLEANSE_TAG
-	jr z, .cleansetag
-	add hl, de
-	dec c
-	jr nz, .loop
-	ret
-
-.cleansetag
-	srl b
 	ret
 
 ChooseWildSpawnMon::
