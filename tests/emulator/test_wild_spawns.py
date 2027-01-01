@@ -2076,28 +2076,33 @@ def test_water_spawns_dive_and_ripple(grass_state, shore_state, water, tell):
 
 
 def swim_ripple_gfx(game):
-    """SwimRippleGFX: the bottom tiles (left, right) as it stands, then as it
-    walks or bobs."""
+    """SwimRippleGFX: the last 4 rows of the bottom tiles (left, right) as it
+    stands, then as it walks or bobs."""
     bank, address = game.symbol("SwimRippleGFX")
-    gfx = bytes(game.gb.memory[bank, address:address + 4 * 16])
-    return gfx[:32], gfx[32:]
+    gfx = bytes(game.gb.memory[bank, address:address + 2 * 16])
+    return gfx[:16], gfx[16:]
 
 
 def with_ripple(tiles, ripple):
-    """A swimming spawn's 24 tiles (AddSwimRipple) from a land one's."""
+    """A swimming spawn's 24 tiles (AddSwimRipple) from a land one's: 3/4 of
+    it shows (12 rows), over the ripple."""
     out = bytearray(tiles)
     stand, walk = ripple
     for d in range(3):  # down, up, side
         s, w = d * 4 * 16, (12 + d * 4) * 16
-        out[s + 32:s + 64] = stand
-        for t in (w, w + 16):  # its walking top half, a pixel lower
-            out[t:t + 16] = b"\x00\x00" + bytes(tiles[t:t + 14])
-        out[w + 32:w + 64] = walk
+        for col in range(2):
+            bottom = s + 32 + col * 16
+            out[bottom + 8:bottom + 16] = stand[col * 8:col * 8 + 8]
+            # its walking frame, a pixel lower
+            top, bottom = w + col * 16, w + 32 + col * 16
+            out[bottom:bottom + 16] = bytes(tiles[top + 14:top + 16]) + bytes(tiles[bottom:bottom + 14])
+            out[top:top + 16] = b"\x00\x00" + bytes(tiles[top:top + 14])
+            out[bottom + 8:bottom + 16] = walk[col * 8:col * 8 + 8]
     return bytes(out)
 
 
 def test_swimming_spawn_sprite_has_its_ripple(town_state):
-    """A spawn on water shows only its top half over a white ripple, and its
+    """A spawn on water shows 3/4 of itself over a white ripple, and its
     walking frames sit a pixel lower over the ripple's second frame (its bob);
     a land spawn's tiles are unchanged."""
     key = min(CHERRYGROVE_WATER_MONS)
@@ -2129,10 +2134,11 @@ def test_swimming_spawn_in_vram_has_its_ripple(shore_state):
             if tile & 0x80:
                 continue  # VRAM bank 0: no walking frames
             for d in range(3):
-                start = 0x8000 + (tile + d * 4 + 2) * 16
-                assert bytes(game.gb.memory[1, start:start + 32]) == stand
-                start += 0x800  # its walking frame (vTiles1)
-                assert bytes(game.gb.memory[1, start:start + 32]) == walk
+                for col in range(2):  # its bottom tiles' last 4 rows
+                    start = 0x8000 + (tile + d * 4 + 2 + col) * 16 + 8
+                    assert bytes(game.gb.memory[1, start:start + 8]) == stand[col * 8:col * 8 + 8]
+                    start += 0x800  # its walking frame (vTiles1)
+                    assert bytes(game.gb.memory[1, start:start + 8]) == walk[col * 8:col * 8 + 8]
             checked += 1
         assert checked
 

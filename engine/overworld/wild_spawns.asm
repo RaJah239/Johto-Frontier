@@ -2567,33 +2567,39 @@ FinishSpawnSprite:
 	ret
 
 AddSwimRipple:
-; A swimming spawn's tiles in SPAWN_MASK_BUFFER: each standing frame's bottom
-; half is under water (SwimRippleGFX), and each walking frame's top half sits a
-; pixel lower over the ripple's second frame, so it bobs as it steps, or as it
+; A swimming spawn's tiles in SPAWN_MASK_BUFFER: each standing frame's last 4
+; rows are under water (SwimRippleGFX), and each walking frame sits a pixel
+; lower over the ripple's second frame, so it bobs as it steps, or as it
 ; stands (InitSprite)
 	ld hl, SPAWN_MASK_BUFFER
 	ld c, 3 ; down, up, side
 .loop
 	push bc
 	push hl
-	ld bc, 2 tiles
+	ld bc, 2 tiles + 8 ; its bottom tiles' last 4 rows
 	add hl, bc
-	ld d, h
-	ld e, l
-	ld hl, SwimRippleGFX
-	ld bc, 2 tiles
-	rst CopyBytes
+	ld de, SwimRippleGFX
+	call .Ripple
+	call .Ripple
 	pop hl
 	push hl
+	push de ; the ripple's second frame
 	ld bc, 12 tiles ; its walking frame
 	add hl, bc
-	call .ShiftDown
-	call .ShiftDown
-	ld d, h
-	ld e, l
-	ld hl, SwimRippleGFX + 2 tiles
-	ld bc, 2 tiles
-	rst CopyBytes
+; each bottom tile takes its top tile's last row, then the top tiles move
+	push hl
+	call .ShiftColumn
+	pop hl
+	push hl
+	ld bc, 1 tiles
+	add hl, bc
+	call .ShiftColumn
+	pop hl
+	ld bc, 2 tiles + 8
+	add hl, bc
+	pop de
+	call .Ripple
+	call .Ripple
 	pop hl
 	ld bc, 4 tiles
 	add hl, bc
@@ -2602,8 +2608,37 @@ AddSwimRipple:
 	jr nz, .loop
 	ret
 
+.Ripple:
+; 4 rows from de to hl; hl = the same rows of the next tile
+	ld b, 8
+.ripple_loop
+	ld a, [de]
+	inc de
+	ld [hli], a
+	dec b
+	jr nz, .ripple_loop
+	ld bc, 8
+	add hl, bc
+	ret
+
+.ShiftColumn:
+; top tile hl and the bottom tile under it (2 tiles on) a pixel lower
+	push hl
+	ld de, 1 tiles - 2
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld d, [hl] ; its last row
+	ld bc, 2 tiles - (1 tiles - 1)
+	add hl, bc
+	call .ShiftDown
+	pop hl
+	ld de, 0
+	; fallthrough
+
 .ShiftDown:
-; tile hl a pixel lower (its last row goes); hl = the next tile
+; tile hl a pixel lower (its last row goes), with row de on top
+	push de
 	ld de, 1 tiles - 1
 	add hl, de
 	ld d, h
@@ -2617,11 +2652,10 @@ AddSwimRipple:
 	dec de
 	dec b
 	jr nz, .shift
-	xor a
+	pop de
+	ld a, d
 	ld [hld], a
-	ld [hl], a
-	ld de, 1 tiles
-	add hl, de
+	ld [hl], e
 	ret
 
 LoadSpawnSprite::
@@ -3740,10 +3774,11 @@ RippleEmoteGFX: INCBIN "gfx/emotes/ripple.2bpp"
 RustleEmoteGFX: INCBIN "gfx/emotes/rustle.2bpp"
 
 SwimRippleGFX:
-; AddSwimRipple: the bottom tiles (left, right) of a swimming spawn, as it
-; stands, then as it walks or bobs; white (colour 1) where it meets the water
-	dw `00111111, `11000000, 0, 0, 0, 0, 0, 0
-	dw `11111100, `00000011, 0, 0, 0, 0, 0, 0
-	dw `00111111, `01100000, `10000000, 0, 0, 0, 0, 0
-	dw `11111100, `00000110, `00000001, 0, 0, 0, 0, 0
-	assert @ - SwimRippleGFX == 4 tiles
+; AddSwimRipple: the last 4 rows of a swimming spawn's bottom tiles (left,
+; right), as it stands, then as it walks or bobs; white (colour 1) where it
+; meets the water
+	dw `00111111, `11000000, 0, 0
+	dw `11111100, `00000011, 0, 0
+	dw `00111111, `01100000, `10000000, 0
+	dw `11111100, `00000110, `00000001, 0
+	assert @ - SwimRippleGFX == 2 tiles
