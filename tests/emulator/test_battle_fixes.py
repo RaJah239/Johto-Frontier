@@ -516,6 +516,7 @@ SURE_HIT_TYPES = [  # (list, type): every move of that type never misses (surefi
     ("FrostLockPokemon", "ICE"),
     ("HydroAimPokemon", "WATER"),
     ("StoneboundPokemon", "ROCK"),
+    ("IronWillPokemon", "STEEL"),
 ]
 
 

@@ -435,10 +435,11 @@ _BattleCommand_CheckHit:
 	ret nc
 .not_drowsy_aura
 
-; ===========================
-; === Ability: Astral Aim ===
-; ===========================
-	surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText
+; ==========================
+; === Ability: Iron Will ===
+; ==========================
+; Its Steel moves never miss.
+	surefire_type_ability STEEL, IronWillPokemon, SEND_OUT_POPUP_IRON_WILL, IronWillText
 
 ; ==========================
 ; === Ability: Combatant ===
@@ -767,7 +768,7 @@ INCLUDE "data/abilities/accuracy_abilities/true_blizzard_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/sure_stream_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/stonebound_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/drowsy_aura_mons.asm"
-INCLUDE "data/abilities/accuracy_abilities/meteor_lock_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/iron_will_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/combatant_mons.asm"
 
 INCLUDE "data/abilities/accuracy_abilities/keen_eye_mons.asm"
@@ -967,12 +968,12 @@ SpeciesHasSureHitAbility::
 	dbw ICE, FrostLockPokemon
 	dbw WATER, HydroAimPokemon
 	dbw ROCK, StoneboundPokemon
+	dbw STEEL, IronWillPokemon
 	db -1
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
-	dw METEOR_MASH, AstralAimPokemon
 	dw -1
 
 AI_CritStage::

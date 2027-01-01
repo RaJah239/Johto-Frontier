@@ -2103,7 +2103,8 @@ def test_fleeing_uses_the_battle_speeds(lab, rain, pointer, fled):
 SUREFIRE = [  # list, its move ('whose <move> never misses'), a status move (sleep) or not
     ("TrueHornPokemon", "MEGAHORN", False), ("StormboundPokemon", "THUNDER", False),
     ("TrueFlamePokemon", "FIRE_BLAST", False), ("FrostLockPokemon", "BLIZZARD", False),
-    ("HydroAimPokemon", "HYDRO_PUMP", False), ("AstralAimPokemon", "METEOR_MASH", False),
+    ("HydroAimPokemon", "HYDRO_PUMP", False), ("IronWillPokemon", "METEOR_MASH", False),
+    ("IronWillPokemon", "IRON_HEAD", False),
     # Drowsy Aura: all its sleep moves (EFFECT_SLEEP)
     ("DrowsyAuraPokemon", "HYPNOSIS", True), ("DrowsyAuraPokemon", "SING", True),
     ("DrowsyAuraPokemon", "SLEEP_POWDER", True), ("DrowsyAuraPokemon", "DARK_VOID", True),
