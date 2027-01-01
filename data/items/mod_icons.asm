@@ -24,4 +24,5 @@ ModIcons:
 	mod_icon TreeShakerModIcon,  12, 26, 08,  20, 12, 04 ; MOD_TREE_SHAKER
 	mod_icon RockBreakerModIcon, 22, 20, 16,  12, 10, 08 ; MOD_ROCK_BREAKER
 	mod_icon AmuletCoinModIcon,  31, 30, 06,  30, 22, 06 ; MOD_AMULET_COIN
+	mod_icon FrenzyMuskModIcon,  31, 20, 08,  24, 04, 08 ; MOD_FRENZY_MUSK
 	assert_table_length NUM_MODS

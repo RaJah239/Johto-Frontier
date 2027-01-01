@@ -574,6 +574,11 @@ EquipMod:
 	ld c, 0
 	jr SetSlotMod
 
+CheckFrenzyMusk::
+; nz if MOD_FRENZY_MUSK is equipped. Preserves bc, de, hl.
+	ld a, MOD_FRENZY_MUSK
+	jr CheckMod
+
 CheckNomadSigil::
 ; nz if MOD_NOMAD_SIGIL is equipped. Preserves bc, de, hl.
 	ld a, MOD_NOMAD_SIGIL
@@ -1223,6 +1228,7 @@ ModNames:
 	li "Tree Shaker"
 	li "Rock Breaker"
 	li "Amulet Coin"
+	li "Frenzy Musk"
 	assert_list_length NUM_MODS
 
 ModDescriptions:
@@ -1253,6 +1259,8 @@ ModDescriptions:
 	next "all hold #mon.@"
 	db   "Doubles the money"
 	next "won in battle.@"
+	db   "Wild #mon chase"
+	next "you, spawn faster.@"
 
 ModConflicts:
 ; MOD_* order: the mod unequipped when this one is equipped (-1: none)
@@ -1260,7 +1268,7 @@ ModConflicts:
 	db -1           ; MOD_SHINY_CHARM
 	db -1           ; MOD_DEX_TRACKER
 	db -1           ; MOD_AMBROSIA
-	db -1           ; MOD_NOMAD_SIGIL
+	db MOD_FRENZY_MUSK ; MOD_NOMAD_SIGIL
 	db -1           ; MOD_SMOKE_BALL
 	db -1           ; MOD_POWER_BELT
 	db -1           ; MOD_ANGLER_PRO
@@ -1269,6 +1277,7 @@ ModConflicts:
 	db -1           ; MOD_TREE_SHAKER
 	db -1           ; MOD_ROCK_BREAKER
 	db -1           ; MOD_AMULET_COIN
+	db MOD_NOMAD_SIGIL ; MOD_FRENZY_MUSK
 	assert @ - ModConflicts == NUM_MODS
 
 ModsLabelGFX:

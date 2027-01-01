@@ -29,6 +29,7 @@ MOD_DEX_LOCK = 9
 MOD_TREE_SHAKER = 10
 MOD_ROCK_BREAKER = 11
 MOD_AMULET_COIN = 12
+MOD_FRENZY_MUSK = 13
 SCREEN_WIDTH = 20
 SCREEN_HEIGHT = 18
 START_MENU_COL1_CURSOR_X = 1
@@ -294,6 +295,7 @@ MOD_ICONS = (
     ("tree_shaker", ((12, 26, 8), (20, 12, 4))),     # MOD_TREE_SHAKER
     ("rock_breaker", ((22, 20, 16), (12, 10, 8))),   # MOD_ROCK_BREAKER
     ("amulet_coin", ((31, 30, 6), (30, 22, 6))),     # MOD_AMULET_COIN
+    ("frenzy_musk", ((31, 20, 8), (24, 4, 8))),      # MOD_FRENZY_MUSK
 )
 PAL_MODS_SLOT1 = 1
 
@@ -431,6 +433,27 @@ def test_amulet_coin_slot_icon(town_state):
         own_mods(game, 1 << MOD_AMULET_COIN)
         game.write("wModSlots", bytes((0, MOD_AMULET_COIN + 1, 0)))
         check_slot_icons(game, (None, MOD_AMULET_COIN, None))
+
+
+def test_frenzy_musk_slot_icon(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        every_entry(game)
+        own_mods(game, 1 << MOD_FRENZY_MUSK)
+        game.write("wModSlots", bytes((0, 0, MOD_FRENZY_MUSK + 1)))
+        check_slot_icons(game, (None, None, MOD_FRENZY_MUSK))
+
+
+@pytest.mark.parametrize("held, equip", [(MOD_NOMAD_SIGIL, MOD_FRENZY_MUSK),
+                                         (MOD_FRENZY_MUSK, MOD_NOMAD_SIGIL)])
+def test_frenzy_musk_and_nomad_sigil_unequip_each_other(town_state, held, equip):
+    with Game() as game:
+        game.load_state(town_state)
+        own_mods(game, 1 << MOD_NOMAD_SIGIL | 1 << MOD_FRENZY_MUSK | 1 << MOD_HEALER_CHARM)
+        game.call("EquipMod", A=equip,
+                  writes={"wModSlots": bytes((held + 1, MOD_HEALER_CHARM + 1, 0, 0)),
+                          "wModsTargetSlot": b"\x02"})
+        assert game.read("wModSlots", 4) == bytes((0, MOD_HEALER_CHARM + 1, equip + 1, 0))
 
 
 def check_slot_icons(game, slots):

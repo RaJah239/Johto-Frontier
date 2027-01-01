@@ -331,6 +331,48 @@ def test_nomad_sigil_and_no_wild_flag_stop_spawns(town_state):
         assert spawns(game) == []
 
 
+MOD_FRENZY_MUSK = _const("constants/mod_constants.asm", "MOD_FRENZY_MUSK")
+FRENZY_MUSK_SLOTS = bytes((0, MOD_FRENZY_MUSK + 1, 0, 0))
+OW_SKITTISH, OW_AGGRESSIVE, OW_SLEEPY, OW_HIT_AND_RUN = 1, 2, 3, 9
+MORN_F, NITE_F = 0, 2
+
+
+@pytest.mark.parametrize("time, plain", [(MORN_F, {OW_SLEEPY}), (NITE_F, {OW_SKITTISH, OW_HIT_AND_RUN})],
+                         ids=["asleep", "awake"])
+def test_frenzy_musk_makes_every_new_spawn_aggressive(route_state, time, plain):
+    """Zubat: skittish or hit and run, and nocturnal (sleepy by day). With the
+    Frenzy Musk it's aggressive, whatever the time."""
+    from harness import SPECIES as SPECIES_INDEXES
+    zubat = SPECIES_INDEXES["ZUBAT"].to_bytes(2, "little")
+    with Game() as game:
+        game.load_state(route_state)
+        (index, _), *_ = spawns(game)
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + SPECIES:start + SPECIES + 2] = list(zubat)
+
+        def behaviors(slots):
+            seen = set()
+            for _ in range(24):
+                game.call("SetSpawnBehavior", B=start >> 8, C=start & 0xFF,
+                          writes={"wModSlots": slots, "wTimeOfDay": bytes((time,))})
+                seen.add(map_object(game, index)[0][STATE] & 0xF)
+            return seen
+
+        assert behaviors(bytes(4)) == plain
+        assert behaviors(FRENZY_MUSK_SLOTS) == {OW_AGGRESSIVE}
+
+
+def test_frenzy_musk_spawns_are_all_aggressive_on_map_entry(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        game.write("wModsOwned", (1 << MOD_FRENZY_MUSK).to_bytes(4, "little"))
+        game.write("wModSlots", FRENZY_MUSK_SLOTS)
+        warp_to_route(game)
+        found = spawns(game)
+        assert found
+        assert {obj[STATE] & 0xF for _, obj in found} == {OW_AGGRESSIVE}
+
+
 def test_repel_stops_spawns_on_map_entry(town_state):
     """A party higher than all of Route 1's Pokémon: none comes in."""
     with Game() as game:
@@ -2066,6 +2108,33 @@ def test_idle_tick_ages_the_spawns_and_asks_for_one_on_screen(grass_state):
         fill(game)
         out = idle_frame(IDLE_FRAMES - 1)
         assert out["wWildSpawnStepPending"][0] == 0
+
+
+def test_frenzy_musk_asks_for_an_idle_spawn_twice_as_often(grass_state):
+    """Halfway through the count, one more is asked for with the Frenzy Musk;
+    the spawns still age only once a full count (they last as long)."""
+    with Game() as game:
+        game.load_state(grass_state)
+        for index, _ in spawns(game)[1:]:
+            game.call("RemoveWildSpawn", A=index)
+        (index, obj), = spawns(game)
+
+        def idle_frame(frames, slots):
+            return game.call("WildSpawnIdleFrame", reads=(("hWildSpawnIdle", 1), ("wWildSpawnStepPending", 1)),
+                             writes={"hWildSpawnIdle": bytes((frames,)), "wWildSpawnStepPending": b"\x00",
+                                     "wModSlots": slots})
+
+        half = IDLE_FRAMES // 2 - 1
+        out = idle_frame(half, bytes(4))
+        assert out["hWildSpawnIdle"][0] == half + 1 and out["wWildSpawnStepPending"][0] == 0
+        out = idle_frame(half, FRENZY_MUSK_SLOTS)
+        assert out["hWildSpawnIdle"][0] == half + 1  # the count goes on
+        assert out["wWildSpawnStepPending"][0] == PENDING_RESPAWN | PENDING_IDLE
+        assert map_object(game, index)[0][TIMEOFDAY] == obj[TIMEOFDAY]  # no age
+        out = idle_frame(IDLE_FRAMES - 1, FRENZY_MUSK_SLOTS)
+        assert out["hWildSpawnIdle"][0] == 0
+        assert out["wWildSpawnStepPending"][0] == PENDING_RESPAWN | PENDING_IDLE
+        assert map_object(game, index)[0][TIMEOFDAY] == obj[TIMEOFDAY] - AGE
 
 
 def test_a_step_starts_the_idle_count_again(grass_state):

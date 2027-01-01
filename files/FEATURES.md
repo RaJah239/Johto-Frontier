@@ -211,6 +211,11 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - The distance counts from where you entered the map, then from each reset. Walking back and forth in one place never resets them, and battles don't affect the count.
   - Shiny ones are never taken away.
 
+- Frenzy Musk mod (debug menu only for now)
+  - Every wandering Pokémon that appears while it's equipped is aggressive: it chases you once it sees you in front of it (4 steps), even a nocturnal one by day. Ones already on the map keep their behaviour.
+  - While you stand still, a new one comes in every second instead of every 2 seconds. They still last 30 seconds.
+  - Equipping it takes off the Nomad Sigil, and the other way round. Repels work as usual.
+
 - Keeping them away
   - Repels (Repel 100 steps, Super Repel 200, Max Repel 250) keep away the wandering Pokémon lower in level than the highest-level Pokémon in your party. Fainted Pokémon count; Eggs don't. Bold ones are kept away too. Ones of the same level or higher still appear and come after you as usual.
   - Within a step of using a Repel (or a couple of seconds standing still), every lower-level one that isn't shiny is taken away (off screen at once, on screen with a puff), and no new lower-level one appears; entering a map with a Repel on brings only the higher ones. If your highest level goes up while a Repel lasts (a level up, a new Pokémon, a party swap), the ones now lower are taken away the same way.

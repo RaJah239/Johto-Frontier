@@ -1023,7 +1023,8 @@ PlaceWildSpawn:
 SetSpawnBehavior:
 ; Give the spawn in map object bc one of its species' two behaviors (at
 ; random) and its modifiers. Nocturnal ones are sleepy in the morning and day,
-; diurnal ones in the evening and at night.
+; diurnal ones in the evening and at night. With the Frenzy Musk mod, every one
+; is aggressive.
 	ld hl, MAPOBJECT_SPAWN_SPECIES
 	add hl, bc
 	ld a, [hli]
@@ -1056,6 +1057,10 @@ SetSpawnBehavior:
 	jr z, .awake
 	ld e, OW_SLEEPY
 .awake
+	farcall CheckFrenzyMusk
+	jr z, .got_behavior
+	ld e, OW_AGGRESSIVE
+.got_behavior
 	ld hl, MAPOBJECT_SPAWN_STATE
 	add hl, bc
 	ld [hl], e
@@ -1242,15 +1247,19 @@ WildSpawnIdleFrame::
 ; text: those hold the count): every WILD_SPAWN_IDLE_FRAMES frames with no
 ; step (WildSpawnStep starts the count again), the spawns age (AgeWildSpawns)
 ; and, while the map has room, one more comes in on screen with a tell
-; (WildSpawnFrame). Not during a search already going.
+; (WildSpawnFrame). Not during a search already going. With the Frenzy Musk
+; mod, one also comes in halfway through the count (the spawns still age once).
 	ldh a, [hWildSpawnIdle]
 	inc a
 	ldh [hWildSpawnIdle], a
+	cp WILD_SPAWN_IDLE_FRAMES / 2
+	jr z, .halfway
 	cp WILD_SPAWN_IDLE_FRAMES
 	ret c
 	xor a
 	ldh [hWildSpawnIdle], a
 	call AgeWildSpawns
+.spawn
 	call MarkRepelledSpawns ; (the party may have changed: a level up, a swap)
 	ld hl, wWildSpawnStepPending
 	bit WILD_SPAWN_PENDING_RESPAWN_F, [hl]
@@ -1264,6 +1273,11 @@ WildSpawnIdleFrame::
 	or 1 << WILD_SPAWN_PENDING_RESPAWN_F | 1 << WILD_SPAWN_PENDING_IDLE_F
 	ld [hl], a
 	ret
+
+.halfway
+	farcall CheckFrenzyMusk
+	ret z
+	jr .spawn
 
 AgeWildSpawns:
 ; Each spawn but the shiny ones and the ones already going ages a tick: one
