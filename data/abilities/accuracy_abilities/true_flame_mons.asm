@@ -1,4 +1,4 @@
-; List of all Pokemon whose fire blast never misses
+; List of all Pokemon whose Fire moves never miss
 
 TrueFlamePokemon:
 ;    dw MOLTRES

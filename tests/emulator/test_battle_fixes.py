@@ -512,6 +512,7 @@ def test_surefire_abilities_hit_with_their_move(battle, move, mons, has_it):
 
 SURE_HIT_TYPES = [  # (list, type): every move of that type never misses (surefire_type_ability)
     ("StormboundPokemon", "ELECTRIC"),
+    ("TrueFlamePokemon", "FIRE"),
 ]
 
 

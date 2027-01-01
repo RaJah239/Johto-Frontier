@@ -397,7 +397,8 @@ _BattleCommand_CheckHit:
 ; ===========================
 ; === Ability: True Flame ===
 ; ===========================
-	surefire_ability FIRE_BLAST, TrueFlamePokemon, SEND_OUT_POPUP_TRUE_FLAME, TrueFlameText
+; Its Fire moves never miss.
+	surefire_type_ability FIRE, TrueFlamePokemon, SEND_OUT_POPUP_TRUE_FLAME, TrueFlameText
 
 ; ===========================
 ; === Ability: Frost Lock ===
@@ -960,12 +961,12 @@ SpeciesHasSureHitAbility::
 .SureHitTypes:
 ; the types whose moves never miss for these species (surefire_type_ability)
 	dbw ELECTRIC, StormboundPokemon
+	dbw FIRE, TrueFlamePokemon
 	db -1
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
-	dw FIRE_BLAST,  TrueFlamePokemon
 	dw BLIZZARD,    FrostLockPokemon
 	dw HYDRO_PUMP,  HydroAimPokemon
 	dw ROCK_SLIDE,  StonefallPokemon
