@@ -433,6 +433,24 @@ _BattleCommand_CheckHit:
 ; ===========================
 	surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText
 
+; ==========================
+; === Ability: Combatant ===
+; ==========================
+; Its punching and kicking moves (CombatantMoves) never miss.
+	call GetCurrentMon
+	ld hl, CombatantPokemon
+	call IsInSpeciesList
+	jr nc, .not_combatant
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld hl, CombatantMoves
+	call IsInMoveList
+	jr nc, .not_combatant
+	; its popup over the user's HUD, once per send-out
+	ShowOncePerSendOutPopup SEND_OUT_POPUP_COMBATANT, CombatantText, KEEP
+	ret nc
+.not_combatant
+
 	; the base accuracy, for the cue reruns (.FinalAccuracy rewrites it)
 	call .UserMoveAcc
 	ld a, [hl]
@@ -745,6 +763,7 @@ INCLUDE "data/abilities/accuracy_abilities/stonebound_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/hypnotic_aura_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/lullaby_mastery_mons.asm"
 INCLUDE "data/abilities/accuracy_abilities/meteor_lock_mons.asm"
+INCLUDE "data/abilities/accuracy_abilities/combatant_mons.asm"
 
 INCLUDE "data/abilities/accuracy_abilities/keen_eye_mons.asm"
 
@@ -870,6 +889,17 @@ SpeciesHasSureHitAbility::
 	pop af
 	pop de
 	pop bc
+	; Combatant: its punching and kicking moves
+	push af
+	ld a, b
+	ld hl, CombatantMoves
+	call IsInMoveList
+	jr nc, .not_combatant
+	pop af
+	ld hl, CombatantPokemon
+	jmp IsInSpeciesList
+.not_combatant
+	pop af
 	and a
 	ret
 

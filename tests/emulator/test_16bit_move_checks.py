@@ -55,6 +55,7 @@ LISTS = [
     ("BallisticsMoves", "engine/abilities/boosting_abilities.asm"),
     ("PunchingMoves", "engine/abilities/boosting_abilities.asm"),
     ("StrongJawMoves", "engine/abilities/boosting_abilities.asm"),
+    ("CombatantMoves", "data/abilities/accuracy_abilities/combatant_mons.asm"),
     ("OvercoatBlockedMoves", "engine/abilities/overcoat.asm"),
     ("PowderMoves_EffectCommands", "engine/battle/effect_commands.asm"),
     ("AI_StatusMoveFails.PowderMoves", "engine/battle/ai/immune_moves.asm"),
@@ -150,6 +151,18 @@ def test_sure_hit_ability_pairs(game):
             regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=game.move_id(probe), C=0x34, D=0x56, E=0x78)
             assert regs["carry"] == sure, (move, label, probe)
             assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(probe), 0x34, 0x56, 0x78)
+
+
+@pytest.mark.parametrize("mon", ["DODRIO", "LOPUNNY", "MAGIKARP"])
+def test_combatant_sure_hit(game, mon):
+    """Combatant: the AI's accuracy and the party move screens see its punches and kicks never miss."""
+    has_it = mon != "MAGIKARP"
+    for probe, sure in (("DRAIN_PUNCH", has_it), ("BLAZE_KICK", has_it), ("THUNDERPUNCH", has_it),
+                        ("TACKLE", False), ("SUCKER_PUNCH", False)):
+        regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(SPECIES[mon]), B=game.move_id(MOVES[probe]),
+                         C=0x34, D=0x56, E=0x78)
+        assert regs["carry"] == sure, (mon, probe)
+        assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(MOVES[probe]), 0x34, 0x56, 0x78)
 
 
 def test_ai_has_move_in_array(game):

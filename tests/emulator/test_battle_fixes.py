@@ -510,6 +510,74 @@ def test_surefire_abilities_hit_with_their_move(battle, move, mons, has_it):
     assert (battle.read("wAttackMissed") == b"\0") == has_it
 
 
+def player_move_hits(battle, move):
+    """_BattleCommand_CheckHit for the player's move at 1 accuracy."""
+    battle.write("hBattleTurn", b"\0")
+    battle.write("wAttackMissed", b"\0")
+    bank, address = battle.symbol("wPlayerMoveStruct")
+    battle.gb.memory[bank, address] = battle.move_id(move_id(move))  # MOVE_ANIM
+    battle.gb.memory[bank, address + 4] = 1  # MOVE_ACC
+    call_rom_routine(battle, "_BattleCommand_CheckHit")
+    return battle.read("wAttackMissed") == b"\0"
+
+
+@pytest.mark.parametrize("mon", ["DODRIO", "LOPUNNY", "MAGIKARP"])
+def test_combatant_punches_and_kicks_never_miss(battle, mon):
+    # its popup slides in the first time it uses one since it came in
+    has_it = mon != "MAGIKARP"
+    battle.write("wBattleMonSpecies", [SPECIES[mon]])
+    battle.write("wEnemyTauntCount", b"\0")  # counts the popups
+    _, count = battle.symbol("wEnemyTauntCount")
+    stub(battle, "BattleRandom", code=(0x3E, 0xFF, RET))  # ld a, $ff: a miss
+    stub(battle, "ShowAbilityPopup", code=(0x21, count & 0xFF, count >> 8, 0x34, XOR_A, RET))  # inc [hl]
+    call_rom_routine(battle, "ResetPlayerSendOutPopups")
+    popups = lambda: battle.read("wEnemyTauntCount")[0]
+    assert not player_move_hits(battle, "TACKLE") and popups() == 0  # not its other moves
+    assert player_move_hits(battle, "DRAIN_PUNCH") == has_it
+    assert popups() == has_it
+    assert player_move_hits(battle, "HI_JUMP_KICK") == has_it
+    assert player_move_hits(battle, "METEOR_MASH") == has_it
+    assert popups() == has_it  # once per send-out
+    call_rom_routine(battle, "ResetPlayerSendOutPopups")  # sent out again
+    assert player_move_hits(battle, "MEGA_KICK") == has_it
+    assert popups() == 2 * has_it
+
+
+@pytest.mark.parametrize("mon, move, sure", [("DODRIO", "HI_JUMP_KICK", True), ("LOPUNNY", "DRAIN_PUNCH", True),
+                                             ("DODRIO", "TACKLE", False), ("MAGIKARP", "HI_JUMP_KICK", False)])
+def test_ai_knows_combatant_never_misses(battle, mon, move, sure):
+    # every AI accuracy estimate (scoring layers, matchup, move sim) goes through this
+    battle.write("wEnemyMonSpecies", [SPECIES[mon]])
+    call_rom_routine(battle, "AIGetEnemyMove", a=battle.move_id(move_id(move)))
+    bank, address = battle.symbol("wEnemyMoveStruct")
+    battle.gb.memory[bank, address + 4] = 100  # MOVE_ACC
+    call_rom_routine(battle, "AI_EnemyMoveAccuracy")
+    assert (battle.gb.register_file.A == 0xFF) == sure
+
+
+@pytest.mark.parametrize("mon, move, perfect", [("DODRIO", "HI_JUMP_KICK", True), ("LOPUNNY", "DRAIN_PUNCH", True),
+                                                ("DODRIO", "ROCK_SLIDE", False), ("MAGIKARP", "HI_JUMP_KICK", False)])
+def test_battle_menu_shows_combatant_perfect_accuracy(battle, mon, move, perfect):
+    # the Fight menu's accuracy reads "---" for a move that can't miss
+    battle.write("wBattleMonSpecies", [SPECIES[mon]])
+    battle.write("wMenuCursorY", b"\x01")
+    battle.write("wPlayerDisableCount", b"\0")
+    battle.write("wTextboxFlags", b"\0")
+    battle.write("wBattleMonMoves", [move_id(move), 0, 0, 0])
+    battle.write("wBattleMonPP", b"\x0f\0\0\0")
+    call_rom_routine(battle, "_MoveInfoBox")
+    tilemap = battle.symbol("wTilemap")[1]
+    shown = bytes(battle.gb.memory[0, tilemap + 10 * 20 + 6:tilemap + 10 * 20 + 9])  # hlcoord 6, 10
+    assert (shown == b"\xe3\xe3\xe3") == perfect, shown.hex()
+
+
+def test_combatant_suppressed_by_neutralizing_gas(battle):
+    battle.write("wBattleMonSpecies", [SPECIES["DODRIO"]])
+    stub(battle, "BattleRandom", code=(0x3E, 0xFF, RET))
+    stub(battle, "_ShowOncePerSendOutPopup", code=(0x37, RET))  # scf: suppressed
+    assert not player_move_hits(battle, "HI_JUMP_KICK")
+
+
 def no_moves_but(game, side, *names):
     """That side's moves (all with PP)."""
     mon = ("wBattleMon", "wEnemyMon")[side]
