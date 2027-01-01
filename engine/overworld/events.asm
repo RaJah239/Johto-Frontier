@@ -546,6 +546,13 @@ endr
 	ret
 
 .wildspawn
+; no battle until it can be seen (IsSpawnHidden): not under its tell or puff
+	ldh a, [hObjectStructIndex]
+	call GetObjectStruct
+	ld hl, OBJECT_FLAGS1
+	add hl, bc
+	bit INVISIBLE_F, [hl]
+	jr nz, .six
 	ld a, BANK(WildSpawnScript)
 	ld hl, WildSpawnScript
 	jmp CallScript

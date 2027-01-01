@@ -26,7 +26,8 @@
 ; seconds), it goes as a reset's do (with a puff, or diving on water). Shiny
 ; ones stay.
 ; Walking into one, pressing A on it or being walked into by it starts a
-; single wild battle with it; it's removed afterwards. Each species has two
+; single wild battle with it, but only once it's in view: not while it's
+; hidden for its tell or puff. It's removed afterwards. Each species has two
 ; behaviors and some modifiers (data/pokemon/overworld_behaviors.asm), which
 ; drive WildSpawnBrain.
 ; A spawn's map object keeps its species (16-bit index, bit 15 for a shiny),
@@ -1890,7 +1891,13 @@ SetWildSpawnEvent:
 	ret
 
 WildSpawnBumpCheck::
-; The player bumped into object struct bc: if it's a spawn, start the battle.
+; The player bumped into object struct bc: if it's a spawn, start the battle;
+; not while it's hidden (for its tell, the rustle, or its puff), so it has
+; been seen first.
+	ld hl, OBJECT_FLAGS1
+	add hl, bc
+	bit INVISIBLE_F, [hl]
+	ret nz
 	ld hl, OBJECT_MAP_OBJECT_INDEX
 	add hl, bc
 	ld a, [hl]
@@ -3349,10 +3356,14 @@ WildSpawnBrain::
 
 .Touch:
 ; walk into the player: the battle starts (once the player stands still);
-; Timid ones don't
+; Timid ones don't, nor a hidden one (it must be seen first)
 	call .FacePlayer
 	call .Mods
 	bit OW_TIMID_F, a
+	jr nz, .wait
+	ld hl, OBJECT_FLAGS1
+	add hl, de
+	bit INVISIBLE_F, [hl]
 	jr nz, .wait
 	ld a, [wPlayerStruct + OBJECT_WALKING]
 	cp STANDING

@@ -1971,6 +1971,63 @@ def test_standing_still_brings_a_spawn_with_a_tell_then_a_puff(grass_state):
         assert game.read("wBattleMode")[0] == 0
 
 
+def test_no_battle_until_the_rustle_and_puff_have_shown_the_spawn(grass_state):
+    """Touching a new spawn while it is hidden for its tell (the rustle) or
+    puff starts no battle; once it is in view, touching it does."""
+    with Game() as game:
+        game.load_state(grass_state)
+        make_wanderers(game)
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=200, step=1)
+        set_idle(game, IDLE_FRAMES - 3)
+        game.until(lambda: spawns(game), limit=IDLE_FRAMES, step=1)
+        (index, _), = spawns(game)
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + MODS] |= OW_TIMID  # it doesn't walk into the player itself
+        game.hook("StartBattle")
+        hidden = 0
+        while map_object(game, index)[0][STRUCT_ID] == 0xFF:  # its sprite is built a stage a frame
+            assert hidden < 10  # (nothing to touch yet: no object struct)
+            game.tick(1)
+            hidden += 1
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        bank, base = game.symbol("wObjectStructs")
+        struct = base + struct_id * (game.symbol("wObject1Struct")[1] - base)
+
+        def bump():
+            game.call("WildSpawnBumpCheck", B=struct >> 8, C=struct & 0xFF)
+
+        while object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE:
+            assert hidden < TELL_FRAMES + POOF_FRAMES + 40
+            bump()  # (the game runs to its next frame first: it may show it meanwhile)
+            shown = not object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+            assert player_byte(game, SPAWN_EVENT) == (WILDSPAWN_EVENT_TOUCH | index if shown else 0)
+            set_player_byte(game, SPAWN_EVENT, 0)
+            hidden += 1
+        assert hidden >= TELL_FRAMES  # the whole rustle, then the puff
+        game.tick(2)
+        assert "StartBattle" not in game.hits
+        assert [i for i, _ in spawns(game)] == [index]
+        bump()  # in view: now it does
+        assert player_byte(game, SPAWN_EVENT) == WILDSPAWN_EVENT_TOUCH | index
+        game.until(lambda: "StartBattle" in game.hits, limit=600)
+
+
+def test_pressing_a_on_a_hidden_spawn_starts_no_battle(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        _, obj = bring_spawns_on_screen(game)[0]
+        struct_id = obj[STRUCT_ID]
+        bank, base = game.symbol("wObjectStructs")
+        flags = base + struct_id * (game.symbol("wObject1Struct")[1] - base) + OBJECT_FLAGS1
+        game.gb.memory[bank, flags] |= INVISIBLE
+        call = dict(writes={"hObjectStructIndex": bytes((struct_id,))})
+        assert not game.call("ObjectEventTypeArray.wildspawn", **call)["carry"]
+        game.gb.memory[bank, flags] &= ~INVISIBLE
+        assert game.call("ObjectEventTypeArray.wildspawn", **call)["carry"]
+
+
 def test_standing_still_fills_the_map_a_spawn_a_tick(grass_state):
     with Game() as game:
         game.load_state(grass_state)
