@@ -1,6 +1,6 @@
 ; Wild Pokemon in a Safari Game: the wandering ones (engine/overworld/
-; wild_spawns.asm), Sweet Scent and the rods pick them from SafariZoneMons
-; (data/wild/safari_mons.asm). A game has no random step encounters.
+; wild_spawns.asm, Sweet Scent's too) and the rods pick them from
+; SafariZoneMons (data/wild/safari_mons.asm).
 
 SafariSpawnGround::
 ; a = the ground (SPAWN_ON_* bits) of this area's wandering Pokemon in a Safari
@@ -39,23 +39,6 @@ ChooseWildSpawnMon_Safari::
 	sbc a ; carry: -1
 	inc a ; ... z
 	ret
-
-IsSafariSurfing:
-; z if the player is surfing
-	ld a, [wPlayerState]
-	cp PLAYER_SURF
-	ret z
-	cp PLAYER_SURF_PIKA
-	ret
-
-ChooseWildEncounter_Safari::
-; Pick a wild Pokemon (wTempWildMonSpecies, wCurPartyLevel) from this map's
-; surf list while surfing, else its list for the time of day, and return
-; carry; no carry if the map has no such list.
-	ld e, SAFARI_LIST_SURF
-	call IsSafariSurfing
-	call nz, GetSafariTimeList
-	; fallthrough
 
 ChooseSafariMon::
 ; Pick a wild Pokemon (wTempWildMonSpecies, wCurPartyLevel) from list e

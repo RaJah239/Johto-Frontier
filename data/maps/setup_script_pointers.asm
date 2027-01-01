@@ -22,7 +22,6 @@ MapSetupCommands:
 	add_mapsetup LoadMapTileset ; 0f
 	add_mapsetup LoadMapTimeOfDay ; 10
 	add_mapsetup LoadMapPalettes ; 11
-	add_mapsetup LoadWildMonData ; 12
 	add_mapsetup RefreshMapSprites ; 13
 	add_mapsetup HandleNewMap ; 14
 	add_mapsetup HandleContinueMap ; 15

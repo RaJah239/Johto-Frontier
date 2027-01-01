@@ -1,33 +1,3 @@
-LoadWildMonData:
-	call _GrassWildmonLookup
-	jr c, .copy
-	ld hl, wMornEncounterRate
-	xor a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-	jr .done_copy
-
-.copy
-	inc hl
-	inc hl
-	ld de, wMornEncounterRate
-	ld bc, 3
-	rst CopyBytes
-	ld a, [wNiteEncounterRate]
-	ld [wEveEncounterRate], a
-.done_copy
-	call _WaterWildmonLookup
-	ld a, 0 ; no-optimize a = 0 (flags used)
-	jr nc, .no_copy
-	inc hl
-	inc hl
-	ld a, [hl]
-.no_copy
-	ld [wWaterEncounterRate], a
-	ret
-
 GetTimeOfDayNotEve:
 	ld a, [wTimeOfDay]
 	cp EVE_F
@@ -144,20 +114,6 @@ FindNest:
 	and a
 	ret
 
-GetMapEncounterRate:
-; b = the map's encounter rate where the player stands (Sweet Scent: 0, none)
-	ld hl, wMornEncounterRate
-	call CheckOnWater
-	ld a, wWaterEncounterRate - wMornEncounterRate
-	jr z, .ok
-	ld a, [wTimeOfDay]
-.ok
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld b, [hl]
-	ret
-
 ChooseWildSpawnMon::
 ; ChooseWildEncounter for the wandering wild Pokémon in map object bc
 ; (engine/overworld/wild_spawns.asm), whatever the player stands on: from the
@@ -197,15 +153,9 @@ ChooseWildSpawnMon::
 	jr ChooseWildEncounter.watermon
 
 ChooseWildEncounter:
-	call LoadWildMonDataPointer
-	jr nc, .nowildbattle
-
-	inc hl
-	inc hl
-	inc hl
-	call CheckOnWater
-	ld de, WaterMonProbTable
-	jr z, .watermon
+; The rest of ChooseWildSpawnMon: pick from the table at hl (past its map ID
+; and encounter rates): land (.grass, for the time of day), or water
+; (.watermon, with de = WaterMonProbTable).
 .grass
 	inc hl
 	inc hl
@@ -286,10 +236,6 @@ ChooseWildEncounter:
 	ret
 
 INCLUDE "data/wild/probabilities.asm"
-
-LoadWildMonDataPointer:
-	call CheckOnWater
-	jr z, _WaterWildmonLookup
 
 HasLandWildMons::
 ; carry if the map has land wild Pokémon (a swarm's too); hl = their entry

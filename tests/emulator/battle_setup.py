@@ -48,11 +48,12 @@ def enter_route1_grass(game):
 
 def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
                           menu_step=24, exact=True):
-    """Walk into grass and use Sweet Scent there; return whether battle began.
+    """Walk into grass and touch a wild spawn there; return whether battle began.
 
     There are no random step encounters (wild Pokémon only wander), so the
-    battle comes from Sweet Scent's script (SweetScentFromMenu.skip): the map's
-    wild table picks the Pokémon, as a grass encounter did.
+    battle is a spawn's (WildSpawnScript, as when the player walks into it).
+    With none on the map, Sweet Scent's script (SweetScentFromMenu.skip)
+    brings some out first.
 
     menu_step is the frame granularity of the wait for the first battle menu.\n    A is pressed to get through the intro text, but not once the auto wild AI\n    has taken over (a real press would hand the battle back to the player).
     """
@@ -87,12 +88,16 @@ def traverse_route1_grass(game, *, enemy_species=None, expect_encounter=True,
             if "StartBattle" in game.hits or game.read("wYCoord")[0] >= y + 2:
                 break
             game.press("down", 16, 5)
-    if "StartBattle" not in game.hits:  # (a spawn may have started one)
-        # Sweet Scent finds a Pokémon only where the map's rate isn't 0
-        for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
-            game.write(name, b"\xff")
+    if "StartBattle" not in game.hits and not wild_spawn_indexes(game):
         queue_script(game, "SweetScentFromMenu.skip")
-        for _ in range(60):  # up to 240 frames: none may come (expect_encounter=False)
+        # until their tells and puffs are done (none may come: expect_encounter=False)
+        for _ in range(100):
+            if "StartBattle" in game.hits or (wild_spawn_indexes(game) and not spawns_busy(game)):
+                break
+            game.tick(4)
+    if "StartBattle" not in game.hits and wild_spawn_indexes(game):  # (a spawn may have started one)
+        touch_wild_spawn(game, wild_spawn_indexes(game)[0])
+        for _ in range(60):
             if "StartBattle" in game.hits:
                 break
             game.tick(4)
@@ -159,6 +164,36 @@ def start_wild_battle(game, *, enemy_species=None, menu_step=24, exact=True):
     enter_route1_grass(game)
     traverse_route1_grass(game, enemy_species=enemy_species,
                           menu_step=menu_step, exact=exact)
+
+
+OBJECTTYPE_WILDSPAWN = 7
+WILDSPAWN_EVENT_TOUCH = 3 << 5
+PLAYER_SPAWN_EVENT, PLAYER_SPAWN_EMOTE = 0x25, 0x26  # wWildSpawnEvent, wSpawnEmote: in the player's object struct
+SHOW_PENDING = 1 << 3  # WILD_SPAWN_PENDING_SHOW_F
+
+
+def wild_spawn_indexes(game):
+    """The map objects that are wild spawns."""
+    bank, base = game.symbol("wMapObjects")
+    length = game.symbol("wMap1Object")[1] - base
+    sprite, objtype = 1, 8  # MAPOBJECT_SPRITE, MAPOBJECT_TYPE
+    return [index for index in range(1, 21)  # NUM_OBJECTS
+            if game.gb.memory[bank, base + index * length + sprite]
+            and game.gb.memory[bank, base + index * length + objtype] & 0xF == OBJECTTYPE_WILDSPAWN]
+
+
+def spawns_busy(game):
+    """A spawn's sprite is still to be built, or an emote (a tell, a puff) is up."""
+    bank, base = game.symbol("wPlayerStruct")
+    return bool(game.read("wWildSpawnStepPending")[0] & SHOW_PENDING
+                or game.gb.memory[bank, base + PLAYER_SPAWN_EMOTE])
+
+
+def touch_wild_spawn(game, index):
+    """Ask for spawn index's battle, as when the player walks into it
+    (WildSpawnBumpCheck): PlayerEvents runs WildSpawnScript."""
+    bank, base = game.symbol("wPlayerStruct")
+    game.gb.memory[bank, base + PLAYER_SPAWN_EVENT] = WILDSPAWN_EVENT_TOUCH | index
 
 
 def remove_wild_spawns(game):

@@ -198,10 +198,11 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
 ## Wandering wild Pokémon
 - Wild Pokémon walk around in the overworld: on routes and in towns they stand on tall grass, and in caves and dungeons they can be on any floor they can reach. A map holds up to 5 of them (fewer where many people stand near you).
 - Walking into one, pressing A on it, or being walked into by it starts a single wild battle with that Pokémon.
-- There are no random encounters from walking or surfing anywhere: wild battles on land and water come only from the wandering Pokémon. Fishing, Headbutt, Rock Smash and Sweet Scent still find Pokémon as before.
+- There are no random encounters from walking or surfing anywhere: wild battles on land and water come only from the wandering Pokémon. Fishing, Headbutt and Rock Smash still find Pokémon as before.
 - Shiny ones sparkle the first time they're on screen, and stay until you leave the map.
-- In the Bug-Catching Contest, the contest's Pokémon wander the park's grass instead, and there are no random grass encounters. Battling one is a contest battle, and throwing your last Park Ball ends the contest.
-- In the Safari Game, each area's Safari Pokémon wander its grass (for the time of day) and its water (its surf list), and there are no random grass or surfing encounters. Battling one is a Safari battle. Sweet Scent and fishing still work as before.
+- Sweet Scent, used from the field, starts no battle: it brings wandering Pokémon out on screen around you, at least 3 steps away, until the map holds as many as it has room for (5, fewer where many people stand near you). The ones already there stay, so with 5 on the map it does nothing. Each rustles in the grass (or ripples on the water) for a moment, then comes out with a puff. On land you get land Pokémon; while surfing, water ones. They follow the usual rules: Repels keep the lower-level ones away, and ones that aren't shiny wander off after 30 seconds of standing still. If none can come (no wild Pokémon where you stand, no room for one on screen, the Nomad Sigil), the usual "nothing here" message appears.
+- In the Bug-Catching Contest, the contest's Pokémon wander the park's grass instead (Sweet Scent brings them out too), and there are no random grass encounters. Battling one is a contest battle, and throwing your last Park Ball ends the contest.
+- In the Safari Game, each area's Safari Pokémon wander its grass (for the time of day) and its water (its surf list), and there are no random grass or surfing encounters. Battling one is a Safari battle. Sweet Scent brings out the area's Safari Pokémon, and fishing still works as before.
 
 - Coming and going
   - Entering a map through a door or warp fills it at once. Walking in from a neighbouring route or town brings them in one per step from outside the screen.
@@ -215,7 +216,7 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
   - Within a step of using a Repel (or a couple of seconds standing still), every lower-level one that isn't shiny is taken away (off screen at once, on screen with a puff), and no new lower-level one appears; entering a map with a Repel on brings only the higher ones. If your highest level goes up while a Repel lasts (a level up, a new Pokémon, a party swap), the ones now lower are taken away the same way.
   - The Nomad Sigil mod keeps every wandering Pokémon away: within a step of equipping it, every one that isn't shiny is taken away, and no new ones appear.
   - When the Repel wears off, or the Sigil is taken off, they come back in from outside the screen, one per step.
-  - Fishing, Headbutt, Rock Smash and Sweet Scent ignore Repels.
+  - Fishing, Headbutt and Rock Smash ignore Repels. Sweet Scent brings out only the ones a Repel lets through.
   - Shiny ones already on the map stay, on screen or off, until you go to another map. A lower-level shiny one won't come after you to start a battle while a Repel lasts, though you can still walk up to it.
 
 ## Safari Zone battles

@@ -1523,7 +1523,7 @@ Guide_GrassChances:
 	maskbits NUM_DAYTIMES
 	cp EVE_F
 	jr nz, .now
-	ld a, DAY_F ; as ChooseWildEncounter_Safari
+	ld a, DAY_F ; as GetSafariTimeList
 	jr .now
 
 .evening

@@ -15,8 +15,8 @@
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
 ; leaves. There are no random encounters on a step, on land or water: wild
-; Pokémon only wander (fishing, Headbutt, Rock Smash and Sweet Scent still
-; find them). In the Bug-Catching Contest or a Safari Game, the wanderers are
+; Pokémon only wander (fishing, Headbutt and Rock Smash still find them, and
+; Sweet Scent brings wanderers out: SweetScentSpawns). In the Bug-Catching Contest or a Safari Game, the wanderers are
 ; its Pokémon (ContestMons, the area's SafariZoneMons), and a battle with one
 ; is a contest or Safari battle (StartBattle makes it one).
 ; While the player takes no step (turning, bumping, standing on a bike or
@@ -227,6 +227,61 @@ CheckWildSpawnsAllowed:
 
 .ok
 	and a
+	ret
+
+DEF SWEET_SCENT_TRIES EQU MAX_WILD_SPAWNS * 2 ; spawns tried for (a roll a Repel keeps away adds none)
+
+SweetScentSpawns::
+; Sweet Scent, used from the field: bring out as many spawns as the map has
+; room for (CheckWildSpawnRoom, MAX_WILD_SPAWNS in all; none is replaced), on
+; screen at least WILD_SPAWN_MIN_DISTANCE steps from the player, on the ground
+; the player is on. Each shows its tell, then its puff (WildSpawnShowFrame), as
+; a standing player's idle ones do, and ages as they do. wScriptVar = TRUE if
+; any came, FALSE if none could (nothing here).
+	xor a
+	ld [wScriptVar], a
+	call CheckWildSpawnsAllowed
+	ret c
+	call GetPlayerSpawnGround
+	ld hl, wWildSpawnGround
+	and [hl]
+	ret z ; no wild Pokémon on the player's ground
+	ld d, [hl]
+	push de
+	ld e, a
+	ld a, d
+	and ~SPAWN_GROUND_MASK
+	or e
+	ld [hl], a ; the player's ground only (no quota)
+	ld c, SWEET_SCENT_TRIES
+.loop
+	push bc
+	call CheckWildSpawnRoom
+	jr c, .full
+	; time doesn't count here (a script runs): every roll and all the spots
+	lb de, WILD_SPAWN_TRIES + (SPAWN_SPECIES_TRIES - 1) * SPAWN_ROLL_SPOTS, WILD_SPAWN_MIN_DISTANCE | 1 << SPAWN_SPOT_ON_SCREEN_F
+	call AddWildSpawn
+	jr c, .next
+	call GetMapObject
+	ld hl, MAPOBJECT_SPAWN_LEVEL
+	add hl, bc
+	set SPAWN_TELL_F, [hl]
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_SHOW_F, [hl]
+	ld a, TRUE
+	ld [wScriptVar], a
+.next
+	pop bc
+	dec c
+	jr nz, .loop
+	jr .done
+
+.full
+	pop bc
+.done
+	pop de
+	ld a, d
+	ld [wWildSpawnGround], a
 	ret
 
 GetRepelLevel:

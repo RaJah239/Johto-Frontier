@@ -1457,7 +1457,7 @@ Script_reloadmapafterbattle:
 
 .was_wild
 ; In a Safari Game, the last ball ends the game right after any wild battle
-; (walking, fishing, Headbutt, Rock Smash, Sweet Scent).
+; (a wandering one's, fishing, Headbutt, Rock Smash).
 	ld hl, wStatusFlags2
 	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
 	jr z, .not_out_of_safari_balls

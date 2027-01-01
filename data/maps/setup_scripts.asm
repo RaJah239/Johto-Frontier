@@ -52,7 +52,6 @@ MapSetupScript_Warp:
 	mapsetup FadeInToMusic
 	mapsetup FadeInPalettes ; smooth fade in (Polished Crystal)
 	mapsetup ActivateMapAnims
-	mapsetup LoadWildMonData
 	db -1 ; end
 
 MapSetupScript_BadWarp:
@@ -81,7 +80,6 @@ MapSetupScript_BadWarp:
 	mapsetup FadeToMapMusic
 	mapsetup FadeInPalettes ; smooth fade in (Polished Crystal)
 	mapsetup ActivateMapAnims
-	mapsetup LoadWildMonData
 	db -1 ; end
 
 MapSetupScript_Connection:
@@ -102,7 +100,6 @@ MapSetupScript_Connection:
 	mapsetup EnableDynPalUpdates
 	mapsetup InitMapNameSign
 	mapsetup MapConnWeatherFade
-	mapsetup LoadWildMonData
 	mapsetup ActivateMapAnims
 	db -1 ; end
 
@@ -135,7 +132,6 @@ MapSetupScript_Train:
 	mapsetup FadeToMapMusic
 	mapsetup FadeInPalettes ; smooth fade in (Polished Crystal)
 	mapsetup ActivateMapAnims
-	mapsetup LoadWildMonData
 	db -1 ; end
 
 MapSetupScript_ReloadMap:
@@ -158,7 +154,6 @@ MapSetupScript_ReloadMap:
 	mapsetup ForceMapMusic
 	mapsetup FadeInPalettes ; smooth fade in (Polished Crystal)
 	mapsetup ActivateMapAnims
-	mapsetup LoadWildMonData
 	db -1 ; end
 
 MapSetupScript_LinkReturn:
@@ -184,7 +179,6 @@ MapSetupScript_LinkReturn:
 	mapsetup PlayMapMusicBike
 	mapsetup FadeInPalettes ; smooth fade in (Polished Crystal)
 	mapsetup ActivateMapAnims
-	mapsetup LoadWildMonData
 	mapsetup EnableTextAcceleration
 	db -1 ; end
 
@@ -212,7 +206,6 @@ MapSetupScript_Continue:
 	mapsetup PlayMapMusicBike
 	mapsetup FadeInPalettes ; smooth fade in (Polished Crystal)
 	mapsetup ActivateMapAnims
-	mapsetup LoadWildMonData
 	db -1 ; end
 
 MapSetupScript_Submenu:

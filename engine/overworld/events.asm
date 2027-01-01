@@ -1249,32 +1249,8 @@ OWTurboA_TextFrame::
 	ldh [hJoyPressed], a
 	ret ; carry still set
 
-CanEncounterWildMon::
-; Sweet Scent's check: standing where a wild Pokémon could be found
-	ld hl, wStatusFlags
-	bit STATUSFLAGS_NO_WILD_ENCOUNTERS_F, [hl]
-	jr nz, .no
-	ld a, [wEnvironment]
-	cp CAVE
-	jr z, .ice_check
-	cp DUNGEON
-	jr z, .ice_check
-	farcall CheckGrassCollision
-	jr nc, .no
-
-.ice_check
-	ld a, [wPlayerTileCollision]
-	call CheckIceTile
-	jr z, .no
-	scf
-	ret
-
-.no
-	and a
-	ret
-
 ChooseWildEncounter_BugContest::
-; Pick a random mon out of ContestMons (a spawn's, or Sweet Scent's). Returns z.
+; Pick a random mon out of ContestMons (for a spawn). Returns z.
 
 .loop
 	call Random

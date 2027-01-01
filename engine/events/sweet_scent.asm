@@ -18,59 +18,17 @@ SweetScentFromMenu:
 	refreshmap
 	writetext UseSweetScentText
 	waitbutton
+	closetext
 .skip
-	callasm SweetScentEncounter
+	callasm SweetScentSpawns ; wandering wild Pokémon come out around the player
 	iffalse SweetScentNothing
-	checkflag ENGINE_BUG_CONTEST_TIMER
-	iftrue .BugCatchingContest
-	randomwildmon
-	startbattle
-	reloadmapafterbattle
 	end
-
-.BugCatchingContest:
-	farsjump BugCatchingContestBattleScript
 
 SweetScentNothing:
 	writetext SweetScentNothingText
 	waitbutton
 	closetext
 	end
-
-SweetScentEncounter:
-	farcall CanEncounterWildMon
-	jr nc, .no_battle
-	ld hl, wStatusFlags2
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
-	jr nz, .not_in_bug_contest
-	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
-	jr nz, .safari_game
-	farcall GetMapEncounterRate
-	ld a, b
-	and a
-	jr z, .no_battle
-	farcall ChooseWildEncounter
-	jr nz, .no_battle
-	jr .start_battle
-
-.safari_game
-	farcall ChooseWildEncounter_Safari
-	jr nc, .no_battle
-	jr .start_battle
-
-.not_in_bug_contest
-	farcall ChooseWildEncounter_BugContest
-
-.start_battle
-	ld a, $1
-	ld [wScriptVar], a
-	ret
-
-.no_battle
-	xor a
-	ld [wScriptVar], a
-	ld [wBattleType], a
-	ret
 
 UseSweetScentText:
 	text_farend _UseSweetScentText

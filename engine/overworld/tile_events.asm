@@ -52,24 +52,6 @@ CheckWarpFacingDown:
 	db COLL_DOOR_7D
 	db -1
 
-CheckGrassCollision::
-	ld a, [wPlayerTileCollision]
-	ld hl, .blocks
-	jmp IsInByteArray
-
-.blocks
-	db COLL_CUT_08
-	db COLL_TALL_GRASS
-	db COLL_LONG_GRASS
-	db COLL_CUT_28
-	db COLL_WATER
-	db COLL_GRASS_48
-	db COLL_GRASS_49
-	db COLL_GRASS_4A
-	db COLL_GRASS_4B
-	db COLL_GRASS_4C
-	db -1
-
 CheckCutCollision:
 	ld a, c
 	ld hl, .blocks

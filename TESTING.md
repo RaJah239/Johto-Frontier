@@ -30,7 +30,7 @@ This command builds `johtofrontier.gbc` and its matching `.sym` file,
 checks the actual 4 MiB MBC30 ROM with `tests/emulator/probe.py`, then runs every
 `test_*.py` in `tests/emulator` (the full suite; new test files need no
 registration). pytest-xdist runs it on every core, each test file on one worker
-(about 38 minutes on 4 cores, 5377 tests); `make test TEST_JOBS=0` runs it
+(about 36 minutes on 4 cores, 5375 tests); `make test TEST_JOBS=0` runs it
 serially, `TEST_JOBS=2` on two workers. A test must not depend on another
 file's tests having run first. After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
@@ -152,9 +152,10 @@ one genuine Route 1 wild battle, frostbite, Tyranitar's Sand Stream, Trick Room,
 Mystic Dance, Protect, capture, No Guard, Spikes, EXP options, and trainer AI. The
 opening and Route 1 setup are shared in `tests/emulator/opening.py` and
 `tests/emulator/battle_setup.py`. There are no random step encounters, so the
-fixture walks into Route 1 grass and queues Sweet Scent's script
-(`SweetScentFromMenu.skip`): the grass check and the map's wild table still
-pick the battle. For Sand Stream, the enemy species is replaced at
+fixture walks into Route 1 grass and touches a wandering spawn there (its
+`WildSpawnScript` battle, as when the player walks into it); with none on the
+map, it first queues Sweet Scent's script (`SweetScentFromMenu.skip`) to bring
+some out. For Sand Stream, the enemy species is replaced at
 `StartBattle` before BattleIntro initializes it. Frostbite is set on the party
 mon before battle initialization. The assertions inspect the battle engine's
 resulting stats, HP, weather, and Trick Room counter. The Sand Stream case also
@@ -355,9 +356,9 @@ Safari battle (a caught mon keeps the Safari Ball and gives no Exp.; the time ic
 leave with the menu), each area's name on its map sign, and Baoba's one Lucky Egg.
 `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
 which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
-Field Guide's 15 cells) and calls `ChooseWildEncounter_Safari`, `ChooseWildSpawnMon_Safari`,
-`SafariSpawnGround`, `SweetScentEncounter` and `Fish` in a game: land picks
-and land spawns come from the area's list for the time of day, surfing, water spawns and each
+Field Guide's 15 cells) and calls `ChooseWildSpawnMon_Safari`, `SafariSpawnGround`,
+`SweetScentSpawns` and `Fish` in a game: land spawns (Sweet Scent's on grass too) come from
+the area's list for the time of day, water spawns (Sweet Scent's on water too) and each
 rod from their own lists at the lists' levels (the desert has none, and a rod keeps the fish
 group's bite chance), and the Nomad Sigil stops spawns.
 It also checks that the Field Guide lists and rates each area's Pokemon from those lists.
@@ -368,9 +369,13 @@ counts, an Egg doesn't); a step or an idle tick takes away the non-shiny spawns 
 (again after a level up), a lower roll adds no spawn while higher ones still come in, and a
 lower shiny one that stayed, Bold or not, starts no battle itself.
 `test_no_step_encounters.py` checks that a step never rolls a random encounter (tall and long
-grass, a cave floor, surfing: `CheckTileEvent` with every rate at its highest picks no wild
-Pokémon), that walking through Route 1 grass starts no battle, that the old routines are gone,
-and that Sweet Scent still starts a battle. `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
+grass, a cave floor, surfing: `CheckTileEvent` picks no wild Pokémon), that walking through
+Route 1 grass starts no battle, and that the old routines are gone.
+`test_sweet_scent.py` checks Sweet Scent in the field (`SweetScentSpawns`): it fills the map's
+room for spawns on screen, at least 3 steps away, on the player's ground, each with its tell
+and a fresh lifetime, keeping the ones already there; it does nothing with no room, with the
+no-wild flag or the Nomad Sigil; under a Repel only higher levels come (none: nothing here);
+its script brings them in under their puffs with no battle; and the old encounter code is gone. `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
 night weathers. Route 14 trainers' battles are not tested: like most JA route trainers they
 have no party data yet.
 

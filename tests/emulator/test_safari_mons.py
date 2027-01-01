@@ -3,13 +3,12 @@ engine/events/safari_zone/wild.asm), apart from the Bug-Catching Contest's.
 
 Each area has a list for the morning, the day (and evening) and the night,
 and the areas with water one for surfing and one per rod; a list's chances add
-up to 100. In a Safari Game, the wandering Pokemon (on land and water), Sweet
-Scent and the rods pick from the area's lists, there are no random step
+up to 100. In a Safari Game, the wandering Pokemon (on land and water, Sweet
+Scent's too) and the rods pick from the area's lists, there are no random step
 encounters, and the battle is a Safari battle.
 """
 
 import re
-from collections import Counter
 
 import pytest
 
@@ -18,6 +17,8 @@ from opening import reach_town
 from test_field_guide import CELLS, CHANCE_ROUTINES, GUIDE_FISH, GUIDE_GRASS, GUIDE_SURF, built_lists
 from test_safari_game import SAFARI_GAME_F, warp_to
 from test_safari_zone_maps import CONSTS, ROOT, arrival
+from test_safari_zone_maps import collision_at as map_collision
+from test_wild_spawns import MOVEMENT as SPAWN_MOVEMENT, SPECIES as SPAWN_SPECIES, spawns
 
 DATA = ROOT / "data/wild/safari_mons.asm"
 MORN, DAY, NITE, EVE = 0, 1, 2, 3
@@ -94,49 +95,6 @@ def game(town):
     return game
 
 
-def choose(game, time, tries):
-    picks = []
-    for _ in range(tries):
-        # the clock sets wTimeOfDay every frame: set it just before the call
-        result = game.call("ChooseWildEncounter_Safari", writes={"wTimeOfDay": bytes((time,))})
-        assert result["carry"]
-        picks.append((game.read("wTempWildMonSpecies")[0], game.read("wCurPartyLevel")[0]))
-    return picks
-
-
-@pytest.mark.parametrize("area", AREAS)
-def test_choose_picks_from_the_area_list_for_the_time_of_day(game, area):
-    warp_to(game, area, *arrival(area))
-    for time, name in ((MORN, "Morn"), (DAY, "Day"), (EVE, "Day"), (NITE, "Nite")):
-        mons = LISTS[(area, name)]
-        allowed = {}
-        for _, species, low, high in mons:
-            allowed.setdefault(SPECIES[species], set()).update(range(low, high + 1))
-        picks = choose(game, time, 60)
-        for species, level in picks:
-            assert species in allowed, (name, species)
-            assert level in allowed[species], (name, species, level)
-        # the most common entries (20%) do come up
-        common = {SPECIES[s] for c, s, *_ in mons if c >= 20}
-        assert common & set(Counter(s for s, _ in picks))
-
-
-def test_choose_has_nothing_outside_the_areas(game):
-    warp_to(game, "SAFARI_ZONE_ENTRANCE", 3, 3)
-    assert not game.call("ChooseWildEncounter_Safari")["carry"]
-
-
-PLAYER_NORMAL, PLAYER_SURF = 0, 4
-COLL_TALL_GRASS = 0x18
-
-
-def in_grass(state=PLAYER_NORMAL, **more):
-    """writes for a call: standing in tall grass (the overworld resets these
-    every frame, so they go in just before the call)"""
-    return {"wPlayerState": bytes((state,)), "wPlayerTileCollision": bytes((COLL_TALL_GRASS,)),
-            "wRepelEffect": b"\x00", **more}
-
-
 def allowed_levels(mons):
     allowed = {}
     for _, species, low, high in mons:
@@ -144,22 +102,8 @@ def allowed_levels(mons):
     return allowed
 
 
-@pytest.mark.parametrize("area", WATER_AREAS)
-def test_surfing_picks_from_the_surf_list(game, area):
-    warp_to(game, area, *arrival(area))
-    allowed = allowed_levels(LISTS[(area, "Surf")])
-    seen = set()
-    for _ in range(60):
-        assert game.call("ChooseWildEncounter_Safari", writes=in_grass(PLAYER_SURF))["carry"]
-        species, level = game.read("wTempWildMonSpecies")[0], game.read("wCurPartyLevel")[0]
-        assert level in allowed.get(species, ()), (species, level)
-        seen.add(species)
-    assert len(seen) > 1
-
-
 def test_no_surf_encounter_in_the_desert(game):
     warp_to(game, "SAFARI_ZONE_AREA_2", *arrival("SAFARI_ZONE_AREA_2"))
-    assert not game.call("ChooseWildEncounter_Safari", writes=in_grass(PLAYER_SURF))["carry"]
     assert not spawn_pick(game, SPRITEMOVEDATA_WILDSPAWN_SWIM, DAY)
     assert spawn_pick(game, SPRITEMOVEDATA_WILDSPAWN, DAY)
 
@@ -186,9 +130,13 @@ def test_spawns_pick_from_the_area_lists(game, area):
               for time, name in ((MORN, "Morn"), (DAY, "Day"), (EVE, "Day"), (NITE, "Nite"))]
     for name, movement, time in picks:
         allowed = allowed_levels(LISTS[(area, name)])  # each list's own levels: no +0 to +3
+        seen = set()
         for _ in range(30):
             pick = spawn_pick(game, movement, time)
             assert pick and pick[1] in allowed.get(pick[0], ()), (name, pick)
+            seen.add(pick[0])
+        # the most common entries (20%) do come up
+        assert {SPECIES[s] for c, s, *_ in LISTS[(area, name)] if c >= 20} & seen, name
 
 
 @pytest.mark.parametrize("area, ground", [
@@ -245,22 +193,47 @@ def test_nomad_sigil_stops_safari_spawns(game):
     assert game.call("CheckWildSpawnsAllowed")["carry"]
 
 
-def test_sweet_scent_in_a_game_picks_a_safari_mon(game):
-    warp_to(game, "SAFARI_ZONE_AREA_4", *arrival("SAFARI_ZONE_AREA_4"))
-    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
-    game.call("SweetScentEncounter", writes=in_grass(wTimeOfDay=bytes((NITE,))))
-    assert game.read("wScriptVar")[0] == 1
-    species = game.read("wTempWildMonSpecies")[0]
-    assert species in {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_4", "Nite")]}
+COLL_WATER, GRASS = 0x29, (0x18, 0x14)  # COLL_TALL_GRASS, COLL_LONG_GRASS
 
 
-def test_sweet_scent_while_surfing_picks_from_the_surf_list(game):
-    warp_to(game, "SAFARI_ZONE_AREA_3", *arrival("SAFARI_ZONE_AREA_3"))
+def sweet_scent_in_a_game(game, area, x, y, time=DAY):
+    """Use Sweet Scent (SweetScentSpawns) in a game at x, y of area, with no
+    spawns there before: the (species index, movement) of those that came."""
     game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
-    game.call("SweetScentEncounter", writes=in_grass(PLAYER_SURF))
+    warp_to(game, area, x, y)  # (the game's ground: SafariSpawnGround)
+    for index, _ in spawns(game):
+        game.call("RemoveWildSpawn", A=index)
+    game.call("SweetScentSpawns", writes={"wTimeOfDay": bytes((time,))})
     assert game.read("wScriptVar")[0] == 1
-    species = game.read("wTempWildMonSpecies")[0]
-    assert species in {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_3", "Surf")]}
+    return [(obj[SPAWN_SPECIES] | obj[SPAWN_SPECIES + 1] << 8 & 0x7F00, obj[SPAWN_MOVEMENT])
+            for _, obj in spawns(game)]
+
+
+def test_sweet_scent_in_a_game_brings_out_safari_mons(game):
+    came = sweet_scent_in_a_game(game, "SAFARI_ZONE_AREA_4", *best_spot("SAFARI_ZONE_AREA_4", GRASS), time=NITE)
+    assert len(came) > 1
+    nite = {SPECIES[s] for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_4", "Nite")]}
+    for species, movement in came:
+        assert species in nite and movement == SPRITEMOVEDATA_WILDSPAWN, (species, movement)
+
+
+def best_spot(area, colls):
+    """A tile of area with collision in colls, with the most such tiles on
+    screen at least 3 steps from it (where Sweet Scent's spawns may come)."""
+    _, _, width, height = CONSTS[area]
+    tiles = {(x, y) for y in range(height * 2) for x in range(width * 2) if map_collision(area, x, y) in colls}
+    return max(tiles, key=lambda p: sum((p[0] + dx, p[1] + dy) in tiles
+                                        for dx in range(-4, 6) for dy in range(-4, 5)
+                                        if max(abs(dx), abs(dy)) >= 3))
+
+
+def test_sweet_scent_on_water_brings_out_the_surf_list(game):
+    area = "SAFARI_ZONE_AREA_3"  # land and water
+    came = sweet_scent_in_a_game(game, area, *best_spot(area, (COLL_WATER,)))
+    assert len(came) > 1
+    surf = {SPECIES[s] for _, s, *_ in LISTS[(area, "Surf")]}
+    for species, movement in came:
+        assert species in surf and movement == SPRITEMOVEDATA_WILDSPAWN_SWIM, (species, movement)
 
 
 GUIDE_KINDS = {GUIDE_GRASS: ("Morn", "Day", "Nite"), GUIDE_SURF: ("Surf",),
