@@ -510,6 +510,97 @@ def test_surefire_abilities_hit_with_their_move(battle, move, mons, has_it):
     assert (battle.read("wAttackMissed") == b"\0") == has_it
 
 
+SURE_HIT_TYPES = [  # (list, type): every move of that type never misses (surefire_type_ability)
+    ("StormboundPokemon", "ELECTRIC"),
+]
+
+
+def moves_data():
+    """{move: (effect, type, accuracy)} from data/moves/moves.asm."""
+    text = (ROOT / "data/moves/moves.asm").read_text(encoding="utf-8")
+    rows = re.findall(r"^\tmove (\w+),\s*(\w+),\s*\w+,\s*(\w+),\s*\w+,\s*(\d+),", text, re.M)
+    return {name: (effect, type_, int(acc)) for name, effect, type_, acc in rows}
+
+
+def sure_hit_holder(battle, label):
+    """Give the list only to Drowzee (its ID is its index in this save, unlike Magikarp's) and make
+    both mons it. Its own abilities (Drowsy Aura, Preempt) don't touch these moves."""
+    species = SPECIES["DROWZEE"]
+    give_ability(battle, label, species)
+    battle.write("wBattleMonSpecies", [species])
+    battle.write("wEnemyMonSpecies", [species])
+    return species
+
+
+def plain_miss_move():
+    """A Normal move under 100% that no ability makes sure (not a Combatant move, not a sleep move)."""
+    combatant = set(re.findall(r"^\tdw (\w+)", (ROOT / "data/abilities/accuracy_abilities/combatant_mons.asm")
+                               .read_text(encoding="utf-8").split("CombatantMoves:")[1], re.M))
+    return next(m for m, (effect, t, acc) in moves_data().items()
+                if t == "NORMAL" and acc < 100 and effect not in ("EFFECT_SLEEP", "EFFECT_ALWAYS_HIT")
+                and m not in combatant)
+
+
+def test_sure_hit_types_match_the_battle():
+    text = (ROOT / "engine/battle/effect_commands_far.asm").read_text(encoding="utf-8")
+    battle = re.findall(r"^\tsurefire_type_ability (\w+), (\w+),", text, re.M)
+    table = re.search(r"^\.SureHitTypes:\n(.*?)^\tdb -1", text, re.M | re.S).group(1)
+    assert sorted(battle) == sorted(re.findall(r"^\tdbw (\w+), (\w+)", table, re.M))
+    assert sorted((t, label) for label, t in SURE_HIT_TYPES) == sorted(battle)
+
+
+@pytest.mark.parametrize("label, type_", SURE_HIT_TYPES)
+@pytest.mark.parametrize("case", ["its type", "other type", "not listed", "suppressed"])
+def test_sure_hit_type_abilities_never_miss(battle, label, type_, case):
+    sure_hit_holder(battle, label)
+    if case == "not listed":
+        give_ability(battle, label, SPECIES["DODRIO"])
+    tackle = battle.move_id(move_id("TACKLE"))
+    battle.write("hBattleTurn", b"\0")
+    battle.write("wAttackMissed", b"\0")
+    bank, address = battle.symbol("wPlayerMoveStruct")
+    battle.gb.memory[bank, address] = tackle  # MOVE_ANIM
+    battle.gb.memory[bank, address + 1] = const_value(EFFECTS, "EFFECT_NORMAL_HIT")
+    battle.gb.memory[bank, address + 3] = type_id("NORMAL" if case == "other type" else type_) | PHYSICAL  # MOVE_TYPE
+    battle.gb.memory[bank, address + 4] = 1  # MOVE_ACC
+    stub(battle, "BattleRandom", code=(0x3E, 0xFF, RET))  # ld a, $ff: a miss
+    stub(battle, "_ShowOncePerSendOutPopup", code=(0x37 if case == "suppressed" else XOR_A, RET))
+    call_rom_routine(battle, "_BattleCommand_CheckHit")
+    assert (battle.read("wAttackMissed") == b"\0") == (case == "its type")
+
+
+@pytest.mark.parametrize("label, type_", SURE_HIT_TYPES)
+@pytest.mark.parametrize("its_type", [True, False])
+def test_ai_knows_sure_hit_types(battle, label, type_, its_type):
+    # every AI accuracy estimate (scoring layers, matchup, move sim) goes through this
+    sure_hit_holder(battle, label)
+    move = next(m for m, (_, t, _) in moves_data().items() if t == type_) if its_type else plain_miss_move()
+    call_rom_routine(battle, "AIGetEnemyMove", a=battle.move_id(move_id(move)))
+    bank, address = battle.symbol("wEnemyMoveStruct")
+    battle.gb.memory[bank, address + 1] = const_value(EFFECTS, "EFFECT_NORMAL_HIT")
+    battle.gb.memory[bank, address + 4] = 100  # MOVE_ACC (~39%)
+    call_rom_routine(battle, "AI_EnemyMoveAccuracy")
+    assert (battle.gb.register_file.A == 0xFF) == its_type, move
+
+
+@pytest.mark.parametrize("label, type_", SURE_HIT_TYPES)
+@pytest.mark.parametrize("its_type", [True, False])
+def test_battle_menu_shows_sure_hit_types(battle, label, type_, its_type):
+    # the Fight menu's accuracy reads "---" for a move that can't miss
+    sure_hit_holder(battle, label)
+    move = (next(m for m, (_, t, acc) in moves_data().items() if t == type_ and acc < 100) if its_type
+            else plain_miss_move())
+    battle.write("wMenuCursorY", b"\x01")
+    battle.write("wPlayerDisableCount", b"\0")
+    battle.write("wTextboxFlags", b"\0")
+    battle.write("wBattleMonMoves", [battle.move_id(move_id(move)), 0, 0, 0])
+    battle.write("wBattleMonPP", b"\x0f\0\0\0")
+    call_rom_routine(battle, "_MoveInfoBox")
+    tilemap = battle.symbol("wTilemap")[1]
+    shown = bytes(battle.gb.memory[0, tilemap + 10 * 20 + 6:tilemap + 10 * 20 + 9])  # hlcoord 6, 10
+    assert (shown == b"\xe3\xe3\xe3") == its_type, (move, shown.hex())
+
+
 def player_move_hits(battle, move):
     """_BattleCommand_CheckHit for the player's move at 1 accuracy."""
     battle.write("hBattleTurn", b"\0")

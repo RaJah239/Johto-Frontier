@@ -1,4 +1,4 @@
-; List of all Pokemon whose thunder never misses
+; List of all Pokemon whose Electric moves never miss
 
 StormboundPokemon:
 ;    dw RAICHU

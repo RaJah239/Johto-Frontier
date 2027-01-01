@@ -1325,7 +1325,35 @@ MACRO surefire_ability
 ENDM
 
 ; ==========================================================================
-; === Macro: ShowActivationOrEntryOrKOAbilityPopup                                               ===
+; === Macro: surefire_type_ability                                   ===
+; ==========================================================================
+; If the move used is of type \1 and the user has the ability, the move hits
+; (this returns from _BattleCommand_CheckHit); its popup shows once each time
+; the user is sent out. SpeciesHasSureHitAbility.SureHitTypes must list it too.
+; Parameters:
+;   \1 - Type constant (e.g., ELECTRIC)
+;   \2 - Pokemon list (e.g., StormboundPokemon)
+;   \3 - SEND_OUT_POPUP_* constant (e.g., SEND_OUT_POPUP_STORMBOUND)
+;   \4 - Ability popup text label (e.g., StormboundText)
+; ==========================================================================
+MACRO surefire_type_ability
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	and TYPE_MASK
+	cp \1
+	jr nz, .skip\@
+	call GetCurrentMon
+	ld hl, \2
+	call IsInSpeciesList
+	jr nc, .skip\@
+	; its popup over the user's HUD (unless Neutralizing Gas suppresses it)
+	ShowOncePerSendOutPopup \3, \4, KEEP
+	ret nc
+.skip\@
+ENDM
+
+; ==========================================================================
+; === Macro: ShowActivationOrEntryOrKOAbilityPopup                                              ===
 ; ==========================================================================
 ; Shows an ability popup over the ACTING Pokemon's HUD.
 ; Parameters:

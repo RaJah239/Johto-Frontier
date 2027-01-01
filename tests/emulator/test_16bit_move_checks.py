@@ -165,6 +165,37 @@ def test_combatant_sure_hit(game, mon):
         assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (game.move_id(MOVES[probe]), 0x34, 0x56, 0x78)
 
 
+def sure_hit_types():
+    """(type, list) pairs of SpeciesHasSureHitAbility.SureHitTypes."""
+    text = (ROOT / "engine/battle/effect_commands_far.asm").read_text(encoding="utf-8")
+    table = re.search(r"^\.SureHitTypes:\n(.*?)^\tdb -1", text, re.M | re.S).group(1)
+    return re.findall(r"^\tdbw (\w+), (\w+)", table, re.M)
+
+
+def move_types():
+    text = (ROOT / "data/moves/moves.asm").read_text(encoding="utf-8")
+    return dict(re.findall(r"^\tmove (\w+),\s*\w+,\s*\w+,\s*(\w+),", text, re.M))
+
+
+@pytest.mark.parametrize("type_, label", sure_hit_types())
+def test_sure_hit_type_lookup(game, type_, label):
+    """The type abilities (Stormbound...): the AI's accuracy and the move screens see every move of the type,
+    and no other, never miss for the holder (the list given only to Magikarp here)."""
+    mem = game.gb.memory
+    bank, addr = game.symbol(label)
+    saved = [mem[bank, addr + i] for i in range(4)]
+    mon = SPECIES["MAGIKARP"]
+    mem[bank, addr:addr + 4] = [mon & 0xFF, mon >> 8, 0xFF, 0xFF]
+    try:
+        for move, its_type in move_types().items():
+            probe = game.move_id(MOVES[move])
+            regs = game.call("SpeciesHasSureHitAbility", A=game.mon_id(mon), B=probe, C=0x34, D=0x56, E=0x78)
+            assert regs["carry"] == (its_type == type_), move
+            assert (regs["B"], regs["C"], regs["D"], regs["E"]) == (probe, 0x34, 0x56, 0x78), move
+    finally:
+        mem[bank, addr:addr + 4] = saved
+
+
 @pytest.mark.parametrize("mon", ["DROWZEE", "HYPNO", "CLEFAIRY", "CLEFABLE", "MAGIKARP"])
 def test_drowsy_aura_sure_hit(game, mon):
     """Drowsy Aura: the AI's accuracy and the move screens see its sleep moves (EFFECT_SLEEP) never miss."""

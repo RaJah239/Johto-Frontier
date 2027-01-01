@@ -391,7 +391,8 @@ _BattleCommand_CheckHit:
 ; ===========================
 ; === Ability: Stormbound ===
 ; ===========================
-	surefire_ability THUNDER, StormboundPokemon, SEND_OUT_POPUP_STORMBOUND, StormboundText
+; Its Electric moves never miss.
+	surefire_type_ability ELECTRIC, StormboundPokemon, SEND_OUT_POPUP_STORMBOUND, StormboundText
 
 ; ===========================
 ; === Ability: True Flame ===
@@ -895,15 +896,42 @@ SpeciesHasSureHitAbility::
 	pop af
 	pop de
 	pop bc
-	; Combatant: its punching and kicking moves
+	push bc
+	push de
 	push af
+	; the abilities of the move's type (Stormbound...)
+	ld a, b
+	farcall MoveData_GetType
+	and TYPE_MASK
+	ld c, a
+	ld hl, .SureHitTypes
+.type_loop
+	ld a, [hli]
+	cp -1
+	jr z, .not_type
+	cp c
+	ld a, [hli]
+	ld e, a ; (de: this type's list)
+	ld a, [hli]
+	ld d, a
+	jr nz, .type_loop
+	pop af
+	push af
+	ld h, d
+	ld l, e
+	call IsInSpeciesList
+	jr c, .sure
+.not_type
+	; Combatant: its punching and kicking moves
 	ld a, b
 	ld hl, CombatantMoves
 	call IsInMoveList
 	jr nc, .not_combatant
 	pop af
+	push af
 	ld hl, CombatantPokemon
-	jmp IsInSpeciesList
+	call IsInSpeciesList
+	jr c, .sure
 .not_combatant
 	; Drowsy Aura: its sleep moves
 	ld a, b
@@ -911,17 +939,32 @@ SpeciesHasSureHitAbility::
 	cp EFFECT_SLEEP
 	jr nz, .not_drowsy_aura
 	pop af
+	push af
 	ld hl, DrowsyAuraPokemon
-	jmp IsInSpeciesList
+	call IsInSpeciesList
+	jr c, .sure
 .not_drowsy_aura
 	pop af
+	pop de
+	pop bc
 	and a
 	ret
+
+.sure
+	pop af
+	pop de
+	pop bc
+	scf
+	ret
+
+.SureHitTypes:
+; the types whose moves never miss for these species (surefire_type_ability)
+	dbw ELECTRIC, StormboundPokemon
+	db -1
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
-	dw THUNDER,     StormboundPokemon
 	dw FIRE_BLAST,  TrueFlamePokemon
 	dw BLIZZARD,    FrostLockPokemon
 	dw HYDRO_PUMP,  HydroAimPokemon
