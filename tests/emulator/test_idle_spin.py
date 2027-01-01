@@ -108,8 +108,6 @@ def test_spinning_is_not_counted_as_steps(town_state):
 
 def stand_in_route1_grass(game):
     enter_route1_grass(game)
-    for name in RATES:
-        game.write(name, b"\x00")  # no battle on the way in
     game.press("left", 300, 30)
     for _ in range(4):  # the first press only turns to face down
         if game.read("wPlayerTileCollision")[0] in GRASS:

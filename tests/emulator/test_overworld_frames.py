@@ -83,12 +83,10 @@ def test_spawn_step_runs_the_frame_after_the_step(town_state):
 
 @pytest.fixture(scope="module")
 def route_grass_state(town_state):
-    """In Route 1's grass, with no grass battles: the wild spawns stay."""
+    """In Route 1's grass, with its wild spawns."""
     with Game() as game:
         game.load_state(town_state)
         enter_route1_grass(game)
-        for name in ("wMornEncounterRate", "wDayEncounterRate", "wNiteEncounterRate"):
-            game.write(name, b"\x00")
         game.tick(60)
         return game.save_state()
 

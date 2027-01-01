@@ -58,7 +58,7 @@ def test_a_step_never_rolls_a_wild_encounter(route_state, state, coll, environme
         assert "ChooseWildEncounter" not in game.hits
 
 
-def test_random_encounter_routines_are_gone(route_state):
+def test_random_encounter_routines_are_gone():
     with Game() as game:
         for name in ("RandomEncounter", "TryWildEncounter", "WildBattleScript", "CheckWildEncounterCooldown"):
             with pytest.raises(Exception):

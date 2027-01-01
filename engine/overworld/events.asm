@@ -1269,7 +1269,7 @@ IdleSpin:
 	inc [hl]
 	ld a, [hl]
 	cp IDLE_SPIN_FRAMES
-	jr c, .no_turn
+	ret c
 	ld [hl], 0
 	ld hl, wPlayerDirection
 	ld a, [hl]
@@ -1289,15 +1289,10 @@ IdleSpin:
 	and %11110011
 	or d
 	ld [hl], a
-	; fallthrough
-
-.no_turn
-	and a
 	ret
 
 .reset
-	xor a
-	ld [hl], a
+	ld [hl], 0
 	ret
 
 .Clockwise:
