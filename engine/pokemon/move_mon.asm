@@ -1243,23 +1243,26 @@ CheckShinyMod:
 	ret
 
 RollEggShininess::
-; Return a = SHINY_MASK if a new egg is shiny, else 0: a 1/16 gate, then a
-; roll below EGG_SHINY_NUMERATOR, doubled by each shiny Day-Care parent and
-; by the Shiny Charm mod. 8/4096 up to 64/4096. Preserves bc, de and hl.
-	call BattleRandom
-	and $f
-	jr nz, .not_shiny ; 15/16
+; Return a = SHINY_MASK if a new egg is shiny, else 0: a roll below
+; EGG_SHINY_NUMERATOR out of 256, times 4 with one shiny Day-Care parent or
+; 8 with two, then doubled by the Shiny Charm mod. 1/128, 1/32 or 1/16;
+; 1/64, 1/16 or 1/8 with the Shiny Charm. Preserves bc, de and hl.
 	push hl
 	push de
 	push bc
 	ld b, EGG_SHINY_NUMERATOR
 	ld a, [wBreedMon1UnownForm]
-	add a ; carry = MON_SHINY_F
-	jr nc, .parent2
-	sla b
-.parent2
+	ld c, a
 	ld a, [wBreedMon2UnownForm]
-	add a ; carry = MON_SHINY_F
+	ld e, a
+	or c
+	add a ; carry = either parent MON_SHINY_F
+	jr nc, .charm
+	sla b
+	sla b
+	ld a, e
+	and c
+	add a ; carry = both parents MON_SHINY_F
 	jr nc, .charm
 	sla b
 .charm
@@ -1272,10 +1275,6 @@ RollEggShininess::
 	cp b
 	jr nc, RollShininess.not_shiny
 	jr RollShininess.shiny
-
-.not_shiny
-	xor a
-	ret
 
 ComputeNPCTrademonStats:
 	ld a, MON_LEVEL

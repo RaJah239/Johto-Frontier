@@ -156,16 +156,16 @@ A Wonder Trade desk stands on the left of every Pokémon Centre's 2F. Send one o
 
 ### Shiny eggs
 
-Every egg rolls its own shininess when it's made. Its odds start at 8 in 4096 (1 in 512), eight times the wild rate. Each bonus below doubles them, and the bonuses stack:
+Every egg rolls its own shininess when it's made. Its odds start at 1 in 128, 32 times the wild rate. Shiny parents and the Shiny Charm raise them, and the bonuses stack:
 
-- Each shiny parent doubles the odds. A shiny Ditto counts as a shiny parent like any other
+- One shiny parent makes the odds 4 times higher (1 in 32). Two shiny parents make them 8 times higher (1 in 16). A shiny Ditto counts as a shiny parent like any other
 - The Shiny Charm mod, while equipped, doubles them once more
 
 | Parents | Without Shiny Charm | With Shiny Charm |
 |---|---|---|
-| Neither shiny | 8 in 4096 (1 in 512) | 16 in 4096 (1 in 256) |
-| One shiny (or a shiny Ditto) | 16 in 4096 (1 in 256) | 32 in 4096 (1 in 128) |
-| Both shiny | 32 in 4096 (1 in 128) | 64 in 4096 (1 in 64) |
+| Neither shiny | 1 in 128 | 1 in 64 |
+| One shiny (or a shiny Ditto) | 1 in 32 | 1 in 16 |
+| Both shiny | 1 in 16 | 1 in 8 |
 
 Shininess is not inherited: even two shiny parents can give a normal egg most of the time.
 

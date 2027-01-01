@@ -257,11 +257,11 @@ DEF DEX_TRACKER_MAX_NUMERATOR EQU (SHINY_NUMERATOR * 16 + DEX_TRACKER_MAX_CHAIN 
 assert DEX_TRACKER_MAX_NUMERATOR == $100, "a full Dex Tracker chain isn't 1/256"
 assert (SHINY_NUMERATOR * 16 + DEX_TRACKER_MAX_CHAIN * DEX_TRACKER_STEP) < $10000
 assert DEX_TRACKER_MAX_NUMERATOR << NUM_SHINY_BOOSTS < $10000, "shiny boosts overflow"
-; Eggs (RollEggShininess): a 1/16 gate, then a roll below
-; EGG_SHINY_NUMERATOR out of 256, so 8 is 8/4096. Each shiny parent and
+; Eggs (RollEggShininess): a roll below EGG_SHINY_NUMERATOR out of 256, so 2
+; is 1/128. One shiny parent quadruples it (1/32), two make it 8x (1/16), and
 ; every shiny boost doubles it.
-DEF EGG_SHINY_NUMERATOR EQU 8
-DEF NUM_EGG_SHINY_BOOSTS EQU 2 + NUM_SHINY_BOOSTS ; two parents
+DEF EGG_SHINY_NUMERATOR EQU 2
+DEF NUM_EGG_SHINY_BOOSTS EQU 3 + NUM_SHINY_BOOSTS ; 8x for two shiny parents
 assert EGG_SHINY_NUMERATOR << NUM_EGG_SHINY_BOOSTS < $100, "egg shiny boosts overflow"
 
 ; caught data
