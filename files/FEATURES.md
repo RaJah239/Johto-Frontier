@@ -200,6 +200,7 @@ Shininess is not inherited: even two shiny parents can give a normal egg most of
 - Walking into one, pressing A on it, or being walked into by it starts a single wild battle with that Pokémon.
 - Shiny ones sparkle the first time they're on screen, and stay until you leave the map.
 - In the Bug-Catching Contest, the contest's Pokémon wander the park's grass instead, and there are no random grass encounters. Battling one is a contest battle, and throwing your last Park Ball ends the contest.
+- In the Safari Game, each area's Safari Pokémon wander its grass (for the time of day) and its water (its surf list), and there are no random grass or surfing encounters. Battling one is a Safari battle. Sweet Scent and fishing still work as before.
 
 - Coming and going
   - Entering a map through a door or warp fills it at once. Walking in from a neighbouring route or town brings them in one per step from outside the screen.

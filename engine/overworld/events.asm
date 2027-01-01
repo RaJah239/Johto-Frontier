@@ -1340,21 +1340,11 @@ RandomEncounter::
 	jr c, .nope
 	call CanEncounterWildMon
 	jr nc, .nope
-	ld hl, wStatusFlags2
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, [hl]
-	jr nz, .nope ; the contest's wild Pokémon only wander (wild_spawns.asm)
-	bit STATUSFLAGS2_SAFARI_GAME_F, [hl]
-	jr nz, .safari_game
+	ld a, [wStatusFlags2]
+	and (1 << STATUSFLAGS2_BUG_CONTEST_TIMER_F) | (1 << STATUSFLAGS2_SAFARI_GAME_F)
+	jr nz, .nope ; their wild Pokémon only wander (wild_spawns.asm)
 	farcall TryWildEncounter
-	jr nz, .nope
-	jr .ok
-
-.safari_game
-	farcall TryWildEncounter_Safari
-	jr nc, .nope
-	ld a, BANK(SafariZoneBattleScript)
-	ld hl, SafariZoneBattleScript
-	jr .done
+	jr z, .ok
 
 .nope
 	ld a, 1
@@ -1364,9 +1354,6 @@ RandomEncounter::
 .ok
 	ld a, BANK(WildBattleScript)
 	ld hl, WildBattleScript
-	; fallthrough
-
-.done
 	call CallScript
 	scf
 	ret

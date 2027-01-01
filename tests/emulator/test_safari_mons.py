@@ -3,8 +3,9 @@ engine/events/safari_zone/wild.asm), apart from the Bug-Catching Contest's.
 
 Each area has a list for the morning, the day (and evening) and the night,
 and the areas with water one for surfing and one per rod; a list's chances add
-up to 100. In a Safari Game, walking in grass, surfing, Sweet Scent and the
-rods pick from the area's lists, and the battle is a Safari battle.
+up to 100. In a Safari Game, the wandering Pokemon (on land and water), Sweet
+Scent and the rods pick from the area's lists, there are no random step
+encounters, and the battle is a Safari battle.
 """
 
 import re
@@ -14,7 +15,6 @@ import pytest
 
 from harness import SPECIES, Game
 from opening import reach_town
-from test_debug_menu import DEBUG_ROM, needs_debug_rom, new_debug_game
 from test_field_guide import CELLS, CHANCE_ROUTINES, GUIDE_FISH, GUIDE_GRASS, GUIDE_SURF, built_lists
 from test_safari_game import SAFARI_GAME_F, warp_to
 from test_safari_zone_maps import CONSTS, ROOT, arrival
@@ -127,7 +127,6 @@ def test_choose_has_nothing_outside_the_areas(game):
 
 
 PLAYER_NORMAL, PLAYER_SURF = 0, 4
-A_BUTTON, D_UP = 0x01, 0x40
 COLL_TALL_GRASS = 0x18
 
 
@@ -136,10 +135,6 @@ def in_grass(state=PLAYER_NORMAL, **more):
     every frame, so they go in just before the call)"""
     return {"wPlayerState": bytes((state,)), "wPlayerTileCollision": bytes((COLL_TALL_GRASS,)),
             "wWildEncounterCooldown": b"\x00", "wRepelEffect": b"\x00", **more}
-
-
-def encounters(game, name, tries, state=PLAYER_NORMAL):
-    return sum(bool(game.call(name, writes=in_grass(state))["carry"]) for _ in range(tries))
 
 
 def allowed_levels(mons):
@@ -160,14 +155,52 @@ def test_surfing_picks_from_the_surf_list(game, area):
         assert level in allowed.get(species, ()), (species, level)
         seen.add(species)
     assert len(seen) > 1
-    assert encounters(game, "TryWildEncounter_Safari", 120, PLAYER_SURF) > 0
 
 
 def test_no_surf_encounter_in_the_desert(game):
     warp_to(game, "SAFARI_ZONE_AREA_2", *arrival("SAFARI_ZONE_AREA_2"))
     assert not game.call("ChooseWildEncounter_Safari", writes=in_grass(PLAYER_SURF))["carry"]
-    assert encounters(game, "TryWildEncounter_Safari", 60, PLAYER_SURF) == 0
-    assert encounters(game, "TryWildEncounter_Safari", 60) > 0
+    assert not spawn_pick(game, SPRITEMOVEDATA_WILDSPAWN_SWIM, DAY)
+    assert spawn_pick(game, SPRITEMOVEDATA_WILDSPAWN, DAY)
+
+
+# wandering Pokemon in a game (engine/overworld/wild_spawns.asm)
+SPRITEMOVEDATA_WILDSPAWN, SPRITEMOVEDATA_WILDSPAWN_SWIM = 0x25, 0x26
+SPAWN_ON_LAND, SPAWN_ON_WATER = 1 << 0, 1 << 1
+
+
+def spawn_pick(game, movement, time):
+    """ChooseWildSpawnMon_Safari for a spawn with movement: (species, level),
+    or None"""
+    result = game.call("ChooseWildSpawnMon_Safari", A=movement, writes={"wTimeOfDay": bytes((time,))})
+    if not result["zero"]:
+        return None
+    return game.read("wTempWildMonSpecies")[0], game.read("wCurPartyLevel")[0]
+
+
+@pytest.mark.parametrize("area", AREAS)
+def test_spawns_pick_from_the_area_lists(game, area):
+    warp_to(game, area, *arrival(area))
+    picks = [("Surf", SPRITEMOVEDATA_WILDSPAWN_SWIM, DAY)] if area in WATER_AREAS else []
+    picks += [(name, SPRITEMOVEDATA_WILDSPAWN, time)
+              for time, name in ((MORN, "Morn"), (DAY, "Day"), (EVE, "Day"), (NITE, "Nite"))]
+    for name, movement, time in picks:
+        allowed = allowed_levels(LISTS[(area, name)])  # each list's own levels: no +0 to +3
+        for _ in range(30):
+            pick = spawn_pick(game, movement, time)
+            assert pick and pick[1] in allowed.get(pick[0], ()), (name, pick)
+
+
+@pytest.mark.parametrize("area, ground", [
+    ("SAFARI_ZONE_AREA_1", SPAWN_ON_LAND | SPAWN_ON_WATER),
+    ("SAFARI_ZONE_AREA_2", SPAWN_ON_LAND),
+    ("SAFARI_ZONE_AREA_3", SPAWN_ON_LAND | SPAWN_ON_WATER),
+    ("SAFARI_ZONE_AREA_4", SPAWN_ON_LAND | SPAWN_ON_WATER),
+    ("SAFARI_ZONE_ENTRANCE", 0),
+])
+def test_spawn_ground_follows_the_area_lists(game, area, ground):
+    warp_to(game, area, *(arrival(area) if area in AREAS else (3, 3)))
+    assert game.call("SafariSpawnGround")["A"] == ground
 
 
 def fish(game, rod, tries, safari=True):
@@ -198,37 +231,18 @@ def test_fishing_outside_a_game_uses_the_fish_groups(game):
     assert picks and {level for _, level in picks} == {10}  # the Pond's Old Rod level
 
 
-@needs_debug_rom
-def test_holding_a_stops_safari_encounters_in_the_debug_rom():
-    with Game(DEBUG_ROM) as game:
-        new_debug_game(game)
-        for area, state in (("SAFARI_ZONE_AREA_1", PLAYER_NORMAL), ("SAFARI_ZONE_AREA_3", PLAYER_SURF)):
-            warp_to(game, area, *arrival(area))
-            for held, found in ((0, True), (A_BUTTON | D_UP, False), (A_BUTTON, False)):
-                hits = sum(bool(game.call("TryWildEncounter_Safari",
-                                          writes=in_grass(state, hJoypadDown=bytes((held,))))["carry"])
-                           for _ in range(60))
-                assert bool(hits) == found, (area, held)
-
-
-def test_holding_a_does_not_stop_safari_encounters_in_the_normal_rom(game):
-    warp_to(game, "SAFARI_ZONE_AREA_1", *arrival("SAFARI_ZONE_AREA_1"))
-    assert sum(bool(game.call("TryWildEncounter_Safari", writes=in_grass(hJoypadDown=bytes((A_BUTTON,))))["carry"])
-               for _ in range(60))
-
-
 MOD_NOMAD_SIGIL = 4
 
 
-@pytest.mark.parametrize("state", [PLAYER_NORMAL, PLAYER_SURF])
-def test_nomad_sigil_stops_safari_encounters(game, state):
+def test_nomad_sigil_stops_safari_spawns(game):
     warp_to(game, "SAFARI_ZONE_AREA_1", *arrival("SAFARI_ZONE_AREA_1"))
-    assert encounters(game, "TryWildEncounter_Safari", 120, state) > 0
+    game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
+    assert not game.call("CheckWildSpawnsAllowed")["carry"]
     owned = bytearray(4)
     owned[MOD_NOMAD_SIGIL // 8] |= 1 << (MOD_NOMAD_SIGIL % 8)
     game.write("wModsOwned", bytes(owned))
     game.write("wModSlots", bytes((MOD_NOMAD_SIGIL + 1, 0, 0, 0)))
-    assert encounters(game, "TryWildEncounter_Safari", 120, state) == 0
+    assert game.call("CheckWildSpawnsAllowed")["carry"]
 
 
 def random_encounter_scripts(game, tries):
@@ -239,20 +253,16 @@ def random_encounter_scripts(game, tries):
     return scripts
 
 
-def test_random_encounter_in_a_game_runs_the_safari_battle_script(game):
+def test_no_random_encounter_in_a_game(game):
     warp_to(game, "SAFARI_ZONE_AREA_1", 18, 24)
     game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] | SAFARI_GAME_F,)))
-    scripts = random_encounter_scripts(game, 120)
-    assert scripts and set(scripts) == {game.symbol("SafariZoneBattleScript")}
-    species = game.read("wTempWildMonSpecies")[0]
-    times = {"Morn", "Day", "Nite"}
-    assert any(SPECIES[s] == species for t in times for _, s, *_ in LISTS[("SAFARI_ZONE_AREA_1", t)])
+    assert random_encounter_scripts(game, 120) == []  # its Pokemon only wander
 
 
 def test_random_encounter_outside_a_game_is_an_ordinary_wild_battle(game):
     warp_to(game, "SAFARI_ZONE_AREA_1", 18, 24)
     game.write("wStatusFlags2", bytes((game.read("wStatusFlags2")[0] & ~SAFARI_GAME_F & 0xFF,)))
-    assert game.symbol("SafariZoneBattleScript") not in random_encounter_scripts(game, 120)
+    assert set(random_encounter_scripts(game, 120)) <= {game.symbol("WildBattleScript")}
 
 
 def test_sweet_scent_in_a_game_picks_a_safari_mon(game):

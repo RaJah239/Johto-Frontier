@@ -354,18 +354,20 @@ and Pokedex Johto maps draw Route 14, Cliff Cave, Route 15 and the Safari Zone n
 Cianwood under their landmarks, and each map loads with its tileset and music. `test_safari_game.py` plays the Safari Game: the officer's
 fee, 30 balls and 500 steps, the steps running out, the last ball ending the game right after
 the battle (walking, fishing or Headbutt), leaving early or another way,
-Quit from the start menu, the status box, no visible spawns, Bait / Ball / Rock / Run in a
+Quit from the start menu, the status box, wandering spawns from Area 1's lists (touching one
+starts a Safari battle), Bait / Ball / Rock / Run in a
 Safari battle (a caught mon keeps the Safari Ball and gives no Exp.; the time icon's sprites
 leave with the menu), each area's name on its map sign, and Baoba's one Lucky Egg.
 `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
 which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
-Field Guide's 15 cells) and calls `ChooseWildEncounter_Safari`, `TryWildEncounter_Safari`,
-`RandomEncounter`, `SweetScentEncounter` and `Fish` in a game: land picks come from the area's
-list for the time of day, surfing and each rod from their own lists (the desert has none, and
-a rod keeps the fish group's bite chance), and run `SafariZoneBattleScript`. It also checks
-that the Field Guide lists and rates each area's Pokemon from those lists, and that holding A
-stops Safari encounters in the debug ROM only (skipped if `johtofrontier_debug.gbc` is not
-built). `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
+Field Guide's 15 cells) and calls `ChooseWildEncounter_Safari`, `ChooseWildSpawnMon_Safari`,
+`SafariSpawnGround`, `RandomEncounter`, `SweetScentEncounter` and `Fish` in a game: land picks
+and land spawns come from the area's list for the time of day, surfing, water spawns and each
+rod from their own lists at the lists' levels (the desert has none, and a rod keeps the fish
+group's bite chance), there are no random step encounters, and the Nomad Sigil stops spawns.
+It also checks that the Field Guide lists and rates each area's Pokemon from those lists.
+`test_wild_spawns.py` covers the Bug-Catching Contest's spawns (ContestMons, a contest battle,
+the last Park Ball ending the contest, no step encounters). `test_weather_chain.py` checks the Marshland's constant rain and the Desert's day and
 night weathers. Route 14 trainers' battles are not tested: like most JA route trainers they
 have no party data yet.
 

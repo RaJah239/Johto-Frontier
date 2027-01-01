@@ -76,12 +76,6 @@ CheckSafariGameMap:
 	and a
 	ret
 
-SafariZoneBattleScript::
-	randomwildmon
-	startbattle
-	reloadmapafterbattle ; ends the game here if that was the last ball
-	end
-
 SafariZoneTimeUpScript:
 	playsound SFX_ELEVATOR_END
 	opentext

@@ -207,9 +207,37 @@ def test_start_menu_box_shows_steps_and_balls(game):
     assert tilemap[40 + 1:40 + 9] == encode_text("Balls: 7")
 
 
-def test_no_visible_wild_spawns_in_a_game(game):
+def area_1_species(game):
+    """{species id: levels} of Area 1's lists for now and its surf list"""
+    from test_safari_mons import LISTS, allowed_levels
+    time = game.read("wTimeOfDay")[0]
+    name = ("Morn", "Day", "Nite", "Day")[time]
+    allowed = allowed_levels(LISTS[("SAFARI_ZONE_AREA_1", name)])
+    for species, levels in allowed_levels(LISTS[("SAFARI_ZONE_AREA_1", "Surf")]).items():
+        allowed.setdefault(species, set()).update(levels)
+    return allowed
+
+
+def test_wild_spawns_in_a_game_are_the_area_mons(game):
+    from test_wild_spawns import LEVEL, SPAWN_SHINY, SPECIES as SPAWN_SPECIES, spawns
     start_game_in_area_1(game)
-    assert game.call("CheckWildSpawnsAllowed")["carry"]  # no spawns
+    assert not game.call("CheckWildSpawnsAllowed")["carry"]
+    found = spawns(game)
+    assert found
+    allowed = area_1_species(game)
+    for _, obj in found:
+        key = (obj[SPAWN_SPECIES] | obj[SPAWN_SPECIES + 1] << 8) & ~SPAWN_SHINY  # species index
+        assert obj[LEVEL] & 0x7F in allowed.get(key, ()), (hex(key), obj[LEVEL])
+
+
+def test_touching_a_wild_spawn_in_a_game_starts_a_safari_battle(game):
+    from test_wild_spawns import SPAWN_EVENT, WILDSPAWN_EVENT_TOUCH, set_player_byte, spawns
+    start_game_in_area_1(game)
+    index, _ = spawns(game)[0]
+    set_player_byte(game, SPAWN_EVENT, WILDSPAWN_EVENT_TOUCH | index)
+    game.until(lambda: game.read_raw("wBattleMode") != b"\x00", limit=2000)
+    # StartBattle makes it a Safari battle after the intro's text
+    game.until(lambda: game.read("wBattleType")[0] == battle_type("BATTLETYPE_SAFARI"), limit=2000, button="b")
 
 
 class SafariBattle:

@@ -11,8 +11,9 @@
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
 ; leaves. Random grass encounters still happen as before, but not in the
-; Bug-Catching Contest: its Pokémon (ContestMons) only wander, and a battle
-; with one is a contest battle.
+; Bug-Catching Contest or a Safari Game: their Pokémon (ContestMons, the
+; area's SafariZoneMons) only wander, and a battle with one is a contest or
+; Safari battle (StartBattle makes it one).
 ; While the player takes no step (turning, bumping, standing on a bike or
 ; surfing all count), every WILD_SPAWN_IDLE_FRAMES frames one more comes in
 ; on screen: first its tell (a rustle, or a ripple on water), then its puff.
@@ -155,11 +156,19 @@ SpawnWildMons::
 	ld [wWildSpawnStepPending], a ; not the last map's step
 	ld [wWildSpawnGround], a
 	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_SAFARI_GAME_F, a
+	jr nz, .safari
 	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
 	jr z, .not_contest
 	ld a, 1 << SPAWN_ON_LAND_F ; the Bug-Catching Contest's ContestMons
+	jr .got_ground
+
+.safari
+	farcall SafariSpawnGround ; the area's SafariZoneMons
+.got_ground
 	ld [wWildSpawnGround], a
 	jr .no_water
+
 .not_contest
 	farcall HasLandWildMons
 	jr nc, .no_land
@@ -192,9 +201,6 @@ CheckWildSpawnsAllowed:
 	ld a, [wStatusFlags]
 	bit STATUSFLAGS_NO_WILD_ENCOUNTERS_F, a
 	jr nz, .no
-	ld a, [wStatusFlags2]
-	bit STATUSFLAGS2_SAFARI_GAME_F, a
-	jr nz, .no ; not during the Safari Game
 	farcall CheckNomadSigil
 	jr nz, .no ; the Nomad Sigil mod: no wild battles
 	ld a, [wRepelEffect]

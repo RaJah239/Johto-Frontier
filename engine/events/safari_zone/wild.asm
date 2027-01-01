@@ -1,40 +1,43 @@
-; Wild Pokemon in a Safari Game: RandomEncounter, Sweet Scent and the rods
-; pick them from SafariZoneMons (data/wild/safari_mons.asm), apart from the
-; Bug-Catching Contest's.
+; Wild Pokemon in a Safari Game: the wandering ones (engine/overworld/
+; wild_spawns.asm), Sweet Scent and the rods pick them from SafariZoneMons
+; (data/wild/safari_mons.asm). A game has no random step encounters.
 
-TryWildEncounter_Safari::
-; From RandomEncounter in a Safari Game. Returns carry with a wild Pokemon from
-; SafariZoneMons: at SAFARI_SURF_RATE while surfing, else at the Bug-Catching
-; Contest's rate in tall grass.
-if DEF(_DEBUG)
-	ldh a, [hJoypadDown]
-	and A_BUTTON
-	jr nz, .no ; holding A ignores encounters, as TryWildEncounter does
-endc
-	; the Nomad Sigil mod prevents them, as in TryWildEncounter
-	farcall CheckNomadSigil
-	jr nz, .no
-	call IsSafariSurfing
-	ld b, SAFARI_SURF_RATE
-	jr z, .got_rate
-	ld a, [wPlayerTileCollision]
-	call CheckSuperTallGrassTile
-	ld b, 40 percent
-	jr z, .got_rate
-	ld b, 20 percent
-.got_rate
-	farcall ApplyMusicEffectOnEncounterRate
-	farcall ApplyCleanseTagEffectOnEncounterRate
-	call Random
-	ldh a, [hRandomAdd]
-	cp b
-	jr nc, .no
-	call ChooseWildEncounter_Safari
+SafariSpawnGround::
+; a = the ground (SPAWN_ON_* bits) of this area's wandering Pokemon in a Safari
+; Game: land for its time-of-day lists, water for its surf list; 0 outside
+; the areas.
+	call FindSafariArea
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret nc
-	farjp CheckRepelEffect
+	ld b, a
+	assert SAFARI_LIST_MORN == 0
+	ld a, [hli]
+	or [hl]
+	jr z, .no_land
+	set SPAWN_ON_LAND_F, b
+.no_land
+	ld de, SAFARI_LIST_SURF * 2 - 1
+	add hl, de
+	ld a, [hli]
+	or [hl]
+	jr z, .no_water
+	set SPAWN_ON_WATER_F, b
+.no_water
+	ld a, b
+	ret
 
-.no
-	and a
+ChooseWildSpawnMon_Safari::
+; ChooseWildSpawnMon in a Safari Game, for a spawn with movement a: from this
+; area's surf list for one on water (SPRITEMOVEDATA_WILDSPAWN_SWIM), else its
+; list for the time of day. z if one.
+	cp SPRITEMOVEDATA_WILDSPAWN_SWIM
+	ld e, SAFARI_LIST_SURF
+	jr z, .got_list
+	call GetSafariTimeList
+.got_list
+	call ChooseSafariMon
+	sbc a ; carry: -1
+	inc a ; ... z
 	ret
 
 IsSafariSurfing:
@@ -51,41 +54,15 @@ ChooseWildEncounter_Safari::
 ; carry; no carry if the map has no such list.
 	ld e, SAFARI_LIST_SURF
 	call IsSafariSurfing
-	jr z, ChooseSafariMon
-	; morning, day (and evening), night
-	assert MORN_F == SAFARI_LIST_MORN && DAY_F == SAFARI_LIST_DAY && NITE_F == SAFARI_LIST_NITE && EVE_F == 3
-	ld a, [wTimeOfDay]
-	cp EVE_F
-	jr nz, .got_time
-	ld a, DAY_F
-.got_time
-	ld e, a
+	call nz, GetSafariTimeList
 	; fallthrough
 
 ChooseSafariMon::
 ; Pick a wild Pokemon (wTempWildMonSpecies, wCurPartyLevel) from list e
 ; (SAFARI_LIST_*) of this map's SafariZoneMons entry, and return carry; no
 ; carry if the map has no such list.
-	ld hl, SafariZoneMons
-.find_map
-	ld a, [hli]
-	cp -1
-	ret z ; no carry
-	ld b, a
-	ld a, [hli]
-	ld c, a
-	ld a, [wMapGroup]
-	cp b
-	jr nz, .next_map
-	ld a, [wMapNumber]
-	cp c
-	jr z, .got_map
-.next_map
-	ld bc, NUM_SAFARI_LISTS * 2
-	add hl, bc
-	jr .find_map
-
-.got_map
+	call FindSafariArea
+	ret nc
 	ld d, 0
 	add hl, de
 	add hl, de
@@ -130,6 +107,41 @@ ChooseSafariMon::
 	ld [wCurPartyLevel], a
 	scf
 	ret
+
+GetSafariTimeList:
+; e = the list (SAFARI_LIST_*) for the time of day: morning, day (and
+; evening), night
+	assert MORN_F == SAFARI_LIST_MORN && DAY_F == SAFARI_LIST_DAY && NITE_F == SAFARI_LIST_NITE && EVE_F == 3
+	ld a, [wTimeOfDay]
+	cp EVE_F
+	jr nz, .got_time
+	ld a, DAY_F
+.got_time
+	ld e, a
+	ret
+
+FindSafariArea:
+; hl = the list pointers of this map's SafariZoneMons entry, and carry; no
+; carry if the map has none. Preserves de.
+	ld hl, SafariZoneMons
+.find_map
+	ld a, [hli]
+	cp -1
+	ret z ; no carry
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	ld a, [wMapGroup]
+	cp b
+	jr nz, .next_map
+	ld a, [wMapNumber]
+	cp c
+	scf
+	ret z
+.next_map
+	ld bc, NUM_SAFARI_LISTS * 2
+	add hl, bc
+	jr .find_map
 
 INCLUDE "data/wild/safari_mons.asm"
 

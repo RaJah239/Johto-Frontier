@@ -1,6 +1,6 @@
 ; Wild Pokemon of the Safari Zone's areas during a Safari Game
-; (ChooseWildEncounter_Safari in engine/events/safari_zone/wild.asm), apart
-; from the Bug-Catching Contest's.
+; (engine/events/safari_zone/wild.asm): the wandering ones, Sweet Scent's and
+; the rods', apart from the Bug-Catching Contest's.
 ;
 ; Each area has a list for the morning, the day (and evening) and the night,
 ; and one each for surfing and for the Old, Good and Super Rods (0 for an
@@ -26,7 +26,6 @@ ENDM
 
 DEF SAFARI_MONS_CHANCE = 0
 DEF SAFARI_MON_LENGTH EQU 5
-DEF SAFARI_SURF_RATE EQU 8 percent ; per step while surfing
 
 MACRO safari_area
 ; map, then its lists in SAFARI_LIST_* order: morning, day, night, surf,
