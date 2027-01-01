@@ -127,6 +127,9 @@ DEF MAPOBJECT_SPAWN_LEVEL   EQU MAPOBJECT_EVENT_FLAG + 2 ; the first padding byt
 DEF MAPOBJECT_SPAWN_STATE   EQU MAPOBJECT_EVENT_FLAG + 3 ; behavior and state (WILDSPAWN_*)
 DEF MAPOBJECT_SPAWN_MODS    EQU MAPOBJECT_SIGHT_RANGE    ; modifiers (OW_SPEEDY...)
 DEF SPAWN_SHINY_F EQU 7 ; in the high byte of MAPOBJECT_SPAWN_SPECIES
+DEF SPAWN_TELL_F  EQU 7 ; in MAPOBJECT_SPAWN_LEVEL: it comes in with a tell before its puff (ShowSpawnPoof)
+DEF SPAWN_LEVEL_MASK EQU ~(1 << SPAWN_TELL_F) & $ff
+	assert MAX_LEVEL <= SPAWN_LEVEL_MASK
 
 ; overworld behaviors (data/pokemon/overworld_behaviors.asm)
 	const_def
@@ -191,6 +194,7 @@ DEF WILD_SPAWN_PENDING_STEP_F  EQU 0 ; CountStep counted a step: WildSpawnStep
 DEF WILD_SPAWN_PENDING_RESET_F EQU 1 ; spawns a reset marked are still to go (OW_RESET_F)
 DEF WILD_SPAWN_PENDING_RESPAWN_F EQU 2 ; a respawn (off screen)
 DEF WILD_SPAWN_PENDING_SHOW_F EQU 3 ; spawns in view with no object struct yet (WildSpawnShowFrame)
+DEF WILD_SPAWN_PENDING_IDLE_F EQU 4 ; the respawn is a standing player's (WildSpawnIdleFrame): on screen, with a tell
 DEF WILD_SPAWN_PENDING_ROUND   EQU 1 << 6 ; bits 6-7: searches for its spot done so far
 
 ; wWildSpawnGround: the ground the map's spawns come on (SpawnWildMons; for a

@@ -186,4 +186,8 @@ hDexDirectEntry:: db
 hItemTargetSelected:: db
 hVBlankHookFunction:: ds 3
 
+; frames since the player's last step, up to WILD_SPAWN_IDLE_FRAMES
+; (WildSpawnIdleFrame in engine/overworld/wild_spawns.asm)
+hWildSpawnIdle:: db
+
 ENDSECTION

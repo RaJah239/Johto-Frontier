@@ -11,6 +11,12 @@
 ; either axis), all but the shiny ones are taken away (off screen at once, on
 ; screen with a puff), and new ones come in. Shiny ones stay until the player
 ; leaves. Random grass encounters still happen as before.
+; While the player takes no step (turning, bumping, standing on a bike or
+; surfing all count), every WILD_SPAWN_IDLE_FRAMES frames one more comes in
+; on screen: first its tell (a rustle, or a ripple on water), then its puff.
+; A spawn ages on those ticks only: after WILD_SPAWN_LIFETIME of them (30
+; seconds), it goes as a reset's do (with a puff, or diving on water). Shiny
+; ones stay.
 ; Walking into one, pressing A on it or being walked into by it starts a
 ; single wild battle with it; it's removed afterwards. Each species has two
 ; behaviors and some modifiers (data/pokemon/overworld_behaviors.asm), which
@@ -51,6 +57,18 @@ DEF WILD_SPAWN_NEAR_DISTANCE EQU 4 ; or, on its last search round, this near (Wi
 DEF WILD_SPAWN_RESET_X EQU 15 ; steps across
 DEF WILD_SPAWN_RESET_Y EQU 14 ; steps up or down (13.5, rounded up)
 DEF WILD_SPAWN_POOF_FRAMES EQU 16
+DEF WILD_SPAWN_TELL_FRAMES EQU 60 ; a standing player's new spawn shows its tell this long before its puff
+DEF WILD_SPAWN_DIVE_FRAMES EQU 24 ; a water spawn's ripple as it goes
+; while the player takes no step (WildSpawnIdleFrame): a tick every 2 seconds
+DEF WILD_SPAWN_IDLE_FRAMES EQU 120
+	assert WILD_SPAWN_IDLE_FRAMES < $100
+; a spawn's age: the high nibble of its MAPOBJECT_TIMEOFDAY, ticks left (the
+; low nibble stays ANYTIME); a new one has all of them (-1)
+DEF WILD_SPAWN_AGE EQU 1 << 4
+DEF WILD_SPAWN_LIFETIME EQU $f ; ticks: 30 seconds
+	assert ANYTIME == $f
+; FindSpawnSpot: e's bit 7 picks a spot on screen, not around it
+DEF SPAWN_SPOT_ON_SCREEN_F EQU 7
 DEF WILD_SPAWN_RADIUS EQU $22 ; wander radius: 2 steps each way
 
 ; WildSpawnBrain ranges, in steps from the player (Bold: +2, Timid: -1)
@@ -123,6 +141,7 @@ ClearWildSpawns::
 	ld [wSpawnEmote], a
 	ld [wSpawnEmoteTimer], a
 	ld [wSpawnBuild], a
+	ldh [hWildSpawnIdle], a
 	ret
 
 SpawnWildMons::
@@ -603,11 +622,14 @@ FindUnusedSpawnSprite:
 FindSpawnSpot:
 ; Returns d, e = a free spot (map object coordinates) on the map's spawn
 ; ground (wWildSpawnGround) for a spawn at least e steps from the player on
-; either axis, and a = the tries left (its own too), or carry after d tries.
+; either axis (with SPAWN_SPOT_ON_SCREEN_F, on screen), and a = the tries left
+; (its own too), or carry after d tries.
 	ld c, e
 	ld b, d
 .loop
 	push bc
+	bit SPAWN_SPOT_ON_SCREEN_F, c
+	jr nz, .on_screen
 	call Random
 	and SPAWN_AREA_SIZE - 1
 	ld d, a
@@ -620,6 +642,28 @@ FindSpawnSpot:
 	ld e, a
 	ld a, [wYCoord]
 	add 4 - SPAWN_AREA_SIZE / 2
+	jr .got_spot
+
+.on_screen
+; its columns and rows from wXCoord and wYCoord (SpawnPuffOnScreen's)
+	res SPAWN_SPOT_ON_SCREEN_F, c
+.x
+	call Random
+	and $f
+	cp SCREEN_WIDTH / 2
+	jr nc, .x
+	ld d, a
+	ld a, [wXCoord]
+	add d
+	ld d, a
+.y
+	call Random
+	and $f
+	cp SCREEN_HEIGHT / 2
+	jr nc, .y
+	ld e, a
+	ld a, [wYCoord]
+.got_spot
 	add e
 	ld e, a
 	call CheckSpawnSpot
@@ -836,7 +880,8 @@ PlaceWildSpawn:
 	inc hl
 	ld [hl], 0 ; MAPOBJECT_PALETTE (the species' colors)
 	inc hl
-	ld [hl], -1 ; MAPOBJECT_TIMEOFDAY (always)
+	ld [hl], -1 ; MAPOBJECT_TIMEOFDAY (always; all its ticks left: WILD_SPAWN_AGE)
+	assert LOW(-1) == WILD_SPAWN_LIFETIME * WILD_SPAWN_AGE | ANYTIME
 	inc hl
 	ld [hl], OBJECTTYPE_WILDSPAWN ; MAPOBJECT_TYPE
 	ld hl, MAPOBJECT_EVENT_FLAG
@@ -929,7 +974,12 @@ WildSpawnStep::
 ; in from outside the screen: its spot is searched for on the next frames
 ; (WildSpawnFrame). While a Repel lasts or the Nomad Sigil is equipped, none
 ; comes in, and all but the shiny ones are taken away (MarkWildSpawns): the
-; shiny ones stay until the player leaves the map.
+; shiny ones stay until the player leaves the map. A step starts the idle
+; count again (WildSpawnIdleFrame).
+	xor a
+	ldh [hWildSpawnIdle], a
+	ld hl, wWildSpawnStepPending
+	res WILD_SPAWN_PENDING_IDLE_F, [hl]
 	ld a, [wXCoord]
 	ld hl, wWildSpawnResetX
 	sub [hl]
@@ -1015,6 +1065,12 @@ ResetWildSpawns:
 MarkWildSpawns:
 ; Mark every spawn but the shiny ones (OW_RESET_F) to be taken away on the
 ; next frames (WildSpawnResetFrame).
+	ld d, 0
+	; fallthrough
+
+_MarkWildSpawns:
+; ... with d = 0; else each ages d (WILD_SPAWN_AGE), and only one with no
+; ticks left is marked (AgeWildSpawns)
 	ld a, FIRST_SPAWN_OBJECT
 .loop
 	push af
@@ -1027,6 +1083,21 @@ MarkWildSpawns:
 	jr nz, .next
 	ld hl, MAPOBJECT_SPAWN_MODS
 	add hl, bc
+	ld a, d
+	and a
+	jr z, .mark
+	bit OW_RESET_F, [hl]
+	jr nz, .next ; (already going: its age is left as it is)
+	ld hl, MAPOBJECT_TIMEOFDAY
+	add hl, bc
+	ld a, [hl]
+	sub d
+	ld [hl], a
+	cp WILD_SPAWN_AGE
+	jr nc, .next
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+.mark
 	set OW_RESET_F, [hl]
 	ld hl, wWildSpawnStepPending
 	set WILD_SPAWN_PENDING_RESET_F, [hl]
@@ -1036,6 +1107,39 @@ MarkWildSpawns:
 	cp LAST_SPAWN_OBJECT + 1
 	jr c, .loop
 	ret
+
+WildSpawnIdleFrame::
+; PlayerEvents, on each frame the player is free to move (no script, menu or
+; text: those hold the count): every WILD_SPAWN_IDLE_FRAMES frames with no
+; step (WildSpawnStep starts the count again), the spawns age (AgeWildSpawns)
+; and, while the map has room, one more comes in on screen with a tell
+; (WildSpawnFrame). Not during a search already going.
+	ldh a, [hWildSpawnIdle]
+	inc a
+	ldh [hWildSpawnIdle], a
+	cp WILD_SPAWN_IDLE_FRAMES
+	ret c
+	xor a
+	ldh [hWildSpawnIdle], a
+	call AgeWildSpawns
+	ld hl, wWildSpawnStepPending
+	bit WILD_SPAWN_PENDING_RESPAWN_F, [hl]
+	ret nz
+	call CheckWildSpawnsAllowed
+	ret c
+	call CheckWildSpawnRoom
+	ret c
+	ld hl, wWildSpawnStepPending
+	ld a, [hl]
+	or 1 << WILD_SPAWN_PENDING_RESPAWN_F | 1 << WILD_SPAWN_PENDING_IDLE_F
+	ld [hl], a
+	ret
+
+AgeWildSpawns:
+; Each spawn but the shiny ones and the ones already going ages a tick: one
+; with none left is taken away as a reset's are (WildSpawnResetFrame).
+	ld d, WILD_SPAWN_AGE
+	jr _MarkWildSpawns
 
 WildSpawnResetFrame:
 ; Take away one spawn a reset marked (OW_RESET_F): at once if it's off screen
@@ -1138,11 +1242,25 @@ WildSpawnFrame::
 	jr c, .done
 ; outside the screen, but on the last round nearer (with a puff), so a small
 ; patch of grass around the player still refills; not while an emote or the
-; map name sign is up (the puff needs them gone)
-	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
+; map name sign is up (the puff needs them gone). A standing player's is on
+; screen (WildSpawnIdleFrame): it waits for them.
 	ld a, [wSpawnEmote]
 	ld hl, wLandmarkSignTimer
 	or [hl]
+	ld e, a
+	ld a, [wWildSpawnStepPending]
+	bit WILD_SPAWN_PENDING_IDLE_F, a
+	jr z, .walking
+	ld a, e
+	and a
+	ret nz
+	ld e, WILD_SPAWN_MIN_DISTANCE | 1 << SPAWN_SPOT_ON_SCREEN_F
+	jr .got_distance
+
+.walking
+	ld a, e
+	and a
+	ld e, WILD_SPAWN_OFFSCREEN_DISTANCE
 	jr nz, .got_distance
 	ld a, [wWildSpawnStepPending]
 	and %11 * WILD_SPAWN_PENDING_ROUND
@@ -1153,9 +1271,16 @@ WildSpawnFrame::
 	ld d, WILD_SPAWN_FRAME_TRIES
 	call AddWildSpawn
 	jr c, .no_spot
-; in view: its sprite is built on a later frame (WildSpawnShowFrame)
+; in view: its sprite is built on a later frame (WildSpawnShowFrame); a
+; standing player's shows its tell first (ShowSpawnPoof)
 	ld hl, wWildSpawnStepPending
 	set WILD_SPAWN_PENDING_SHOW_F, [hl]
+	bit WILD_SPAWN_PENDING_IDLE_F, [hl]
+	jr z, .done
+	call GetMapObject
+	ld hl, MAPOBJECT_SPAWN_LEVEL
+	add hl, bc
+	set SPAWN_TELL_F, [hl]
 	jr .done
 
 .no_spot
@@ -1171,7 +1296,7 @@ WildSpawnFrame::
 ; found, no spot (the next step tries again), no longer allowed, or full
 	ld hl, wWildSpawnStepPending
 	ld a, [hl]
-	and ~(%11 * WILD_SPAWN_PENDING_ROUND | 1 << WILD_SPAWN_PENDING_RESPAWN_F)
+	and ~(%11 * WILD_SPAWN_PENDING_ROUND | 1 << WILD_SPAWN_PENDING_RESPAWN_F | 1 << WILD_SPAWN_PENDING_IDLE_F)
 	ld [hl], a
 	ret
 
@@ -1228,6 +1353,8 @@ WildSpawnShowFrame:
 	pop de
 	xor a
 	ld [wSpawnBuild], a
+	ldh a, [hVBlankCounter]
+	ld [wSpawnBuildFrame], a ; (no emote now: WildSpawnEmoteRequest)
 	ld a, e
 	call GetMapObject
 	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
@@ -1441,30 +1568,41 @@ ShowNewWildSpawn:
 	ld a, [hl]
 	jr z, .unseen_hider
 	call SpawnPuffOnScreen
-	jr nc, .done ; off screen
+	jr nc, .no_tell ; off screen
 	ld a, [wSpawnEmote]
 	and a
-	jr nz, .done
-; hidden until its puff (WildSpawnEmoteRequest: it loads the puff's tiles,
-; which takes a frame, so not here)
+	jr nz, .no_tell
+; hidden until its puff, or first its tell (WildSpawnEmoteRequest: it loads
+; the puff's tiles, which takes a frame, so not here)
 	ld a, e
 	or SPAWN_EMOTE_POOF
 	ld [wSpawnEmote], a
-	jr .hidden
+	call .Hide
+	jr .done
 
 .unseen_hider
 ; unseen until the player comes close: no puff
 	call GetObjectStruct
-.hidden
-	ld hl, OBJECT_FLAGS1
+	call .Hide
+.no_tell
+; shown with no puff: no tell either
+	ld a, e
+	call GetMapObject
+	ld hl, MAPOBJECT_SPAWN_LEVEL
 	add hl, bc
-	set INVISIBLE_F, [hl]
+	res SPAWN_TELL_F, [hl]
 .done
 	pop af
 	ldh [hObjectStructIndex], a
 	pop af
 	ldh [hMapObjectIndex], a
 	and a ; built (or no object struct free)
+	ret
+
+.Hide:
+	ld hl, OBJECT_FLAGS1
+	add hl, bc
+	set INVISIBLE_F, [hl]
 	ret
 
 FixSpawnSpriteMidStep:
@@ -1750,6 +1888,7 @@ WildSpawnLoadBattle:
 	ld hl, MAPOBJECT_SPAWN_LEVEL
 	add hl, bc
 	ld a, [hl]
+	and SPAWN_LEVEL_MASK
 	ld [wCurPartyLevel], a
 	ld hl, MAPOBJECT_SPAWN_SPECIES
 	add hl, bc
@@ -1824,12 +1963,23 @@ WildSpawnEmote:
 	call GetMapObject
 	call IsWildSpawn
 	ret nz
-; a reset's puff takes the spawn away; a respawn's shows it
+; a reset's puff takes the spawn away; a respawn's shows it, and its tell
+; asks for its puff
 	ld hl, MAPOBJECT_SPAWN_MODS
 	add hl, bc
 	bit OW_RESET_F, [hl]
 	ld a, d
 	jmp nz, RemoveWildSpawn
+	ld hl, MAPOBJECT_SPAWN_LEVEL
+	add hl, bc
+	bit SPAWN_TELL_F, [hl]
+	jr z, .show
+	res SPAWN_TELL_F, [hl]
+	or SPAWN_EMOTE_POOF
+	ld [wSpawnEmote], a
+	ret
+
+.show
 	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
 	add hl, bc
 	ld a, [hl]
@@ -1877,7 +2027,17 @@ DeleteSpawnEmote:
 WildSpawnEmoteRequest:
 ; With no spawn emote shown: show the emote a spawn asked for over it, or else
 ; the sparkle of a shiny spawn on screen (first the request: the sparkle would
-; overwrite it, and a respawn waits hidden for its puff).
+; overwrite it, and a respawn waits hidden for its puff). Not on the frame a
+; spawn's sprite was copied (WildSpawnShowFrame): with the emote's objects,
+; a weather fade's frame ran past VBlank.
+	ld a, [wSpawnBuild]
+	and a
+	jr nz, .not_copied
+	ldh a, [hVBlankCounter]
+	ld hl, wSpawnBuildFrame
+	cp [hl]
+	ret z
+.not_copied
 	ld hl, wSpawnEmote
 	ld a, [hl]
 	and a
@@ -1969,20 +2129,66 @@ ShowSpawnPoof:
 ; Spawn e (map object, with SPAWN_EMOTE_POOF) with object struct d goes
 ; invisible under a puff (PuffEmoteGFX, with SFX_BALL_POOF) for
 ; WILD_SPAWN_POOF_FRAMES frames, then WildSpawnEmote takes it away (one a reset
-; marked) or shows it (a respawn: ShowNewWildSpawn). The puff starts
-; invisible: ShowPoofEmote shows it.
+; marked) or shows it (a respawn: ShowNewWildSpawn). A water spawn that goes
+; dives instead (a ripple), and a standing player's new one (SPAWN_TELL_F)
+; shows its tell first (a rustle, dust in a cave, or a ripple): WildSpawnEmote
+; then asks for its puff. The puff starts invisible: ShowPoofEmote shows it.
 	push de
 	ld a, d
 	call GetObjectStruct
 	ld hl, OBJECT_FLAGS1
 	add hl, bc
 	set INVISIBLE_F, [hl]
-	ld de, PuffEmoteGFX
+	ld a, e
+	and WILDSPAWN_EVENT_OBJECT_MASK
+	call GetMapObject
+	call GetSpawnGround
+	and 1 << SPAWN_ON_WATER_F
+	ld e, a ; nz: on water
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	bit OW_RESET_F, [hl]
+	ld hl, SpawnPoofs.puff
+	jr z, .coming
+	ld a, e
+	and a
+	jr z, .got_poof
+	ld hl, SpawnPoofs.dive
+	jr .got_poof
+
+.coming
+	push hl
+	ld hl, MAPOBJECT_SPAWN_LEVEL
+	add hl, bc
+	bit SPAWN_TELL_F, [hl]
+	pop hl
+	jr z, .got_poof
+	ld hl, SpawnPoofs.ripple
+	ld a, e
+	and a
+	jr nz, .got_poof
+	ld hl, SpawnPoofs.rustle
+	ld a, [wEnvironment]
+	cp CAVE
+	jr z, .dust
+	cp DUNGEON
+	jr nz, .got_poof
+.dust
+	ld hl, SpawnPoofs.dust
+.got_poof
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	push hl
 	call LoadSpawnEmoteGFX
+	pop hl
 	pop de
 	push de
+	ld a, [hli]
+	ld c, a
+	push hl
 	ld a, d
-	ld c, PAL_OW_EMOTE_GRAY
 	call SpawnEmoteObject
 	call FindSpawnEmote
 	jr c, .no_puff
@@ -1990,12 +2196,30 @@ ShowSpawnPoof:
 	add hl, de
 	set INVISIBLE_F, [hl]
 .no_puff
-	ld de, SFX_BALL_POOF
+	pop hl
+	ld a, [hli]
+	ld e, a
+	ld d, 0
+	ld c, [hl] ; its frames
+	push bc
 	call PlaySFX
+	pop bc
 	pop de
 	ld a, e
-	ld c, WILD_SPAWN_POOF_FRAMES
-	jr _ShowSpawnEmote
+	jmp _ShowSpawnEmote
+
+SpawnPoofs:
+; gfx (in this bank), palette, sound, frames
+MACRO spawn_poof
+	dw \1
+	db \2, \3, \4
+	assert \3 < $100
+ENDM
+.puff   spawn_poof PuffEmoteGFX,   PAL_OW_EMOTE_GRAY,  SFX_BALL_POOF,     WILD_SPAWN_POOF_FRAMES
+.dive   spawn_poof RippleEmoteGFX, PAL_OW_EMOTE_BLUE,  SFX_WATER_GUN,     WILD_SPAWN_DIVE_FRAMES
+.ripple spawn_poof RippleEmoteGFX, PAL_OW_EMOTE_BLUE,  SFX_WATER_GUN,     WILD_SPAWN_TELL_FRAMES
+.rustle spawn_poof RustleEmoteGFX, PAL_OW_EMOTE_GREEN, SFX_GRASS_RUSTLE,  WILD_SPAWN_TELL_FRAMES
+.dust   spawn_poof RustleEmoteGFX, PAL_OW_EMOTE_GRAY,  SFX_GRASS_RUSTLE,  WILD_SPAWN_TELL_FRAMES
 
 ShowPoofEmote:
 ; Once the puff object has moved (MovementFunction_Emote put it above the
@@ -2973,8 +3197,10 @@ endr
 	pop bc
 	ld hl, MAPOBJECT_SPAWN_LEVEL
 	add hl, bc
+	ld h, [hl]
+	res SPAWN_TELL_F, h
 	dec a
-	cp [hl] ; nc if the lead is stronger
+	cp h ; nc if the lead is stronger
 	ccf
 	pop hl
 	ret
@@ -3262,3 +3488,7 @@ endr
 SparkleEmoteGFX: INCBIN "gfx/emotes/sparkle.2bpp"
 	assert @ % 16 == 0
 PuffEmoteGFX: INCBIN "gfx/emotes/puff.2bpp"
+	assert @ % 16 == 0
+RippleEmoteGFX: INCBIN "gfx/emotes/ripple.2bpp"
+	assert @ % 16 == 0
+RustleEmoteGFX: INCBIN "gfx/emotes/rustle.2bpp"

@@ -133,7 +133,8 @@ def test_spawns_appear_on_route_grass(route_state):
         for index, obj in found:
             assert SPRITE_SPAWN_1 <= obj[SPRITE] < SPRITE_SPAWN_1 + NUM_SPAWN_SPRITE_SLOTS
             assert obj[MOVEMENT] == SPRITEMOVEDATA_WILDSPAWN
-            assert obj[TIMEOFDAY] == 0xFF
+            assert obj[TIMEOFDAY] & 0xF == 0xF  # always shown (ANYTIME)...
+            assert obj[TIMEOFDAY] >> 4  # ...with ticks left (it ages while the player stands)
             assert obj[LEVEL]
             key = obj[SPECIES] | obj[SPECIES + 1] << 8
             assert key & ~SPAWN_SHINY, index
@@ -331,6 +332,7 @@ def test_repel_takes_spawns_away_until_it_wears_off(route_state):
         assert len(found) >= 2
         for index, _ in found:
             take_off_screen(game, index)
+        set_idle(game, 0)  # no tick of the game's own meanwhile
         shiny = found[0][0]
         make_shiny(game, shiny)
         spot = reset_spot(game)
@@ -492,6 +494,7 @@ def test_spawns_reset_a_screen_and_a_half_away(route_state, dx, dy, reset):
         assert len(found) >= 2
         for index, _ in found:
             take_off_screen(game, index)
+        set_idle(game, 0)  # no tick of the game's own meanwhile
         shiny = found[0][0]
         make_shiny(game, shiny)
         before = spawn_keys(game)
@@ -1624,6 +1627,8 @@ def test_water_spawns_stay_on_water(shore_state):
                 if obj[STRUCT_ID] == 0xFF:
                     continue
                 struct = game.gb.memory[bank, base + obj[STRUCT_ID] * length:base + (obj[STRUCT_ID] + 1) * length]
+                if not struct[0]:
+                    continue  # one whose time is up, caught mid-removal (the calls here make frames run long)
                 assert struct[OBJECT_PALETTE] & SWIMMING
                 spot = (struct[OBJECT_MAP_X], struct[OBJECT_MAP_Y])
                 assert collision_at(game, *spot) == COLL_WATER, spot
@@ -1659,3 +1664,311 @@ def test_a_spawn_moving_away_keeps_its_ground(town_state, swim):
                 assert coll == COLL_WATER if swim else coll in land, (obj[X], obj[Y], hex(coll))
                 assert not (swim and next_to_land(game, obj[X], obj[Y])), (obj[X], obj[Y])
         assert moved
+
+
+# idle spawns (WildSpawnIdleFrame): while the player takes no step
+IDLE_FRAMES, TELL_FRAMES, DIVE_FRAMES, POOF_FRAMES = 120, 60, 24, 16  # WILD_SPAWN_*_FRAMES
+LIFETIME, AGE = 15, 0x10  # WILD_SPAWN_LIFETIME, WILD_SPAWN_AGE (MAPOBJECT_TIMEOFDAY's high nibble)
+PENDING_IDLE = 1 << 4  # WILD_SPAWN_PENDING_IDLE_F
+SPAWN_TELL = 1 << 7  # SPAWN_TELL_F, in MAPOBJECT_SPAWN_LEVEL
+SPOT_ON_SCREEN = 1 << 7  # SPAWN_SPOT_ON_SCREEN_F, in FindSpawnSpot's e
+SPAWN_EMOTE_TIMER = 0x27  # wSpawnEmoteTimer
+SPAWN_EMOTE_TILE = 0xF8
+
+
+def emote_tiles(game):
+    """The spawn emote's 4 tiles (LoadSpawnEmoteGFX), in VRAM bank 1."""
+    start = 0x8000 + SPAWN_EMOTE_TILE * 16
+    return bytes(game.gb.memory[1, start:start + 4 * 16])
+
+
+def emote_gfx(name):
+    from pathlib import Path
+    return (Path(__file__).resolve().parents[2] / "gfx" / "emotes" / f"{name}.2bpp").read_bytes()
+
+
+def on_screen(game, x, y):
+    """Map object coordinates x, y are on screen (SpawnPuffOnScreen's)."""
+    left, top = game.read("wXCoord")[0], game.read("wYCoord")[0]
+    return left <= x <= left + 9 and top <= y <= top + 8
+
+
+def player_distance(game, x, y):
+    return max(abs(x - game.read("wXCoord")[0] - 4), abs(y - game.read("wYCoord")[0] - 4))
+
+
+def set_idle(game, frames):
+    game.write("hWildSpawnIdle", bytes((frames,)))
+
+
+@pytest.fixture(scope="module")
+def grass_state(route_state):
+    """Standing among Route 1's grass, with the map name sign gone."""
+    with Game() as game:
+        game.load_state(route_state)
+        warp_to_route(game)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        return game.save_state()
+
+
+def test_idle_spots_are_on_screen_away_from_the_player(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        found = 0
+        for _ in range(40):
+            out = game.call("FindSpawnSpot", D=16, E=3 | SPOT_ON_SCREEN)
+            if out["carry"]:
+                continue
+            found += 1
+            x, y = out["D"], out["E"]
+            assert on_screen(game, x, y), (x, y)
+            assert player_distance(game, x, y) >= 3, (x, y)
+            assert collision_at(game, x, y) in (COLL_TALL_GRASS, COLL_LONG_GRASS), (x, y)
+        assert found
+
+
+def test_idle_tick_ages_the_spawns_and_asks_for_one_on_screen(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        for index, _ in spawns(game)[1:]:
+            game.call("RemoveWildSpawn", A=index)
+        set_idle(game, 0)
+        (index, obj), = spawns(game)
+
+        def idle_frame(frames, pending=0):
+            # (stored at entry: the game's own frames count too)
+            return game.call("WildSpawnIdleFrame", reads=(("hWildSpawnIdle", 1), ("wWildSpawnStepPending", 1)),
+                             writes={"hWildSpawnIdle": bytes((frames,)), "wWildSpawnStepPending": bytes((pending,))})
+
+        out = idle_frame(50)
+        assert out["hWildSpawnIdle"][0] == 51 and out["wWildSpawnStepPending"][0] == 0
+        assert map_object(game, index)[0][TIMEOFDAY] == obj[TIMEOFDAY]
+        out = idle_frame(IDLE_FRAMES - 1)
+        assert out["hWildSpawnIdle"][0] == 0
+        assert out["wWildSpawnStepPending"][0] == PENDING_RESPAWN | PENDING_IDLE
+        assert map_object(game, index)[0][TIMEOFDAY] == obj[TIMEOFDAY] - AGE
+        # a search already going is left as it is (it ages all the same)
+        out = idle_frame(IDLE_FRAMES - 1, PENDING_RESPAWN)
+        assert out["wWildSpawnStepPending"][0] == PENDING_RESPAWN
+        assert map_object(game, index)[0][TIMEOFDAY] == obj[TIMEOFDAY] - 2 * AGE
+        # no room: none asked for
+        game.write("wWildSpawnStepPending", b"\x00")
+        fill(game)
+        out = idle_frame(IDLE_FRAMES - 1)
+        assert out["wWildSpawnStepPending"][0] == 0
+
+
+def test_a_step_starts_the_idle_count_again(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        out = game.call("WildSpawnStep", reads=(("hWildSpawnIdle", 1), ("wWildSpawnStepPending", 1)),
+                        writes={"hWildSpawnIdle": b"\x64",
+                                "wWildSpawnStepPending": bytes((PENDING_RESPAWN | PENDING_IDLE,))})
+        assert out["hWildSpawnIdle"][0] == 0
+        assert not out["wWildSpawnStepPending"][0] & PENDING_IDLE  # a walking one's search now
+
+
+def test_walking_brings_no_idle_ticks(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        game.write("wRepelEffect", b"\xff")  # no grass battles (the ticks count all the same)
+        ticks = [0]
+        game.gb.hook_register(*game.symbol("AgeWildSpawns"), lambda _: ticks.__setitem__(0, ticks[0] + 1), None)
+        spots = [game.read("wXCoord")[0]]
+        for button in ("right", "left") * 3:
+            game.gb.button_press(button)
+            game.tick(64)  # 4 steps
+            game.gb.button_release(button)
+            spots.append(game.read("wXCoord")[0])
+        game.tick(8)
+        assert all(a != b for a, b in zip(spots, spots[1:])), spots  # it walked each way
+        assert game.read("wBattleMode")[0] == 0
+        assert ticks[0] == 0
+
+
+def test_standing_still_brings_a_spawn_with_a_tell_then_a_puff(grass_state):
+    """Every IDLE_FRAMES frames of standing, one more comes in on screen:
+    hidden, first its tell (a rustle, TELL_FRAMES), then its puff."""
+    with Game() as game:
+        game.load_state(grass_state)
+        make_wanderers(game)
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=200, step=1)
+        set_idle(game, IDLE_FRAMES - 3)
+        game.until(lambda: spawns(game), limit=IDLE_FRAMES, step=1)
+        (index, obj), = spawns(game)
+        assert obj[LEVEL] & SPAWN_TELL
+        assert on_screen(game, obj[X], obj[Y]) and player_distance(game, obj[X], obj[Y]) >= 3
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_POOF | SPAWN_EMOTE_SHOWN,
+                   limit=30, step=1)
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+        assert emote_tiles(game) == emote_gfx("rustle")
+        assert player_byte(game, SPAWN_EMOTE_TIMER) >= TELL_FRAMES - 2
+        game.tick(3)
+        assert len(emote_structs(game)) == 1
+        frames = game.until(lambda: player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_POOF,
+                            limit=TELL_FRAMES + 10, step=1)
+        assert frames >= TELL_FRAMES - 5
+        assert not map_object(game, index)[0][LEVEL] & SPAWN_TELL
+        assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE  # still hidden for its puff
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) & SPAWN_EMOTE_SHOWN, limit=10, step=1)
+        assert emote_tiles(game) == emote_gfx("puff")
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=POOF_FRAMES + 10, step=1)
+        assert not object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE  # shown
+        assert emote_structs(game) == []
+        assert game.read("wBattleMode")[0] == 0
+
+
+def test_standing_still_fills_the_map_a_spawn_a_tick(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        make_wanderers(game)
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        spot = player_spot(game)
+        counts = []
+        for _ in range(8):
+            game.tick(IDLE_FRAMES)
+            counts.append(len(spawns(game)))
+        assert all(b - a in (0, 1) for a, b in zip([0] + counts, counts)), counts
+        assert counts[-1] >= 3, counts
+        assert player_spot(game) == spot  # no step taken
+
+
+def test_idle_respawn_waits_while_an_emote_is_up(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        index, _ = spawns(game)[0]
+        game.call("RemoveWildSpawn", A=index)
+        before = len(spawns(game))
+        game.write("wWildSpawnStepPending", bytes((PENDING_RESPAWN | PENDING_IDLE,)))
+        set_player_byte(game, SPAWN_EMOTE, spawns(game)[0][0] | SPAWN_EMOTE_POOF)
+        tries = [0]
+        game.gb.hook_register(*game.symbol("CheckSpawnSpot"), lambda _: tries.__setitem__(0, tries[0] + 1), None)
+        for _ in range(4):
+            game.call("WildSpawnFrame")
+        assert game.read("wWildSpawnStepPending")[0] == PENDING_RESPAWN | PENDING_IDLE  # no round spent
+        assert tries[0] == 0 and len(spawns(game)) == before
+        set_player_byte(game, SPAWN_EMOTE, 0)
+        for _ in range(3):
+            game.call("WildSpawnFrame")
+            if not game.read("wWildSpawnStepPending")[0] & PENDING_RESPAWN:
+                break
+        assert not game.read("wWildSpawnStepPending")[0] & (PENDING_RESPAWN | PENDING_IDLE)
+        assert tries[0]
+
+
+def test_spawns_go_after_their_lifetime_but_shiny_ones_stay(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        found = spawns(game)
+        assert len(found) >= 2
+        set_idle(game, 0)  # no tick of the game's own meanwhile
+        shiny = found[0][0]
+        make_shiny(game, shiny)
+        for index, _ in found:
+            _, (bank, start) = map_object(game, index)
+            game.gb.memory[bank, start + TIMEOFDAY] = 0xFF  # as new: all its ticks left, always shown
+        game.write("wWildSpawnStepPending", b"\x00")
+        for _ in range(LIFETIME - 1):
+            game.call("AgeWildSpawns", writes={"hWildSpawnIdle": b"\x00"})  # (no tick of the game's own)
+        assert not game.read("wWildSpawnStepPending")[0] & PENDING_RESET
+        for index, _ in found[1:]:
+            obj = map_object(game, index)[0]
+            assert obj[TIMEOFDAY] == AGE | 0xF and not obj[MODS] & OW_RESET
+        game.call("AgeWildSpawns", writes={"hWildSpawnIdle": b"\x00"})
+        assert game.read("wWildSpawnStepPending")[0] & PENDING_RESET
+        for index, _ in found[1:]:
+            obj = map_object(game, index)[0]
+            assert obj[TIMEOFDAY] == 0xF and obj[MODS] & OW_RESET
+        obj = map_object(game, shiny)[0]
+        assert obj[TIMEOFDAY] == 0xFF and not obj[MODS] & OW_RESET
+        game.call("AgeWildSpawns", writes={"hWildSpawnIdle": b"\x00"})  # going already: left as it is
+        for index, _ in found[1:]:
+            assert map_object(game, index)[0][TIMEOFDAY] == 0xF
+
+
+@pytest.mark.parametrize("water", [False, True], ids=["land", "water"])
+@pytest.mark.parametrize("tell", [False, True], ids=["going", "tell"])
+def test_water_spawns_dive_and_ripple(grass_state, shore_state, water, tell):
+    """A spawn going away puffs, or dives (a ripple) on water; a standing
+    player's new one shows a rustle, or a ripple on water, before its puff."""
+    with Game() as game:
+        game.load_state(shore_state if water else grass_state)
+        make_wanderers(game)
+        if water:
+            game.until(lambda: any(o[STRUCT_ID] != 0xFF for _, o in spawns(game)), limit=600)
+            index = next(i for i, o in spawns(game) if o[STRUCT_ID] != 0xFF)
+        else:
+            index, _ = bring_spawns_on_screen(game)[0]
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=200, step=1)
+        _, (bank, start) = map_object(game, index)
+        if tell:
+            game.gb.memory[bank, start + LEVEL] |= SPAWN_TELL
+        else:
+            game.gb.memory[bank, start + MODS] |= OW_RESET
+        set_player_byte(game, SPAWN_EMOTE, index | SPAWN_EMOTE_POOF)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) & SPAWN_EMOTE_SHOWN, limit=10, step=1)
+        gfx = ("ripple" if water else "rustle") if tell else ("ripple" if water else "puff")
+        frames = TELL_FRAMES if tell else DIVE_FRAMES if water else POOF_FRAMES
+        assert emote_tiles(game) == emote_gfx(gfx)
+        assert frames - 2 <= player_byte(game, SPAWN_EMOTE_TIMER) <= frames
+        game.until(lambda: not player_byte(game, SPAWN_EMOTE) & SPAWN_EMOTE_SHOWN, limit=frames + 10, step=1)
+        obj = map_object(game, index)[0]
+        if tell:
+            assert obj[SPRITE] and player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_POOF  # its puff next
+        else:
+            assert obj[SPRITE] == 0  # gone
+
+
+def test_a_tell_doesnt_change_the_spawns_level(grass_state):
+    with Game() as game:
+        game.load_state(grass_state)
+        index, _ = spawns(game)[0]
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + LEVEL] = 9 | SPAWN_TELL
+        game.gb.memory[bank, start + MODS] = 0
+        game.call("WildSpawnLoadBattle", writes={"hLastTalked": bytes((index,))})
+        assert game.read("wCurPartyLevel")[0] == 9
+        game.write("wPartyMon1Level", bytes((10,)))
+        game.write("wRepelEffect", b"\x10")
+        assert game.call("WildSpawnBrain.Repelled", B=start >> 8, C=start & 0xFF)["carry"]  # weaker, as 9
+
+
+def test_a_spawn_shown_with_no_puff_drops_its_tell(route_state):
+    with Game() as game:
+        game.load_state(route_state)
+        game.until(lambda: game.read("wLandmarkSignTimer")[0] == 0, limit=600)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=200, step=1)
+        index = new_spawn_at(game, 6, 0)  # in the structs' range, off screen
+        _, (bank, start) = map_object(game, index)
+        game.gb.memory[bank, start + LEVEL] |= SPAWN_TELL
+        game.call("ShowNewWildSpawn", A=index)
+        assert map_object(game, index)[0][STRUCT_ID] != 0xFF
+        assert not map_object(game, index)[0][LEVEL] & SPAWN_TELL
+        assert player_byte(game, SPAWN_EMOTE) == 0
+
+SPAWN_EMOTE_QUESTION = 2 << 5
+
+
+def test_no_emote_is_set_up_on_the_frame_a_sprite_was_copied(route_state):
+    """The copy stage (WildSpawnShowFrame) with a weather fade took most of a
+    frame: an emote asked for then (a respawn's puff) waits for the next."""
+    with Game() as game:
+        game.load_state(route_state)
+        make_wanderers(game)
+        index, _ = bring_spawns_on_screen(game)[0]
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=200, step=1)
+        request = index | SPAWN_EMOTE_QUESTION
+        bank, base = game.symbol("wPlayerStruct")
+        for frame, shown in ((0x40, False), (0x3F, True)):
+            struct = bytearray(game.gb.memory[bank, base:base + 0x28])
+            struct[SPAWN_EMOTE], struct[SPAWN_BUILD], struct[SPAWN_BUILD_FRAME] = request, 0, frame
+            # (stored at entry: else the game's own frame shows it first)
+            game.call("WildSpawnEmoteRequest", raw_writes={"wPlayerStruct": bytes(struct), "hVBlankCounter": b"\x40"})
+            if shown:
+                assert player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_SHOWN
+            else:
+                assert player_byte(game, SPAWN_EMOTE) == request  # still asked for

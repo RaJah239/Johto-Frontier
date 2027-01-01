@@ -210,6 +210,9 @@ PlayerEvents:
 	call CheckTimeEvents
 	jr c, .ok
 
+	; wandering wild Pokémon come and go while the player takes no step
+	farcall WildSpawnIdleFrame
+
 	call OWPlayerInput
 	jr c, .ok
 
