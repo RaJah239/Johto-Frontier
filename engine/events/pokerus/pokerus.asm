@@ -1,8 +1,11 @@
 GivePokerusAndConvertBerries:
+; After every battle. Pokerus lives in MON_CAUGHTBALL bits 7-5 (see POKERUS_F).
 	call ConvertBerriesToBerryJuice
-	ld hl, wPartyMon1PokerusStatus
 	ld a, [wPartyCount]
+	and a
+	ret z
 	ld b, a
+	ld hl, wPartyMon1CaughtBall
 	ld de, PARTYMON_STRUCT_LENGTH
 ; Check to see if any of your Pokemon already has Pokerus.
 ; If so, sample its spread through your party.
@@ -10,60 +13,46 @@ GivePokerusAndConvertBerries:
 ; a party member has an active infection.
 .loopMons
 	ld a, [hl]
-	and $f
+	and POKERUS_DAYS_MASK
 	jr nz, .TrySpreadPokerus
 	add hl, de
 	dec b
 	jr nz, .loopMons
 
 	call Random
-	ldh a, [hRandomAdd]
 	and a
-	ret nz
-	ldh a, [hRandomSub]
-	cp 3
-	ret nc ; 3/65536 chance (00 00, 00 01 or 00 02)
+	ret nz ; 1/256 chance
 	ld a, [wPartyCount]
-	ld b, a
-.randomMonSelectLoop
+	call RandomRange
+	ld hl, wPartyMon1CaughtBall
+	call GetPartyLocation ; a random party mon
+	bit POKERUS_F, [hl]
+	ret nz ; it has already had Pokerus: immune
+	; fallthrough
+
+.infectMon
+; hl = a CaughtBall byte: infect it for 1-3 days
 	call Random
-	and $7
-	cp b
-	jr nc, .randomMonSelectLoop
-	ld hl, wPartyMon1PokerusStatus
-	call GetPartyLocation ; get pokerus byte of random mon
+	and POKERUS_DAYS_MASK
+	jr z, .infectMon
+	or 1 << POKERUS_F
+	ld b, a
 	ld a, [hl]
-	and $f0
-	ret nz ; if it already has pokerus, do nothing
-.randomPokerusLoop ; Simultaneously sample the strain and duration
-	call Random
-	and a
-	jr z, .randomPokerusLoop
-	ld b, a
-	and $f0
-	jr z, .load_pkrs
-	ld a, b
-	and $7
-	inc a
-.load_pkrs
-	ld b, a ; this should come before the label
-	swap b
-	and $3
-	inc a
-	add b
+	and CAUGHT_BALL_MASK
+	or b
 	ld [hl], a
 	ret
 
 .TrySpreadPokerus:
+; hl = the first infected mon; b = party mons from it to the end
 	call Random
 	cp 33 percent + 1
 	ret nc ; 1/3 chance
 
 	ld a, [wPartyCount]
-	cp 1
-	ret z ; only one mon, nothing to do
+	cp 2
+	ret c ; only one mon, nothing to do
 
-	ld c, [hl]
 	ld a, b
 	cp 2
 	jr c, .checkPreviousMonsLoop ; no more mons after this one, go backwards
@@ -74,10 +63,9 @@ GivePokerusAndConvertBerries:
 .checkFollowingMonsLoop
 	add hl, de
 	ld a, [hl]
-	and a
+	bit POKERUS_F, a
 	jr z, .infectMon
-	ld c, a
-	and $3
+	and POKERUS_DAYS_MASK
 	ret z ; if mon has cured pokerus, stop searching
 	dec b ; go on to next mon
 	ld a, b
@@ -96,25 +84,12 @@ GivePokerusAndConvertBerries:
 	sbc d
 	ld h, a
 	ld a, [hl]
-	and a
+	bit POKERUS_F, a
 	jr z, .infectMon
-	ld c, a
-	and $3
+	and POKERUS_DAYS_MASK
 	ret z ; if mon has cured pokerus, stop searching
 	inc b ; go on to next mon
 	jr .checkPreviousMonsLoop
-
-.infectMon
-	ld a, c
-	and $f0
-	ld b, a
-	ld a, c
-	swap a
-	and $3
-	inc a
-	add b
-	ld [hl], a
-	ret
 
 ConvertBerriesToBerryJuice:
 	call Random

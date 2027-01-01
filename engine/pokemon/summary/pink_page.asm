@@ -5,13 +5,12 @@ SummaryScreen_PinkPage:
 	call SummaryScreen_UpdateTabTitle
 
 	; Pokérus: infected, or cured (immune)
-	ld a, [wTempMonPokerusStatus]
+	ld a, [wTempMonCaughtBall]
 	ld b, a
-	and $f ; days left
+	and POKERUS_DAYS_MASK ; days left
 	ld e, SUMMARY_TILE_POKERUS
 	jr nz, .place_pokerus
-	ld a, b
-	and $f0 ; strain
+	bit POKERUS_F, b ; had it
 	jr z, .pokerus_done
 	ld e, SUMMARY_TILE_POKERUS_CURED
 .place_pokerus

@@ -7,11 +7,11 @@ _CheckPokerus:
 	jr z, .NoPokerus
 	ld b, a
 ; Check each monster in the party for Pokerus
-	ld hl, wPartyMon1PokerusStatus
+	ld hl, wPartyMon1CaughtBall
 	ld de, PARTYMON_STRUCT_LENGTH
 .Check:
 	ld a, [hl]
-	and $0f ; only the bottom nybble is used
+	and POKERUS_DAYS_MASK ; days left: infected, not cured
 	jr nz, .HasPokerus
 ; Next PartyMon
 	add hl, de

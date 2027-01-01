@@ -1256,12 +1256,12 @@ _GetCursorMon:
 	jr nc, .not_shiny
 	ld [hl], $43
 .not_shiny
-	ld a, [wBufferMonPokerusStatus]
-	and a
+	ld a, [wBufferMonCaughtBall]
 	inc hl
+	bit POKERUS_F, a
 	jr z, .did_pokerus
-	ld [hl], "."
-	and $f
+	ld [hl], "." ; cured
+	and POKERUS_DAYS_MASK
 	jr z, .did_pokerus
 	ld [hl], $40 ; Rs
 .did_pokerus

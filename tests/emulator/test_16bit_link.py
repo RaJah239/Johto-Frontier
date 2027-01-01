@@ -24,7 +24,7 @@ SPECIES_ID, SPECIES_INDEX = 0xF0, 300
 MOVE_ID, MOVE_INDEX = 0xF1, 301
 HIGH = (SPECIES_INDEX >> 8) | (MOVE_INDEX >> 8) << 3
 LINK_MON_EGG = 0x80
-STATUS2 = 0x21  # MON_STATUS + 1 (the spare byte), checked against the symbols below
+STATUS2 = 0x20  # MON_STATUS + 1 (the spare byte), checked against the symbols below
 
 
 @pytest.fixture(scope="module")

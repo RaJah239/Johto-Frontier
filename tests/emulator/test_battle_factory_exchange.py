@@ -354,7 +354,8 @@ def check_info(game):
         assert pal[2 + 2 * k:4 + 2 * k] == colors[2 * icon:2 * icon + 2], (k, t)
     # the held item
     bank, base = game.symbol("wPartyMon1Item" if slot < 6 else "wOTPartyMon1Item")
-    item = game.gb.memory[bank, base + slot % 6 * 48]
+    stride = game.symbol("wPartyMon2")[1] - game.symbol("wPartyMon1")[1]
+    item = game.gb.memory[bank, base + slot % 6 * stride]
     rest = tiles[8:16], attrs[8:16]
     if not item:
         assert rest == ([CODES[" "]] * 8, [0] * 8)
@@ -378,7 +379,8 @@ def test_info_box_shows_type_icons_and_held_item(menu):
     blocks = menu.read_raw("wFactoryBlocks", 12)
     for slot in range(12):
         bank, base = menu.symbol("wPartyMon1Item" if slot < 6 else "wOTPartyMon1Item")
-        item = menu.gb.memory[bank, base + slot % 6 * 48]
+        stride = menu.symbol("wPartyMon2")[1] - menu.symbol("wPartyMon1")[1]
+        item = menu.gb.memory[bank, base + slot % 6 * stride]
         if item:
             codes = encode(item_names[item - 1])
             expected, width = render_vwf(codes, ITEM_TILES, ITEM_INDENT)

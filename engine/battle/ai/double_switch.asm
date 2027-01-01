@@ -129,9 +129,8 @@ MSim_LoadPlayerMon:
 	ld bc, MON_HIDDEN_POWER - MON_ID
 	add hl, bc
 	ld de, wBattleMonHiddenPowerType
-	ld bc, MON_POKERUS - MON_HIDDEN_POWER
+	ld bc, MON_CAUGHTDATA - MON_HIDDEN_POWER
 	rst CopyBytes
-	inc hl
 	inc hl
 	inc hl
 	ld de, wBattleMonLevel

@@ -340,9 +340,6 @@ endr
 	inc de
 
 	xor a
-	; PokerusStatus
-	ld [de], a
-	inc de
 	; CaughtData/CaughtTime/CaughtLevel
 	ld [de], a
 	inc de
@@ -413,9 +410,6 @@ endr
 	inc de
 
 	xor a
-	; PokerusStatus
-	ld [de], a
-	inc de
 	; CaughtData/CaughtTime/CaughtLevel
 	ld [de], a
 	inc de

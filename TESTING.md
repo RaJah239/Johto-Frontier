@@ -30,7 +30,7 @@ This command builds `johtofrontier.gbc` and its matching `.sym` file,
 checks the actual 4 MiB MBC30 ROM with `tests/emulator/probe.py`, then runs every
 `test_*.py` in `tests/emulator` (the full suite; new test files need no
 registration). pytest-xdist runs it on every core, each test file on one worker
-(about 32 minutes on 4 cores, 5372 tests); `make test TEST_JOBS=0` runs it
+(about 29 minutes on 4 cores, 5416 tests); `make test TEST_JOBS=0` runs it
 serially, `TEST_JOBS=2` on two workers. A test must not depend on another
 file's tests having run first. After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
@@ -466,6 +466,16 @@ while the foe does. A wild foe with Growl and Tackle never uses Growl on it. Not
 covered: damaging moves' side effects (status, flinch, stat drops, trapping), hazards
 on entry, Perish Song, Destiny Bond, Explosion, Thief / Bug Bite, the popup count, two
 Ultimate Pokémon, and the trainer AI's choices.
+
+## Pokérus
+
+`tests/emulator/test_pokerus.py` (part of `make test`) covers Pokérus, kept in
+bits 7-5 of `MON_CAUGHTBALL`. It stubs `Random` with a queue of rolls, then calls
+the routines directly: the daily countdown keeps the ball and the cured bit, the
+nurse's check needs days left, a new infection is a roll of 0 (1/256) and skips
+an immune mon, and spread (1/3) goes forward, passes infected mons, stops at a
+cured one, goes backward from the last slot, and never starts in a party of one.
+`test_mods.py` checks that infected and cured mons double EVs, with the Power Belt too.
 
 ## Mods and the scrolling start menu
 

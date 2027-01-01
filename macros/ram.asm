@@ -17,7 +17,7 @@ MACRO box_struct
 \1SpdEV::          db
 \1SpclAtkEV::      db
 \1SpclDefEV::      db
-\1CaughtBall::      db ; MON_CAUGHTBALL
+\1CaughtBall::      db ; MON_CAUGHTBALL (bits 7-5: Pokerus)
 \1CaughtTime::
 \1Away::            db ; MON_AWAY
 \1HiddenPowerType:: db ; MON_HIDDEN_POWER
@@ -25,7 +25,6 @@ MACRO box_struct
 \1DVs::            dw
 \1PP::             ds NUM_MOVES
 \1Happiness::      db
-\1PokerusStatus::  db
 \1CaughtData::
 \1CaughtLevel::    db
 \1CaughtGender::
@@ -49,7 +48,6 @@ MACRO savemon_struct
 \1DVs::            dw
 \1PPUps::          db
 \1Happiness::      db
-\1PokerusStatus::  db
 \1CaughtData::
 \1CaughtLevel::    db
 \1CaughtGender::

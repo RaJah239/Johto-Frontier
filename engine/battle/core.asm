@@ -3509,9 +3509,8 @@ InitBattleMon:
 	ld bc, MON_AWAY - MON_ID
 	add hl, bc
 	ld de, wBattleMonAway
-	ld bc, MON_POKERUS - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
+	ld bc, MON_CAUGHTDATA - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
 	rst CopyBytes
-	inc hl
 	inc hl
 	inc hl
 	ld de, wBattleMonLevel
@@ -3593,9 +3592,8 @@ InitEnemyMon:
 	ld bc, MON_AWAY - MON_ID
 	add hl, bc
 	ld de, wEnemyMonAway
-	ld bc, MON_POKERUS - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
+	ld bc, MON_CAUGHTDATA - MON_AWAY ; Away/nature, Hidden Power type, Unown form, DVs, PP, happiness
 	rst CopyBytes
-	inc hl
 	inc hl
 	inc hl
 	ld de, wEnemyMonLevel
@@ -7225,10 +7223,9 @@ GiveExperiencePoints:
 ; Give EVs
 ; e bit 0: Pokérus; bit 1: Power Belt mod (each doubles EVs, stacking to 4x)
 	ld e, 0
-	ld hl, MON_POKERUS
+	ld hl, MON_CAUGHTBALL
 	add hl, bc
-	ld a, [hl]
-	and a
+	bit POKERUS_F, [hl] ; infected or cured
 	jr z, .no_pokerus
 	set 0, e
 .no_pokerus

@@ -95,7 +95,6 @@ DEF MON_UNOWN_FORM         rb ; Unown letter - 1 (0-25), independent of the DVs
 DEF MON_DVS                rw
 DEF MON_PP                 rb NUM_MOVES
 DEF MON_HAPPINESS          rb
-DEF MON_POKERUS            rb
 DEF MON_CAUGHTDATA         rw
 rsset MON_CAUGHTDATA
 DEF MON_CAUGHTLEVEL        rb
@@ -206,7 +205,6 @@ DEF SAVEMON_UNOWN_FORM   EQU MON_UNOWN_FORM   ; inside SAVEMON_STAT_EXP, just be
 DEF SAVEMON_PP_UPS             rb
 ; savemon_struct is shifted from party_struct beyond this point
 DEF SAVEMON_HAPPINESS          rb
-DEF SAVEMON_PKRUS              rb
 DEF SAVEMON_CAUGHTDATA         rw
 rsset SAVEMON_CAUGHTDATA
 DEF SAVEMON_CAUGHTLEVEL        rb
@@ -266,10 +264,16 @@ assert EGG_SHINY_NUMERATOR << NUM_EGG_SHINY_BOOSTS < $100, "egg shiny boosts ove
 
 ; caught data
 
-; MON_CAUGHTBALL holds a caught ball number in bits 4-0, not an item id, so
-; bits 7-5 are free (see engine/pokemon/caught_ball.asm).
+; MON_CAUGHTBALL holds a caught ball number in bits 4-0, not an item id (see
+; engine/pokemon/caught_ball.asm), and Pokerus in bits 7-5: bit 7 is set once
+; the mon has caught it, bits 6-5 are the days left (1-3 while infected, 0 once
+; cured). Mask the ball with CAUGHT_BALL_MASK.
+DEF POKERUS_F         EQU 7
+DEF POKERUS_DAYS_MASK EQU %01100000
+DEF POKERUS_MASK      EQU (1 << POKERUS_F) | POKERUS_DAYS_MASK
 ; Order matches gfx/stats/caught_balls.png (CAUGHT_POKE_BALL = 1 -> tile group 0).
 DEF CAUGHT_BALL_MASK EQU %00011111
+assert CAUGHT_BALL_MASK & POKERUS_MASK == 0
 	const_def
 	const CAUGHT_BALL_NONE      ; 00
 	const CAUGHT_POKE_BALL      ; 01

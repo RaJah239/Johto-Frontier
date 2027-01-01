@@ -169,6 +169,57 @@ Every egg rolls its own shininess when it's made. Its odds start at 1 in 128, 32
 
 Shininess is not inherited: even two shiny parents can give a normal egg most of the time.
 
+## Pokérus
+
+Pokérus is a harmless virus that doubles the EVs a Pokémon gains. Each Pokémon is in one of three states:
+
+- **Never had it.** It can catch Pokérus
+- **Infected.** It has 1 to 3 days left, and it can spread Pokérus to the party
+- **Cured.** No days are left. It keeps the EV bonus and is immune for good: it can never catch Pokérus again
+
+### Catching Pokérus
+
+After every battle, the game checks your party:
+
+- If no party Pokémon is infected, there is a 1 in 256 chance that one random party Pokémon catches it. If that Pokémon has already had Pokérus, nothing happens
+- While any party Pokémon is infected, no new infection can start. Only spreading can happen
+
+A new infection lasts 1, 2 or 3 days, each as likely.
+
+### Spreading
+
+After every battle with an infected Pokémon in the party, there is a 1 in 3 chance that Pokérus spreads:
+
+- It starts from the infected Pokémon in the highest party slot
+- It moves one way along the party, up or down, each as likely. From the last slot it always moves up
+- It passes over other infected Pokémon and infects the first Pokémon that has never had it
+- It stops at the first cured Pokémon, or at the end of the party
+- The new infection lasts 1, 2 or 3 days, each as likely
+- A party of one can't spread it
+
+### Cure
+
+- Each day that passes takes one day off every infected Pokémon in your party. Days are counted on the real-time clock, so changing the game's time doesn't speed this up
+- Several days away take off several days at once, so an infection can end while you're not playing
+- At 0 days the Pokémon is cured
+- Pokémon in the PC or the Day Care don't count down. Their infection waits until they're back in your party
+
+### Effect
+
+- Infected and cured Pokémon gain double EVs from every battle
+- This stacks with the Power Belt mod: both together give 4 times the EVs
+
+### Where you see it
+
+- **Summary screen:** a Pokérus icon while infected, and a different icon once cured
+- **PC:** "Rs" beside an infected Pokémon, and "." beside a cured one
+- **Pokémon Centre:** the first time the Nurse heals a party with an infected Pokémon, she warns you about Pokérus. Professor Elm then calls about it. This only happens once per game
+
+### Trades and eggs
+
+- Pokémon you trade by link keep their Pokérus state. So does a Pokémon that visits the Trade Back NPC
+- NPC trades, Wonder Trades, gifts, wild Pokémon and eggs always arrive never having had it
+
 ## Follower Pokémon
 - Talking to your follower now shows more of its personality, and sometimes it finds you an item.
 

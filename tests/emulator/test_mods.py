@@ -936,9 +936,12 @@ def decode_base_evs(game):
     ((MOD_POWER_BELT + 1, 0, 0), 0, [0] * 6, [0, 4, 0, 0, 2, 0]),
     ((0, MOD_POWER_BELT + 1, 0), 0, [0] * 6, [0, 4, 0, 0, 2, 0]),
     ((0, 0, MOD_POWER_BELT + 1), 0, [0] * 6, [0, 4, 0, 0, 2, 0]),
-    ((MOD_POWER_BELT + 1, 0, 0), 0x11, [0] * 6, [0, 8, 0, 0, 4, 0]),
-    ((MOD_POWER_BELT + 1, 0, 0), 0x11, [0, 249, 0, 0, 250, 0], [0, MAX_EV, 0, 0, MAX_EV, 0]),
-], ids=["unequipped", "other_mod", "slot1", "slot2", "slot3", "with_pokerus", "clamps_at_max"])
+    ((MOD_POWER_BELT + 1, 0, 0), 0xA1, [0] * 6, [0, 8, 0, 0, 4, 0]),
+    ((MOD_POWER_BELT + 1, 0, 0), 0x81, [0] * 6, [0, 8, 0, 0, 4, 0]),
+    ((0, 0, 0), 0x61, [0] * 6, [0, 2, 0, 0, 1, 0]),
+    ((MOD_POWER_BELT + 1, 0, 0), 0xA1, [0, 249, 0, 0, 250, 0], [0, MAX_EV, 0, 0, MAX_EV, 0]),
+], ids=["unequipped", "other_mod", "slot1", "slot2", "slot3", "with_pokerus", "with_cured_pokerus",
+        "days_without_pokerus_bit", "clamps_at_max"])
 def test_power_belt_doubles_evs(town_state, slots, pokerus, start, expected):
     with Game() as game:
         game.load_state(town_state)
@@ -947,7 +950,7 @@ def test_power_belt_doubles_evs(town_state, slots, pokerus, start, expected):
         game.write("wEnemyMonSpecies", [DRAGONITE])
         game.write("wBattleParticipantsNotFainted", b"\x01")
         game.write("wPartyMon1EVs", bytes(start))
-        game.write("wPartyMon1PokerusStatus", bytes((pokerus,)))
+        game.write("wPartyMon1CaughtBall", bytes((pokerus,)))  # Poke Ball, Pokerus in bits 7-5
         game.write("wTextboxFlags", bytes((1 << ZERO_EXP_F,)))
         call_rom_routine(game, "GiveExperiencePoints")
         assert list(game.read("wPartyMon1EVs", 6)) == expected
@@ -964,7 +967,7 @@ def test_power_belt_doubles_evs_in_a_real_wild_battle(town_state):
                               lambda _: base_evs.extend(decode_base_evs(game)), None)
         start_wild_battle(game)  # Route 1
         game.write("wPartyMon1EVs", bytes(6))
-        game.write("wPartyMon1PokerusStatus", b"\x00")
+        game.write("wPartyMon1CaughtBall", b"\x01")  # Poke Ball, no Pokerus
         game.write("wEnemyMonHP", b"\x00\x01")
         game.press("a", MENU_PRESS_FRAMES, 30)  # Fight
         game.press("a", MENU_PRESS_FRAMES, 30)  # the first move
