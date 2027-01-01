@@ -13,17 +13,17 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | Area | Lines | 8-bit lines | Files |
 |---|---|---|---|
 | constants | 80 | 0 | 1 |
-| data | 7351 | 0 | 501 |
-| engine | 756 | 0 | 59 |
+| data | 7613 | 0 | 504 |
+| engine | 750 | 0 | 58 |
 | home | 3 | 0 | 3 |
-| maps | 249 | 0 | 41 |
-| **total** | 8439 | 0 | 605 |
+| maps | 253 | 0 | 42 |
+| **total** | 8699 | 0 | 608 |
 
 ### By mnemonic (code areas only)
 
 | Mnemonic | Lines |
 |---|---|
-| `dw` | 441 |
+| `dw` | 439 |
 | `cpmove` | 109 |
 | `add_tm` | 50 |
 | `follower_interaction` | 48 |
@@ -32,11 +32,11 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 | `ldmove` | 22 |
 | `ldspecies` | 19 |
 | `cpspecies` | 17 |
-| `pokepic` | 13 |
-| `cry` | 13 |
+| `pokepic` | 12 |
+| `cry` | 12 |
 | `cphl16` | 10 |
 | `ldanim` | 10 |
-| `surefire_ability` | 10 |
+| `surefire_ability` | 8 |
 | `cp` | 8 |
 | `sub` | 3 |
 | `sbc` | 3 |
@@ -577,33 +577,33 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 1459 macro: `ldanim SUBSTITUTE`
 - 1588 macro: `ldanim SUBSTITUTE`
 - 2050 macro: `ldanim DESTINY_BOND`
-- 2570: `ld bc, PIKACHU`
-- 2597: `ld bc, PIKACHU`
-- 4023 macro: `cpmove FLAMETHROWER`
-- 4192 macro: `cpmove THUNDERBOLT`
-- 5594 macro: `cpmove ROAR`
-- 5861 macro: `cpmove FLY`
-- 5863 macro: `cpmove DIVE`
-- 5865 macro: `cpmove DIG`
-- 5903 macro: `cpmove SOLARBEAM`
-- 5907 macro: `cpmove FLY`
-- 5911 macro: `cpmove DIVE`
-- 5915 macro: `cpmove DIG`
-- 5937 macro: `cpmove FLY`
-- 5939 macro: `cpmove DIG`
-- 5941 macro: `cpmove DIVE`
-- 6007: `dw WRAP,      WrappedByText`
-- 6008: `dw CLAMP,     ClampedByText`
-- 6009: `dw FIRE_SPIN, FireSpinTrapText`
-- 6010: `dw WHIRLPOOL, WhirlpoolTrapText`
-- 6011: `dw SAND_TOMB, SandTombTrapText`
-- 6052 macro: `cpmove STRUGGLE`
-- 6389 macro: `cpmove REST`
-- 6396 macro: `cpmove REST`
-- 6431 macro: `cpmove SLACK_OFF`
-- 7225 macro: `cpmove STRUGGLE`
+- 2568: `ld bc, PIKACHU`
+- 2595: `ld bc, PIKACHU`
+- 4018 macro: `cpmove FLAMETHROWER`
+- 4187 macro: `cpmove THUNDERBOLT`
+- 5579 macro: `cpmove ROAR`
+- 5846 macro: `cpmove FLY`
+- 5848 macro: `cpmove DIVE`
+- 5850 macro: `cpmove DIG`
+- 5888 macro: `cpmove SOLARBEAM`
+- 5892 macro: `cpmove FLY`
+- 5896 macro: `cpmove DIVE`
+- 5900 macro: `cpmove DIG`
+- 5918 macro: `cpmove FLY`
+- 5920 macro: `cpmove DIG`
+- 5922 macro: `cpmove DIVE`
+- 5988: `dw WRAP,      WrappedByText`
+- 5989: `dw CLAMP,     ClampedByText`
+- 5990: `dw FIRE_SPIN, FireSpinTrapText`
+- 5991: `dw WHIRLPOOL, WhirlpoolTrapText`
+- 5992: `dw SAND_TOMB, SandTombTrapText`
+- 6033 macro: `cpmove STRUGGLE`
+- 6370 macro: `cpmove REST`
+- 6377 macro: `cpmove REST`
+- 6412 macro: `cpmove SLACK_OFF`
+- 7205 macro: `cpmove STRUGGLE`
 
-### `engine/battle/effect_commands_far.asm` (30)
+### `engine/battle/effect_commands_far.asm` (26)
 
 - 33 macro: `cpmove IRON_HEAD`
 - 47 macro: `cpmove ZEN_HEADBUTT`
@@ -618,51 +618,47 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 409 macro: `surefire_ability HYDRO_PUMP, HydroAimPokemon, SEND_OUT_POPUP_HYDRO_AIM, HydroAimText`
 - 414 macro: `surefire_ability ROCK_SLIDE, StonefallPokemon, SEND_OUT_POPUP_STONE_FALL, Stone_FallText`
 - 419 macro: `surefire_ability STONE_EDGE, StoneboundPokemon, SEND_OUT_POPUP_STONEBOUND, StoneboundText`
-- 424 macro: `surefire_ability HYPNOSIS, DreamGazePokemon, SEND_OUT_POPUP_DREAM_GAZE, DreamGazeText`
-- 429 macro: `surefire_ability SING, DreamSongPokemon, SEND_OUT_POPUP_DREAM_SONG, DreamSongText`
-- 434 macro: `surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText`
-- 822 macro: `cpmove STRUGGLE`
-- 878: `dw MEGAHORN,    TrueHornPokemon`
-- 879: `dw THUNDER,     StormboundPokemon`
-- 880: `dw FIRE_BLAST,  TrueFlamePokemon`
-- 881: `dw BLIZZARD,    FrostLockPokemon`
-- 882: `dw HYDRO_PUMP,  HydroAimPokemon`
-- 883: `dw ROCK_SLIDE,  StonefallPokemon`
-- 884: `dw STONE_EDGE,  StoneboundPokemon`
-- 885: `dw HYPNOSIS,    DreamGazePokemon`
-- 886: `dw SING,        DreamSongPokemon`
-- 887: `dw METEOR_MASH, AstralAimPokemon`
-- 927 macro: `cpspecies CHANSEY`
-- 944 macro: `cpmove SLASH`
-- 947 macro: `cpmove LEAF_BLADE`
+- 441 macro: `surefire_ability METEOR_MASH, AstralAimPokemon, SEND_OUT_POPUP_ASTRAL_AIM, AstralAimText`
+- 847 macro: `cpmove STRUGGLE`
+- 923: `dw MEGAHORN,    TrueHornPokemon`
+- 924: `dw THUNDER,     StormboundPokemon`
+- 925: `dw FIRE_BLAST,  TrueFlamePokemon`
+- 926: `dw BLIZZARD,    FrostLockPokemon`
+- 927: `dw HYDRO_PUMP,  HydroAimPokemon`
+- 928: `dw ROCK_SLIDE,  StonefallPokemon`
+- 929: `dw STONE_EDGE,  StoneboundPokemon`
+- 930: `dw METEOR_MASH, AstralAimPokemon`
+- 970 macro: `cpspecies CHANSEY`
+- 987 macro: `cpmove SLASH`
+- 990 macro: `cpmove LEAF_BLADE`
 
 ### `engine/events/overworld.asm` (25)
 
-- 274 macro: `pokepic SCYTHER`
-- 275 macro: `cry SCYTHER`
-- 397 macro: `pokepic FLAAFFY`
-- 398 macro: `cry FLAAFFY`
-- 494 macro: `pokepic LANTURN`
-- 495 macro: `cry LANTURN`
-- 499 macro: `pokepic PIKACHU`
-- 500 macro: `cry PIKACHU`
-- 546 macro: `cpspecies PIKACHU`
-- 628 macro: `ldmove SURF`
-- 845 macro: `pokepic MILOTIC`
-- 846 macro: `cry MILOTIC`
-- 1161 macro: `ldspecies PIDGEOT`
-- 1178 macro: `pokepic DONPHAN`
-- 1179 macro: `cry DONPHAN`
-- 1336 macro: `pokepic KINGDRA`
-- 1337 macro: `cry KINGDRA`
-- 1560 macro: `pokepic TAUROS`
-- 1561 macro: `cry TAUROS`
-- 1582 macro: `ldmove HEADBUTT`
-- 1588 macro: `ldmove HEADBUTT`
-- 1738 macro: `pokepic GALLADE`
-- 1739 macro: `cry GALLADE`
-- 1789 macro: `ldmove BRICK_BREAK`
-- 1795 macro: `ldmove BRICK_BREAK`
+- 271 macro: `pokepic SCYTHER`
+- 272 macro: `cry SCYTHER`
+- 394 macro: `pokepic FLAAFFY`
+- 395 macro: `cry FLAAFFY`
+- 491 macro: `pokepic LANTURN`
+- 492 macro: `cry LANTURN`
+- 496 macro: `pokepic PIKACHU`
+- 497 macro: `cry PIKACHU`
+- 540 macro: `cpspecies PIKACHU`
+- 622 macro: `ldmove SURF`
+- 837 macro: `pokepic MILOTIC`
+- 838 macro: `cry MILOTIC`
+- 1146 macro: `ldspecies PIDGEOT`
+- 1163 macro: `pokepic DONPHAN`
+- 1164 macro: `cry DONPHAN`
+- 1315 macro: `pokepic KINGDRA`
+- 1316 macro: `cry KINGDRA`
+- 1536 macro: `pokepic TAUROS`
+- 1537 macro: `cry TAUROS`
+- 1557 macro: `ldmove HEADBUTT`
+- 1563 macro: `ldmove HEADBUTT`
+- 1712 macro: `pokepic GALLADE`
+- 1713 macro: `cry GALLADE`
+- 1760 macro: `ldmove BRICK_BREAK`
+- 1766 macro: `ldmove BRICK_BREAK`
 
 ### `engine/abilities/entry_abilities.asm` (23)
 
@@ -703,107 +699,107 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 2565 macro: `cpmove STUN_SPORE`
 - 2649 macro: `ldmove PROTECT`
 - 2652 macro: `ldmove KINGS_SHIELD`
-- 3065 macro: `cpmove IRON_HEAD`
-- 3076 macro: `cpmove ZEN_HEADBUTT`
-- 3146 macro: `cpmove REST`
-- 3419 macro: `cpmove FLAMETHROWER`
-- 3426 macro: `cpmove THUNDERBOLT`
-- 4168: `dw BLIZZARD`
-- 4321 macro: `cpmove DIG`
-- 4812 macro: `cpmove FLY`
-- 4912: `dw LUGIA`
-- 4913: `dw HO_OH`
-- 4914: `dw MEWTWO`
+- 3064 macro: `cpmove IRON_HEAD`
+- 3075 macro: `cpmove ZEN_HEADBUTT`
+- 3145 macro: `cpmove REST`
+- 3418 macro: `cpmove FLAMETHROWER`
+- 3425 macro: `cpmove THUNDERBOLT`
+- 4167: `dw BLIZZARD`
+- 4320 macro: `cpmove DIG`
+- 4811 macro: `cpmove FLY`
+- 4911: `dw LUGIA`
+- 4912: `dw HO_OH`
+- 4913: `dw MEWTWO`
 
 ### `engine/items/item_effects.asm` (20)
 
-- 303: `dw ROTOM`
-- 304: `dw ABSOL`
-- 305: `dw DURALUDON`
-- 306: `dw GHOLDENGO`
-- 307: `dw DARKRAI`
-- 308: `dw ARTICUNO`
-- 309: `dw ZAPDOS`
-- 310: `dw MOLTRES`
-- 311: `dw LUGIA`
-- 312: `dw RAIKOU`
-- 313: `dw ENTEI`
-- 314: `dw SUICUNE`
-- 315: `dw HO_OH`
-- 316: `dw UNOWN`
-- 317: `dw NOWN`
-- 318: `dw CELEBI`
-- 319: `dw DITTO`
-- 320: `dw MEW`
-- 321: `dw MEWTWO`
-- 2587 macro: `cpmove SKETCH`
+- 305: `dw ROTOM`
+- 306: `dw ABSOL`
+- 307: `dw DURALUDON`
+- 308: `dw GHOLDENGO`
+- 309: `dw DARKRAI`
+- 310: `dw ARTICUNO`
+- 311: `dw ZAPDOS`
+- 312: `dw MOLTRES`
+- 313: `dw LUGIA`
+- 314: `dw RAIKOU`
+- 315: `dw ENTEI`
+- 316: `dw SUICUNE`
+- 317: `dw HO_OH`
+- 318: `dw UNOWN`
+- 319: `dw NOWN`
+- 320: `dw CELEBI`
+- 321: `dw DITTO`
+- 322: `dw MEW`
+- 323: `dw MEWTWO`
+- 2617 macro: `cpmove SKETCH`
 
 ### `engine/battle/core.asm` (18)
 
-- 333: `ld hl, AQUA_RING`
-- 516 macro: `cpmove STRUGGLE`
-- 683 macro: `cphl16 IRON_HEAD`
-- 685 macro: `cphl16 ZEN_HEADBUTT`
-- 689 macro: `cphl16 SUNNY_DAY`
-- 691 macro: `cphl16 RAIN_DANCE`
-- 693 macro: `cphl16 SANDSTORM`
-- 695 macro: `cphl16 SNOW`
-- 699 macro: `cphl16 TRICK_ROOM`
-- 2778 macro: `cpspecies UNOWN`
-- 4226: `ld de, RECOVER`
-- 5674 macro: `ldmove STRUGGLE`
-- 5793 macro: `ldmove STRUGGLE`
-- 6096 macro: `cpspecies UNOWN`
-- 6127 macro: `cpspecies MAGIKARP`
-- 8411 macro: `cpspecies UNOWN`
-- 8736: `dw CHANSEY`
-- 8737: `dw BLISSEY`
+- 335: `ld hl, AQUA_RING`
+- 635 macro: `cpmove STRUGGLE`
+- 802 macro: `cphl16 IRON_HEAD`
+- 804 macro: `cphl16 ZEN_HEADBUTT`
+- 808 macro: `cphl16 SUNNY_DAY`
+- 810 macro: `cphl16 RAIN_DANCE`
+- 812 macro: `cphl16 SANDSTORM`
+- 814 macro: `cphl16 SNOW`
+- 818 macro: `cphl16 TRICK_ROOM`
+- 2897 macro: `cpspecies UNOWN`
+- 4346: `ld de, RECOVER`
+- 5818 macro: `ldmove STRUGGLE`
+- 5937 macro: `ldmove STRUGGLE`
+- 6240 macro: `cpspecies UNOWN`
+- 6271 macro: `cpspecies MAGIKARP`
+- 8556 macro: `cpspecies UNOWN`
+- 8881: `dw CHANSEY`
+- 8882: `dw BLISSEY`
 
 ### `engine/menus/debug_menu.asm` (14)
 
-- 463 macro: `loadwildmon HOOTHOOT, 5`
-- 630: `dw GYARADOS`
-- 632: `dw TYRANITAR`
-- 634: `dw GENGAR`
-- 636: `dw SCIZOR`
-- 638: `dw DRAGONITE`
-- 640: `dw LAPRAS`
-- 685: `dw ZEN_HEADBUTT, SPLASH, LOVELY_KISS, EXTREMESPEED`
-- 686: `dw CRUNCH, STONE_EDGE, EARTHQUAKE, DRAGON_DANCE`
-- 687: `dw SHADOW_BALL, SLUDGE_BOMB, THUNDERBOLT, HYPNOSIS`
-- 688: `dw BULLET_PUNCH, X_SCISSOR, SWORDS_DANCE, ROOST`
-- 689: `dw OUTRAGE, EXTREMESPEED, FIRE_PUNCH, DRAGON_DANCE`
-- 690: `dw SURF, ICE_BEAM, THUNDERBOLT, CONFUSE_RAY`
-- 738 macro: `ldspecies UNOWN`
+- 498 macro: `loadwildmon HOOTHOOT, 5`
+- 665: `dw GYARADOS`
+- 667: `dw TYRANITAR`
+- 669: `dw GENGAR`
+- 671: `dw SCIZOR`
+- 673: `dw DRAGONITE`
+- 675: `dw LAPRAS`
+- 720: `dw ZEN_HEADBUTT, SPLASH, LOVELY_KISS, EXTREMESPEED`
+- 721: `dw CRUNCH, STONE_EDGE, EARTHQUAKE, DRAGON_DANCE`
+- 722: `dw SHADOW_BALL, SLUDGE_BOMB, THUNDERBOLT, HYPNOSIS`
+- 723: `dw BULLET_PUNCH, X_SCISSOR, SWORDS_DANCE, ROOST`
+- 724: `dw OUTRAGE, EXTREMESPEED, FIRE_PUNCH, DRAGON_DANCE`
+- 725: `dw SURF, ICE_BEAM, THUNDERBOLT, CONFUSE_RAY`
+- 773 macro: `ldspecies UNOWN`
 
 ### `engine/battle/ai/sim_moves.asm` (12)
 
 - 87 macro: `cpmove STRUGGLE`
-- 369 macro: `cpmove ENCORE`
-- 456 macro: `cpmove PURSUIT`
-- 467 macro: `ldmove PURSUIT`
-- 1458 macro: `cpmove GUST`
-- 1460 macro: `cpmove WHIRLWIND`
-- 1462 macro: `cpmove THUNDER`
-- 1464 macro: `cpmove HURRICANE`
-- 1474 macro: `cpmove EARTHQUAKE`
-- 1476 macro: `cpmove MAGNITUDE`
-- 1481 macro: `cpmove SURF`
-- 1483 macro: `cpmove WHIRLPOOL`
+- 368 macro: `cpmove ENCORE`
+- 455 macro: `cpmove PURSUIT`
+- 466 macro: `ldmove PURSUIT`
+- 1457 macro: `cpmove GUST`
+- 1459 macro: `cpmove WHIRLWIND`
+- 1461 macro: `cpmove THUNDER`
+- 1463 macro: `cpmove HURRICANE`
+- 1473 macro: `cpmove EARTHQUAKE`
+- 1475 macro: `cpmove MAGNITUDE`
+- 1480 macro: `cpmove SURF`
+- 1482 macro: `cpmove WHIRLPOOL`
 
 ### `engine/battle/core2.asm` (11)
 
-- 195 macro: `cpmove STRUGGLE`
-- 284 macro: `cpmove GUST`
-- 286 macro: `cpmove WHIRLWIND`
-- 288 macro: `cpmove THUNDER`
-- 290 macro: `cpmove HURRICANE`
-- 301 macro: `cpmove EARTHQUAKE`
-- 303 macro: `cpmove MAGNITUDE`
-- 308 macro: `cpmove SURF`
-- 310 macro: `cpmove WHIRLPOOL`
-- 504: `ld de, RAIN_DANCE`
-- 509: `ld de, SUNNY_DAY`
+- 194 macro: `cpmove STRUGGLE`
+- 283 macro: `cpmove GUST`
+- 285 macro: `cpmove WHIRLWIND`
+- 287 macro: `cpmove THUNDER`
+- 289 macro: `cpmove HURRICANE`
+- 299 macro: `cpmove EARTHQUAKE`
+- 301 macro: `cpmove MAGNITUDE`
+- 306 macro: `cpmove SURF`
+- 308 macro: `cpmove WHIRLPOOL`
+- 502: `ld de, RAIN_DANCE`
+- 507: `ld de, SUNNY_DAY`
 
 ### `engine/events/move_details_menu.asm` (10)
 
@@ -849,18 +845,18 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 - 296 macro: `setmonval CHANSEY`
 - 301 macro: `pokepic CHANSEY`
 - 302 macro: `cry CHANSEY`
-- 504 macro: `setmonval PORYGON`
-- 509 macro: `pokepic PORYGON`
-- 510 macro: `cry PORYGON`
+- 503 macro: `setmonval PORYGON`
+- 508 macro: `pokepic PORYGON`
+- 509 macro: `cry PORYGON`
 
 ### `engine/gfx/mon_icons.asm` (6)
 
-- 737: `sub LOW(WHIMSICOTT)`
-- 739: `sbc HIGH(WHIMSICOTT)`
-- 743: `sub LOW(CHARMELEON)`
-- 745: `sbc HIGH(CHARMELEON)`
-- 749: `sub LOW(EXEGGCUTE)`
-- 751: `sbc HIGH(EXEGGCUTE)`
+- 736: `sub LOW(WHIMSICOTT)`
+- 738: `sbc HIGH(WHIMSICOTT)`
+- 742: `sub LOW(CHARMELEON)`
+- 744: `sbc HIGH(CHARMELEON)`
+- 748: `sub LOW(EXEGGCUTE)`
+- 750: `sbc HIGH(EXEGGCUTE)`
 
 ### `engine/abilities/overcoat.asm` (5)
 
@@ -887,10 +883,10 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ### `engine/battle_anims/core.asm` (4)
 
-- 317: `cp HIGH(SOFTBOILED)`
-- 320: `cp LOW(SOFTBOILED)`
-- 324: `cp HIGH(MILK_DRINK)`
-- 327: `cp LOW(MILK_DRINK)`
+- 328: `cp HIGH(SOFTBOILED)`
+- 331: `cp LOW(SOFTBOILED)`
+- 335: `cp HIGH(MILK_DRINK)`
+- 338: `cp LOW(MILK_DRINK)`
 
 ### `engine/link/link_indexes.asm` (4)
 
@@ -902,15 +898,15 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 ### `engine/menus/intro_menu.asm` (4)
 
 - 18 macro: `ldspecies SMEARGLE`
-- 544 macro: `ldspecies WOOPER`
-- 635 macro: `ldspecies WOOPER`
-- 644 macro: `ldspecies WOOPER`
+- 543 macro: `ldspecies WOOPER`
+- 632 macro: `ldspecies WOOPER`
+- 641 macro: `ldspecies WOOPER`
 
 ### `engine/battle/ai/matchup.asm` (3)
 
-- 2130: `ld hl, STRUGGLE`
-- 2536 macro: `cpmove DRAIN_KISS`
-- 3248 macro: `cpmove REST`
+- 2129: `ld hl, STRUGGLE`
+- 2535 macro: `cpmove DRAIN_KISS`
+- 3247 macro: `cpmove REST`
 
 ### `engine/battle/ai/scoring.asm` (3)
 
@@ -963,11 +959,6 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 - 9 macro: `ldspecies SHUCKLE`
 - 79 macro: `cpspecies SHUCKLE`
-
-### `engine/events/sweet_scent.asm` (2)
-
-- 14 macro: `pokepic ROSELIA`
-- 15 macro: `cry ROSELIA`
 
 ### `engine/events/view_unown_stamps.asm` (2)
 
@@ -1033,7 +1024,7 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ### `engine/events/pokerus/pokerus.asm` (1)
 
-- 129 macro: `cpspecies SHUCKLE`
+- 104 macro: `cpspecies SHUCKLE`
 
 ### `engine/events/unown_walls.asm` (1)
 
@@ -1041,7 +1032,7 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ### `engine/gfx/cgb_layouts.asm` (1)
 
-- 1008 macro: `ldspecies UNOWN`
+- 971 macro: `ldspecies UNOWN`
 
 ### `engine/gfx/vary_colors.asm` (1)
 
@@ -1049,15 +1040,15 @@ Columns: line, mnemonic, constants, statement. "8-bit" marks uses that hold the 
 
 ### `engine/overworld/scripting.asm` (1)
 
-- 1388 macro: `ldspecies PIKACHU`
+- 1385 macro: `ldspecies PIKACHU`
 
 ### `engine/pokedex/pokedex.asm` (1)
 
-- 3726 macro: `ldspecies UNOWN`
+- 3718 macro: `ldspecies UNOWN`
 
 ### `engine/pokegear/pokegear.asm` (1)
 
-- 3237 macro: `ldspecies PIDGEOT`
+- 3229 macro: `ldspecies PIDGEOT`
 
 ### `engine/pokemon/breeding.asm` (1)
 
@@ -1082,13 +1073,14 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | File | Lines | Mnemonics |
 |---|---|---|
 | `data/pokemon/evos_attacks.asm` | 1862 | `learnset` 1734, `evo` 128 |
-| `data/wild/johto_grass.asm` | 1386 | `wildmon` 1386 |
+| `data/wild/johto_grass.asm` | 1470 | `wildmon` 1470 |
 | `data/wild/swarm_grass.asm` | 546 | `wildmon` 546 |
 | `data/pokemon/dex_order_alpha.asm` | 414 | `dw` 414 |
 | `data/pokemon/dex_order_new.asm` | 414 | `dw` 414 |
 | `data/pokemon/egg_moves.asm` | 328 | `dw` 328 |
 | `data/moves/moves.asm` | 326 | `move` 326 |
 | `data/trainers/parties.asm` | 302 | `trmon` 291, `dw` 11 |
+| `data/wild/safari_mons.asm` | 136 | `safari_mon` 136 |
 | `data/wild/fish.asm` | 130 | `fishmon` 108, `timefishgroup` 22 |
 | `data/wild/johto_water.asm` | 126 | `wildmon` 126 |
 | `data/battle_tower/parties.asm` | 122 | `bt_mon` 122 |
@@ -1103,11 +1095,12 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/decorations/attributes.asm` | 26 | `decoration` 26 |
 | `data/trainers/randomparty.asm` | 26 | `trmon` 13, `dw` 13 |
 | `data/battle/no_contact_physical_moves.asm` | 25 | `dw` 25 |
+| `data/tilesets/gate_collision.asm` | 23 | `tilecoll` 23 |
 | `data/wild/bug_contest_mons.asm` | 22 | `contestmon` 22 |
 | `data/wild/swarm_grass_alt.asm` | 21 | `wildmon` 21 |
+| `data/abilities/accuracy_abilities/combatant_mons.asm` | 20 | `dw` 20 |
 | `data/battle/ai/useful_moves.asm` | 20 | `dw` 20 |
 | `data/battle/ai/stall_moves.asm` | 19 | `dw` 19 |
-| `data/tilesets/gate_collision.asm` | 18 | `tilecoll` 18 |
 | `data/tilesets/mart_collision.asm` | 17 | `tilecoll` 17 |
 | `data/wild/non_wildmon_locations.asm` | 17 | `specialencounter` 14, `casinomon` 3 |
 | `data/events/odd_eggs.asm` | 14 | `odd_egg_ids` 14 |
@@ -1118,14 +1111,16 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/battle/music.asm` | 11 | `dwb` 11 |
 | `data/tilesets/radio_tower_collision.asm` | 11 | `tilecoll` 11 |
 | `data/battle/ai/sunny_day_moves.asm` | 10 | `dw` 10 |
-| `data/pager_system.asm` | 10 | `dw` 10 |
 | `data/tilesets/game_corner_collision.asm` | 10 | `tilecoll` 10 |
 | `data/trainers/scaled_teams/falkner1.asm` | 10 | `trmon` 10 |
 | `data/moves/metronome_exception_moves.asm` | 9 | `dw` 9 |
+| `data/pager_system.asm` | 9 | `dw` 9 |
 | `data/pokemon/base_stats/mew.asm` | 9 | `base_species` 1, `tmhm` 1, `flamethrower` 1, `thunderbolt` 1, `ice_beam` 1, `outrage` 1, `rock_slide` 1, `sky_attack` 1, `surf` 1 |
 | `maps/areas/BurnedTower/asm/BurnedTowerB1F.asm` | 9 | `cry` 5, `setmonval` 3, `loadwildmon` 1 |
 | `maps/areas/RuinsOfAlph/asm/RuinsOfAlphResearchCenter.asm` | 9 | `getmonname` 6, `givepoke` 3 |
 | `maps/cities/GoldenrodCity/asm/GoldenrodGameCorner.asm` | 9 | `getmonname` 3, `setmonval` 3, `givepoke` 3 |
+| `data/tilesets/cave_collision.asm` | 8 | `tilecoll` 8 |
+| `data/tilesets/dark_cave_collision.asm` | 8 | `tilecoll` 8 |
 | `data/wild/flee_mons.asm` | 8 | `dw` 8 |
 | `maps/areas/IlexForest/asm/IlexForest.asm` | 8 | `cry` 4, `loadwildmon` 2, `setmonval` 1, `pokepic` 1 |
 | `maps/areas/TinTower/asm/TinTower1F.asm` | 8 | `setmonval` 4, `cry` 3, `loadwildmon` 1 |
@@ -1136,9 +1131,11 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `maps/cities/GoldenrodCity/asm/GoldenrodMansion1F.asm` | 6 | `setmonval` 2, `pokepic` 2, `cry` 2 |
 | `data/abilities/attack_boosting_abilities/type_sync_mons.asm` | 5 | `dw` 5 |
 | `maps/areas/TeamRocketBase/asm/TeamRocketBaseB1F.asm` | 5 | `loadwildmon` 3, `cry` 2 |
+| `data/abilities/accuracy_abilities/drowsy_aura_mons.asm` | 4 | `dw` 4 |
 | `data/events/npc_trades.asm` | 4 | `npctrade` 4 |
 | `data/moves/powder_moves.asm` | 4 | `dw` 4 |
 | `data/radio/buenas_passwords.asm` | 4 | `dw` 4 |
+| `maps/areas/SafariZone/asm/SafariZoneGate.asm` | 4 | `cry` 4 |
 | `maps/cities/EcruteakCity/asm/DanceTheater.asm` | 4 | `setmoveval` 1, `setmonval` 1, `pokepic` 1, `cry` 1 |
 | `maps/routes/asm/Route11Barn.asm` | 4 | `setmonval` 2, `pokepic` 1, `overworldmon` 1 |
 | `data/abilities/entry_abilities/download_mons.asm` | 3 | `dw` 3 |
@@ -1609,8 +1606,6 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 | `data/pokemon/base_stats/yanmega.asm` | 1 | `base_species` 1 |
 | `data/pokemon/base_stats/zapdos.asm` | 1 | `base_species` 1 |
 | `data/residual_damage/spike_immune_mons.asm` | 1 | `dw` 1 |
-| `data/tilesets/cave_collision.asm` | 1 | `tilecoll` 1 |
-| `data/tilesets/dark_cave_collision.asm` | 1 | `tilecoll` 1 |
 | `data/tilesets/johto_collision.asm` | 1 | `tilecoll` 1 |
 | `data/tilesets/traditional_house_collision.asm` | 1 | `tilecoll` 1 |
 | `data/trainers/scarlet.asm` | 1 | `trmon` 1 |
@@ -1632,10 +1627,14 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 - 38: `DEF MAX_SPECIES_ID EQU NUM_POKEMON`
 
+### `data/events/wonder_trade_levels.asm`
+
+- 421: `assert_table_length NUM_POKEMON`
+
 ### `data/moves/animation_pointers.asm`
 
 - 331: `assert_table_length NUM_ATTACKS + 1`
-- 359: `assert_table_length NUM_BATTLE_ANIMS`
+- 361: `assert_table_length NUM_BATTLE_ANIMS`
 
 ### `data/moves/descriptions.asm`
 
@@ -1647,7 +1646,8 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `data/moves/names.asm`
 
-- 329: `assert_list_length NUM_ATTACKS`
+- 331: `assert_list_length NUM_ATTACKS`
+- 336: `for n, (NUM_ATTACKS + LIST_SKIP_STRIDE - 1) / LIST_SKIP_STRIDE`
 
 ### `data/pokemon/base_stats.asm`
 
@@ -1716,7 +1716,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/battle/ai/double_switch.asm`
 
-- 418: `cp EGG`
+- 416: `cp EGG`
 
 ### `engine/battle/ai/switch_prediction.asm`
 
@@ -1724,12 +1724,12 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/battle/auto_wild.asm`
 
-- 351: `cp EGG`
+- 350: `cp EGG`
 
 ### `engine/battle/core.asm`
 
-- 3208: `cp EGG`
-- 4998: `cp EGG`
+- 3328: `cp EGG`
+- 5149: `cp EGG`
 
 ### `engine/battle/move_effects/metronome.asm`
 
@@ -1748,7 +1748,7 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 ### `engine/events/daycare.asm`
 
 - 121: `cp EGG`
-- 443: `ld a, EGG`
+- 419: `ld a, EGG`
 
 ### `engine/events/egg_master.asm`
 
@@ -1820,15 +1820,22 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/events/specials.asm`
 
-- 144: `cp EGG`
-- 270: `cp EGG`
-- 317: `cp LOW(NUM_POKEMON + 1)`
-- 320: `cp HIGH(NUM_POKEMON + 1)`
+- 143: `cp EGG`
+- 267: `cp EGG`
+- 314: `cp LOW(NUM_POKEMON + 1)`
+- 317: `cp HIGH(NUM_POKEMON + 1)`
+
+### `engine/events/wonder_trade.asm`
+
+- 11: `if NUM_POKEMON_POW2 <= NUM_POKEMON`
+- 31: `cp EGG`
+- 262: `cp LOW(NUM_POKEMON + 1)`
+- 264: `sbc HIGH(NUM_POKEMON + 1)`
 
 ### `engine/gfx/pic_animation.asm`
 
-- 286: `cp EGG`
-- 476: `cp EGG`
+- 285: `cp EGG`
+- 474: `cp EGG`
 
 ### `engine/gfx/vary_colors.asm`
 
@@ -1836,19 +1843,19 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/items/item_effects.asm`
 
-- 2077: `cp EGG`
+- 2111: `cp EGG`
 
 ### `engine/items/pack.asm`
 
-- 590: `cp EGG`
+- 593: `cp EGG`
 
 ### `engine/items/tmhm.asm`
 
-- 95: `cp EGG`
+- 94: `cp EGG`
 
 ### `engine/link/link.asm`
 
-- 1874: `cp EGG`
+- 1868: `cp EGG`
 
 ### `engine/link/link_indexes.asm`
 
@@ -1857,16 +1864,16 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/menus/debug_menu.asm`
 
-- 925: `cp EGG`
-- 951: `debug_row .Species, wDebugGiveSpecies,   1,       NUM_POKEMON, DEBUGROW_SPECIES`
-- 954: `debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
-- 955: `debug_row .Move2,   wDebugGiveMoves + 2, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
-- 956: `debug_row .Move3,   wDebugGiveMoves + 4, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
-- 957: `debug_row .Move4,   wDebugGiveMoves + 6, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
+- 996: `cp EGG`
+- 1019: `debug_row .Species, wDebugGiveSpecies,   1,       NUM_POKEMON, DEBUGROW_SPECIES`
+- 1022: `debug_row .Move1,   wDebugGiveMoves + 0, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
+- 1023: `debug_row .Move2,   wDebugGiveMoves + 2, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
+- 1024: `debug_row .Move3,   wDebugGiveMoves + 4, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
+- 1025: `debug_row .Move4,   wDebugGiveMoves + 6, NO_MOVE, NUM_ATTACKS, DEBUGROW_MOVE`
 
 ### `engine/menus/mods.asm`
 
-- 627: `cp EGG`
+- 632: `cp EGG`
 
 ### `engine/movie/trade_animation.asm`
 
@@ -1874,49 +1881,53 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 - 919: `cp EGG`
 - 936: `cp EGG`
 
+### `engine/overworld/wild_spawns.asm`
+
+- 249: `cp EGG`
+
 ### `engine/pc/bills_pc.asm`
 
 - 1078: `cp EGG`
 
 ### `engine/pc/bills_pc_ui.asm`
 
-- 1214: `cp EGG`
-- 2248: `cp EGG`
-- 2621: `cp EGG`
-- 3079: `cp EGG`
+- 1213: `cp EGG`
+- 2247: `cp EGG`
+- 2620: `cp EGG`
+- 3078: `cp EGG`
 
 ### `engine/pokedex/pokedex.asm`
 
-- 2624: `ld bc, 2 * NUM_POKEMON`
-- 2637: `cp LOW(NUM_POKEMON + 1)`
-- 2640: `cp HIGH(NUM_POKEMON + 1)`
-- 2646: `ld hl, wPokedexOrder + 2 * (NUM_POKEMON - 1)`
-- 2647: `ld de, NUM_POKEMON`
-- 2679: `cp LOW(AlphabeticalPokedexOrder + 2 * NUM_POKEMON)`
-- 2682: `cp HIGH(AlphabeticalPokedexOrder + 2 * NUM_POKEMON)`
-- 2923: `cp LOW(wPokedexOrder + 2 * NUM_POKEMON)`
-- 2926: `cp HIGH(wPokedexOrder + 2 * NUM_POKEMON)`
-- 2935: `cp LOW(wPokedexOrder + 2 * NUM_POKEMON)`
-- 2938: `cp HIGH(wPokedexOrder + 2 * NUM_POKEMON)`
+- 2617: `ld bc, 2 * NUM_POKEMON`
+- 2630: `cp LOW(NUM_POKEMON + 1)`
+- 2633: `cp HIGH(NUM_POKEMON + 1)`
+- 2639: `ld hl, wPokedexOrder + 2 * (NUM_POKEMON - 1)`
+- 2640: `ld de, NUM_POKEMON`
+- 2672: `cp LOW(AlphabeticalPokedexOrder + 2 * NUM_POKEMON)`
+- 2675: `cp HIGH(AlphabeticalPokedexOrder + 2 * NUM_POKEMON)`
+- 2916: `cp LOW(wPokedexOrder + 2 * NUM_POKEMON)`
+- 2919: `cp HIGH(wPokedexOrder + 2 * NUM_POKEMON)`
+- 2928: `cp LOW(wPokedexOrder + 2 * NUM_POKEMON)`
+- 2931: `cp HIGH(wPokedexOrder + 2 * NUM_POKEMON)`
 
 ### `engine/pokegear/radio.asm`
 
-- 600: `if HIGH(NUM_POKEMON - 1)`
-- 602: `assert NUM_POKEMON <= $200`
-- 610: `sub LOW(NUM_POKEMON)`
-- 612: `sbc HIGH(NUM_POKEMON)`
+- 560: `if HIGH(NUM_POKEMON - 1)`
+- 562: `assert NUM_POKEMON <= $200`
+- 570: `sub LOW(NUM_POKEMON)`
+- 572: `sbc HIGH(NUM_POKEMON)`
 
 ### `engine/pokemon/breeding.asm`
 
 - 245: `cp EGG`
 - 281: `cp EGG`
-- 721: `ld a, EGG`
-- 729: `ld a, EGG`
+- 718: `ld a, EGG`
+- 726: `ld a, EGG`
 
 ### `engine/pokemon/evolve.asm`
 
-- 678: `cp LOW(EvosAttacksPointers + 2 * NUM_POKEMON)`
-- 681: `cp HIGH(EvosAttacksPointers + 2 * NUM_POKEMON)`
+- 716: `cp LOW(EvosAttacksPointers + 3 * NUM_POKEMON)`
+- 719: `cp HIGH(EvosAttacksPointers + 3 * NUM_POKEMON)`
 
 ### `engine/pokemon/health.asm`
 
@@ -1924,17 +1935,17 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 
 ### `engine/pokemon/mail.asm`
 
-- 484: `cp EGG`
+- 480: `cp EGG`
 
 ### `engine/pokemon/mon_menu.asm`
 
-- 229: `cp EGG`
-- 399: `cp EGG`
-- 931: `cp EGG`
-- 1052: `cp EGG`
-- 1069: `cp EGG`
-- 1370: `cp EGG`
-- 1403: `cp EGG`
+- 224: `cp EGG`
+- 394: `cp EGG`
+- 910: `cp EGG`
+- 1031: `cp EGG`
+- 1048: `cp EGG`
+- 1349: `cp EGG`
+- 1382: `cp EGG`
 
 ### `engine/pokemon/mon_submenu.asm`
 
@@ -1943,19 +1954,17 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 ### `engine/pokemon/move_mon.asm`
 
 - 18: `cp EGG`
-- 553: `cp EGG`
-- 937: `ld a, EGG`
+- 547: `cp EGG`
+- 931: `ld a, EGG`
 
 ### `engine/pokemon/party_menu.asm`
 
-- 686: `cp EGG`
-- 910: `cp EGG`
+- 676: `cp EGG`
+- 900: `cp EGG`
 
 ### `engine/pokemon/stats_screen.asm`
 
-- 103: `cp EGG`
-- 388: `cp EGG`
-- 1347: `cp EGG`
+- 50: `cp EGG`
 
 ### `engine/pokemon/stored_indexes.asm`
 
@@ -1966,6 +1975,15 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 - 320: `ld a, EGG`
 - 337: `ld a, EGG`
 - 366: `cp EGG`
+
+### `engine/pokemon/summary_screen.asm`
+
+- 242: `cp EGG`
+- 571: `cp EGG`
+- 574: `cp EGG`
+- 611: `cp EGG`
+- 937: `cp EGG`
+- 1173: `cp EGG`
 
 ### `engine/pokemon/tempmon.asm`
 
@@ -2000,37 +2018,37 @@ Mostly table entries. Convert per table type with a script (Phase 2).
 ### `home/pokemon.asm`
 
 - 5: `cp EGG`
-- 190: `sub LOW(NUM_POKEMON)`
-- 192: `sbc HIGH(NUM_POKEMON)`
-- 246: `cp EGG`
+- 184: `sub LOW(NUM_POKEMON)`
+- 186: `sbc HIGH(NUM_POKEMON)`
+- 237: `cp EGG`
 
 ### `ram/wram.asm`
 
-- 3301: `assert NUM_POKEMON <= MAX_DEX_ORDER_LENGTH`
+- 3325: `assert NUM_POKEMON <= MAX_DEX_ORDER_LENGTH`
 
 ## Space (from `johtofrontier.map`)
 
 ```
-ROM0: 16350 bytes used / 34 free
-ROMX: 1972872 bytes used / 2205048 free in 255 banks
-SRAM: 45726 bytes used / 3426 free in 6 banks
-WRAM0: 4096 bytes used / 0 free
-WRAMX: 28566 bytes used / 106 free in 7 banks
-HRAM: 127 bytes used / 0 free
+ROM0: 16016 bytes used / 368 free
+ROMX: 2020825 bytes used / 2157095 free in 255 banks
+SRAM: 46965 bytes used / 2187 free in 6 banks
+WRAM0: 4094 bytes used / 2 free
+WRAMX: 28538 bytes used / 134 free in 7 banks
+HRAM: 124 bytes used / 3 free
 ```
 
 Largest sections per RAM bank:
 
-- **SRAM 0**: Backup Save 3325, SRAM Bank 0 1642, Scratch 1536, Battle Factory Rentals 880, (free) 289, GG Bag Stash Backup 261
-- **SRAM 1**: Save 3323, (free) 2205, Box Metadata 2056, GG Bag Stash Save 261, SRAM Hall of Fame 220, Link Battle Data 96
-- **SRAM 2**: PokeDB Bank 1 8178, (free) 14
-- **SRAM 3**: PokeDB Bank 2 8178, (free) 14
+- **SRAM 0**: Backup Save 3326, SRAM Bank 0 1643, Scratch 1536, Battle Factory Rentals 868, (free) 300, GG Bag Stash Backup 261
+- **SRAM 1**: Save 3324, Box Metadata 2056, Summary Screen Backup 1770, (free) 434, GG Bag Stash Save 261, SRAM Hall of Fame 220
+- **SRAM 2**: PokeDB Bank 1 8004, (free) 188
+- **SRAM 3**: PokeDB Bank 2 8004, (free) 188
 - **SRAM 4**: Custom Opponent Teams 7561, (free) 631
-- **SRAM 5**: PokeDB Bank 3 8178, (free) 14
-- **WRAM0 0**: Overworld Map 1300, Video 713, Miscellaneous 470, Audio RAM 450, Tilemap 360, Stack 256
-- **WRAMX 1**: Enemy Party 2639, Party 801, More WRAM 1 528, Miscellaneous WRAM 1 101, (free) 16, Idle Spin 4
+- **SRAM 5**: PokeDB Bank 3 8004, (free) 188
+- **WRAM0 0**: Overworld Map 1300, Video 711, Miscellaneous 470, Audio RAM 450, Tilemap 360, Stack 256
+- **WRAMX 1**: Enemy Party 2644, Party 791, More WRAM 1 522, Miscellaneous WRAM 1 102, (free) 23, OW Turbo A 3
 - **WRAMX 2**: Attributes 2192, Battle Evolution Backup 808, Pic Animations 402, Move Stat Badge Tile Backups 323, GG Bag Stash 261, Pokedex Grid LCD 64
-- **WRAMX 3**: Battle Tower RAM 4096
+- **WRAMX 3**: Battle Tower RAM 4075, (free) 21
 - **WRAMX 4**: Metatiles 4096
 - **WRAMX 5**: Pokedex Grid WRAM 1523, GBC Video 656, Sound Engine Backup 448, Battle Animations 354, Mon Palette Overrides 321, Weather Fade Start Palettes 128
 - **WRAMX 6**: Scratch RAM 4096
