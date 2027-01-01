@@ -1145,7 +1145,8 @@ WildSpawnResetFrame:
 ; Take away one spawn a reset marked (OW_RESET_F): at once if it's off screen
 ; (no object struct), or with a puff (ShowSpawnPoof) if it's on screen and no
 ; emote is up (SpawnPuffOnScreen: the top row too). One that may be in view
-; but can't have a puff (just outside the screen, or an emote is up) waits. Carry if one was taken away or asked for its puff.
+; but can't have a puff (just outside the screen while the player moves, or an
+; emote is up) waits. Carry if one was taken away or asked for its puff.
 ; Once none is left, the reset is done.
 	ld de, FIRST_SPAWN_OBJECT ; d: marked ones left, e: map object
 .loop
@@ -1169,7 +1170,7 @@ WildSpawnResetFrame:
 	cp -1
 	jr z, .remove
 	call SpawnPuffOnScreen
-	jr nc, .left
+	jr nc, .no_puff
 	ld a, [wSpawnEmote]
 	and a
 	jr nz, .left
@@ -1179,6 +1180,15 @@ WildSpawnResetFrame:
 	ld [wSpawnEmote], a
 	scf
 	ret
+
+.no_puff
+; hidden (a Hider) or outside the screen: mid-step, the scroll may show it, so
+; it waits; with the player standing, it isn't seen (and waiting would hold up
+; the idle spawns' search): at once
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_CONTINUE_F, a
+	jr nz, .left
+	; fallthrough
 
 .remove
 	pop de

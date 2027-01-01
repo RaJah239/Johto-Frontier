@@ -1972,3 +1972,55 @@ def test_no_emote_is_set_up_on_the_frame_a_sprite_was_copied(route_state):
                 assert player_byte(game, SPAWN_EMOTE) == index | SPAWN_EMOTE_SHOWN
             else:
                 assert player_byte(game, SPAWN_EMOTE) == request  # still asked for
+
+PLAYERSTEP_CONTINUE = 1 << 5  # PLAYERSTEP_CONTINUE_F, in wPlayerStepFlags
+
+
+@pytest.mark.parametrize("where, walking, gone", [
+    ("off-screen", False, True),  # in the structs' range, just outside the screen
+    ("hider", False, True),  # on screen, but unseen: no puff for it
+    ("off-screen", True, False),  # mid-step, the scroll may show it: it waits
+])
+def test_a_going_spawn_with_no_puff_goes_at_once_while_standing(grass_state, where, walking, gone):
+    """One whose time is up (or a reset's) but can't have a puff isn't seen
+    while the player stands: it goes at once, and doesn't hold up the idle
+    spawns' search (WildSpawnFrame waits while any marked one is left)."""
+    with Game() as game:
+        game.load_state(grass_state)
+        game.until(lambda: player_byte(game, SPAWN_EMOTE) == 0, limit=200, step=1)
+        index = new_spawn_at(game, 6 if where == "off-screen" else -3, 0 if where == "off-screen" else 2)
+        _, (bank, start) = map_object(game, index)
+        if where == "hider":
+            game.gb.memory[bank, start + STATE] = OW_HIDER  # unseen until the player comes close
+        game.call("ShowNewWildSpawn", A=index)
+        struct_id = map_object(game, index)[0][STRUCT_ID]
+        assert struct_id != 0xFF
+        assert player_byte(game, SPAWN_EMOTE) == 0  # no puff for either
+        if where == "hider":
+            assert object_struct(game, struct_id)[OBJECT_FLAGS1] & INVISIBLE
+        game.gb.memory[bank, start + MODS] |= OW_RESET
+        out = game.call("WildSpawnResetFrame", reads=(("wWildSpawnStepPending", 1),),
+                        writes={"wWildSpawnStepPending": bytes((PENDING_RESET,)),
+                                "wPlayerStepFlags": bytes((PLAYERSTEP_CONTINUE if walking else 0,))})
+        assert (map_object(game, index)[0][SPRITE] == 0) == gone
+        assert out["carry"] == gone
+
+
+def test_standing_still_keeps_bringing_spawns_past_their_lifetime(grass_state):
+    """Spawns go after their lifetime and new ones keep coming: one that went
+    off screen or hid once its time was up held up the rest for good (the
+    search waits while a marked one is left)."""
+    with Game() as game:
+        game.load_state(grass_state)
+        make_wanderers(game)
+        placed = [0]
+        game.gb.hook_register(*game.symbol("PlaceWildSpawn"), lambda _: placed.__setitem__(0, placed[0] + 1), None)
+        spot = player_spot(game)
+        stuck = 0
+        for _ in range(3 * LIFETIME):  # 3 lifetimes, a tick at a time
+            game.tick(IDLE_FRAMES)
+            stuck = stuck + 1 if game.read("wWildSpawnStepPending")[0] & PENDING_RESET else 0
+            assert stuck < 3, placed
+        assert placed[0] >= 2 * MAX_WILD_SPAWNS, placed
+        assert not game.read("wBattleMode")[0]
+        assert player_spot(game) == spot
