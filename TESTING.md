@@ -30,7 +30,7 @@ This command builds `johtofrontier.gbc` and its matching `.sym` file,
 checks the actual 4 MiB MBC30 ROM with `tests/emulator/probe.py`, then runs every
 `test_*.py` in `tests/emulator` (the full suite; new test files need no
 registration). pytest-xdist runs it on every core, each test file on one worker
-(about 30 minutes on 4 cores, 5262 tests); `make test TEST_JOBS=0` runs it
+(about 38 minutes on 4 cores, 5377 tests); `make test TEST_JOBS=0` runs it
 serially, `TEST_JOBS=2` on two workers. A test must not depend on another
 file's tests having run first. After setup, it needs no network access. The probe
 checks the top ROM bank, symbol lookup, a title hook, and save-state support. The tests exercise
@@ -388,20 +388,6 @@ Mt. Mortar 1F are all reachable (without the mask, about 33 of 40 are not). The 
 treat objects (boulders, rocks) as passable and water as surfable, and don't see
 `changeblock` layouts.
 
-## Idle Spin
-
-`tests/emulator/test_idle_spin.py` (part of `make test-regression`) covers the
-Idle Spin option (`wTextboxFrame` bit 6, `IDLE_SPIN_F`; off by default). With it
-on and no button held, the overworld player turns clockwise (Up, Right, Down,
-Left) every 5 frames, on foot and on the bicycle. Holding A or B stops the
-spin, and so does an open Start or Select menu, because menus run as scripts.
-Spinning does not change the step counters, poison steps or Repel. In Route 1
-grass with the encounter rate forced and no spawns, spinning starts no battle
-and picks no wild Pokémon (a turn used to roll one), and the player never moves;
-with the option off, no battle starts either.
-The toggle is checked by calling `Options_IdleSpin`, and `Options_Frame` must
-keep the bit.
-
 ## OW Turbo A
 
 `tests/emulator/test_ow_turbo_a.py` (part of `make test-regression`) covers the
@@ -411,8 +397,8 @@ frames (`OWTurboA`), exactly as a real A press does. Holding B, Select or a
 direction stops it, and it resumes once released. Facing Elm's Lab sign in New
 Bark Town, turbo reads the sign without a press or a step; with the option off
 it does not, and holding a direction walks the player away with no read. The
-toggle is checked by calling `Options_OWTurboA`, which must leave Idle Spin and
-the frame bits alone, and `Options_IdleSpin` must leave the turbo bit alone.
+toggle is checked by calling `Options_OWTurboA`, which must leave the frame
+bits alone, and `Options_Frame` must leave the turbo bit alone.
 NPCs, trees, rocks, water, waterfalls, whirlpools and the follower are not
 tested one by one: turbo enters the same chain as A (`CheckAPressOW.pressed`).
 A script's `yesorno`/`nooryes` box is armed too (`ArmOWTurboAYesNo`): at the

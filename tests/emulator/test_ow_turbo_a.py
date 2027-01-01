@@ -10,7 +10,6 @@ from test_battle import call_rom_routine, town_state  # noqa: F401 (fixture)
 from test_gender_changer import changer_state  # noqa: F401 (fixture)
 
 TURBO_A = 1 << 7  # wTextboxFrame
-IDLE_SPIN = 1 << 6
 D_RIGHT, D_LEFT = 0x10, 0x20
 
 
@@ -102,19 +101,20 @@ def test_holding_a_direction_walks_away_from_the_sign(town_state):
         assert game.read("wXCoord")[0] > 3  # it walked off
 
 
-def test_turbo_a_and_idle_spin_are_independent(town_state):
+def test_turbo_a_and_the_frame_option_are_independent(town_state):
     with Game() as game:
         game.load_state(town_state)
-        game.write("wTextboxFrame", bytes((IDLE_SPIN | TURBO_A | 2,)))
+        game.write("wTextboxFrame", bytes((TURBO_A | 2,)))
         for press, on in ((D_RIGHT, False), (0, False), (D_LEFT, True)):
             game.gb.memory[game.symbol("hJoyPressed")[1]] = press
             call_rom_routine(game, "Options_OWTurboA")
             value = game.read("wTextboxFrame")[0]
             assert bool(value & TURBO_A) == on
-            assert value & ~TURBO_A == IDLE_SPIN | 2  # Idle Spin and frame untouched
+            assert value & ~TURBO_A == 2  # the frame untouched
+        game.write("wTextboxFrame", bytes((TURBO_A | 7,)))  # frame 8 wraps to 1
         game.gb.memory[game.symbol("hJoyPressed")[1]] = D_RIGHT
-        call_rom_routine(game, "Options_IdleSpin")
-        assert game.read("wTextboxFrame")[0] == TURBO_A | 2
+        call_rom_routine(game, "Options_Frame")
+        assert game.read("wTextboxFrame") == bytes((TURBO_A,))
 
 
 def open_gender_changer_box(game):

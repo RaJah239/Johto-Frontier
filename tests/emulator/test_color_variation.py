@@ -16,7 +16,7 @@ from test_start_menu_daytime import move_to_entry
 
 EGG = 0xFFFE  # its reserved index
 OPTIONS_ENTRY = 5  # STARTMENUITEM_OPTION
-MON_COLORS_ROW = 11  # below Battle Tint in the Options menu
+MON_COLORS_ROW = 10  # below Battle Tint in the Options menu
 SHINY_MASK = 0x80
 NO_COLOR_VARY = 1 << 6
 D_RIGHT = 0x10

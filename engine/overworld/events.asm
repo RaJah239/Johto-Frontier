@@ -401,8 +401,6 @@ OWPlayerInput:
 	call CheckMenuOW
 	jr c, .Action
 
-	call IdleSpin
-
 .NoAction:
 	xor a
 	ret
@@ -1250,57 +1248,6 @@ OWTurboA_TextFrame::
 	ld a, A_BUTTON
 	ldh [hJoyPressed], a
 	ret ; carry still set
-
-DEF IDLE_SPIN_FRAMES EQU 5
-
-IdleSpin:
-; "Idle Spin" option: while no button is held, turn the player clockwise
-; (Up, Right, Down, Left) every IDLE_SPIN_FRAMES frames. Spins are not
-; steps: Repel, poison, eggs and the step counter are untouched, and the
-; wild spawns' idle ticks go on (wild_spawns.asm).
-; Only reached from OWPlayerInput, so scripts and menus stop the spin.
-	ld hl, wIdleSpinTimer
-	ld a, [wTextboxFrame]
-	bit IDLE_SPIN_F, a
-	jr z, .reset
-	ld a, [wCurInput] ; all buttons held, or a forced downhill D_DOWN
-	and a
-	jr nz, .reset
-	inc [hl]
-	ld a, [hl]
-	cp IDLE_SPIN_FRAMES
-	ret c
-	ld [hl], 0
-	ld hl, wPlayerDirection
-	ld a, [hl]
-	rrca
-	rrca
-	maskbits NUM_DIRECTIONS
-	add LOW(.Clockwise)
-	ld e, a
-	adc HIGH(.Clockwise)
-	sub e
-	ld d, a
-	ld a, [de] ; new direction
-	add a
-	add a
-	ld d, a
-	ld a, [hl]
-	and %11110011
-	or d
-	ld [hl], a
-	ret
-
-.reset
-	ld [hl], 0
-	ret
-
-.Clockwise:
-; the next direction clockwise, indexed by the current one
-	db LEFT  ; DOWN
-	db RIGHT ; UP
-	db UP    ; LEFT
-	db DOWN  ; RIGHT
 
 CanEncounterWildMon::
 ; Sweet Scent's check: standing where a wild Pokémon could be found

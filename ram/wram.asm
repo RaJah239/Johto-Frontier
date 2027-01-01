@@ -1574,8 +1574,6 @@ wOptions::
 wSaveFileExists:: db
 wTextboxFrame::
 ; bits 0-2: textbox frame 0-7
-; IDLE_SPIN_F: "Idle Spin" On: the player spins on the spot in the
-;   overworld while no button is held (see IdleSpin)
 ; OW_TURBO_A_F: "OW Turbo A" On: the player presses A repeatedly in the
 ;   overworld while no button is held (see OWTurboA)
 	db
@@ -4039,8 +4037,7 @@ wHarvestBerries:: ds 2
 wNeutralizingGas:: db
 
 
-SECTION "Idle Spin", WRAMX, BANK[1]
-wIdleSpinTimer:: db ; frames the player has faced one way during Idle Spin
+SECTION "OW Turbo A", WRAMX, BANK[1]
 wOWTurboATimer:: db ; frames since the last OW Turbo A press
 ; OW Turbo A in a script yes/no box: 0 = off, else $80 + idle frames
 wOWTurboAYesNo:: db

@@ -1,6 +1,6 @@
-DEF NUM_OPTIONS EQU 42
+DEF NUM_OPTIONS EQU 41
 DEF OPTIONS_VISIBLE_ROWS EQU 7
-DEF EXPERIENCE_OPTION EQU 27
+DEF EXPERIENCE_OPTION EQU 26
 DEF EXPERIENCE_DESCRIPTION_PAGES EQU 5
 DEF DESCRIPTION_BOX_Y EQU SCREEN_HEIGHT - 4
 DEF DESCRIPTION_TEXT_Y EQU DESCRIPTION_BOX_Y + 1
@@ -156,7 +156,6 @@ OptionsMenu_DrawLabels:
 	dw .RealTimeClock
 	dw .RunningShoes
 	dw .MinimalDialogue
-	dw .IdleSpin
 	dw .OWTurboA
 	dw .WildEncounters
 	dw .TimeOfDayTint
@@ -201,7 +200,6 @@ OptionsMenu_DrawLabels:
 .RealTimeClock:    db "Real Time Clock@"
 .RunningShoes:     db "Running Shoes@"
 .MinimalDialogue:  db "Dialogue/Text@"
-.IdleSpin:         db "Idle Spin@"
 .OWTurboA:         db "OW Turbo A@"
 .WildEncounters:   db "Wild Encounters@"
 .TimeOfDayTint:    db "Time Tint@"
@@ -272,7 +270,6 @@ GetOptionPointer:
 	dw Options_RealTimeClock
 	dw Options_RunningShoes
 	dw Options_MinimalDialogue
-	dw Options_IdleSpin
 	dw Options_OWTurboA
 	dw Options_WildEncounters
 	dw Options_TimeOfDayTint
@@ -1021,18 +1018,10 @@ Options_DamageInfo:
 .Off: db "Off@"
 .On:  db "On @"
 
-Options_IdleSpin:
-; The idle player spins on the spot in the overworld (IDLE_SPIN_F set = On)
-	ld b, 1 << IDLE_SPIN_F
-	jr Options_TextboxFrameToggle
-
 Options_OWTurboA:
-; The idle player presses A repeatedly in the overworld (OW_TURBO_A_F set = On)
+; The idle player presses A repeatedly in the overworld (OW_TURBO_A_F set = On):
+; toggle the wTextboxFrame bit on left or right, and show Off/On
 	ld b, 1 << OW_TURBO_A_F
-	; fallthrough
-
-Options_TextboxFrameToggle:
-; Toggle the wTextboxFrame bit in b on left or right, and show Off/On
 	ld hl, wTextboxFrame
 	ldh a, [hJoyPressed]
 	and D_LEFT | D_RIGHT
@@ -2018,7 +2007,7 @@ Options_Frame:
 	maskbits NUM_FRAMES
 	ld b, a
 	ld a, [hl]
-	and ~(NUM_FRAMES - 1) ; keep IDLE_SPIN_F
+	and ~(NUM_FRAMES - 1) ; keep OW_TURBO_A_F
 	or b
 	ld [hl], a
 UpdateFrame:
@@ -2251,7 +2240,6 @@ OptionsMenu_DrawDescription:
 	dw .DescRealTimeClock
 	dw .DescRunningShoes
 	dw .DescMinimalDialogue
-	dw .DescIdleSpin
 	dw .DescOWTurboA
 	dw .DescWildEncounters
 	dw .DescTimeOfDayTint
@@ -2320,10 +2308,6 @@ OptionsMenu_DrawDescription:
 .DescWeatherText:
 	db "Weather lingers or<LF>ends text.@"
 	db "Off: Skip weather<LF>update messages.@"
-
-.DescIdleSpin:
-	db "Stand still to<LF>spin on the spot.@"
-	db "Spins are just for<LF>show: not steps.@"
 
 .DescOWTurboA:
 	db "Stand still to<LF>keep pressing A.@"
