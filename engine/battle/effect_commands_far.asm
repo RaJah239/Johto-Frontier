@@ -420,7 +420,8 @@ _BattleCommand_CheckHit:
 ; ============================
 ; === Ability: Stonebound =====
 ; ============================
-	surefire_ability STONE_EDGE, StoneboundPokemon, SEND_OUT_POPUP_STONEBOUND, StoneboundText
+; Its Rock moves never miss.
+	surefire_type_ability ROCK, StoneboundPokemon, SEND_OUT_POPUP_STONEBOUND, StoneboundText
 
 ; ============================
 ; === Ability: Drowsy Aura ===
@@ -892,9 +893,14 @@ SpeciesHasSureHitAbility::
 	ld h, [hl]
 	ld l, a
 	pop af
+	push af
+	call IsInSpeciesList
+	jr nc, .absent ; (another of its abilities may cover the move)
+	pop af
 	pop de
 	pop bc
-	jmp IsInSpeciesList
+	scf
+	ret
 .absent
 	pop af
 	pop de
@@ -966,13 +972,13 @@ SpeciesHasSureHitAbility::
 	dbw FIRE, TrueFlamePokemon
 	dbw ICE, FrostLockPokemon
 	dbw WATER, HydroAimPokemon
+	dbw ROCK, StoneboundPokemon
 	db -1
 
 .SureHitAbilities:
 ; the moves that never miss for these species (_BattleCommand_CheckHit)
 	dw MEGAHORN,    TrueHornPokemon
 	dw ROCK_SLIDE,  StonefallPokemon
-	dw STONE_EDGE,  StoneboundPokemon
 	dw METEOR_MASH, AstralAimPokemon
 	dw -1
 

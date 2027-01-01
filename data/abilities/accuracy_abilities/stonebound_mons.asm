@@ -1,4 +1,4 @@
-; List of all Pokemon whose stone edge never misses
+; List of all Pokemon whose Rock moves never miss
 
 StoneboundPokemon:
 ;    dw TYRANITAR
