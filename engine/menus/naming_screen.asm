@@ -44,7 +44,10 @@ NamingScreen:
 .SetUpNamingScreen:
 	ld c, 15
 	call FadeToWhite
-	call ClearBGPalettes
+	call ClearPalettes
+	; blank the BG map too, or the old screen flashes in the naming
+	; screen's palettes when the LCD comes back on
+	call ClearTilemap
 	ld b, SCGB_DIPLOMA
 	call GetSGBLayout
 	call DisableLCD

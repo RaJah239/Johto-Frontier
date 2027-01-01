@@ -354,7 +354,8 @@ starts a Safari battle), Bait / Ball / Rock / Run in a
 Safari battle (a caught mon keeps the Safari Ball and gives no Exp.; the time icon's sprites
 leave with the menu; with a full party, a nicknamed catch's "sent to BOX" text is over its
 frontpic, not the naming screen; Yes at the nickname prompt leaves the new Pokedex entry's
-frontpic, without redrawing the enemy HUD), each area's name on its map sign, and Baoba's one Lucky Egg.
+frontpic, without redrawing the enemy HUD, and the naming screen starts from a blank BG map,
+so that frontpic cannot flash in its palettes), each area's name on its map sign, and Baoba's one Lucky Egg.
 `test_safari_mons.py` checks `data/wild/safari_mons.asm` (each list's chances add up to 100,
 which the build also asserts; Areas 1, 3 and 4 have surf and rod lists; each area fits the
 Field Guide's 15 cells) and calls `ChooseWildSpawnMon_Safari`, `SafariSpawnGround`

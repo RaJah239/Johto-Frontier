@@ -507,6 +507,12 @@ def test_nickname_yes_keeps_the_dex_screen(game):
     for name in ("YesNoBox", "NamingScreen", "UpdateEnemyHUD"):
         game.hook(name)
         game.hits.discard(name)
+    # The Pokedex screen stayed in the BG map while the naming screen was set
+    # up with the LCD off, and flashed in its palettes for a frame after.
+    bg_map = []
+    init_text = game.symbol("NamingScreen_InitText")
+    game.gb.hook_register(*init_text, lambda _: bg_map.append(
+        bytes(game.gb.memory[0, 0x9800 + 32 * row + col] for row in range(18) for col in range(20))), None)
     try:
         game.write("wEnemyMonCatchRate", b"\xff")
         battle.choose(BALL)
@@ -518,7 +524,10 @@ def test_nickname_yes_keeps_the_dex_screen(game):
         tilemap = game.read("wTilemap", 20 * 18)
         for row in range(7):
             assert tilemap[20 * (row + 1) + 1:20 * (row + 1) + 8] == bytes(range(row, 49, 7))
+        game.tick(60)
+        assert bg_map and bg_map[0] == encode_text(" ") * (20 * 18)
     finally:
+        game.gb.hook_deregister(*init_text)
         battle.close()
 
 
