@@ -7,7 +7,8 @@ before linking, so the two ID tables differ. Both walk to the Trade Center
 through the receptionist (who saves), exchange parties, and trade twice:
 Mew for B's Mewtwo, then Porygon for B's Ditto, which evolves on B's side into
 Porygon2 (a trade evolution). Each party is then checked by index, and reloaded
-from the save the trade made."""
+from the save the trade made. A's Mew is infected with Pokerus and its Porygon
+cured: both keep their Pokerus bits (MON_CAUGHTBALL bits 7-5) across the trade."""
 
 import pytest
 
@@ -25,6 +26,8 @@ UP_GRADE = 0xAC
 CABLE_CLUB, POKECENTER_2F, TRADE_CENTER = 13, 1, 2
 A_PARTY = ((PAST_255, 30, 0, MOVE_256), (PORYGON, 20, UP_GRADE, None))
 B_PARTY = ((MEWTWO, 40, 0, None), (DITTO, 20, 0, None), (BLAZIKEN, 20, 0, None))
+POKERUS_MASK, CAUGHT_BALL_MASK = 0xE0, 0x1F
+A_POKERUS = (0x80 | 0x40, 0x80)  # Mew: infected, 2 days left; Porygon: cured
 
 
 def give(game, species, level, item, move):
@@ -37,8 +40,9 @@ def give(game, species, level, item, move):
         teach(game, count + 1, move)
 
 
-def saved_at_the_receptionist(mons):
-    """A new game with mons, saved facing the trade receptionist: (ram, rtc)."""
+def saved_at_the_receptionist(mons, pokerus=()):
+    """A new game with mons (party mon n gets Pokerus bits pokerus[n - 1]), saved
+    facing the trade receptionist: (ram, rtc)."""
     with Game(DEBUG_ROM) as game:
         for name in ("_TitleScreen", "MainMenuJoypadLoop", "NewGame", "PlayerEvents"):
             game.hook(name)
@@ -49,6 +53,9 @@ def saved_at_the_receptionist(mons):
         game.tick(60)
         for mon in mons:
             give(game, *mon)
+        for n, bits in enumerate(pokerus, 1):
+            ball = game.read(f"wPartyMon{n}CaughtBall")[0] & CAUGHT_BALL_MASK
+            game.write(f"wPartyMon{n}CaughtBall", bytes((ball | bits,)))
         queue_warp(game, CABLE_CLUB, POKECENTER_2F, 5, 3)
         game.tick(200)
         game.press("up", 2, 30)  # face the receptionist
@@ -130,7 +137,7 @@ def linked_side(extra_ids):
 
 @pytest.fixture(scope="module")
 def traded():
-    carts = (saved_at_the_receptionist(A_PARTY), saved_at_the_receptionist(B_PARTY))
+    carts = (saved_at_the_receptionist(A_PARTY, A_POKERUS), saved_at_the_receptionist(B_PARTY))
     return link_games(linked_side(False), linked_side(True), rom=DEBUG_ROM, carts=carts)
 
 
@@ -166,3 +173,21 @@ def test_trade_was_saved(traded):
             game.hook("PlayerEvents")
             game.until(lambda: "PlayerEvents" in game.hits, limit=6000, button="a")
             assert party(game) == log[-1]
+
+
+def saved_party_pokerus(cart):
+    """{species index: Pokerus bits} of the party a cart's save reloads."""
+    with Game(DEBUG_ROM, ram=cart[0], rtc=cart[1]) as game:
+        game.hook("PlayerEvents")
+        game.until(lambda: "PlayerEvents" in game.hits, limit=6000, button="a")
+        mons = party(game)
+        return {mons[n - 1][0]: game.read(f"wPartyMon{n}CaughtBall")[0] & POKERUS_MASK
+                for n in range(1, len(mons) + 1)}
+
+
+def test_trade_keeps_pokerus(traded):
+    """B gets A's infected Mew and cured Porygon (now Porygon2) with their Pokerus
+    bits; A gets B's clean Mewtwo and Ditto clean."""
+    (_, a_cart), (_, b_cart) = traded
+    assert saved_party_pokerus(b_cart) == {BLAZIKEN: 0, PAST_255: A_POKERUS[0], PORYGON2: A_POKERUS[1]}
+    assert saved_party_pokerus(a_cart) == {MEWTWO: 0, DITTO: 0}

@@ -475,7 +475,15 @@ the routines directly: the daily countdown keeps the ball and the cured bit, the
 nurse's check needs days left, a new infection is a roll of 0 (1/256) and skips
 an immune mon, and spread (1/3) goes forward, passes infected mons, stops at a
 cured one, goes backward from the last slot, and never starts in a party of one.
-`test_mods.py` checks that infected and cured mons double EVs, with the Power Belt too.
+Through the real screens and scripts (about 30 seconds in all): the summary's pink
+page shows the infected or cured icon (window buffer and window map), and the
+caught ball's sprites don't change; mons deposited into box 1 keep their bits (valid
+checksum), and the PC's info panel shows "Rs" or "." beside them; in Cherrygrove's
+Pokecenter the nurse heals an infected party, sets `ENGINE_CAUGHT_POKERUS` and
+queues Elm's call, which rings on the next step outside and clears itself, while
+a clean or cured-only party gets no warning. `test_mods.py` checks that infected
+and cured mons double EVs, with the Power Belt too. `test_link_trade.py` trades an
+infected Mew and a cured Porygon by link: B's reloaded save keeps both states.
 
 ## Mods and the scrolling start menu
 
