@@ -673,7 +673,7 @@ SummaryScreen_StageTilemap:
 ; in wScratchAttrmap: for SummaryScreen_SendInVBlank
 	DEF SUMMARY_BG_ROWS EQU SCREEN_HEIGHT + 1
 	DEF SUMMARY_ATTR_ROW EQU 13
-	DEF SUMMARY_ATTR_ROWS EQU 2
+	DEF SUMMARY_ATTR_ROWS EQU 5
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wScratchTilemap)
@@ -984,14 +984,14 @@ SummaryScreen_SwitchPage:
 	xor a
 	ldh [hCGBPalUpdate], a
 
-	; the page's palettes 2-7 (one half per H-Blank from line 128: more would
-	; run into the VBlank), the mon's 1 in the VBlank, then (once those lines
-	; are drawn) 0
-	ld c, 6 * 2
-	ld hl, wSummaryScreenPals palette 2
+	; the page's palettes 4-7 (one half per H-Blank from line 128), palettes 1-3
+	; (mon, item, side window — also used by the blue page's bottom inset card)
+	; in the VBlank, then (once those lines are drawn) 0
+	ld c, 4 * 2
+	ld hl, wSummaryScreenPals palette 4
 	di ; (see .CopyPalettes)
 	call .WaitUntilHBlank
-	ld a, (1 << rBGPI_AUTO_INCREMENT) | (2 palettes)
+	ld a, (1 << rBGPI_AUTO_INCREMENT) | (4 palettes)
 	ldh [rBGPI], a
 	call .CopyPalettes
 
@@ -1001,7 +1001,7 @@ SummaryScreen_SwitchPage:
 	ld a, (1 << rBGPI_AUTO_INCREMENT) | (SUMMARY_PAL_POKEMON palettes)
 	ldh [rBGPI], a
 	ld hl, wSummaryScreenPals palette SUMMARY_PAL_POKEMON
-	lb bc, 1 palettes, LOW(rBGPD)
+	lb bc, 3 palettes, LOW(rBGPD)
 .mon_pal
 	ld a, [hli]
 	ldh [c], a
@@ -1085,7 +1085,6 @@ endr
 	db 79,  SUMMARY_LCD_HIDE_WINDOW
 	db 83,  SUMMARY_LCD_SHOW_WINDOW
 	db 91,  SUMMARY_LCD_HIDE_WINDOW
-	db 127, SUMMARY_LCD_SCROLL_BACKGROUND
 	db -1
 .GreenInterrupts:
 	db 22,  SUMMARY_LCD_SHOW_WINDOW

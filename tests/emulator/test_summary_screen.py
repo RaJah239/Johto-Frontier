@@ -31,7 +31,7 @@ SPACE, BOTTOM_WINDOW_T = 0x7F, 0x38
 TAB_TITLE_Y, PURPLE_SCROLL = 108, 8
 BG_ROW_18 = 0x9800 + 18 * 32
 BLUE_INTERRUPTS = bytes((22, 1, 31, 0, 35, 1, 43, 0, 47, 1, 55, 0, 59, 1, 67, 0,
-                         71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
+                         71, 1, 79, 0, 83, 1, 91, 0, 0xFF))
 DIGIT_0 = 0xF6
 TILE_PP, TILE_PP_2, TILE_ITEM, TILE_CATEGORY, TILE_CONTACT = 0x4D, 0x53, 0x44, 0x50, 0x5E
 FONT_PP = 0xC2  # "<PP>"
@@ -371,25 +371,43 @@ def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
                 arrow = UP_ARROW if i == boosted else DOWN_ARROW if i == lowered else SPACE
                 assert window_row(game, row)[8] == arrow, (nature, row)
 
-            # the nature's name, from the same table as the old screen
+            # the inset light-ice card on cols 1..18, rows 13..17
+            assert tilemap_row(game, 13)[1] == 0xBA and tilemap_row(game, 13)[18] == 0xBC  # ┌..┐
+            assert tilemap_row(game, 17)[1] == 0xBE and tilemap_row(game, 17)[18] == 0xBF  # └..┘
+            for r in range(13, 18):
+                arow = attr_row(game, r)
+                assert arow[0] == 0 and arow[19] == 0, r
+                if r != 15:
+                    assert arow[1:19] == bytes((SIDE_PAL,)) * 18, r
+
+            # the nature's name, right-aligned inside the card on row 14
             ptr = rom(game, "NatureNamePointers", 2, nature * 2)
             bank = game.symbol("NatureNamePointers")[0]
             addr = ptr[0] | ptr[1] << 8
             expected = name(game.gb.memory[bank, addr:addr + 12])
-            assert tilemap_row(game, 13)[9:].rstrip(bytes((SPACE,))) == expected
+            assert tilemap_row(game, 14)[18 - len(expected):18] == expected
+
+            # boosted/lowered stat effect on row 15, tinted with nature pals
+            row15 = tilemap_row(game, 15)
+            assert row15[9] == UP_ARROW and row15[14] == DOWN_ARROW
+            arow15 = attr_row(game, 15)
+            assert arow15[9:13] == bytes((NATURE_UP_PAL,)) * 4
+            assert arow15[14:18] == bytes((NATURE_DOWN_PAL,)) * 4
 
             hp_pal = game.read("wCurHPPal")[0]
             assert bytes(game.read("wSummaryScreenPals", 8 * 8))[HP_BAR_PAL * 8:HP_BAR_PAL * 8 + 8] == \
                 rom(game, "SummaryScreenHPBarPals", 8, hp_pal * 8)
         assert len(natures) == 2
 
-        # a neutral nature: no arrows or tints
+        # a neutral nature: no arrows or tints, "Neutral" inside the card
         away = game.read_raw("wPartyMon1Away")[0]
         game.write("wPartyMon1Away", bytes((away & ~0b00111110 & 0xFF,)))  # Hardy
         game.press("up", 2, 90)
         for row in NATURE_STAT_ROWS:
             assert window_row(game, row)[8] == SPACE
             assert window_row(game, row)[16 + 8:16 + 12] == bytes((SIDE_PAL,)) * 4
+        assert attr_row(game, 15)[1:19] == bytes((SIDE_PAL,)) * 18
+        assert tilemap_row(game, 15)[9] != UP_ARROW and tilemap_row(game, 15)[14] != DOWN_ARROW
 
 def oam(game, first, count=1):
     raw = game.read("wShadowOAM", 40 * 4)
@@ -777,7 +795,8 @@ def test_stats_page_has_no_trait(town_state):
         open_summary(game)
         game.press("right", 2, 60)
         assert page(game) == BLUE
-        assert tilemap_row(game, 17)[1:] == bytes((SPACE,)) * 19
+        # row 17 is the inset card's bottom border (no Unown trait tiles)
+        assert tilemap_row(game, 17)[1:19] == bytes((0xBE,)) + bytes((0xBB,)) * 16 + bytes((0xBF,))
 
 
 def a_evs_sprites(game):
@@ -1055,7 +1074,7 @@ def test_late_window_step_still_runs(town_state):
     assert all(y < 92 for y in changed_lines(normal, shown))
 
 
-@pytest.mark.parametrize("direction, last_step", [("right", 127), ("left", 79)])
+@pytest.mark.parametrize("direction, last_step", [("right", 91), ("left", 79)])
 def test_switching_to_a_big_pic_keeps_every_step(town_state, direction, last_step):
     # A pic sent in one go (49 tiles or more) kept interrupts off for ~20
     # lines: a step came too late, was skipped, and the frame showed a black
@@ -1169,7 +1188,7 @@ def test_page_palettes_go_out_in_h_blanks_past_steps(town_state):
         game.gb.hook_deregister(bank, copy)
         for offset in (1, 4, 7, 10):
             game.gb.hook_deregister(bank, copy + offset)
-        assert len(modes) == 3 * (6 + 1) * 2 * 4  # 3 page loads, palettes 2-7 and 0
+        assert len(modes) == 3 * (4 + 1) * 2 * 4  # 3 page loads, palettes 4-7 and 0
         assert [m for m in modes if m[1] != 0] == []
 
 def regions(game):

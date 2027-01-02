@@ -80,16 +80,7 @@ SummaryScreen_BluePage:
 	ld a, [wStatsScreenFlags]
 	bit SUMMARY_FLAGS_SHOW_EVS_F, a
 	jr nz, .neutral
-	call .GetNature
-	ld b, 0
-.div5
-	cp 5
-	jr c, .got_mod5
-	sub 5
-	inc b
-	jr .div5
-.got_mod5
-	cp b
+	call .GetNatureStats
 	jr z, .neutral
 	ld c, SUMMARY_PAL_NATURE_DOWN
 	call .TintStat
@@ -98,18 +89,60 @@ SummaryScreen_BluePage:
 	call .TintStat
 .neutral
 
-	ld de, .NatureString
+	; inset light-ice card on cols 1..18, rows 13..17
 	hlcoord 1, 13
+	lb bc, 3, 16
+	call TextboxBorder
+	hlcoord 1, 13, wAttrmap
+	lb bc, 5, 18
+	ld a, SUMMARY_PAL_SIDE_WINDOW
+	call FillBoxWithByte
+
+	ld de, .NatureString
+	hlcoord 2, 14
 	rst PlaceString
 	call .GetNature
 	ld e, a
 	farcall CopyNatureName
 	ld de, wStringBuffer1
-	hlcoord 9, 13
-	rst PlaceString
+	hlcoord 18, 14
+	call .PlaceRightAligned
+
+	; row 15: boosted/lowered stat effect (e.g. ▲Spe ▼Atk) or Neutral
+	call .GetNatureStats
+	jr nz, .nature_effect
+	ld de, .NeutralString
+	hlcoord 18, 15
+	call .PlaceRightAligned
+	jr .mood
+.nature_effect
+	push af ; save lowered stat
+	ld a, b
+	hlcoord 9, 15
+	ld [hl], "▲"
+	inc hl
+	call .PlaceStatAbbr
+	hlcoord 9, 15, wAttrmap
+	ld a, SUMMARY_PAL_NATURE_UP
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	pop af ; lowered stat
+	hlcoord 14, 15
+	ld [hl], "▼"
+	inc hl
+	call .PlaceStatAbbr
+	hlcoord 14, 15, wAttrmap
+	ld a, SUMMARY_PAL_NATURE_DOWN
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+.mood
 
 	ld de, .MoodString
-	hlcoord 1, 15
+	hlcoord 2, 16
 	rst PlaceString
 	ld de, .MaxString
 	ld a, [wTempMonHappiness]
@@ -128,8 +161,8 @@ SummaryScreen_BluePage:
 	ld d, [hl]
 	ld e, a
 .got_mood_string
-	hlcoord 9, 15
-	rst PlaceString
+	hlcoord 18, 16
+	call .PlaceRightAligned
 
 	ld hl, SummaryScreenBluePals
 	call SummaryScreen_LoadPanelPals
@@ -171,6 +204,58 @@ SummaryScreen_BluePage:
 	ret c
 	xor a
 	ret
+
+.GetNatureStats:
+; Return b = boosted stat (0..4), a = lowered stat (0..4), z if neutral.
+	call .GetNature
+	ld b, 0
+.div5
+	cp 5
+	jr c, .got_mod5
+	sub 5
+	inc b
+	jr .div5
+.got_mod5
+	cp b
+	ret
+
+.PlaceRightAligned:
+; Place "@"-terminated string de ending at hl - 1.
+	push hl
+	ld h, d
+	ld l, e
+	ld bc, 0
+.len_loop
+	ld a, [hli]
+	cp "@"
+	jr z, .got_len
+	dec bc
+	jr .len_loop
+.got_len
+	pop hl
+	add hl, bc
+	jmp _PlaceString
+
+.PlaceStatAbbr:
+; Place 3-char stat abbreviation for stat a (0..4: Atk, Def, Spe, SpA, SpD) at hl.
+	add a
+	add a ; * 4 ("Atk@", etc.)
+	ld e, a
+	ld d, 0
+	push hl
+	ld hl, .NatureStatAbbrs
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	jmp _PlaceString
+
+.NatureStatAbbrs:
+	db "Atk@"
+	db "Def@"
+	db "Spe@"
+	db "SpA@"
+	db "SpD@"
 
 .TintStat:
 ; a = nature stat (atk, def, spe, satk, sdef), c = palette; preserves b
@@ -260,6 +345,7 @@ SummaryScreen_BluePage:
 .SpclDefString: db "Spcl.Def@"
 .SpeedString:   db "Speed@"
 .NatureString:  db "Nature@"
+.NeutralString: db "Neutral@"
 .MoodString:    db "Mood@"
 .MaxString:     db "Overjoyed@"
 .HighString:    db "Happy@"
