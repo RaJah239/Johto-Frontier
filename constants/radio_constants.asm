@@ -23,10 +23,7 @@ DEF NUM_RADIO_CHANNELS EQU const_value
 	const OAKS_POKEMON_TALK_8    ; 0e
 	const OAKS_POKEMON_TALK_9    ; 0f
 	const POKEDEX_SHOW_2         ; 10
-	const POKEDEX_SHOW_3         ; 11
-	const POKEDEX_SHOW_4         ; 12
-	const POKEDEX_SHOW_5         ; 13
-	const POKEMON_MUSIC_2        ; 14
+	const POKEMON_MUSIC_2        ; 11
 	const POKEMON_MUSIC_3        ; 15
 	const POKEMON_MUSIC_4        ; 16
 	const POKEMON_MUSIC_5        ; 17
@@ -57,10 +54,7 @@ DEF NUM_RADIO_CHANNELS EQU const_value
 	const BUENAS_PASSWORD_19     ; 30
 	const BUENAS_PASSWORD_20     ; 31
 	const BUENAS_PASSWORD_21     ; 32
-	const RADIO_SCROLL           ; 33
-	const POKEDEX_SHOW_6         ; 34
-	const POKEDEX_SHOW_7         ; 35
-	const POKEDEX_SHOW_8         ; 36
+	const RADIO_SCROLL
 DEF NUM_RADIO_SEGMENTS EQU const_value
 
 ; PlayRadioStationPointers indexes (see engine/pokegear/pokegear.asm)

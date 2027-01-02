@@ -24,9 +24,6 @@ RadioJumptable:
 	dw OaksPKMNTalk8     ; $0e
 	dw OaksPKMNTalk9     ; $0f
 	dw PokedexShow2      ; $10
-	dw PokedexShow3      ; $11
-	dw PokedexShow4      ; $12
-	dw PokedexShow5      ; $13
 ; Ben Music
 	dw BenMonMusic2      ; $14
 	dw BenMonMusic3      ; $15
@@ -61,11 +58,7 @@ RadioJumptable:
 	dw BuenasPassword19  ; $30
 	dw BuenasPassword20  ; $31
 	dw BuenasPassword21  ; $32
-	dw RadioScroll       ; $33
-; More Pokemon Channel stuff
-	dw PokedexShow6      ; $34
-	dw PokedexShow7      ; $35
-	dw PokedexShow8      ; $36
+	dw RadioScroll
 	assert_table_length NUM_RADIO_SEGMENTS
 
 PrintRadioLine:
@@ -535,12 +528,6 @@ ClearBottomLine:
 	ld a, " "
 	jmp _ByteFill
 
-.PokedexEntryBanks:
-	db BANK("Pokedex Entries 001-064")
-	db BANK("Pokedex Entries 065-128")
-	db BANK("Pokedex Entries 129-192")
-	db BANK("Pokedex Entries 193-251")
-
 PokedexShow1:
 	call StartRadioStation
 	call PokedexShow_RandomCaughtMon
@@ -590,72 +577,13 @@ PokedexShow2:
 	ld h, d
 	ld l, e
 	ld a, b
-	push af
-	push hl
 	call CopyDexEntryPart1
 	dec hl
 	ld [hl], "<DONE>"
 	ld hl, wPokedexShowPointerAddr
 	call CopyRadioTextToRAM
-	pop hl
-	pop af
-	call CopyDexEntryPart2
-rept 4
-	inc hl
-endr
-	ld a, l
-	ld [wPokedexShowPointerAddr], a
-	ld a, h
-	ld [wPokedexShowPointerAddr + 1], a
-	ld a, POKEDEX_SHOW_3
-	jmp PrintRadioLine
-
-PokedexShow3:
-	call CopyDexEntry
-	ld a, POKEDEX_SHOW_4
-	jmp PrintRadioLine
-
-PokedexShow4:
-	call CopyDexEntry
-	ld a, POKEDEX_SHOW_5
-	jmp PrintRadioLine
-
-PokedexShow5:
-	call CopyDexEntry
-	ld a, POKEDEX_SHOW_6
-	jmp PrintRadioLine
-
-PokedexShow6:
-	call CopyDexEntry
-	ld a, POKEDEX_SHOW_7
-	jmp PrintRadioLine
-
-PokedexShow7:
-	call CopyDexEntry
-	ld a, POKEDEX_SHOW_8
-	jmp PrintRadioLine
-
-PokedexShow8:
-	call CopyDexEntry
 	ld a, POKEDEX_SHOW
 	jmp PrintRadioLine
-
-CopyDexEntry:
-	ld a, [wPokedexShowPointerAddr]
-	ld l, a
-	ld a, [wPokedexShowPointerAddr + 1]
-	ld h, a
-	ld a, [wPokedexShowPointerBank]
-	push af
-	push hl
-	call CopyDexEntryPart1
-	dec hl
-	ld [hl], "<DONE>"
-	ld hl, wPokedexShowPointerAddr
-	call CopyRadioTextToRAM
-	pop hl
-	pop af
-	jr CopyDexEntryPart2
 
 CopyDexEntryPart1:
 	ld de, wPokedexShowPointerBank
@@ -670,32 +598,7 @@ CopyDexEntryPart1:
 	ld a, [hli]
 	cp "@"
 	ret z
-	cp "<NEXT>"
-	ret z
-	cp "<DEXEND>"
-	ret z
 	jr .loop
-
-CopyDexEntryPart2:
-	ld d, a
-.loop
-	ld a, d
-	call GetFarByte
-	inc hl
-	cp "@"
-	jr z, .okay
-	cp "<NEXT>"
-	jr z, .okay
-	cp "<DEXEND>"
-	jr nz, .loop
-.okay
-	ld a, l
-	ld [wPokedexShowPointerAddr], a
-	ld a, h
-	ld [wPokedexShowPointerAddr + 1], a
-	ld a, d
-	ld [wPokedexShowPointerBank], a
-	ret
 
 PokedexShowText:
 	text_farend _PokedexShowText
