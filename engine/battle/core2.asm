@@ -632,6 +632,7 @@ TrainerBattleInfo:
 	ld [wTrainerInfoStatsView], a
 	ld [wTrainerInfoEffectView], a
 	ld [wTrainerInfoEnemyView], a
+	ld [wTrainerInfoAbilityIdx], a
 	ld [wTrainerInfoShowPlayerMoves], a
 	call UpdatePageText
 	call TrainerStatsInfoBox
@@ -1432,57 +1433,237 @@ PartyInfoBox:
 .columns db "Pokemon Status@"
 
 FoeAbilityPageInfoBox:
+	farcall LoadBattleInfoAbilityPal
+
 	hlcoord 0, 0
 	lb bc, 14, 18
 	call Textbox
-	lb bc, 14, 18
 
 	hlcoord 0, 0
 	lb bc, 2, 18
 	call Textbox
 
-	farcall DisplayFoeNameAndAbility
-
 	ld de, .FoeString
+	hlcoord 1, 1
+	rst PlaceString
+
+	ld a, [wEnemyMonSpecies]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	hlcoord 6, 1
+	rst PlaceString
+
+	ld de, .RemainingString
 	hlcoord 1, 2
 	rst PlaceString
 
-	ld de, .AbilitiesString
-	hlcoord 1, 4
-	rst PlaceString
+	call CountFoeMonsRemaining ; a = 0-6 (0 if none is left, or the party is empty)
+	add "0"
+	ldcoord_a 6, 2
 
 	ld de, .TurnCountString
-	hlcoord 1, 13
+	hlcoord 9, 2
 	rst PlaceString
 	ld a, [wBattleTurnCountOver9999]
 	and a
 	jr nz, .print_max_turn_count
 	ld de, wBattleTurnCount
-	hlcoord 13, 13
+	hlcoord 14, 2
 	lb bc, 2, 4
 	call PrintNum
 	jr .turn_count_printed
 
 .print_max_turn_count
 	ld de, .MaxTurnCountString
-	hlcoord 13, 13
+	hlcoord 14, 2
 	rst PlaceString
 .turn_count_printed
-	ld de, .RemainingString
-	hlcoord 1, 1
-	rst PlaceString
-
-	call CountFoeMonsRemaining ; a = 0-6 (0 if none is left, or the party is empty)
-	add "0"
-	hlcoord 12, 1
+	ld a, [wEnemyMonSpecies]
+	call GetBattleInfoSpeciesAbilities ; a = count (0..4), wStringBuffer2 = abilities
+	ld b, a ; b = count
+	ld hl, wTrainerInfoAbilityIdx
+	ld a, [hl]
+	cp b
+	jr c, .idx_ok
+	xor a
 	ld [hl], a
+.idx_ok
+	ld c, a ; c = sel
+	ld a, b
+	and a
+	jr nz, .has_abilities
+
+	; 0 abilities: "None", divider at row 5, desc at row 6
+	xor a
+	ld hl, AbilityNamePointers
+	call .GetAbilityTextPtr
+	ld a, BANK(AbilityNamePointers)
+	hlcoord 1, 4
+	call PlaceFarString
+
+	hlcoord 1, 5
+	ld bc, SCREEN_WIDTH - 2
+	ld a, "─"
+	rst ByteFill
+
+	xor a
+	ld hl, AbilityDescPointers
+	call .GetAbilityTextPtr
+	ld a, BANK(AbilityDescPointers)
+	hlcoord 1, 6
+	jmp PlaceFarString
+
+.has_abilities
+	; Draw all 1..count ability names starting at row 4
+	push bc ; save b = count, c = sel
+	hlcoord 1, 4
+	ld e, 0 ; e = current index
+.ability_loop
+	push hl ; row start (col 1)
+	push de
+	push bc
+	ld a, e
+	cp c
+	jr nz, .not_selected
+	ld [hl], "▶"
+	push hl
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld bc, SCREEN_WIDTH - 2
+	ld a, 6 ; inverted purple highlight bar
+	rst ByteFill
+	pop hl
+.not_selected
+	inc hl ; col 2
+	push hl
+	ld hl, wStringBuffer2
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	ld hl, AbilityNamePointers
+	call .GetAbilityTextPtr ; de = string ptr
+	pop hl
+	ld a, BANK(AbilityNamePointers)
+	call PlaceFarString
+	pop bc
+	pop de
+	pop hl
+	ld a, SCREEN_WIDTH
+	add l
+	ld l, a
+	jr nc, .no_carry_row
+	inc h
+.no_carry_row
+	inc e
+	ld a, e
+	cp b
+	jr c, .ability_loop
+
+	; hl now points to (1, 4 + count): divider row
+	push hl
+	ld bc, SCREEN_WIDTH - 2
+	ld a, "─"
+	rst ByteFill
+	pop hl
+
+	pop bc ; b = count, c = sel
+	push hl ; divider row (col 1)
+	push bc
+	ld a, b
+	cp 2
+	jr c, .no_counter
+	; " X/N" at col 15 of divider row (hl + 14)
+	ld de, 14
+	add hl, de
+	ld a, " "
+	ld [hli], a
+	ld a, c
+	add "1"
+	ld [hli], a
+	ld a, "/"
+	ld [hli], a
+	ld a, b
+	add "0"
+	ld [hl], a
+	; Hint at row 13
+	ld de, .CycleHintString
+	hlcoord 2, 13
+	rst PlaceString
+.no_counter
+	pop bc ; b = count, c = sel
+	pop hl ; divider row (col 1)
+	ld de, SCREEN_WIDTH
+	add hl, de ; description row (1, 4 + count + 1)
+	push hl
+	ld hl, wStringBuffer2
+	ld e, c
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	ld hl, AbilityDescPointers
+	call .GetAbilityTextPtr ; de = desc ptr
+	pop hl
+	ld a, BANK(AbilityDescPointers)
+	jmp PlaceFarString
+
+.GetAbilityTextPtr:
+; In: a = ABILITY_*, hl = AbilityNamePointers or AbilityDescPointers.
+; Out: de = string address in BANK(SpeciesAbilities).
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, BANK(SpeciesAbilities)
+	call GetFarWord
+	ld d, h
+	ld e, l
 	ret
 
 .FoeString: db "Foe:@"
-.RemainingString: db "Foe Count:@"
-.AbilitiesString: db "Foe's Abilities:@"
-.TurnCountString: db "Turn Count: @"
+.RemainingString: db "Foes:@"
+.TurnCountString: db "Turn:@"
 .MaxTurnCountString: db "9999<+>@"
+.CycleHintString: db "▲▼:Cycle Ability@"
+
+GetBattleInfoSpeciesAbilities:
+; Copy species a's up to MAX_SPECIES_ABILITIES into wStringBuffer2 (packed, 0-padded).
+; Return a = ability count (0..4).
+	call GetPokemonIndexFromID
+	ld a, h
+	cp HIGH(NUM_POKEMON + 1)
+	jr c, .in_range
+	jr nz, .none
+	ld a, l
+	cp LOW(NUM_POKEMON + 1)
+	jr c, .in_range
+.none
+	ld hl, wStringBuffer2
+	ld bc, MAX_SPECIES_ABILITIES
+	xor a
+	rst ByteFill
+	ret
+.in_range
+	add hl, hl
+	add hl, hl
+	add hl, hl ; index * 8
+	ld bc, SpeciesAbilities + SPECIES_ABILITY_1
+	add hl, bc
+	ld de, wStringBuffer2
+	ld bc, MAX_SPECIES_ABILITIES
+	ld a, BANK(SpeciesAbilities)
+	call FarCopyBytes
+	ld hl, wStringBuffer2
+	lb bc, MAX_SPECIES_ABILITIES, 0
+.count
+	ld a, [hli]
+	and a
+	jr z, .done_count
+	inc c
+	dec b
+	jr nz, .count
+.done_count
+	ld a, c
+	ret
 
 CountFoeMonsRemaining:
 	xor a
@@ -2042,8 +2223,51 @@ JoyWaitAorBorDPADInfoTrainer:
 	ldh a, [hJoyPressed]
 	and D_LEFT
 	call nz, InfoBoxLeftPress
+	ldh a, [hJoyPressed]
+	and D_UP | D_DOWN
+	call nz, InfoBoxUpDownPress
 	call UpdateTimeAndPals
 	jmp .loop
+
+InfoBoxUpDownPress:
+; Cycle foe abilities on Page 4 (Enemy Info), View 1 (Ability).
+	ld c, a ; save D_UP / D_DOWN bitmask
+	ld a, [wTrainerInfoPage]
+	cp 3
+	ret nz
+	ld a, [wTrainerInfoEnemyView]
+	and a
+	ret nz
+	ld a, [wEnemyMonSpecies]
+	push bc
+	call GetBattleInfoSpeciesAbilities ; a = count
+	pop bc
+	cp 2
+	ret c
+	ld b, a ; b = count (2..4)
+	ld hl, wTrainerInfoAbilityIdx
+	ld a, [hl]
+	bit D_UP_F, c
+	jr nz, .up
+	inc a
+	cp b
+	jr c, .store
+	xor a
+	jr .store
+.up
+	and a
+	jr nz, .dec
+	ld a, b
+.dec
+	dec a
+.store
+	ld [hl], a
+	xor a
+	ldh [hBGMapMode], a
+	ld de, SFX_MENU
+	call PlaySFX
+	call FoeInfoBox
+	jr FinishTrainerInfoPage
 
 WaitButtonInfoTrainer:
 	ldh a, [hOAMUpdate]

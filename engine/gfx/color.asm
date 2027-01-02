@@ -469,6 +469,20 @@ LoadPartyInfoHPPals::
 .Pals:
 	dw PREDEFPAL_HP_GREEN, PREDEFPAL_HP_GREEN, PREDEFPAL_HP_YELLOW, PREDEFPAL_HP_RED
 
+LoadBattleInfoAbilityPal::
+; BG palette 6: inverted purple highlight bar for the selected ability row.
+	ld hl, .AbilitySelPal
+	ld de, wBGPals1 palette 6
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals1)
+	jmp FarCopyWRAM
+
+.AbilitySelPal:
+	RGB 14, 10, 24
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+
 LoadDexGridMonPalette::
 ; Grid Pokedex: the normal palette of species a (white, 2 colours, black) at de.
 	call _GetMonPalettePointer

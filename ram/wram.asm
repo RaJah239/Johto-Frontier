@@ -430,8 +430,8 @@ wPlayerTurnsTaken:: db
 wPlayerSubstituteHP:: db
 wEnemySubstituteHP::  db
 
-
-	ds 3
+wTrainerInfoAbilityIdx:: db ; selected ability index (0..3) on Enemy Info Ability view
+	ds 2
 wCurPlayerMove:: db
 wCurEnemyMove::  db
 
