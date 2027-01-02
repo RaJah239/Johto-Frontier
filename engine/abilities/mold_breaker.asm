@@ -14,8 +14,6 @@ AttackerHasMoldBreaker::
 ; Preserves bc, de, hl.
 	push hl
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_MOLD_BREAKER_F, [hl]
 	pop hl
 	jr z, .no

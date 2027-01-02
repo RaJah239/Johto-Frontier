@@ -1071,6 +1071,7 @@ wSummaryScreenStep:: db
 wSummaryScreenInterrupts:: ds 2 * 16
 wSummaryScreenPage:: db
 wSummaryScreenMoveCount:: db
+wSummaryScreenAbilityIdx:: db
 wSummaryMoveSwap:: db
 wSummaryScreenStagedTiles:: db ; SUMMARY_STAGED_* flags
 wSummaryScreenLCDCode:: ds SUMMARY_LCD_CODE_SIZE
@@ -4015,9 +4016,9 @@ wWildSpawnGround:: db ; SPAWN_ON_* bits: land and/or water (engine/overworld/wil
 SECTION "Harvest Berries", WRAMX, BANK[1]
 wHarvestBerries:: ds 2
 wNeutralizingGas:: db
-; Active-mon ability caches (WRAMX BANK[1]): [0]=species_id (0=empty), [1]=ab1, [2]=ab2, [3]=cat_lo, [4]=cat_hi
-wPlayerAbilityCache:: ds 5
-wEnemyAbilityCache:: ds 5
+; Active-mon ability caches (WRAMX BANK[1]): [0]=species_id (0=empty), [1]=cat_lo, [2]=cat_hi, [3..6]=ab1..ab4
+wPlayerAbilityCache:: ds 7
+wEnemyAbilityCache:: ds 7
 
 
 SECTION "OW Turbo A", WRAMX, BANK[1]

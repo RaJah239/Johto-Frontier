@@ -20,8 +20,6 @@ AI_AdjustDamage::
 	ld b, a
 	push bc
 	call GetDefenderAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_TYPE_IMMUNE_F, [hl]
 	jr nz, .check_immune
 	ldh a, [hBattleTurn]
@@ -111,13 +109,9 @@ AI_AdjustDamage::
 
 .done
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_EFF_DEF_ATK_F, [hl]
 	jr nz, .do_eff_def
 	call GetDefenderAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_EFF_DEF_DEF_F, [hl]
 	jr z, .restore
 .do_eff_def

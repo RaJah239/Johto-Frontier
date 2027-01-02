@@ -1,24 +1,26 @@
 EffectiveDefensiveAbilities:
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_EFF_DEF_ATK_F, [hl]
 	call nz, HandleTintedLens
 
 	call GetDefenderAbilityCache
-	push hl
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_EFF_DEF_DEF_F, [hl]
-	pop hl
 	ret z
 
+	inc hl
+	inc hl ; ab1
+	ld b, MAX_SPECIES_ABILITIES
+.def_loop
 	ld a, [hli]
-	ld b, [hl]
+	push hl
 	push bc
 	call .dispatch_def
 	pop bc
-	ld a, b
+	pop hl
+	dec b
+	jr nz, .def_loop
+	ret
+
 .dispatch_def
 	cp ABILITY_SOLID_ROCK
 	jr z, HandleSolidRock

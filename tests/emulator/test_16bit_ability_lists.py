@@ -120,17 +120,16 @@ def test_species_abilities_rom_and_lookup(game):
     mem = game.gb.memory
     bank, base = game.symbol("SpeciesAbilities")
     for idx in range(NUM_POKEMON + 1):
-        off = base + idx * 4
-        ab1, ab2, cat_lo, cat_hi = (mem[bank, off + j] for j in range(4))
+        off = base + idx * 8
+        row = tuple(mem[bank, off + j] for j in range(6))
         names = expected[idx]
-        exp_ab1 = ab_ids[names[0]] if len(names) >= 1 else 0
-        exp_ab2 = ab_ids[names[1]] if len(names) >= 2 else 0
+        slots = tuple(ab_ids[names[k]] if k < len(names) else 0 for k in range(4))
         exp_lo = exp_hi = 0
         for n in names:
             n_lo, n_hi = at.category_masks(n)
             exp_lo |= n_lo
             exp_hi |= n_hi
-        assert (ab1, ab2, cat_lo, cat_hi) == (exp_ab1, exp_ab2, exp_lo, exp_hi), idx
+        assert row == (exp_lo, exp_hi, *slots), idx
 
     # Test SpeciesHasAbility / SpeciesHasActiveAbility and active-mon caches
     probes = [1, SPECIES["TYRANITAR"], SPECIES["METAGROSS"], SPECIES["ESPEON"], NUM_POKEMON, 0, EGG]
@@ -144,26 +143,26 @@ def test_species_abilities_rom_and_lookup(game):
             assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
                 (id_, 0x12, 0x34, 0x56, ab, 0x9ABC)
 
-    # Test GetPlayerAbilityCache miss -> hit -> species switch -> InvalidateAbilityCaches
+    # Test GetPlayerAbilityCache miss -> hit -> species switch
     tyr_id = game.mon_id(SPECIES["TYRANITAR"])
     meta_id = game.mon_id(SPECIES["METAGROSS"])
     cache_bank, cache_addr = game.symbol("wPlayerAbilityCache")
     regs = game.call("GetPlayerAbilityCache",
-                     raw_writes={"wPlayerAbilityCache": b"\0" * 5, "wBattleMonSpecies": bytes([tyr_id])},
-                     reads=[("wPlayerAbilityCache", 5)])
+                     raw_writes={"wPlayerAbilityCache": b"\0" * 7, "wBattleMonSpecies": bytes([tyr_id])},
+                     reads=[("wPlayerAbilityCache", 7)])
     assert regs["HL"] == cache_addr + 1
     assert regs["wPlayerAbilityCache"][0] == tyr_id
-    assert regs["wPlayerAbilityCache"][1] == ab_ids["sand_stream"]
-    assert regs["wPlayerAbilityCache"][2] == ab_ids["no_guard"]
+    assert regs["wPlayerAbilityCache"][3] == ab_ids["sand_stream"]
+    assert regs["wPlayerAbilityCache"][4] == ab_ids["no_guard"]
 
     # Switching wBattleMonSpecies refreshes automatically
     regs2 = game.call("GetPlayerAbilityCache",
                       raw_writes={"wPlayerAbilityCache": regs["wPlayerAbilityCache"],
                                   "wBattleMonSpecies": bytes([meta_id])},
-                      reads=[("wPlayerAbilityCache", 5)])
+                      reads=[("wPlayerAbilityCache", 7)])
     assert regs2["wPlayerAbilityCache"][0] == meta_id
-    assert regs2["wPlayerAbilityCache"][1] == ab_ids["iron_fist"]
-    assert regs2["wPlayerAbilityCache"][2] == ab_ids["resilience"]
+    assert regs2["wPlayerAbilityCache"][3] == ab_ids["iron_fist"]
+    assert regs2["wPlayerAbilityCache"][4] == ab_ids["resilience"]
 
 
 def test_no_byte_species_entries_left():

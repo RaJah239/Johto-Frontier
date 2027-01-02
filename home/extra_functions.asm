@@ -209,7 +209,7 @@ InvalidateAbilityCaches::
 	push hl
 	push bc
 	ld hl, wPlayerAbilityCache
-	ld bc, 10
+	ld bc, 14
 	xor a
 	rst ByteFill
 	pop bc
@@ -218,21 +218,21 @@ InvalidateAbilityCaches::
 	ret
 
 GetAttackerAbilityCache::
-; Out: hl = active attacker's cache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+; Out: hl = active attacker's cache + 1 (cat_lo, cat_hi, ab1..ab4). Preserves bc, de.
 	ldh a, [hBattleTurn]
 	and a
 	jr z, GetPlayerAbilityCache
 	jr GetEnemyAbilityCache
 
 GetDefenderAbilityCache::
-; Out: hl = active defender's cache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+; Out: hl = active defender's cache + 1 (cat_lo, cat_hi, ab1..ab4). Preserves bc, de.
 	ldh a, [hBattleTurn]
 	and a
 	jr z, GetEnemyAbilityCache
 	; fallthrough
 
 GetPlayerAbilityCache::
-; Out: hl = wPlayerAbilityCache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+; Out: hl = wPlayerAbilityCache + 1 (cat_lo, cat_hi, ab1..ab4). Preserves bc, de.
 	ld hl, wPlayerAbilityCache
 	ld a, [wBattleMonSpecies]
 	cp [hl]
@@ -243,7 +243,7 @@ GetPlayerAbilityCache::
 	ret
 
 GetEnemyAbilityCache::
-; Out: hl = wEnemyAbilityCache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+; Out: hl = wEnemyAbilityCache + 1 (cat_lo, cat_hi, ab1..ab4). Preserves bc, de.
 	ld hl, wEnemyAbilityCache
 	ld a, [wEnemyMonSpecies]
 	cp [hl]
@@ -252,8 +252,31 @@ GetEnemyAbilityCache::
 	inc hl
 	ret
 
+CacheHasAbility::
+; In: hl = cache + 1 (cat_lo, cat_hi, ab1..ab4), e = ABILITY_* (nonzero).
+; Out: carry if e is in ab1..ab4. Preserves bc, de; clobbers a, hl.
+	inc hl
+	inc hl ; ab1
+	ld a, [hli]
+	cp e
+	jr z, .yes
+	ld a, [hli]
+	cp e
+	jr z, .yes
+	ld a, [hli]
+	cp e
+	jr z, .yes
+	ld a, [hl]
+	cp e
+	jr z, .yes
+	and a
+	ret
+.yes
+	scf
+	ret
+
 _RefreshAbilityCache:
-; Populate 5-byte cache at hl for species ID a. Preserves bc, de, hl.
+; Populate 7-byte cache at hl for species ID a. Preserves bc, de, hl.
 	push hl
 	push bc
 	push de
@@ -274,23 +297,15 @@ _RefreshAbilityCache:
 .in_range
 	add hl, hl
 	add hl, hl
+	add hl, hl ; index * 8
 	ld bc, SpeciesAbilities
 	add hl, bc
 	ldh a, [hROMBank]
 	push af
 	ld a, BANK(SpeciesAbilities)
 	rst Bankswitch
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
+	ld bc, 6 ; cat_lo, cat_hi, ab1..ab4
+	rst CopyBytes
 	pop af
 	rst Bankswitch
 	pop de
@@ -328,12 +343,19 @@ SpeciesHasAbility::
 .in_range
 	add hl, hl
 	add hl, hl
-	ld bc, SpeciesAbilities
+	add hl, hl ; index * 8
+	ld bc, SpeciesAbilities + SPECIES_ABILITY_1
 	add hl, bc
 	ldh a, [hROMBank]
 	ld c, a
 	ld a, BANK(SpeciesAbilities)
 	rst Bankswitch
+	ld a, [hli]
+	cp e
+	jr z, .yes
+	ld a, [hli]
+	cp e
+	jr z, .yes
 	ld a, [hli]
 	cp e
 	jr z, .yes

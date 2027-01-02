@@ -13,8 +13,6 @@ SheerForceApplies::
 	push de
 	push bc
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_SHEER_FORCE_F, [hl]
 	jr z, .no

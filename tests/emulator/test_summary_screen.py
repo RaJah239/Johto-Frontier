@@ -282,6 +282,36 @@ def test_purple_page_shows_abilities_and_toggles(town_state):
         oam = game.read("wShadowOAM", 40 * 4)
         assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y] * 4
 
+
+def test_purple_page_pages_four_abilities(town_state):
+    with Game() as game:
+        game.load_state(town_state)
+        tyr = SPECIES["TYRANITAR"]
+        game.write("wPartySpecies", [tyr])
+        game.write("wPartyMon1Species", [tyr])
+        # Patch Tyranitar in ROM SpeciesAbilities to have 4 distinct abilities (1, 2, 3, 4)
+        bank, base = game.symbol("SpeciesAbilities")
+        off = base + tyr * 8
+        game.gb.memory[bank, off:off + 8] = [0x01, 0x00, 1, 2, 3, 4, 0, 0]
+        open_summary(game)
+        game.press("left", 2, 40)
+        assert page(game) == PURPLE
+
+        seen_descs = []
+        for idx in range(4):
+            # Counter shows (idx+1)/4 at cols 16..18 on row 15
+            r15 = tilemap_row(game, 15)
+            assert r15[16] == DIGIT_0 + idx + 1 and r15[18] == DIGIT_0 + 4
+            sel_row = 13 + (idx & 1)
+            other_row = 14 - (idx & 1)
+            assert tilemap_row(game, sel_row)[1] == 0xED
+            assert tilemap_row(game, other_row)[1] == SPACE and tilemap_row(game, other_row)[2] != SPACE
+            seen_descs.append(tilemap_row(game, 16))
+            game.press("a", 2, 40)
+        assert len(set(seen_descs)) == 4
+        # Wraps back to 1/4 after 4th press
+        assert tilemap_row(game, 15)[16] == DIGIT_0 + 1
+
 def number(tiles):
     digits = bytes(tiles).lstrip(bytes((SPACE,)))
     assert all(DIGIT_0 <= d <= DIGIT_0 + 9 for d in digits), tiles

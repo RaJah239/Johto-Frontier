@@ -1,14 +1,9 @@
 DefensiveAbilities:
 	call GetDefenderAbilityCache
-	push hl
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_TYPE_IMMUNE_F, [hl]
-	pop hl
 	ret z
 
 	call GetDefensiveMoveType
-	ld b, a
 	ld e, ABILITY_FLAME_WARD
 	cp FIRE
 	jr z, .check
@@ -25,13 +20,8 @@ DefensiveAbilities:
 	cp WATER
 	ret nz
 .check
-	ld a, [hli]
-	cp e
-	jr z, .matched
-	ld a, [hl]
-	cp e
-	ret nz
-.matched
+	call CacheHasAbility
+	ret nc
 	ld a, e
 	cp ABILITY_FLAME_WARD
 	jr z, HandleFlameWard
@@ -104,22 +94,16 @@ UserHasImmunity::
 ; and Toxic Orb can't poison it (silently). Neutralizing Gas: no.
 ; Use with farcall; preserves bc, de and hl.
 	push hl
+	push de
 	call GetAttackerAbilityCache
-	ld a, [hli]
-	cp ABILITY_IMMUNITY
-	jr z, .has
-	ld a, [hl]
-	cp ABILITY_IMMUNITY
-	jr nz, .no
-.has
+	ld e, ABILITY_IMMUNITY
+	call CacheHasAbility
+	pop de
 	pop hl
+	ret nc
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ccf
-	ret
-.no
-	pop hl
-	and a
 	ret
 
 ; =========================

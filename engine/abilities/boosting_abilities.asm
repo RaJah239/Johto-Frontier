@@ -1,74 +1,83 @@
 CheckBoostingAbilities:
 ; Dispatch only the attacker's boosting abilities and defender's damage-reducing
-; abilities, in exact canonical order (ABILITY_BOOST_FIRST..+NUM_BOOST_ABILITIES).
-	ld bc, $ffff
-	call GetAttackerAbilityCache
-	push hl
-	inc hl
-	inc hl ; cat_lo
-	bit ABCAT_BOOST_ATK_F, [hl]
-	pop hl
-	jr z, .check_def
-	ld a, [hli]
-	call .is_atk_boost
-	jr nc, .atk_slot2
-	ld b, a
-.atk_slot2
-	ld a, [hl]
-	call .is_atk_boost
-	jr nc, .check_def
-	ld c, a
-	ld a, b
-	inc a
-	jr nz, .check_def
-	ld b, c
-	ld c, $ff
-
-.check_def
-	ld de, $ffff
+; abilities (up to 4 slots each), in exact canonical order.
 	call GetDefenderAbilityCache
-	push hl
-	inc hl
-	inc hl ; cat_lo
+	ld c, 0
 	bit ABCAT_BOOST_DEF_F, [hl]
-	pop hl
-	jr z, .merge_loop
-	ld a, [hli]
-	call .is_def_boost
-	jr nz, .def_slot2
-	ld d, a
-.def_slot2
-	ld a, [hl]
-	call .is_def_boost
-	jr nz, .merge_loop
-	ld e, a
-	ld a, d
-	inc a
-	jr nz, .merge_loop
-	ld d, e
-	ld e, $ff
+	jr z, .got_def
+	ld c, MAX_SPECIES_ABILITIES
+.got_def
+	inc hl
+	inc hl ; def ab1
+	ld d, h
+	ld e, l
+
+	call GetAttackerAbilityCache
+	ld b, 0
+	bit ABCAT_BOOST_ATK_F, [hl]
+	jr z, .got_atk
+	ld b, MAX_SPECIES_ABILITIES
+.got_atk
+	inc hl
+	inc hl ; atk ab1
 
 .merge_loop
+	; advance hl to next attacker boost ability (or b == 0)
+.skip_atk
 	ld a, b
-	cp d
-	jr c, .run_atk
-	ld a, d
+	and a
+	jr z, .atk_end
+	ld a, [hl]
+	call .is_atk_boost
+	jr c, .got_cur_atk
+	inc hl
+	dec b
+	jr .skip_atk
+.atk_end
+	ld a, $ff
+.got_cur_atk
+	push af ; cur_atk
+
+	; advance de to next defender boost ability (or c == 0)
+.skip_def
+	ld a, c
+	and a
+	jr z, .def_end
+	ld a, [de]
+	call .is_def_boost
+	jr z, .got_cur_def
+	inc de
+	dec c
+	jr .skip_def
+.def_end
+	ld a, $ff
+.got_cur_def
+	push hl
+	ld hl, sp + 3 ; cur_atk
+	cp [hl] ; cur_def - cur_atk: carry iff cur_def < cur_atk
+	pop hl
+	jr c, .run_def
+	pop af ; cur_atk
 	inc a
 	jr z, CheckIfHardModeAndBoost
 	dec a
-	ld d, e
-	ld e, $ff
-	jr .run_id
+	inc hl
+	dec b
+	jr .do_run
 
-.run_atk
-	ld b, c
-	ld c, $ff
-.run_id
-	push bc
+.run_def
+	pop af ; discard cur_atk
+	ld a, [de]
+	inc de
+	dec c
+.do_run
+	push hl
 	push de
+	push bc
 	call .dispatch
-	pop de
 	pop bc
+	pop de
+	pop hl
 	jr .merge_loop
 
 .is_atk_boost:

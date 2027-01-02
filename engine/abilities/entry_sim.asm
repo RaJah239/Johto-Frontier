@@ -125,8 +125,6 @@ MSim_EntryAbilities:
 	ld [wMSimEntryPlayerStats], a
 
 	call GetEnemyAbilityCache
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_ENTRY_F, [hl]
 	ret z

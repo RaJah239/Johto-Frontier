@@ -207,7 +207,7 @@ class Lab:
         if self.lists:
             self.game.gb.hook_deregister(*self.game.symbol("IsInSpeciesList"))
             self.lists.clear()
-        self.game.write_raw("wPlayerAbilityCache", b"\0" * 10)
+        self.game.write_raw("wPlayerAbilityCache", b"\0" * 14)
 
     def silence(self):
         """No text, animations, sounds or waits, so whole moves run with interrupts off. Every move
@@ -236,9 +236,8 @@ class Lab:
             bank, base = self.game.symbol("SpeciesAbilities")
             targets = {SPECIES[s] for s in species}
             for idx in range(1, NUM_POKEMON + 1):
-                off = base + idx * 4
-                ab1, ab2 = mem[bank, off], mem[bank, off + 1]
-                cur = [x for x in (ab1, ab2) if x]
+                off = base + idx * 8
+                cur = [x for x in (mem[bank, off + 2 + k] for k in range(4)) if x]
                 had = ab_id in cur
                 want = idx in targets
                 if had == want:
@@ -246,22 +245,21 @@ class Lab:
                 if had:
                     cur = [x for x in cur if x != ab_id]
                 if want:
-                    if len(cur) >= 2:
-                        cur = [cur[0], ab_id]
+                    if len(cur) >= 4:
+                        cur = cur[:3] + [ab_id]
                     else:
                         cur.append(ab_id)
                 cur.sort()
-                new_ab1 = cur[0] if len(cur) >= 1 else 0
-                new_ab2 = cur[1] if len(cur) >= 2 else 0
+                slots = [cur[k] if k < len(cur) else 0 for k in range(4)]
                 lo = hi = 0
                 for x in cur:
                     n_lo, n_hi = _ability_table.category_masks(name_by_id[x])
                     lo |= n_lo
                     hi |= n_hi
-                new_bytes = bytes([new_ab1, new_ab2, lo, hi])
-                self.patched.setdefault((bank, off), []).append(bytes(mem[bank, off:off + 4]))
-                mem[bank, off:off + 4] = list(new_bytes)
-            self.game.write_raw("wPlayerAbilityCache", b"\0" * 10)
+                new_bytes = bytes([lo, hi, *slots, 0, 0])
+                self.patched.setdefault((bank, off), []).append(bytes(mem[bank, off:off + 8]))
+                mem[bank, off:off + 8] = list(new_bytes)
+            self.game.write_raw("wPlayerAbilityCache", b"\0" * 14)
 
         try:
             sym = self.game.symbol(label)

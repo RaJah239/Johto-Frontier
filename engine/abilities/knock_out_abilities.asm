@@ -10,20 +10,23 @@ KOBoost:
 	ret z
 
 	call GetAttackerAbilityCache
-	push hl
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_KO_F, [hl]
-	pop hl
 	ret z
 
+	inc hl ; ab1
+	ld b, MAX_SPECIES_ABILITIES
+.ko_loop
 	ld a, [hli]
-	ld c, [hl]
+	push hl
+	push bc
 	call .try_ko
+	pop bc
+	pop hl
 	ret c
-	ld a, c
-	; fallthrough
+	dec b
+	jr nz, .ko_loop
+	ret
 
 .try_ko:
 	sub ABILITY_KO_FIRST

@@ -204,27 +204,27 @@ RunEntryItems:
 	farjp UpdatePlayerHUD
 
 RunEntryAbilities:
-; Run every entry ability handler for side a (at most 2 via species cache).
+; Run every entry ability handler for side a (up to 4 via species cache).
 	ldh [hBattleTurn], a
 	push af
 	ld b, a
 	call GetAttackerAbilityCache
-	push hl
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_ENTRY_F, [hl]
-	pop hl
 	jr z, .done
+	inc hl ; ab1
+	ld c, MAX_SPECIES_ABILITIES
+.loop
+	ld a, b
+	ldh [hBattleTurn], a
 	ld a, [hli]
-	ld c, [hl]
+	push hl
 	push bc
 	call .try_entry
 	pop bc
-	ld a, b
-	ldh [hBattleTurn], a
-	ld a, c
-	call .try_entry
+	pop hl
+	dec c
+	jr nz, .loop
 .done
 	pop af
 	ret

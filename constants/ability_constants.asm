@@ -176,12 +176,16 @@ DEF NUM_TRAP_ABILITIES EQU const_value - ABILITY_TRAP_FIRST
 
 DEF NUM_ABILITIES EQU const_value - 1
 
-; SpeciesAbilities entry layout (4 bytes per species, indexed by 16-bit species index):
-DEF SPECIES_ABILITY_1      EQU 0
-DEF SPECIES_ABILITY_2      EQU 1
-DEF SPECIES_ABILITY_CAT_LO EQU 2
-DEF SPECIES_ABILITY_CAT_HI EQU 3
-DEF SPECIES_ABILITY_SIZE   EQU 4
+; SpeciesAbilities entry layout (8 bytes per species, indexed by 16-bit species index):
+;   cat_lo, cat_hi first so hot-path cache checks need 0-1 inc hl.
+DEF SPECIES_ABILITY_CAT_LO EQU 0
+DEF SPECIES_ABILITY_CAT_HI EQU 1
+DEF SPECIES_ABILITY_1      EQU 2
+DEF SPECIES_ABILITY_2      EQU 3
+DEF SPECIES_ABILITY_3      EQU 4
+DEF SPECIES_ABILITY_4      EQU 5
+DEF SPECIES_ABILITY_SIZE   EQU 8
+DEF MAX_SPECIES_ABILITIES  EQU 4
 
 ; Category mask byte 0 (CAT_LO)
 DEF ABCAT_BOOST_ATK_F EQU 0

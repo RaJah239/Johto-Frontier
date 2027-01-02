@@ -1,23 +1,25 @@
 TrapAbilities:
 	call GetEnemyAbilityCache
-	push hl
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_TRAP_F, [hl]
-	pop hl
 	ret z
 
 	ld a, 1 ; enemy side
 	call IsSideSuppressed
 	ret c
 
+	inc hl ; ab1
+	ld b, MAX_SPECIES_ABILITIES
+.loop
 	ld a, [hli]
-	ld c, [hl]
+	push hl
 	push bc
 	call .dispatch
 	pop bc
-	ld a, c
+	pop hl
+	dec b
+	jr nz, .loop
+	ret
 .dispatch:
 	cp ABILITY_ARENA_TRAP
 	jr z, ArenaTrap
@@ -31,13 +33,9 @@ ArenaTrap:
 	; check if player has a levitating pokemon
 	; can't trap levitating pokemon
 	call GetPlayerAbilityCache
-	ld a, [hli]
-	cp ABILITY_LEVITATE
-	jr z, .check_lev_ng
-	ld a, [hl]
-	cp ABILITY_LEVITATE
-	jr nz, .not_levitating
-.check_lev_ng
+	ld e, ABILITY_LEVITATE
+	call CacheHasAbility
+	jr nc, .not_levitating
 	xor a ; player side
 	call IsSideSuppressed
 	ret nc ; player Levitate active -> can't trap

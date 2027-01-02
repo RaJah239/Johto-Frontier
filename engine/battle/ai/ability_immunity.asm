@@ -10,8 +10,6 @@ AI_IsPlayerImmuneByAbility:
 	call IsSideSuppressed
 	jr c, .no
 	call GetEnemyAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_MOLD_BREAKER_F, [hl]
 	jr z, .yes
 	ld a, 1 ; enemy side
@@ -36,8 +34,6 @@ AI_IsEnemyImmuneByAbility:
 ; Counter, fixed damage...).
 	call GetEnemyAbilityCache
 	push hl
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_ULTIMATE_F, [hl]
 	pop hl
@@ -53,8 +49,6 @@ AI_IsEnemyImmuneByAbility:
 	call IsSideSuppressed
 	jr c, AI_IsPlayerImmuneByAbility.no
 	call GetPlayerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_MOLD_BREAKER_F, [hl]
 	jr z, AI_IsPlayerImmuneByAbility.yes
 	xor a ; player side
@@ -62,13 +56,9 @@ AI_IsEnemyImmuneByAbility:
 	ret ; carry if Mold Breaker suppressed -> immunity holds
 
 CheckCachedTypeImmunity:
-; hl = defender ability cache + 1 (ab1, ab2, cat_lo, cat_hi), b = move type.
+; hl = defender ability cache + 1 (cat_lo, cat_hi, ab1..ab4), b = move type.
 ; Return carry if defender has the type-immunity ability for type b. Preserves b.
-	push hl
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_TYPE_IMMUNE_F, [hl]
-	pop hl
 	jr z, .no
 	ld a, b
 	ld e, ABILITY_LEVITATE
@@ -87,15 +77,7 @@ CheckCachedTypeImmunity:
 	cp POISON
 	jr nz, .no
 .check_ab
-	ld a, [hli]
-	cp e
-	jr z, .yes
-	ld a, [hl]
-	cp e
-	jr z, .yes
+	jmp CacheHasAbility
 .no
 	and a
-	ret
-.yes
-	scf
 	ret

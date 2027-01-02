@@ -36,90 +36,118 @@ TurnEndAbilities:
 	inc a ; enemy first
 .got_first
 	push af ; save first side (0 or 1)
-	call .CollectSide ; bc = (ab1, ab2) in turn-end range ($ff if none)
-	pop af
-	push af
-	push bc
 	xor 1
-	call .CollectSide ; bc = second side's (ab1, ab2)
-	ld d, b
-	ld e, c
-	pop bc ; bc = first side's (ab1, ab2), de = second side's (ab1, ab2)
-	pop af ; a = first side
+	call .PrepareSide ; hl = second side's ab1, a = count (0 or 4)
+	ld c, a
+	ld d, h
+	ld e, l
+	pop af
+	push af ; keep first side on stack
+	push de
+	push bc
+	call .PrepareSide ; hl = first side's ab1, a = count (0 or 4)
+	pop bc
+	pop de
+	ld b, a
 
 .merge_loop
-	push af
+	; advance hl to next first-side turn-end ability (or b == 0)
+.skip_first
 	ld a, b
-	cp d
-	jr c, .run_first
-	jr z, .check_tie
-	; d < b: run second side's d
-	pop af
-	push af
-	xor 1
-	ldh [hBattleTurn], a
-	ld a, d
-	ld d, e
-	ld e, $ff
-	jr .do_run
+	and a
+	jr z, .first_end
+	ld a, [hl]
+	call .in_range
+	jr c, .got_first_ab
+	inc hl
+	dec b
+	jr .skip_first
+.first_end
+	ld a, $ff
+.got_first_ab
+	push af ; first_ab
 
-.check_tie
-	; b == d: if $ff, both sides are done!
+	; advance de to next second-side turn-end ability (or c == 0)
+.skip_second
+	ld a, c
+	and a
+	jr z, .second_end
+	ld a, [de]
+	call .in_range
+	jr c, .got_second_ab
+	inc de
+	dec c
+	jr .skip_second
+.second_end
+	ld a, $ff
+.got_second_ab
+	push hl
+	ld hl, sp + 3 ; first_ab
+	cp [hl] ; second_ab - first_ab: carry iff second_ab < first_ab
+	pop hl
+	jr c, .run_second
+	; first_ab <= second_ab: if first_ab == $ff, both done!
+	pop af ; first_ab
 	inc a
 	jr z, .done
 	dec a
-.run_first
-	pop af
-	push af
+	inc hl
+	dec b
+	push hl
+	ld hl, sp + 3 ; first side (saved af on stack)
+	ld h, [hl]
+	ld a, h
 	ldh [hBattleTurn], a
-	ld a, b
-	ld b, c
-	ld c, $ff
+	pop hl
+	; reload first_ab from [hl - 1]
+	dec hl
+	ld a, [hli]
+	jr .do_run
+
+.run_second
+	pop af ; discard first_ab
+	ld a, [de]
+	inc de
+	dec c
+	push af ; save second_ab
+	push hl
+	ld hl, sp + 5 ; first side
+	ld a, [hl]
+	xor 1
+	ldh [hBattleTurn], a
+	pop hl
+	pop af ; restore second_ab
+
 .do_run
-	push bc
+	push hl
 	push de
+	push bc
 	call .RunEntry
-	pop de
 	pop bc
-	pop af
+	pop de
+	pop hl
 	jr .merge_loop
 
 .done
-	pop af
+	pop af ; first side
 	ret
 
-.CollectSide:
+.PrepareSide:
 ; In: a = side (0 player, 1 enemy).
-; Out: bc = up to 2 turn-end ability IDs ($ff if unused), sorted ascending.
+; Out: hl = side's ab1 pointer, a = MAX_SPECIES_ABILITIES if eligible, else 0.
 	ldh [hBattleTurn], a
-	ld bc, $ffff
 	call GetAttackerAbilityCache
-	push hl
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_TURN_END_F, [hl]
-	pop hl
+	inc hl ; ab1
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret z
-	; SentOutThisTurn: checked once per side
 	push hl
 	farcall SentOutThisTurn
 	pop hl
+	ld a, 0 ; no-optimize a = 0 (flags used)
 	ret nz
-	ld a, [hli]
-	call .in_range
-	jr nc, .slot2
-	ld b, a
-.slot2
-	ld a, [hl]
-	call .in_range
-	ret nc
-	ld c, a
-	ld a, b
-	inc a
-	ret nz
-	ld b, c
-	ld c, $ff
+	ld a, MAX_SPECIES_ABILITIES
 	ret
 
 .in_range:
@@ -182,13 +210,9 @@ HandleSolarPowerHPLoss:
 .Side:
 	ldh [hBattleTurn], a
 	call GetAttackerAbilityCache
-	ld a, [hli]
-	cp ABILITY_SOLAR_POWER
-	jr z, .activate
-	ld a, [hl]
-	cp ABILITY_SOLAR_POWER
-	ret nz
-.activate
+	ld e, ABILITY_SOLAR_POWER
+	call CacheHasAbility
+	ret nc
 	jmp SolarPowerHPLoss_Activate
 
 Recovery_Activate:

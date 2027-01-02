@@ -53,8 +53,8 @@ def give_ability(game, label, species):
         mem = game.gb.memory
         bank, base = game.symbol("SpeciesAbilities")
         for idx in range(1, NUM_POKEMON + 1):
-            off = base + idx * 4
-            cur = [x for x in (mem[bank, off], mem[bank, off + 1]) if x]
+            off = base + idx * 8
+            cur = [x for x in (mem[bank, off + 2 + k] for k in range(4)) if x]
             had = ab_id in cur
             want = idx == species
             if had == want:
@@ -62,17 +62,16 @@ def give_ability(game, label, species):
             if had:
                 cur = [x for x in cur if x != ab_id]
             if want:
-                cur = ([cur[0], ab_id] if len(cur) >= 2 else cur + [ab_id])
+                cur = (cur[:3] + [ab_id] if len(cur) >= 4 else cur + [ab_id])
             cur.sort()
-            ab1 = cur[0] if len(cur) >= 1 else 0
-            ab2 = cur[1] if len(cur) >= 2 else 0
+            slots = [cur[k] if k < len(cur) else 0 for k in range(4)]
             lo = hi = 0
             for x in cur:
                 n_lo, n_hi = _ability_table.category_masks(name_by_id[x])
                 lo |= n_lo
                 hi |= n_hi
-            mem[bank, off:off + 4] = [ab1, ab2, lo, hi]
-        game.write_raw("wPlayerAbilityCache", b"\0" * 10)
+            mem[bank, off:off + 8] = [lo, hi, *slots, 0, 0]
+        game.write_raw("wPlayerAbilityCache", b"\0" * 14)
     try:
         bank, address = game.symbol(label)
         game.gb.memory[bank, address:address + 4] = [species & 0xFF, species >> 8, 0xFF, 0xFF]

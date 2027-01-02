@@ -1,7 +1,8 @@
 DEF PURPLE_PAGE_BUTTON_COLOR EQU palred 14 + palgreen 10 + palblue 24
 
 SummaryScreen_GetMonAbilities:
-; Return [wCurPartySpecies]'s (d = ability1, e = ability2) from SpeciesAbilities.
+; Copy [wCurPartySpecies]'s up to 4 abilities into wStringBuffer2 (packed, 0-padded).
+; Return a = ability count (0..4).
 	ld a, [wCurPartySpecies]
 	call GetPokemonIndexFromID
 	ld a, h
@@ -12,54 +13,68 @@ SummaryScreen_GetMonAbilities:
 	cp LOW(NUM_POKEMON + 1)
 	jr c, .in_range
 .none
-	ld de, 0
+	ld hl, wStringBuffer2
+	ld bc, MAX_SPECIES_ABILITIES
+	xor a
+	rst ByteFill
 	ret
 .in_range
 	add hl, hl
 	add hl, hl
-	ld bc, SpeciesAbilities
+	add hl, hl ; index * 8
+	ld bc, SpeciesAbilities + SPECIES_ABILITY_1
 	add hl, bc
+	ld de, wStringBuffer2
+	ld bc, MAX_SPECIES_ABILITIES
 	ld a, BANK(SpeciesAbilities)
-	call GetFarWord ; l = ability1, h = ability2
-	ld d, l
-	ld e, h
+	call FarCopyBytes
+	ld hl, wStringBuffer2
+	lb bc, MAX_SPECIES_ABILITIES, 0
+.count
+	ld a, [hli]
+	and a
+	jr z, .done_count
+	inc c
+	dec b
+	jr nz, .count
+.done_count
+	ld a, c
 	ret
 
 SummaryScreen_PurplePage:
 ; Ability: where and when the mon was met on the right (.PlaceMet), with the
 ; Hidden Power type ("Core Trait", in Unown letters) under it once every Unown
-; is caught; both named abilities and a 3-line description in the bottom panel.
-; Pressing A toggles between Ability 1 and Ability 2 when a mon has two.
-; The page's H-Blank steps scroll the background up 8 lines in rows 8 and 10
-; (empty but for the side panel's border), so the bottom panel shows BG rows
-; 13-18; wTilemap ends at row 17, so line 6 goes to BG row 18 through the
-; window buffer's row 9 (see SummaryScreen_LoadPage).
+; is caught; paged 2-row named ability list (up to 4) + 3-line description in
+; the bottom panel. Pressing A cycles 1..N when a mon has 2-4 abilities.
 	ld a, SUMMARY_TILE_OAM_ABILITY_TITLE
 	call SummaryScreen_UpdateTabTitle
 	ld a, SUMMARY_TAB_TITLE_Y - SUMMARY_PURPLE_SCROLL
 	call SummaryScreen_SetTabTitleY
 
-	call SummaryScreen_GetMonAbilities ; d = ab1, e = ab2
-	; clamp selection to Ability 1 if the mon doesn't have a 2nd ability
-	ld a, e
+	call SummaryScreen_GetMonAbilities ; a = count (0..4), wStringBuffer2 = ab0..ab3
+	ld b, a ; b = count
+	ld hl, wSummaryScreenAbilityIdx
+	ld a, [hl]
+	cp b
+	jr c, .idx_ok
+	xor a
+	ld [hl], a
+.idx_ok
+	ld c, a ; c = sel (0..3)
+	push bc ; save b = count, c = sel
+
+	; selected ability ID -> a (0 if count == 0)
+	ld a, b
 	and a
-	jr nz, .have_pair
-	ld hl, wStatsScreenFlags
-	res SUMMARY_FLAGS_ABILITY_2_F, [hl]
-.have_pair
-	push de ; save (d = ab1, e = ab2)
-
-	; determine selected ability ID -> c
-	ld c, d
-	ld a, [wStatsScreenFlags]
-	bit SUMMARY_FLAGS_ABILITY_2_F, a
-	jr z, .got_selected
-	ld c, e
-.got_selected
-
-	; place 3-line description of ability c at rows 15-17, then shift down 1 row
-	; into rows 16, 17, and BG row 18 (window buffer row SUMMARY_ROW_18_BUFFER)
-	ld a, c
+	jr z, .got_sel_id
+	ld hl, wStringBuffer2
+	ld e, c
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+.got_sel_id
+	; place 3-line description at rows 15-17, then shift down 1 row into
+	; rows 16, 17, and BG row 18 (window buffer row SUMMARY_ROW_18_BUFFER)
 	ld hl, AbilityDescPointers
 	call .GetAbilityTextPtr ; de = string pointer in BANK(SpeciesAbilities)
 	ld a, BANK(SpeciesAbilities)
@@ -79,7 +94,7 @@ SummaryScreen_PurplePage:
 	ld bc, SCREEN_WIDTH
 	rst CopyBytes
 
-	; row 15: horizontal divider (cols 1..18), plus "1/2 [A]" / "2/2 [A]" if 2 abilities
+	; row 15: horizontal divider (cols 1..18)
 	hlcoord 0, 15
 	ld a, " "
 	ld [hli], a
@@ -89,20 +104,23 @@ SummaryScreen_PurplePage:
 	ld a, " "
 	ld [hl], a
 
-	pop de ; d = ab1, e = ab2
-	push de
-	ld a, e
-	and a
-	jr z, .draw_names
-	ld de, .Hint1Of2
-	ld a, [wStatsScreenFlags]
-	bit SUMMARY_FLAGS_ABILITY_2_F, a
-	jr z, .place_hint
-	ld de, .Hint2Of2
-.place_hint
+	pop bc ; b = count, c = sel
+	push bc
+	ld a, b
+	cp 2
+	jr c, .draw_names
+	; " X/N" at (15, 15) and purple "A: Info" pill on upper box's bottom border
 	hlcoord 15, 15
-	rst PlaceString
-	; place the purple "A: Info" pill on the bottom border of the upper box
+	ld a, " "
+	ld [hli], a
+	ld a, c
+	add "1"
+	ld [hli], a
+	ld a, "/"
+	ld [hli], a
+	ld a, b
+	add "0"
+	ld [hl], a
 	ld c, SUMMARY_TILE_OAM_A_INFO
 	ld de, PURPLE_PAGE_BUTTON_COLOR
 	call SummaryScreen_PlaceAButton
@@ -118,59 +136,69 @@ SummaryScreen_PurplePage:
 	jr nz, .shift_button
 
 .draw_names
-	pop de ; d = ab1, e = ab2
-	push de
-	; row 13: Ability 1 (or "None")
-	ld a, d
+	pop bc ; b = count, c = sel
+	ld a, b
 	and a
-	jr nz, .has_ab1
+	jr nz, .has_abilities
+	; 0 abilities: "None"
+	xor a
 	ld hl, AbilityNamePointers
 	call .GetAbilityTextPtr
 	ld a, BANK(SpeciesAbilities)
 	hlcoord 1, 13
 	call PlaceFarString
-	pop de
 	jr .after_abilities
 
-.has_ab1
-	; cursor on row 13 if Ability 1 is selected (SUMMARY_FLAGS_ABILITY_2_F == 0)
-	ld a, [wStatsScreenFlags]
-	bit SUMMARY_FLAGS_ABILITY_2_F, a
-	jr nz, .ab1_unselected
+.has_abilities
+	; page base = sel & ~1 (0 for sel 0..1, 2 for sel 2..3)
+	push bc
+	bit 0, c
+	jr nz, .row0_unselected
 	ld a, "▶"
 	ldcoord_a 1, 13
 	hlcoord 1, 13, wAttrmap
 	ld bc, SCREEN_WIDTH - 2
 	ld a, SUMMARY_PAL_ABILITY_SEL
 	rst ByteFill
-.ab1_unselected
-	pop de
-	push de
-	ld a, d
+.row0_unselected
+	pop bc
+	push bc
+	ld a, c
+	and ~1 ; base
+	ld hl, wStringBuffer2
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hl]
 	ld hl, AbilityNamePointers
 	call .GetAbilityTextPtr
 	ld a, BANK(SpeciesAbilities)
 	hlcoord 2, 13
 	call PlaceFarString
 
-	; row 14: Ability 2 (if present)
-	pop de
-	ld a, e
-	and a
-	jr z, .after_abilities
-	push de
-	ld a, [wStatsScreenFlags]
-	bit SUMMARY_FLAGS_ABILITY_2_F, a
-	jr z, .ab2_unselected
+	; row 14: base + 1 (if base + 1 < count)
+	pop bc ; b = count, c = sel
+	ld a, c
+	and ~1
+	inc a ; base + 1
+	cp b
+	jr nc, .after_abilities
+	push af ; save base + 1
+	bit 0, c
+	jr z, .row1_unselected
 	ld a, "▶"
 	ldcoord_a 1, 14
 	hlcoord 1, 14, wAttrmap
 	ld bc, SCREEN_WIDTH - 2
 	ld a, SUMMARY_PAL_ABILITY_SEL
 	rst ByteFill
-.ab2_unselected
-	pop de
-	ld a, e
+.row1_unselected
+	pop af ; base + 1
+	ld hl, wStringBuffer2
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hl]
 	ld hl, AbilityNamePointers
 	call .GetAbilityTextPtr
 	ld a, BANK(SpeciesAbilities)
@@ -208,9 +236,6 @@ SummaryScreen_PurplePage:
 	ld d, h
 	ld e, l
 	ret
-
-.Hint1Of2: db " 1/2@"
-.Hint2Of2: db " 2/2@"
 
 .TraitHeaderPal:
 	RGB 30, 29, 31

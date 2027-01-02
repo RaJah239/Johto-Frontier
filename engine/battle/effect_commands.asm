@@ -946,8 +946,6 @@ BattleCommand_Stab:
 ; === Ability: Type Sync ===
 ; ==========================
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_TYPE_SYNC_F, [hl]
 	jr z, .not_type_sync
@@ -1335,13 +1333,9 @@ BattleCommand_DamageVariation:
 	ldh [hMultiplicand + 2], a
 
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_EFF_DEF_ATK_F, [hl]
 	jr nz, .run_eff_def
 	call GetDefenderAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_EFF_DEF_DEF_F, [hl]
 	jr z, .skip_eff_def
 .run_eff_def
@@ -2431,8 +2425,6 @@ IsAttackerUnaware:
 ; Carry if the mon whose turn it is (hBattleTurn) has Unaware.
 	push hl
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_UNAWARE_F, [hl]
 	pop hl
 	jr z, .no
@@ -2449,8 +2441,6 @@ IsTargetUnaware:
 ; Mold Breaker. Preserves bc, de, hl.
 	push hl
 	call GetDefenderAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_UNAWARE_F, [hl]
 	pop hl
 	jr z, .no
@@ -2460,8 +2450,6 @@ IsTargetUnaware:
 	jr c, .no
 	push hl
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_MOLD_BREAKER_F, [hl]
 	pop hl
 	jr z, .yes
@@ -2611,8 +2599,6 @@ PolarFangorLightBallBoost:
 ; Huge Power doubles the Attack stat (not the Defense used by Body Press)
 	push hl
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl ; cat_lo
 	bit ABCAT_HUGE_POWER_F, [hl]
 	pop hl
 	jr z, .no_huge_power
@@ -3024,13 +3010,9 @@ ConfusionDamageCalc:
  	jmp nz, .continue
 
  	call GetAttackerAbilityCache
- 	inc hl
- 	inc hl ; cat_lo
  	bit ABCAT_BOOST_ATK_F, [hl]
  	jr nz, .do_boosting_abilities
  	call GetDefenderAbilityCache
- 	inc hl
- 	inc hl ; cat_lo
  	bit ABCAT_BOOST_DEF_F, [hl]
  	jr nz, .do_boosting_abilities
  	; still run CheckIfHardModeAndBoost when Hard Mode is on in trainer battles
@@ -6663,8 +6645,6 @@ InfiltratorIgnoresBarrier:
 ; Infiltrator gets past it.
 	push hl
 	call GetAttackerAbilityCache
-	inc hl
-	inc hl
 	inc hl ; cat_hi
 	bit ABCAT_INFILTRATOR_F, [hl]
 	pop hl

@@ -314,7 +314,7 @@ SummaryScreenLoop:
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 .load_mon
-	jr SummaryScreen_SwitchMon
+	jmp SummaryScreen_SwitchMon
 
 .a_button
 	ld a, c
@@ -348,6 +348,8 @@ SummaryScreenLoop:
 	; fallthrough
 
 .set_page
+	xor a
+	ld [wSummaryScreenAbilityIdx], a
 	ld hl, wStatsScreenFlags
 	ld a, [hl]
 	and ~(SUMMARY_FLAGS_PAGE_MASK | 1 << SUMMARY_FLAGS_SHOW_EVS_F)
@@ -365,13 +367,17 @@ SummaryScreenLoop:
 	jmp SummaryScreen_LoadPage
 
 .toggle_ability
-	call SummaryScreen_GetMonAbilities
-	ld a, e
-	and a
-	ret z
-	ld hl, wStatsScreenFlags
+	call SummaryScreen_GetMonAbilities ; a = count (0..4)
+	cp 2
+	ret c
+	ld b, a
+	ld hl, wSummaryScreenAbilityIdx
 	ld a, [hl]
-	xor 1 << SUMMARY_FLAGS_ABILITY_2_F
+	inc a
+	cp b
+	jr c, .store_ab_idx
+	xor a
+.store_ab_idx
 	ld [hl], a
 	ld de, SFX_READ_TEXT_2
 	call PlaySFX
@@ -402,6 +408,8 @@ SummaryScreen_SwitchMon:
 	ld hl, wStatsScreenFlags
 	res SUMMARY_FLAGS_DO_ANIM_F, [hl]
 	res SUMMARY_FLAGS_SHOW_EVS_F, [hl] ; each mon opens on its stats
+	xor a
+	ld [wSummaryScreenAbilityIdx], a
 	call SummaryScreen_BlankWindowBuffer
 	ld hl, wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
 	ld bc, wSummaryScreenOAMEnd - wSummaryScreenOAMSprite{02d:NUM_SUMMARY_PAGES}
