@@ -481,6 +481,8 @@ _CGB_PCItemStorage:
 PCItemUIPals:
 INCLUDE "gfx/pc/pc_item_ui.pal"
 
+DEF PAL_DEXENTRY_ABILITY_SEL EQU 5 ; free on the dex entry screen
+EXPORT PAL_DEXENTRY_ABILITY_SEL
 DEF PAL_DEXENTRY_BALL EQU 6 ; free on the dex entry screen
 DEF PAL_DEXPICS_BALL  EQU 2 ; free on the pictures page
 DEF PAL_DEXEVO_BALL   EQU 7 ; free on the evolution page
@@ -606,6 +608,31 @@ ENDC
 	call Pokedex_SetCaughtBallPalette
 	hlcoord 16, 1, wAttrmap
 	ld [hl], PAL_DEXENTRY_BALL
+
+	; selected ability highlight on the INFO page (white text on purple)
+	ld de, wBGPals1 palette PAL_DEXENTRY_ABILITY_SEL
+	ld hl, PokedexAbilitySelPalette
+	call LoadHLPaletteIntoDE
+	ld a, [wPokedexEntryType]
+	cp DEXENTRY_LORE
+	jr nz, .no_ability_sel
+	hlcoord 1, 9
+	ld a, [hl]
+	cp "▶"
+	jr nz, .check_ability_row10
+	hlcoord 1, 9, wAttrmap
+	jr .fill_ability_sel
+.check_ability_row10
+	hlcoord 1, 10
+	ld a, [hl]
+	cp "▶"
+	jr nz, .no_ability_sel
+	hlcoord 1, 10, wAttrmap
+.fill_ability_sel
+	ld bc, SCREEN_WIDTH - 2
+	ld a, PAL_DEXENTRY_ABILITY_SEL
+	rst ByteFill
+.no_ability_sel
 
 	call InitPokedexOBPals
 	ld hl, PokedexCursorPalette
@@ -867,6 +894,13 @@ PokedexLightPalette:
 	RGB 26, 10,  6
 	RGB 23, 23, 23
 	RGB 31, 31, 31
+
+PokedexAbilitySelPalette:
+; selected ability row on the INFO page (inverted dex font: color 0 = text, color 3 = bg)
+	RGB 31, 31, 31
+	RGB 14, 10, 24
+	RGB 14, 10, 24
+	RGB 14, 10, 24
 
 Pokedex_SetCaughtBallPalette:
 	ld de, wBGPals1 palette PAL_DEXENTRY_BALL

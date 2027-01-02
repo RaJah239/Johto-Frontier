@@ -494,6 +494,13 @@ Pokedex_UpdateDexEntryScreen:
 	ret
 
 Pokedex_Page:
+	call Handle_Button_Banner
+	ld a, [wPokedexEntryType]
+	cp DEXENTRY_LORE
+	jr nz, .open_lore
+	ld hl, wPokedexEntryPageNum
+	inc [hl]
+.open_lore
 	call Pokedex_GetSelectedMon
 	ld [wPrevDexEntry], a
 	farcall DisplayDexEntry
@@ -3326,6 +3333,11 @@ Pokedex_ColorGenderSymbols:
 	push de
 	push hl
 	ld e, 0 ; cells changed
+	; selected ability highlight (rows 9-10, cols 1..18) on the INFO page
+	hlcoord 1, 9
+	call .AbilityRow
+	hlcoord 1, 10
+	call .AbilityRow
 	hlcoord 7, 14
 	call .Cell
 	hlcoord 4, 15
@@ -3391,6 +3403,40 @@ Pokedex_ColorGenderSymbols:
 	inc e
 .cell_done
 	pop hl
+	ret
+
+.AbilityRow:
+; hl = wTilemap (1, row). Highlight cols 1..18 with PAL_DEXENTRY_ABILITY_SEL
+; when on DEXENTRY_LORE and [hl] == "▶"; otherwise restore any
+; PAL_DEXENTRY_ABILITY_SEL cells on this row back to palette 0.
+; Increments e if any cell changed.
+	ld d, 0
+	ld a, [wPokedexEntryType]
+	cp DEXENTRY_LORE
+	jr nz, .ab_row_attr
+	ld a, [hl]
+	cp "▶"
+	jr nz, .ab_row_attr
+	ld d, PAL_DEXENTRY_ABILITY_SEL
+.ab_row_attr
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld b, SCREEN_WIDTH - 2
+.ab_row_loop
+	ld a, [hl]
+	and a
+	jr z, .ab_row_check
+	cp PAL_DEXENTRY_ABILITY_SEL
+	jr nz, .ab_row_next
+.ab_row_check
+	cp d
+	jr z, .ab_row_next
+	ld [hl], d
+	inc e
+.ab_row_next
+	inc hl
+	dec b
+	jr nz, .ab_row_loop
 	ret
 
 Pokedex_ScreenOn:

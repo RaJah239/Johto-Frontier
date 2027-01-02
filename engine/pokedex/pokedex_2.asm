@@ -116,42 +116,190 @@ DisplayDexEntry:
  	pop bc
  
  	pop af
- 	push af
 	hlcoord 9, 6
- 	call PlaceFarString ; dex species nickname
- 	push bc ; bank?
- 	push de ; dex entry ptr
- 	hlcoord 9, 7
- 	ld de, String_pokemon
- 	rst PlaceString
- 	pop de ; dex entry ptr
- 	pop bc ; bank?
-	ld h, b
-	ld l, c
-	push de ; dex entry ptr
-	ld a, [wTempSpecies]
-	call CheckCaughtMon
-	pop hl ; dex entry ptr
- 	pop bc ; bank?
-;	jmp z, UncaughtMon_Info_Erase_PageNum ; ret z ; leave if we havent caught
-; Get the height of the Pokemon.
+	call PlaceFarString ; dex species nickname
+	hlcoord 9, 7
+	ld de, String_pokemon
+	rst PlaceString
+	hlcoord 18, 7
+	ld a, " "
+	ld [hli], a
+	ld [hl], a
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
-	inc hl
-	ld a, b
-	push af
-	inc hl
-	inc hl
-	inc hl
-	push hl
-	pop de
-	inc de
-	pop af
-	hlcoord 2, 9
-	push af
-	call PlaceFarString
+
+	; Purple-summary-style paged 2-row ability list (up to 4) + 3-line description
+	call DexEntry_GetMonAbilities ; a = count (0..4), wStringBuffer2 = ab0..ab3
+	ld b, a
+	ld hl, wPokedexEntryPageNum
+	ld a, [hl]
+	cp b
+	jr c, .idx_ok
+	xor a
+	ld [hl], a
+.idx_ok
+	ld c, a ; c = sel (0..3)
+	push bc ; save b = count, c = sel
+
+	; row 11: horizontal divider (cols 1..18)
+	hlcoord 1, 11
+	ld bc, SCREEN_WIDTH - 2
+	ld a, $55
+	rst ByteFill
+
+	; rows 12-14: selected ability's 1-3 line description
 	pop bc
- 	ret
+	push bc
+	ld a, b
+	and a
+	jr z, .got_sel_id
+	ld hl, wStringBuffer2
+	ld e, c
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+.got_sel_id
+	ld hl, AbilityDescPointers
+	call .GetAbilityTextPtr
+	ld a, BANK(SpeciesAbilities)
+	hlcoord 1, 12
+	call PlaceFarString
+
+	; counter " X/N" at (15, 11) and "[A] Next" at (11, 15) when 2-4 abilities
+	pop bc
+	push bc
+	ld a, b
+	cp 2
+	jr c, .draw_names
+	hlcoord 15, 11
+	ld a, " "
+	ld [hli], a
+	ld a, c
+	add "1"
+	ld [hli], a
+	ld a, "/"
+	ld [hli], a
+	ld a, b
+	add "0"
+	ld [hl], a
+	hlcoord 11, 15
+	ld de, .ANextString
+	rst PlaceString
+
+.draw_names
+	pop bc ; b = count, c = sel
+	ld a, b
+	and a
+	jr nz, .has_abilities
+	xor a
+	ld hl, AbilityNamePointers
+	call .GetAbilityTextPtr
+	ld a, BANK(SpeciesAbilities)
+	hlcoord 1, 9
+	jmp PlaceFarString
+
+.has_abilities
+	; row 9: base = sel & ~1 (0 for sel 0..1, 2 for sel 2..3)
+	push bc
+	bit 0, c
+	jr nz, .row0_unselected
+	ld a, "▶"
+	ldcoord_a 1, 9
+.row0_unselected
+	ld a, c
+	and ~1
+	ld hl, wStringBuffer2
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	ld hl, AbilityNamePointers
+	call .GetAbilityTextPtr
+	ld a, BANK(SpeciesAbilities)
+	hlcoord 2, 9
+	call PlaceFarString
+
+	; row 10: base + 1 (if base + 1 < count)
+	pop bc ; b = count, c = sel
+	ld a, c
+	and ~1
+	inc a ; base + 1
+	cp b
+	ret nc
+	push af
+	bit 0, c
+	jr z, .row1_unselected
+	ld a, "▶"
+	ldcoord_a 1, 10
+.row1_unselected
+	pop af
+	ld hl, wStringBuffer2
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	ld hl, AbilityNamePointers
+	call .GetAbilityTextPtr
+	ld a, BANK(SpeciesAbilities)
+	hlcoord 2, 10
+	jmp PlaceFarString
+
+.GetAbilityTextPtr:
+; In: a = ABILITY_*, hl = AbilityNamePointers or AbilityDescPointers.
+; Out: de = string address in BANK(SpeciesAbilities).
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, BANK(SpeciesAbilities)
+	call GetFarWord
+	ld d, h
+	ld e, l
+	ret
+
+.ANextString:
+	db "[A] Next@"
+
+DexEntry_GetMonAbilities:
+; Copy [wTempSpecies]'s up to 4 abilities into wStringBuffer2 (packed, 0-padded).
+; Return a = ability count (0..4).
+	ld a, [wTempSpecies]
+	call GetPokemonIndexFromID
+	ld a, h
+	cp HIGH(NUM_POKEMON + 1)
+	jr c, .in_range
+	jr nz, .none
+	ld a, l
+	cp LOW(NUM_POKEMON + 1)
+	jr c, .in_range
+.none
+	ld hl, wStringBuffer2
+	ld bc, MAX_SPECIES_ABILITIES
+	xor a
+	rst ByteFill
+	ret
+.in_range
+	add hl, hl
+	add hl, hl
+	add hl, hl ; index * 8
+	ld bc, SpeciesAbilities + SPECIES_ABILITY_1
+	add hl, bc
+	ld de, wStringBuffer2
+	ld bc, MAX_SPECIES_ABILITIES
+	ld a, BANK(SpeciesAbilities)
+	call FarCopyBytes
+	ld hl, wStringBuffer2
+	lb bc, MAX_SPECIES_ABILITIES, 0
+.count
+	ld a, [hli]
+	and a
+	jr z, .done_count
+	inc c
+	dec b
+	jr nz, .count
+.done_count
+	ld a, c
+	ret
 
 String_pokemon:
 	db " #mon @"
