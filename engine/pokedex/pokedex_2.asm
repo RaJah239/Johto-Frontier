@@ -71,51 +71,44 @@ HandlePageNumReset:
 
 DisplayDexEntry:
 	ld a, [wPokedexEntryType]
- 	and a
- 	jr nz, .next
- 	ld a, DEXENTRY_LORE
- 	call HandlePageNumReset
- 	hlcoord 8, 1
- 	ld a, [wPokedexShinyToggle]
- 	bit 0, a
- 	jr z, .not_shiny
- 	ld [hl], "<DEX_⁂>"
- 	jr .next
- .not_shiny
- 	ld [hl], " "	
- .next
- 	ld a, DEXENTRY_LORE
- 	call HandlePageNumReset
- ; erase bottom half of page
- 	hlcoord 1, 8
- 	lb bc, 8, SCREEN_WIDTH - 1
- 	call ClearBox
- ; take away page num and A press since we're assuming we haven't seen the mon
- ; will re-print if we have, later
- 	hlcoord 17, 5
- 	ld bc, 3 ; box 2 tiles high, 9 wide
- 	ld a, $4e ; category box horizontal line
- 	rst ByteFill
- ; skinny horizontal line halfway down page
- 	hlcoord 1, 8
- 	ld bc, SCREEN_WIDTH - 1
- 	ld a, $55
- 	rst ByteFill
+	and a
+	jr nz, .next
+	hlcoord 8, 1
+	ld a, [wPokedexShinyToggle]
+	bit 0, a
+	jr z, .not_shiny
+	ld [hl], "<DEX_⁂>"
+	jr .next
+.not_shiny
+	ld [hl], " "
+.next
+	ld a, DEXENTRY_LORE
+	call HandlePageNumReset
+; erase bottom half of page
+	hlcoord 1, 8
+	lb bc, 8, SCREEN_WIDTH - 1
+	call ClearBox
+; clear any A > page indicator from other tabs
+	hlcoord 17, 5
+	ld bc, 3
+	ld a, $4e ; category box horizontal line
+	rst ByteFill
+; skinny horizontal line halfway down page
+	hlcoord 1, 8
+	ld bc, SCREEN_WIDTH - 1
+	ld a, $55
+	rst ByteFill
 
 	ld a, [wTempSpecies]
 	ld b, a
 	call GetDexEntryPointer
 	ld a, b
 	push af
-
-	push bc
- 	hlcoord 9, 6
- 	ld a, " "
- 	ld bc, 11
- 	rst ByteFill
- 	pop bc
- 
- 	pop af
+	hlcoord 9, 6
+	ld a, " "
+	ld bc, 11
+	rst ByteFill
+	pop af
 	hlcoord 9, 6
 	call PlaceFarString ; dex species nickname
 	hlcoord 9, 7
@@ -551,17 +544,4 @@ Pokedex_Clearbox:
  	pop de ; bottom string ptr
  	rst PlaceString
 	pop bc
- 	ret
-
-;UncaughtMon_Info_Erase_PageNum:
- ; overwrite the A button with plain line
- ; erase page num
- ;	hlcoord 18, 5
- ;	ld bc, 2
- ;	ld a, $4e ; category box border
- ;	call ByteFill
- ;	hlcoord 18, 7
- ;	ld bc, 2
- ;	ld a, " " ; category box border
- ;	call ByteFill	
- ;	ret
+	ret
