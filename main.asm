@@ -736,6 +736,7 @@ INCLUDE "gfx/timeofday_images.asm"
 
 SECTION "Species Abilities", ROMX
 INCLUDE "data/abilities/species_abilities.asm"
+INCLUDE "data/abilities/ability_descriptions.asm"
 
 
 SECTION "Entry Abilities", ROMX

@@ -11,6 +11,7 @@ DEF NUM_SUMMARY_PAGES EQU const_value
 DEF SUMMARY_FLAGS_PAGE_MASK EQU %00000111
 	assert NUM_SUMMARY_PAGES <= SUMMARY_FLAGS_PAGE_MASK + 1
 DEF SUMMARY_FLAGS_SHOW_EVS_F       EQU 3 ; blue page: EVs in place of stats
+DEF SUMMARY_FLAGS_ABILITY_2_F      EQU 3 ; purple page: 2nd ability selected
 DEF SUMMARY_FLAGS_PLACE_FRONTPIC_F EQU 4
 DEF SUMMARY_FLAGS_FINISH_ANIM_F    EQU 5
 DEF SUMMARY_FLAGS_DO_ANIM_F        EQU 6
@@ -121,6 +122,7 @@ DEF SUMMARY_PAL_NATURE_DOWN   EQU 7
 DEF SUMMARY_PAL_BADGES        EQU 4
 DEF SUMMARY_PAL_MOVE_ICONS    EQU 5
 DEF SUMMARY_PAL_EFF_BADGE     EQU 7 ; (the blue page reloads its own)
+DEF SUMMARY_PAL_ABILITY_SEL   EQU 7 ; purple page: highlighted ability name row
 DEF SUMMARY_CONTACT_X         EQU 16
 ; move info tiles staged for SummaryScreen_SendInVBlank (wSummaryScreenStagedTiles):
 ; the category's 2, then the badges and contact icon

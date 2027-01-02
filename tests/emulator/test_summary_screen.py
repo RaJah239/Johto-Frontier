@@ -231,9 +231,12 @@ def tilemap_row(game, row):
     return bytes(game.read("wTilemap", 20 * 18))[row * 20:row * 20 + 20]
 
 
-def test_purple_page_shows_six_lines_of_dex_text(town_state):
+def test_purple_page_shows_abilities_and_toggles(town_state):
     with Game() as game:
         game.load_state(town_state)
+        # Tyranitar has 2 abilities (Sand Stream + No Guard)
+        game.write("wPartySpecies", [SPECIES["TYRANITAR"]])
+        game.write("wPartyMon1Species", [SPECIES["TYRANITAR"]])
         open_summary(game)
         game.press("left", 2, 40)
         assert page(game) == PURPLE
@@ -242,18 +245,38 @@ def test_purple_page_shows_six_lines_of_dex_text(town_state):
         oam = game.read("wShadowOAM", 40 * 4)
         assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y - PURPLE_SCROLL] * 4
 
-        # the category on the right; lines 1-5 in rows 13-17, line 6 in BG row 18
+        # met info on the right; rows 13-14 = both abilities, row 15 = divider, rows 16-18 = 3-line desc
         assert window_row(game, 0)[0] != SPACE
         row_12 = tilemap_row(game, 12)
         assert row_12[0] == BOTTOM_WINDOW_T and row_12[6:] == bytes((BOTTOM_WINDOW_T,)) * 14
-        for row in range(13, 18):
-            assert tilemap_row(game, row)[1] != SPACE, row
-        assert bytes(game.gb.memory[0, BG_ROW_18 + 1:BG_ROW_18 + 2]) != bytes((SPACE,))
+        assert tilemap_row(game, 13)[1] == 0xED  # ▶ on Ability 1
+        assert tilemap_row(game, 14)[1] == SPACE and tilemap_row(game, 14)[2] != SPACE  # Ability 2
+        assert tilemap_row(game, 15)[1] == 0xBB  # divider ─
+        assert tilemap_row(game, 16)[1] != SPACE
+        assert tilemap_row(game, 17)[1] != SPACE
+        assert bytes(game.gb.memory[0, BG_ROW_18 + 1:BG_ROW_18 + 2]) != bytes((SPACE,))  # line 3 of Sand Stream
 
-        # the next page blanks BG row 18 and puts the title back
+        # selected row (13) highlighted with pal 7, row 14 normal pal 0
+        attrs = bytes(game.read("wAttrmap", 20 * 18))
+        assert attrs[13 * 20 + 1:13 * 20 + 19] == bytes((7,)) * 18
+        assert attrs[14 * 20 + 1:14 * 20 + 19] == bytes((0,)) * 18
+
+        # pressing A toggles to Ability 2 (No Guard)
+        desc_ab1 = tilemap_row(game, 16)
+        game.press("a", 2, 40)
+        assert tilemap_row(game, 13)[1] == SPACE and tilemap_row(game, 13)[2] != SPACE
+        assert tilemap_row(game, 14)[1] == 0xED  # ▶ on Ability 2
+        assert tilemap_row(game, 16) != desc_ab1
+        attrs = bytes(game.read("wAttrmap", 20 * 18))
+        assert attrs[13 * 20 + 1:13 * 20 + 19] == bytes((0,)) * 18
+        assert attrs[14 * 20 + 1:14 * 20 + 19] == bytes((7,)) * 18
+
+        # the next page blanks BG row 18, resets attrmap rows 13-14, and puts the title back
         game.press("right", 2, 40)
         assert page(game) == PINK
         assert bytes(game.gb.memory[0, BG_ROW_18:BG_ROW_18 + 20]) == bytes((SPACE,)) * 20
+        attrs = bytes(game.read("wAttrmap", 20 * 18))
+        assert attrs[13 * 20:15 * 20] == bytes((0,)) * 40
         oam = game.read("wShadowOAM", 40 * 4)
         assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y] * 4
 

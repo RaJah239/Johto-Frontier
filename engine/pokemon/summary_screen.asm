@@ -252,7 +252,7 @@ SummaryScreenLoop:
 	bit A_BUTTON_F, a
 	jr nz, .a_button
 	bit D_LEFT_F, a
-	jr nz, .d_left
+	jmp nz, .d_left
 	bit D_RIGHT_F, a
 	jr nz, .d_right
 	bit D_UP_F, a
@@ -317,6 +317,8 @@ SummaryScreenLoop:
 	ld a, c
 	cp SUMMARY_BLUE_PAGE
 	jr z, .show_evs
+	cp SUMMARY_PURPLE_PAGE
+	jr z, .toggle_ability
 	cp SUMMARY_GREEN_PAGE
 	ret nz
 	ld a, [wSummaryScreenMoveCount]
@@ -355,6 +357,19 @@ SummaryScreenLoop:
 	bit SUMMARY_FLAGS_SHOW_EVS_F, [hl]
 	ret nz
 	set SUMMARY_FLAGS_SHOW_EVS_F, [hl]
+	ld de, SFX_READ_TEXT_2
+	call PlaySFX
+	jmp SummaryScreen_LoadPage
+
+.toggle_ability
+	call SummaryScreen_GetMonAbilities
+	ld a, e
+	and a
+	ret z
+	ld hl, wStatsScreenFlags
+	ld a, [hl]
+	xor 1 << SUMMARY_FLAGS_ABILITY_2_F
+	ld [hl], a
 	ld de, SFX_READ_TEXT_2
 	call PlaySFX
 	jmp SummaryScreen_LoadPage
@@ -555,6 +570,10 @@ SummaryScreen_LoadPage:
 	hlcoord 0, 13
 	lb bc, 5, SCREEN_WIDTH
 	call ClearBox
+	hlcoord 0, SUMMARY_ATTR_ROW, wAttrmap
+	ld bc, SUMMARY_ATTR_ROWS * SCREEN_WIDTH
+	ld a, SUMMARY_PAL_LOWER_WINDOW
+	rst ByteFill
 	call .PlaceLevelAndGender
 
 	call SummaryScreen_BlankWindowBuffer
