@@ -159,9 +159,7 @@ SpawnWildMons::
 ; After a connection, they come in one per step outside the screen instead
 ; (WildSpawnStep), so the map loads sooner. Either way, the player's spot is
 ; the one the next reset is counted from.
-	call InitWildSpawnGround
-	call CullOffGroundSpawns ; (no spawns yet: it only notes the player's ground)
-	call SetWildSpawnResetSpot
+	call InitWildSpawnState
 	call CheckWildSpawnsAllowed
 	ret c
 	ldh a, [hMapEntryMethod]
@@ -183,15 +181,7 @@ ContinueWildSpawns::
 ; while the unsaved WRAM state (wWildSpawnGround, wWildSpawnResetX,
 ; wWildSpawnStepPending) was cleared on reset. Rebuild that state so existing
 ; spawns aren't reset on the first step and new spawns can still appear.
-	call InitWildSpawnGround
-	call GetPlayerSpawnGround
-	add a
-	assert 1 << SPAWN_ON_WATER_F << 1 == 1 << SPAWN_PLAYER_ON_WATER_F
-	and 1 << SPAWN_PLAYER_ON_WATER_F
-	ld hl, wWildSpawnGround
-	or [hl]
-	ld [hl], a
-	call SetWildSpawnResetSpot
+	call InitWildSpawnState
 	xor a
 	ld [wSpawnBuild], a
 	ldh [hWildSpawnIdle], a
@@ -220,7 +210,7 @@ ContinueWildSpawns::
 	jr c, .loop
 	ret
 
-InitWildSpawnGround:
+InitWildSpawnState:
 	xor a
 	ld [wWildSpawnStepPending], a ; not the last map's step
 	ld [wWildSpawnGround], a
@@ -236,7 +226,7 @@ InitWildSpawnGround:
 	farcall SafariSpawnGround ; the area's SafariZoneMons
 .got_ground
 	ld [wWildSpawnGround], a
-	ret
+	jr .note_player_ground
 
 .not_contest
 	farcall HasLandWildMons
@@ -245,10 +235,18 @@ InitWildSpawnGround:
 	set SPAWN_ON_LAND_F, [hl]
 .no_land
 	farcall HasWaterWildMons
-	ret nc
+	jr nc, .note_player_ground
 	ld hl, wWildSpawnGround
 	set SPAWN_ON_WATER_F, [hl]
-	ret
+.note_player_ground
+	call GetPlayerSpawnGround
+	add a
+	assert 1 << SPAWN_ON_WATER_F << 1 == 1 << SPAWN_PLAYER_ON_WATER_F
+	and 1 << SPAWN_PLAYER_ON_WATER_F
+	ld hl, wWildSpawnGround
+	or [hl]
+	ld [hl], a
+	jmp SetWildSpawnResetSpot
 
 CheckWildSpawnsAllowed:
 ; carry if this map can't have spawns now
