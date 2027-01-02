@@ -17,6 +17,17 @@ def fill_dex(game):
         game.write_raw(name, bytes([0xFF]) * (end - start))
 
 
+def set_dex_only(game, species_names):
+    for name in ("wPokedexSeen", "wPokedexCaught"):
+        start = game.symbol(name)[1]
+        end = game.symbol("wEndPokedex" + name[8:])[1]
+        buf = bytearray(end - start)
+        for sp in species_names:
+            idx = SPECIES[sp] - 1
+            buf[idx >> 3] |= 1 << (idx & 7)
+        game.write_raw(name, bytes(buf))
+
+
 def dex_order(game):
     bank, address = game.symbol("wPokedexOrder")
     length = int.from_bytes(game.read_raw("wDexListingEnd", 2), "little")
@@ -24,7 +35,7 @@ def dex_order(game):
     return [raw[i] | raw[i + 1] << 8 for i in range(0, len(raw), 2)]
 
 
-def open_evo_page(game, name):
+def open_evo_page(game, name, *, seen=None):
     """The EVO page of species name, from the Start Menu."""
     fill_dex(game)
     game.press("start", 2, 40)
@@ -35,6 +46,8 @@ def open_evo_page(game, name):
     game.write_raw("wDexListingCursor", b"\0")
     game.press("a", 2, 90)  # its entry
     assert game.read_species("wTempSpecies") == SPECIES[name]
+    if seen is not None:
+        set_dex_only(game, seen)
     for _ in range(EVO_TAB):
         game.press("right", 2, 8)
     assert game.read("wDexArrowCursorPosIndex")[0] == EVO_TAB
@@ -105,3 +118,28 @@ def test_new_mon_page_matches_a_fresh_one(evo_state):
         game.until(lambda: "Evos_Page.evopage_loop" in game.hits, limit=300, step=1)
         game.tick(30)
         assert (game.read_raw("wTilemap", 360), game.read_raw("wAttrmap", 360)) == switched
+
+
+def _oam_pals(game, icon_index):
+    oam = game.read_raw("wShadowOAM", (icon_index + 1) * 16)
+    base = icon_index * 16
+    return [oam[base + i * 4 + 3] & 0x07 for i in range(4)]
+
+
+def test_unseen_earlier_stages_keep_later_stage_icon_palette(town_state):
+    # Regression: unseen earlier stages skip creating sprite anim structs, so
+    # indexing OAM attributes by page slot left later stages' icons on OBJ pal 0.
+    with Game() as game:
+        game.load_state(town_state)
+        open_evo_page(game, "TYRANITAR", seen=["TYRANITAR"])
+        assert _oam_pals(game, 0) == [1, 1, 1, 1]
+        obpals = game.read_raw("wOBPals2", 4 * 8)
+        assert obpals[8:16] != obpals[0:8]  # pal 1 is Tyranitar's, not red pal 0
+
+    with Game() as game:
+        game.load_state(town_state)
+        open_evo_page(game, "TYRANITAR", seen=["LARVITAR", "TYRANITAR"])
+        assert _oam_pals(game, 0) == [1, 1, 1, 1]
+        assert _oam_pals(game, 1) == [2, 2, 2, 2]
+        obpals = game.read_raw("wOBPals2", 4 * 8)
+        assert obpals[16:24] != obpals[0:8]  # pal 2 is Tyranitar's, not red pal 0

@@ -833,8 +833,9 @@ EVO_place_Mon_Icon:
 	push bc
 	push de
 	push hl
-	ld a, [wStatsScreenFlags]
-	inc a
+	; Match the OAM slot _InitSpriteAnimStruct will allocate (unseen earlier
+	; stages skipped creating a struct, so page slot != sprite index).
+	ld a, [wSpriteAnimCount]
 	ldh [hObjectStructIndex], a
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
