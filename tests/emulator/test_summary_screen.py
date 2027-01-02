@@ -23,8 +23,8 @@ WINDOW_X, WINDOW_Y = 7 + 64, 16
 TERMINATOR, SLASH = 0x50, 0xF3
 PINK_INTERRUPTS = bytes((22, 1, 23, 0, 31, 1, 39, 0, 43, 1, 51, 0, 59, 1, 67, 0,
                          71, 1, 79, 0, 83, 1, 91, 0, 127, 2, 0xFF))
-PURPLE_INTERRUPTS = bytes((22, 1, 23, 0, 29, 1, 37, 0, 43, 1, 51, 0, 57, 1, 63, 2, 65, 0,
-                           70, 1, 78, 0, 79, 2, 0xFF))
+PURPLE_INTERRUPTS = bytes((22, 1, 23, 0, 26, 1, 34, 0, 39, 1, 47, 0, 54, 1, 62, 0,
+                           63, 2, 66, 1, 74, 0, 79, 2, 0xFF))
 CAUGHT_LOCATION_MASK, CAUGHT_EGG_LEVEL, BSP = 0x7F, 1, 0x1F
 STAT_INT, WINDOW_ON = 1 << 1, 1 << 5
 SPACE, BOTTOM_WINDOW_T = 0x7F, 0x38
@@ -248,7 +248,7 @@ def test_purple_page_shows_abilities_and_toggles(town_state):
         assert [oam[i * 4] for i in range(21, 25)] == [TAB_TITLE_Y - PURPLE_SCROLL] * 4
 
         # met info on the right; rows 13-14 = both abilities, row 15 = divider, rows 16-18 = 3-line desc
-        assert window_row(game, 0)[0] != SPACE
+        assert window_row(game, 0)[:12] != BLANK
         row_12 = tilemap_row(game, 12)
         assert row_12[0] == BOTTOM_WINDOW_T and row_12[6:] == bytes((BOTTOM_WINDOW_T,)) * 14
         assert tilemap_row(game, 13)[1] == 0xED  # ▶ on Ability 1
@@ -675,6 +675,11 @@ def type_name_unown_tiles(game):
 BLANK = bytes((SPACE,)) * 12
 
 
+def centered(data):
+    pad = max(0, (12 - len(data)) // 2)
+    return bytes((SPACE,)) * pad + data + bytes((SPACE,)) * (12 - pad - len(data))
+
+
 def test_purple_page_shows_met_info_and_core_trait(town_state):
     with Game() as game:
         game.load_state(town_state)
@@ -685,25 +690,32 @@ def test_purple_page_shows_met_info_and_core_trait(town_state):
         assert level > 1  # caught, not hatched
         landmark = game.read_raw("wTempMonCaughtLocation")[0] & CAUGHT_LOCATION_MASK
         lines = landmark_name(game, landmark).split(bytes((BSP,)))
-        assert len(lines) == 2  # New Bark<BSP>Town: a row each, from the top
+        assert len(lines) == 2  # New Bark<BSP>Town: centered on rows 0-1
         for i, line in enumerate(lines):
-            assert window_row(game, i)[:12] == line.ljust(12, bytes((SPACE,))), i
-        row = window_row(game, 2)
-        assert row[0] == CHAR_LV and number(row[1:4].rstrip(bytes((SPACE,)))) == level
-        assert row[4] == SPACE and row[5] != SPACE  # time of day
-        # no Core Trait before every Unown is caught
+            assert window_row(game, i)[:12] == centered(line), i
+        row = window_row(game, 2)[:12]
+        # centered "<Time> at <LV><Level>"
+        stripped = row.strip(bytes((SPACE,)))
+        assert row == centered(stripped)
+        lv_idx = stripped.index(CHAR_LV)
+        assert lv_idx >= 7  # "<Time> at " before <LV>
+        assert number(stripped[lv_idx + 1:]) == level
+        # no Trait before every Unown is caught
         assert window_row(game, 3)[:12] == BLANK and window_row(game, 4)[:12] == BLANK
 
         set_events(game, "EVENT_CAUGHT_ALL_UNOWN")
         game.press("right", 2, 60)
         game.press("left", 2, 60)
         assert page(game) == PURPLE
-        row = window_row(game, 3)  # "Core Trait"
-        assert row[0] != SPACE and row[4] == SPACE and row[5] != SPACE and row[10:12] == BLANK[:2]
+        row = window_row(game, 3)[:12]  # "── Trait ───"
+        assert row[:2] == bytes((0xBB, 0xBB)) and row[2] == SPACE
+        assert row[3] != SPACE and row[8] == SPACE and row[9:12] == bytes((0xBB, 0xBB, 0xBB))
+        # row 3 tinted with SUMMARY_PAL_TRAIT_HEADER (pal 4)
+        row3_attrs = bytes(game.gb.memory[1, 0x9C00 + 3 * 32:0x9C00 + 3 * 32 + 12])
+        assert row3_attrs == bytes((4,)) * 12
         type_name, tiles = type_name_unown_tiles(game)
-        row = window_row(game, 4)
-        assert list(row[:len(type_name)]) == tiles
-        assert row[len(type_name):12] == bytes((SPACE,)) * (12 - len(type_name))
+        row = window_row(game, 4)[:12]
+        assert row == centered(bytes(tiles))
         for letter, tile in zip(type_name, tiles):
             index = (letter - 0x80) & 0x1F  # "A" = $80, "a" = $a0
             assert bg_tile(game, 0, tile) == rom(game, "UnownFont", 16, index * 16), chr(letter)
@@ -711,18 +723,21 @@ def test_purple_page_shows_met_info_and_core_trait(town_state):
         assert bg_tile(game, 0, SPACE) == space
         assert [bg_tile(game, 1, TILE_UNOWN + i) for i in range(UNOWN_RUN_1)] == bank_1
 
-        # a name with no <BSP> keeps to row 0, the level stays on row 2; hatched
+        # a name with no <BSP> keeps to row 0 (centered), "<Time> Hatched" on row 2
         away = game.read_raw("wPartyMon1CaughtLocation")[0]
         game.write("wPartyMon1CaughtLocation", bytes((away & ~CAUGHT_LOCATION_MASK & 0xFF,)))
         game.write("wPartyMon1CaughtLevel", bytes((CAUGHT_EGG_LEVEL,)))
         game.press("down", 2, 90)
         game.press("up", 2, 90)
         assert page(game) == PURPLE
-        assert window_row(game, 0)[0] != SPACE and window_row(game, 0)[5] == SPACE  # "Trade"
+        row0 = window_row(game, 0)[:12]
+        assert row0[:3] == bytes((SPACE,)) * 3 and row0[3] != SPACE and row0[8:] == bytes((SPACE,)) * 4  # centered "Trade"
         assert window_row(game, 1)[:12] == BLANK
-        row = window_row(game, 2)
-        assert row[0] != SPACE and row[7] == SPACE and row[8] != SPACE  # "Hatched" time
-        assert list(window_row(game, 4)[:len(type_name)]) == tiles
+        row2 = window_row(game, 2)[:12]
+        stripped2 = row2.strip(bytes((SPACE,)))
+        assert row2 == centered(stripped2)
+        assert SPACE in stripped2 and CHAR_LV not in stripped2  # "<Time> Hatched"
+        assert window_row(game, 4)[:12] == centered(bytes(tiles))
 
 
 def test_stats_page_has_no_trait(town_state):

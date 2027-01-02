@@ -185,6 +185,10 @@ SummaryScreen_PurplePage:
 	ld a, c
 	and a
 	call nz, .Trait
+	ld hl, .TraitHeaderPal
+	ld de, wSummaryScreenPals palette SUMMARY_PAL_TRAIT_HEADER
+	ld bc, 1 palettes
+	rst CopyBytes
 	ld hl, .AbilitySelPal
 	ld de, wSummaryScreenPals palette SUMMARY_PAL_ABILITY_SEL
 	ld bc, 1 palettes
@@ -208,6 +212,12 @@ SummaryScreen_PurplePage:
 .Hint1Of2: db " 1/2@"
 .Hint2Of2: db " 2/2@"
 
+.TraitHeaderPal:
+	RGB 30, 29, 31
+	RGB 24, 21, 31
+	RGB 31, 31, 31
+	RGB 14, 10, 24
+
 .AbilitySelPal:
 	RGB 14, 10, 24
 	RGB 31, 31, 31
@@ -215,8 +225,8 @@ SummaryScreen_PurplePage:
 	RGB 31, 31, 31
 
 .PlaceMet:
-; rows 0-1: where the mon was met (a row each side of its name's <BSP>);
-; row 2: the level (or hatched) and time of day, if known
+; rows 0-1: where the mon was met (centered, a row each side of its <BSP>);
+; row 2: "<Time> at <LV><Level>" (or "<Time> Hatched"), centered, if known
 	ld de, .TradeString
 	ld a, [wTempMonCaughtLocation]
 	and CAUGHT_LOCATION_MASK
@@ -230,51 +240,17 @@ SummaryScreen_PurplePage:
 	ld de, wStringBuffer1
 .place_location
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
-	push hl ; the row
-.location_loop
-	ld a, [de]
-	inc de
-	cp "@"
-	jr z, .location_done
+	call .PlaceCenteredLine
 	cp "<BSP>"
-	jr z, .next_row
-	ld [hli], a
-	jr .location_loop
-.next_row
-	pop hl
-	ld bc, BG_MAP_WIDTH
-	add hl, bc
-	push hl
-	jr .location_loop
+	jr nz, .location_done
+	hlbgcoord 0, 1, wSummaryScreenWindowBuffer
+	call .PlaceCenteredLine
 .location_done
-	pop hl
-	hlbgcoord 0, 2, wSummaryScreenWindowBuffer
-
 	ld a, [wTempMonCaughtLevel]
 	and a
 	ret z
-	cp CAUGHT_EGG_LEVEL
-	jr nz, .level
-	push hl
-	ld de, .HatchedString
-	rst PlaceString
-	pop hl
-	ld bc, 8
-	add hl, bc
-	jr .time
-.level
-	ld [wTextDecimalByte], a
-	ld [hl], "<LV>"
-	inc hl
-	push hl
-	ld de, wTextDecimalByte
-	lb bc, PRINTNUM_LEFTALIGN | 1, 3
-	call PrintNum
-	pop hl
-	ld bc, 4
-	add hl, bc
-.time
-	push hl
+
+	; build "<Time> at <LV><Level>" or "<Time> Hatched" in wStringBuffer1
 	ld a, [wTempMonCaughtTime]
 	and CAUGHT_TIME_MASK
 	rlca
@@ -285,21 +261,112 @@ SummaryScreen_PurplePage:
 	call GetNthString
 	ld d, h
 	ld e, l
+	ld hl, wStringBuffer1
+	call .AppendString
+
+	ld a, [wTempMonCaughtLevel]
+	cp CAUGHT_EGG_LEVEL
+	jr nz, .level
+	ld de, .HatchedString
+	call .AppendString
+	jr .place_met_row
+.level
+	ld [wTextDecimalByte], a
+	ld de, .AtLevelString
+	call .AppendString
+	ld de, wTextDecimalByte
+	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	call PrintNum
+.place_met_row
+	ld [hl], "@"
+	ld de, wStringBuffer1
+	hlbgcoord 0, 2, wSummaryScreenWindowBuffer
+	jr .PlaceCenteredLine
+
+.AppendString:
+; Copy "@"-terminated string from de to hl; leave hl pointing at the end.
+	ld a, [de]
+	inc de
+	cp "@"
+	ret z
+	ld [hli], a
+	jr .AppendString
+
+.PlaceCenteredLine:
+; Place one line from de centered on 12-tile row hl (stops at "@" or "<BSP>").
+; Out: de = byte after terminator, a = terminator.
+	push hl
+	push de
+	ld b, 0
+.len_loop
+	ld a, [de]
+	inc de
+	cp "@"
+	jr z, .got_len
+	cp "<BSP>"
+	jr z, .got_len
+	inc b
+	jr .len_loop
+.got_len
+	pop de
 	pop hl
-	jmp _PlaceString
+	ld a, b
+	call .CenterOffset
+.copy_loop
+	ld a, [de]
+	inc de
+	cp "@"
+	ret z
+	cp "<BSP>"
+	ret z
+	ld [hli], a
+	jr .copy_loop
+
+.CenterOffset:
+; In: a = length, hl = start of 12-tile row. Out: hl += max(0, (12 - a) / 2).
+	ld c, a
+	ld a, 12
+	sub c
+	ret c
+	srl a
+	add l
+	ld l, a
+	ret nc
+	inc h
+	ret
 
 .Trait:
-; rows 3-4: "Core Trait" and the Hidden Power type, in Unown letters
+; rows 3-4: "── Trait ───" divider and centered Hidden Power type in Unown letters
 	ld de, .TraitString
 	hlbgcoord 0, 3, wSummaryScreenWindowBuffer
 	rst PlaceString
+	hlbgcoord 16 + 0, 3, wSummaryScreenWindowBuffer
+	ld bc, 12
+	ld a, SUMMARY_PAL_TRAIT_HEADER
+	rst ByteFill
 	ld a, [wTempMonHiddenPowerType]
 	ld [wNamedObjectIndex], a
 	farcall GetTypeName
+	; center the Unown letters in row 4 (up to SUMMARY_UNOWN_TILES)
+	ld hl, wStringBuffer1
+	ld b, 0
+.trait_len
+	ld a, [hli]
+	cp "@"
+	jr z, .got_trait_len
+	inc b
+	ld a, b
+	cp SUMMARY_UNOWN_TILES
+	jr c, .trait_len
+.got_trait_len
+	hlbgcoord 0, 4, wSummaryScreenWindowBuffer
+	ld a, b
+	call .CenterOffset
+	ld d, h
+	ld e, l
 	; each letter's tile to sScratch, in the order of SUMMARY_TILE_UNOWN's
 	ld a, BANK(sScratch)
 	call OpenSRAM
-	debgcoord 0, 4, wSummaryScreenWindowBuffer
 	ld hl, wStringBuffer1
 	ld c, 0
 .letter
@@ -383,8 +450,9 @@ SummaryScreen_PurplePage:
 	ret
 
 .TradeString:   db "Trade@"
-.HatchedString: db "Hatched@"
-.TraitString:   db "Core Trait@"
+.HatchedString: db " Hatched@"
+.AtLevelString: db " at <LV>@"
+.TraitString:   db "── Trait ───@"
 
 .Times:
 	db "Morn@"

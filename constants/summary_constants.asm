@@ -122,6 +122,7 @@ DEF SUMMARY_PAL_NATURE_DOWN   EQU 7
 DEF SUMMARY_PAL_BADGES        EQU 4
 DEF SUMMARY_PAL_MOVE_ICONS    EQU 5
 DEF SUMMARY_PAL_EFF_BADGE     EQU 7 ; (the blue page reloads its own)
+DEF SUMMARY_PAL_TRAIT_HEADER  EQU 4 ; purple page: "── Trait ───" divider row
 DEF SUMMARY_PAL_ABILITY_SEL   EQU 7 ; purple page: highlighted ability name row
 DEF SUMMARY_CONTACT_X         EQU 16
 ; move info tiles staged for SummaryScreen_SendInVBlank (wSummaryScreenStagedTiles):
