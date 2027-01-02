@@ -1,3 +1,5 @@
+DEF PURPLE_PAGE_BUTTON_COLOR EQU palred 14 + palgreen 10 + palblue 24
+
 SummaryScreen_GetMonAbilities:
 ; Return [wCurPartySpecies]'s (d = ability1, e = ability2) from SpeciesAbilities.
 	ld a, [wCurPartySpecies]
@@ -98,8 +100,22 @@ SummaryScreen_PurplePage:
 	jr z, .place_hint
 	ld de, .Hint2Of2
 .place_hint
-	hlcoord 11, 15
+	hlcoord 15, 15
 	rst PlaceString
+	; place the purple "A: Info" pill on the bottom border of the upper box
+	ld c, SUMMARY_TILE_OAM_A_INFO
+	ld de, PURPLE_PAGE_BUTTON_COLOR
+	call SummaryScreen_PlaceAButton
+	ld hl, wSummaryScreenOAMSprite21
+	ld de, OBJ_SIZE
+	ld b, 4
+.shift_button
+	ld a, [hl]
+	sub SUMMARY_PURPLE_SCROLL
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .shift_button
 
 .draw_names
 	pop de ; d = ab1, e = ab2
@@ -189,8 +205,8 @@ SummaryScreen_PurplePage:
 	ld e, l
 	ret
 
-.Hint1Of2: db " 1/2 [A]@"
-.Hint2Of2: db " 2/2 [A]@"
+.Hint1Of2: db " 1/2@"
+.Hint2Of2: db " 2/2@"
 
 .AbilitySelPal:
 	RGB 14, 10, 24

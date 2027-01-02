@@ -244,6 +244,8 @@ def test_purple_page_shows_abilities_and_toggles(town_state):
         assert bytes(game.read("wSummaryScreenInterrupts", len(PURPLE_INTERRUPTS))) == PURPLE_INTERRUPTS
         oam = game.read("wShadowOAM", 40 * 4)
         assert [oam[i * 4] for i in range(36, 40)] == [TAB_TITLE_Y - PURPLE_SCROLL] * 4
+        # purple "A: Info" pill on the upper box's bottom border (sprites 21-24)
+        assert [oam[i * 4] for i in range(21, 25)] == [TAB_TITLE_Y - PURPLE_SCROLL] * 4
 
         # met info on the right; rows 13-14 = both abilities, row 15 = divider, rows 16-18 = 3-line desc
         assert window_row(game, 0)[0] != SPACE
