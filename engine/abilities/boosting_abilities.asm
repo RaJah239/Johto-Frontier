@@ -194,8 +194,6 @@ HandleRivalry:
 	ret c
 	jmp TwentyFivePercentNerf
 
-INCLUDE "data/abilities/attack_boosting_abilities/rivalry_mons.asm"
-
 HandleSandForce:
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
@@ -219,8 +217,6 @@ HandleSandForce:
 	ret c
 	jmp ThirtyPercentBoost
 
-INCLUDE "data/abilities/weather_abilities/sand_force_mons.asm"
-
 HandleTechnician:
 	ld a, BATTLE_VARS_MOVE_POWER
 	call GetBattleVar
@@ -231,8 +227,6 @@ HandleTechnician:
 	call IsSideSuppressed
 	ret c
 	jmp FiftyPercentBoost
-
-INCLUDE "data/abilities/attack_boosting_abilities/technician_mons.asm"
 
 HandleAnalytic:
 ; attacks do 1.3x when the user moves after the foe this turn
@@ -245,8 +239,6 @@ HandleAnalytic:
 	call IsSideSuppressed
 	ret c
 	jmp ThirtyPercentBoost
-
-INCLUDE "data/abilities/attack_boosting_abilities/analytic_mons.asm"
 
 HandleSheerForceBoost:
 ; moves with a secondary effect do 1.3x (engine/abilities/sheer_force.asm)
@@ -266,8 +258,6 @@ HandleMultiscale:
 	ret c
 	jmp FiftyPercentNerf
 
-INCLUDE "data/abilities/defense_boosting_abilities/multiscale_mons.asm"
-
 HandleThickFat:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
@@ -286,8 +276,6 @@ HandleThickFat:
 	ret c
 	jmp FiftyPercentNerf
 
-INCLUDE "data/abilities/defense_boosting_abilities/thick_fat_mons.asm"
-
 ; handle the HP loss in engine/abilities/turn_end_abilities.asm 
 HandleSolarPowerBoost:
 	; check if it is sunny
@@ -305,9 +293,6 @@ HandleSolarPowerBoost:
 	ret c
 	jmp FiftyPercentBoost
 
-SolarPowerPokemon:
-INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm"
-
 HandleIronArm:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
@@ -320,8 +305,6 @@ HandleIronArm:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/attack_boosting_abilities/iron_arm_mons.asm"
-
 HandleZenFocus:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
@@ -333,8 +316,6 @@ HandleZenFocus:
 	call IsSideSuppressed
 	ret c
 	jmp FiftyPercentBoost
-
-INCLUDE "data/abilities/attack_boosting_abilities/zen_focus_mons.asm"
 
 HandleRainSurge:
 	; check if it is raining
@@ -352,8 +333,6 @@ HandleRainSurge:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/weather_abilities/rain_surge_mons.asm"
-
 HandlePillowFort:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
@@ -369,8 +348,6 @@ HandlePillowFort:
 	ret c
 	jmp TwentyFivePercentNerf
 
-INCLUDE "data/abilities/defense_boosting_abilities/pillow_fort_mons.asm"
-
 HandleChrysalisHide:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
@@ -385,8 +362,6 @@ HandleChrysalisHide:
 	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	jmp FiftyPercentNerf
-
-INCLUDE "data/abilities/defense_boosting_abilities/chrysalis_hide_mons.asm"
 
 CheckNotSTAB:
 ; Return z if move type matches either attacker type (STAB), else nz with d = move type.
@@ -421,8 +396,6 @@ HandleSharpness:
 	ret c
 	jmp FiftyPercentBoost
 
-INCLUDE "data/abilities/attack_boosting_abilities/sharpness_mons.asm"
-
 HandleBallistics:
 	call CheckNotSTAB
 	ret z
@@ -435,8 +408,6 @@ HandleBallistics:
 	call IsSideSuppressed
 	ret c
 	jr FiftyPercentBoost
-
-INCLUDE "data/abilities/attack_boosting_abilities/ballistics_mons.asm"
 
 HandleIronFist:
 	call CheckNotSTAB
@@ -451,8 +422,6 @@ HandleIronFist:
 	ret c
 	jr TwentyPercentBoost
 
-INCLUDE "data/abilities/attack_boosting_abilities/iron_fist_mons.asm"
-
 HandleStrongJaw:
 	call CheckNotSTAB
 	ret z
@@ -465,8 +434,6 @@ HandleStrongJaw:
 	call IsSideSuppressed
 	ret c
 	jr FiftyPercentBoost
-
-INCLUDE "data/abilities/attack_boosting_abilities/strong_jaw_mons.asm"
 
 ; ===========================
 ; === Ability: Huge Power ===
@@ -484,8 +451,6 @@ IsHugePowerSpecies::
 	call SpeciesHasActiveAbility
 	pop de
 	ret
-
-INCLUDE "data/abilities/attack_boosting_abilities/huge_power_mons.asm"
 
 TwentyPercentNerf:
 	ld a, 80

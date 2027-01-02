@@ -28,17 +28,8 @@ INCLUDE "data/abilities/weather_abilities/ice_body_mons.asm" ; (the battle's lis
 PhotosynthesisPokemon_AI:
 INCLUDE "data/abilities/weather_abilities/photosynthesis_mons.asm" ; (the battle's list)
 
-FlameWardPokemon_AI:
-INCLUDE "data/abilities/defensive_abilities/flame_ward_mons.asm" ; (the battle's list)
-
-WaterproofPokemon_AI:
-INCLUDE "data/abilities/defensive_abilities/waterproof_mons.asm" ; (the battle's list)
-
 GroundedPokemon_AI:
 INCLUDE "data/abilities/defensive_abilities/grounded_mons.asm" ; (the battle's list)
-
-ImmunityPokemon_AI:
-INCLUDE "data/abilities/defensive_abilities/immunity_mons.asm" ; (the battle's list)
 
 SerenityPokemon_AI:
 INCLUDE "data/abilities/defensive_abilities/serenity_mons.asm" ; (the battle's list)

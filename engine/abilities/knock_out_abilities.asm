@@ -233,13 +233,6 @@ BloodLustText: db "Blood Lust@"
 LifeDrainText: db "Life Drain@"
 RenewalText:   db "Renewal@"
 
-INCLUDE "data/abilities/knock_out_abilities/moxie_mons.asm"
-INCLUDE "data/abilities/knock_out_abilities/ignis_mons.asm"
-INCLUDE "data/abilities/knock_out_abilities/flash_step_mons.asm"
-INCLUDE "data/abilities/knock_out_abilities/bloodlust_mons.asm"
-INCLUDE "data/abilities/knock_out_abilities/life_drain_mons.asm"
-INCLUDE "data/abilities/knock_out_abilities/renewal_mons.asm"
-
 KOAbilityGain_Far::
 ; For the AI: carry if species a, the mon out on side c (0: player, 1:
 ; enemy), has a knock-out ability that would do something if it KO'd now:

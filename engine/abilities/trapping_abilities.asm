@@ -27,9 +27,6 @@ TrapAbilities:
 	jr z, TrappedByOpponent
 	ret
 
-ShadowTagPokemon:
-INCLUDE "data/abilities/trapping_abilities/shadow_tag_mons.asm"
-
 ArenaTrap:
 	; check if player has a levitating pokemon
 	; can't trap levitating pokemon
@@ -59,9 +56,6 @@ ArenaTrap:
 	ret z
 	jr TrappedByOpponent
 
-ArenaTrapPokemon:
-INCLUDE "data/abilities/trapping_abilities/arena_trap_mons.asm"
-
 MagnetPull:
 	; check type
 	ld de, wBattleMonType1
@@ -82,6 +76,3 @@ TrappedByOpponent:
 	ret nz
 	set SUBSTATUS_CANT_RUN, [hl]
 	ret
-
-MagnetPullPokemon:
-INCLUDE "data/abilities/trapping_abilities/magnet_pull_mons.asm"

@@ -57,10 +57,6 @@ HandleWaterproof:
 AbilityPopup_WaterproofText:
 	db "Waterproof@"
 
-WaterproofPokemon:
-INCLUDE "data/abilities/defensive_abilities/waterproof_mons.asm"
-
-
 ; ============================
 ; === Ability: Flame Guard === 
 ; ============================
@@ -75,10 +71,6 @@ HandleFlameWard:
 AbilityPopup_FlameWardText:
 	db "Flame Ward@"
 
-FlameWardPokemon:
-INCLUDE "data/abilities/defensive_abilities/flame_ward_mons.asm"
-
-
 ; =========================
 ; === Ability: Grounded === 
 ; =========================
@@ -92,10 +84,6 @@ HandleGrounded:
 
 AbilityPopup_GroundedText:
 	db "Grounded@"
-
-GroundedPokemon:
-INCLUDE "data/abilities/defensive_abilities/grounded_mons.asm"
-
 
 ; =========================
 ; === Ability: Immunity === 
@@ -133,10 +121,6 @@ UserHasImmunity::
 	pop hl
 	and a
 	ret
-
-ImmunityPokemon:
-INCLUDE "data/abilities/defensive_abilities/immunity_mons.asm"
-
 
 ; =========================
 ; === Ability: Levitate === 

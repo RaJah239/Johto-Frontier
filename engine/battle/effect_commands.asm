@@ -2427,15 +2427,6 @@ assert wPlayerSAtkLevel - wPlayerAtkLevel == 3
 DEF UNAWARE_REDO_BURN EQU 1
 DEF UNAWARE_REDO_FROSTBITE EQU 2
 
-IsUnaware:
-; Carry if species a has Unaware (not suppressed by Neutralizing Gas).
-; Preserves bc, de, hl.
-	push de
-	ld e, ABILITY_UNAWARE
-	call SpeciesHasActiveAbility
-	pop de
-	ret
-
 IsAttackerUnaware:
 ; Carry if the mon whose turn it is (hBattleTurn) has Unaware.
 	push hl

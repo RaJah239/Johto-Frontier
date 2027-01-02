@@ -1,5 +1,4 @@
 AIChooseMove:
-ChooseAIMove:
 ; Score each move of wEnemyMonMoves in wEnemyAIMoveScores. Lower is better.
 ; Pick the move with the lowest score.
 

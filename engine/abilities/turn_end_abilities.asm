@@ -528,7 +528,6 @@ SolarPowerHPLossPokemon:
 INCLUDE "data/abilities/weather_abilities/solar_power_mons.asm" ; (the battle's list)
 
 INCLUDE "data/abilities/recovery_abilities/recovery_mons.asm"
-INCLUDE "data/abilities/speed_abilities/speed_boost_mons.asm"
 HydrationPokemon:
 INCLUDE "data/abilities/weather_abilities/hydration_mons.asm"
 IceBodyPokemon:
@@ -541,4 +540,3 @@ INCLUDE "data/abilities/recovery_abilities/tenacity_mons.asm"
 PhotosynthesisPokemon:
 INCLUDE "data/abilities/weather_abilities/photosynthesis_mons.asm"
 INCLUDE "data/abilities/recovery_abilities/poison_heal_mons.asm"
-INCLUDE "data/abilities/recovery_abilities/harvest_mons.asm"

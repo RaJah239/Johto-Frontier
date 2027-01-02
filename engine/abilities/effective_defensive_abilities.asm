@@ -36,8 +36,6 @@ HandleTintedLens:
 	ret c
 	jr Hundred_PercentBoost
 
-INCLUDE "data/abilities/attack_boosting_abilities/tinted_lens_mons.asm"
-
 HandleSolidRock:
 	ldh a, [hBattleTurn]
 	xor 1
@@ -54,8 +52,6 @@ HandleSolidRock:
 	call Half_Damage
 	jr Half_Damage
 
-INCLUDE "data/abilities/defense_boosting_abilities/solid_rock_mons.asm"
-
 HandleFurCoat:
 	ldh a, [hBattleTurn]
 	xor 1
@@ -66,8 +62,6 @@ HandleFurCoat:
 	cp SPECIAL
 	ret nc
 	jr Fifty_PercentNerf
-
-INCLUDE "data/abilities/defense_boosting_abilities/fur_coat_mons.asm"
 
 Hundred_PercentBoost:
 	ld a, 100

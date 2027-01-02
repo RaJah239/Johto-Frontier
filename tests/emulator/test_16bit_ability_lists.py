@@ -10,32 +10,34 @@ from harness import SPECIES, Game, NUM_POKEMON
 
 ROOT = Path(__file__).resolve().parents[2]
 EGG = 0xFFFE  # its reserved index
-FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "data/abilities").rglob("*_mons.asm")
-               if p.name != "ultimate_mons.asm")
+FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "data/abilities").rglob("*_mons.asm"))
 FILES.append("data/residual_damage/spike_immune_mons.asm")
 BYTE_SEARCHES = ("IsInByteArray", "IsInArray", "IsInFarByteList")
 
 
 def list_labels():
-    """{label: file} for the labels of each list file: in it, or right before its INCLUDE."""
+    """{label: file} for each list file actually INCLUDEd into ROM."""
     labels, files = {}, set(FILES)
-    sources = [p for d in ("engine", "home", "data") for p in (ROOT / d).rglob("*.asm")]
+    sources = [p for d in ("engine", "home", "data") for p in (ROOT / d).rglob("*.asm")
+               if p.relative_to(ROOT).as_posix() not in files]
     sources += [ROOT / "home.asm", ROOT / "main.asm"]
     for path in sources:
-        rel = path.relative_to(ROOT).as_posix()
         pending = []
         for line in path.read_text(encoding="utf-8").splitlines():
             code = line.split(";")[0].strip()
             m = re.match(r"^(\w+)::?$", code)
             if m:
-                if rel in files:
-                    labels[m.group(1)] = rel
-                else:
-                    pending.append(m.group(1))
+                pending.append(m.group(1))
                 continue
             m = re.match(r'^INCLUDE\s+"([^"]+)"', code)
             if m and m.group(1) in files:
-                labels.update((label, m.group(1)) for label in pending)
+                mf = m.group(1)
+                labels.update((label, mf) for label in pending)
+                for mline in (ROOT / mf).read_text(encoding="utf-8").splitlines():
+                    mc = mline.split(";")[0].strip()
+                    mm = re.match(r"^(\w+)::?$", mc)
+                    if mm:
+                        labels[mm.group(1)] = mf
             if code:
                 pending = []
     # ability names (popups) and move lists (CombatantMoves: test_16bit_move_checks.py) share some files
@@ -82,12 +84,9 @@ def rom_words(game, label):
 
 
 def test_every_list_file_has_a_label():
-    # ultimate_mons.asm is consumed via SpeciesAbilities (tools/ability_table.py)
-    excluded = {"data/abilities/ability_interactions/ultimate_mons.asm"}
-    expected = {f for f in FILES if f not in excluded
-                and re.search(r"^\s*dw\s", (ROOT / f).read_text(encoding="utf-8"), re.M)}
-    assert set(LABELS.values()) >= expected
-    assert len(LABELS) > 150
+    # Remaining ROM-included species lists still have labels; all 140 *_mons.asm are
+    # also verified through SpeciesAbilities in test_species_abilities_rom_and_lookup.
+    assert len(LABELS) > 100
 
 
 def test_ability_table_up_to_date():
