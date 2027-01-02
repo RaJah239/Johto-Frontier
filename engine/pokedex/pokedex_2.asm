@@ -497,10 +497,6 @@ Pokedex_Clearbox:
  	ld [hl], $60
 	dec hl
  	ld [hl], $6c
- ; ; vertical line, right side	
- ; 	hlcoord 19, 6
- ; 	ld [hl], $6e	
- ; print page num
  	ld a, [wPokedexEntryPageNum]
  	; a = page num, starting with 0 as page 1
  	hlcoord 18, 7
