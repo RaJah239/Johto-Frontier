@@ -6,7 +6,7 @@
 ;           mood at the bottom
 ; * Green:  (orange) moves on the right, item at the bottom; A shows a move's
 ;           info
-; * Purple: met info and Core Trait on the right; dex text at the bottom
+; * Purple: met info and Core Trait on the right; abilities at the bottom
 ; It uses the Overworld Map union's RAM (see summary_lcd.asm), which it keeps
 ; in SRAM meanwhile (SummaryScreen_BackUpRAM): callers keep their map blocks,
 ; link mail or Bill's PC state.
@@ -224,6 +224,9 @@ SummaryScreenLoop:
 
 .b_button
 	; back from the blue page's EVs, else quit
+	ld a, c
+	cp SUMMARY_BLUE_PAGE
+	jr nz, .quit
 	ld hl, wStatsScreenFlags
 	bit SUMMARY_FLAGS_SHOW_EVS_F, [hl]
 	jr z, .quit
