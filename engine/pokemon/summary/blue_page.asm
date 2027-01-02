@@ -89,60 +89,118 @@ SummaryScreen_BluePage:
 	call .TintStat
 .neutral
 
-	; inset light-ice card on cols 1..18, rows 13..17
-	hlcoord 1, 13
-	lb bc, 3, 16
-	call TextboxBorder
-	hlcoord 1, 13, wAttrmap
-	lb bc, 5, 18
+	; two side-by-side rounded cards on rows 13..17:
+	; left (Nature, cols 0..9) and right (Mood, cols 9..19)
+	hlcoord 0, 13
+	call .DrawSplitCardHRow
+	hlcoord 0, 13, wAttrmap
+	ld a, SUMMARY_PAL_SIDE_WINDOW | VRAM_BANK_1
+	call .FillSplitCardHAttrs
+	hlcoord 0, 17
+	call .DrawSplitCardHRow
+	hlcoord 0, 17, wAttrmap
+	ld a, SUMMARY_PAL_SIDE_WINDOW | VRAM_BANK_1 | Y_FLIP
+	call .FillSplitCardHAttrs
+
+	hlcoord 0, 14, wAttrmap
+	lb bc, 3, SCREEN_WIDTH
 	ld a, SUMMARY_PAL_SIDE_WINDOW
 	call FillBoxWithByte
 
+	hlcoord 0, 14
+	ld de, SCREEN_WIDTH
+	ld b, 3
+.card_v_tiles
+	ld [hl], SUMMARY_TILE_CARD_V
+	push hl
+	ld a, 9
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld [hl], SUMMARY_TILE_CARD_SPLIT_V
+	ld a, 10
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld [hl], SUMMARY_TILE_CARD_V
+	pop hl
+	add hl, de
+	dec b
+	jr nz, .card_v_tiles
+
+	hlcoord 0, 14, wAttrmap
+	ld b, 3
+.card_v_attrs
+	ld [hl], SUMMARY_PAL_SIDE_WINDOW | VRAM_BANK_1
+	push hl
+	ld a, 9
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld [hl], SUMMARY_PAL_SIDE_WINDOW | VRAM_BANK_1
+	ld a, 10
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld [hl], SUMMARY_PAL_SIDE_WINDOW | VRAM_BANK_1 | X_FLIP
+	pop hl
+	add hl, de
+	dec b
+	jr nz, .card_v_attrs
+
+	; left card: Nature, name, and stat effect (or Neutral)
 	ld de, .NatureString
-	hlcoord 2, 14
+	hlcoord 1, 14
 	rst PlaceString
 	call .GetNature
 	ld e, a
 	farcall CopyNatureName
 	ld de, wStringBuffer1
-	hlcoord 18, 14
-	call .PlaceRightAligned
+	hlcoord 1, 15
+	rst PlaceString
 
-	; row 15: boosted/lowered stat effect (e.g. ▲Spe ▼Atk) or Neutral
 	call .GetNatureStats
 	jr nz, .nature_effect
 	ld de, .NeutralString
-	hlcoord 18, 15
-	call .PlaceRightAligned
+	hlcoord 1, 16
+	rst PlaceString
 	jr .mood
 .nature_effect
 	push af ; save lowered stat
 	ld a, b
-	hlcoord 9, 15
+	hlcoord 1, 16
 	ld [hl], "▲"
 	inc hl
 	call .PlaceStatAbbr
-	hlcoord 9, 15, wAttrmap
+	hlcoord 1, 16, wAttrmap
 	ld a, SUMMARY_PAL_NATURE_UP
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
 	pop af ; lowered stat
-	hlcoord 14, 15
+	hlcoord 5, 16
 	ld [hl], "▼"
 	inc hl
 	call .PlaceStatAbbr
-	hlcoord 14, 15, wAttrmap
+	hlcoord 5, 16, wAttrmap
 	ld a, SUMMARY_PAL_NATURE_DOWN
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
 .mood
-
+	; right card: Mood and happiness level
 	ld de, .MoodString
-	hlcoord 2, 16
+	hlcoord 10, 14
 	rst PlaceString
 	ld de, .MaxString
 	ld a, [wTempMonHappiness]
@@ -161,8 +219,8 @@ SummaryScreen_BluePage:
 	ld d, [hl]
 	ld e, a
 .got_mood_string
-	hlcoord 18, 16
-	call .PlaceRightAligned
+	hlcoord 10, 15
+	rst PlaceString
 
 	ld hl, SummaryScreenBluePals
 	call SummaryScreen_LoadPanelPals
@@ -219,22 +277,26 @@ SummaryScreen_BluePage:
 	cp b
 	ret
 
-.PlaceRightAligned:
-; Place "@"-terminated string de ending at hl - 1.
-	push hl
-	ld h, d
-	ld l, e
-	ld bc, 0
-.len_loop
-	ld a, [hli]
-	cp "@"
-	jr z, .got_len
-	dec bc
-	jr .len_loop
-.got_len
-	pop hl
-	add hl, bc
-	jmp _PlaceString
+.DrawSplitCardHRow:
+	ld a, SUMMARY_TILE_CARD_CORNER
+	ld [hli], a
+	ld a, SUMMARY_TILE_CARD_H
+	ld bc, 8
+	rst ByteFill
+	ld a, SUMMARY_TILE_CARD_SPLIT_T
+	ld [hli], a
+	ld a, SUMMARY_TILE_CARD_H
+	ld bc, 9
+	rst ByteFill
+	ld [hl], SUMMARY_TILE_CARD_CORNER
+	ret
+
+.FillSplitCardHAttrs:
+	ld bc, SCREEN_WIDTH - 1
+	rst ByteFill
+	or X_FLIP
+	ld [hl], a
+	ret
 
 .PlaceStatAbbr:
 ; Place 3-char stat abbreviation for stat a (0..4: Atk, Def, Spe, SpA, SpD) at hl.

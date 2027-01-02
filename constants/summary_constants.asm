@@ -107,6 +107,14 @@ DEF SUMMARY_TILE_CONTACT                    EQU SUMMARY_TILE_BADGES + 9
 ; VRAM bank 1 vTiles0: the type icons (gfx/battle/types.png) for sprites
 DEF SUMMARY_TILE_TYPE_START EQU $04
 DEF NUM_TYPE_ICONS          EQU 19
+; VRAM bank 1 vTiles2: split-card rounded border tiles (blue page bottom panel)
+DEF SUMMARY_TILE_CARD_START   EQU $70
+DEF SUMMARY_TILE_CARD_CORNER  EQU $70 ; TL (+ X_FLIP=TR, Y_FLIP=BL, X|Y=BR)
+DEF SUMMARY_TILE_CARD_H       EQU $71 ; top (+ Y_FLIP=bottom)
+DEF SUMMARY_TILE_CARD_V       EQU $72 ; left (+ X_FLIP=right)
+DEF SUMMARY_TILE_CARD_SPLIT_T EQU $73 ; middle top (+ Y_FLIP=bottom)
+DEF SUMMARY_TILE_CARD_SPLIT_V EQU $74 ; middle vertical
+DEF SUMMARY_CARD_TILES        EQU 5
 
 ; bg palettes
 DEF SUMMARY_PAL_LOWER_WINDOW  EQU 0

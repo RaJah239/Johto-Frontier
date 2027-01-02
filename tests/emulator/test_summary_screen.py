@@ -371,43 +371,51 @@ def test_stats_page_shows_stats_nature_tints_and_hp_bar(town_state):
                 arrow = UP_ARROW if i == boosted else DOWN_ARROW if i == lowered else SPACE
                 assert window_row(game, row)[8] == arrow, (nature, row)
 
-            # the inset light-ice card on cols 1..18, rows 13..17
-            assert tilemap_row(game, 13)[1] == 0xBA and tilemap_row(game, 13)[18] == 0xBC  # ┌..┐
-            assert tilemap_row(game, 17)[1] == 0xBE and tilemap_row(game, 17)[18] == 0xBF  # └..┘
-            for r in range(13, 18):
+            # two side-by-side rounded cards on rows 13..17 (VRAM bank 1 borders)
+            h_row = bytes((0x70,)) + bytes((0x71,)) * 8 + bytes((0x73,)) + bytes((0x71,)) * 9 + bytes((0x70,))
+            assert tilemap_row(game, 13) == h_row
+            assert tilemap_row(game, 17) == h_row
+            top_attr = SIDE_PAL | VRAM_BANK_1
+            assert attr_row(game, 13) == bytes((top_attr,)) * 19 + bytes((top_attr | 0x20,))
+            bot_attr = top_attr | 0x40
+            assert attr_row(game, 17) == bytes((bot_attr,)) * 19 + bytes((bot_attr | 0x20,))
+            for r in range(14, 17):
+                trow = tilemap_row(game, r)
+                assert trow[0] == 0x72 and trow[9] == 0x74 and trow[19] == 0x72, r
                 arow = attr_row(game, r)
-                assert arow[0] == 0 and arow[19] == 0, r
-                if r != 15:
-                    assert arow[1:19] == bytes((SIDE_PAL,)) * 18, r
+                assert arow[0] == top_attr and arow[9] == top_attr and arow[19] == (top_attr | 0x20), r
+                assert arow[10:19] == bytes((SIDE_PAL,)) * 9, r
+                if r != 16:
+                    assert arow[1:9] == bytes((SIDE_PAL,)) * 8, r
 
-            # the nature's name, right-aligned inside the card on row 14
+            # the nature's name, left-aligned in the left card on row 15
             ptr = rom(game, "NatureNamePointers", 2, nature * 2)
             bank = game.symbol("NatureNamePointers")[0]
             addr = ptr[0] | ptr[1] << 8
             expected = name(game.gb.memory[bank, addr:addr + 12])
-            assert tilemap_row(game, 14)[18 - len(expected):18] == expected
+            assert tilemap_row(game, 15)[1:1 + len(expected)] == expected
 
-            # boosted/lowered stat effect on row 15, tinted with nature pals
-            row15 = tilemap_row(game, 15)
-            assert row15[9] == UP_ARROW and row15[14] == DOWN_ARROW
-            arow15 = attr_row(game, 15)
-            assert arow15[9:13] == bytes((NATURE_UP_PAL,)) * 4
-            assert arow15[14:18] == bytes((NATURE_DOWN_PAL,)) * 4
+            # boosted/lowered stat effect on row 16, tinted with nature pals
+            row16 = tilemap_row(game, 16)
+            assert row16[1] == UP_ARROW and row16[5] == DOWN_ARROW
+            arow16 = attr_row(game, 16)
+            assert arow16[1:5] == bytes((NATURE_UP_PAL,)) * 4
+            assert arow16[5:9] == bytes((NATURE_DOWN_PAL,)) * 4
 
             hp_pal = game.read("wCurHPPal")[0]
             assert bytes(game.read("wSummaryScreenPals", 8 * 8))[HP_BAR_PAL * 8:HP_BAR_PAL * 8 + 8] == \
                 rom(game, "SummaryScreenHPBarPals", 8, hp_pal * 8)
         assert len(natures) == 2
 
-        # a neutral nature: no arrows or tints, "Neutral" inside the card
+        # a neutral nature: no arrows or tints, "Neutral" inside the left card
         away = game.read_raw("wPartyMon1Away")[0]
         game.write("wPartyMon1Away", bytes((away & ~0b00111110 & 0xFF,)))  # Hardy
         game.press("up", 2, 90)
         for row in NATURE_STAT_ROWS:
             assert window_row(game, row)[8] == SPACE
             assert window_row(game, row)[16 + 8:16 + 12] == bytes((SIDE_PAL,)) * 4
-        assert attr_row(game, 15)[1:19] == bytes((SIDE_PAL,)) * 18
-        assert tilemap_row(game, 15)[9] != UP_ARROW and tilemap_row(game, 15)[14] != DOWN_ARROW
+        assert attr_row(game, 16)[1:9] == bytes((SIDE_PAL,)) * 8
+        assert tilemap_row(game, 16)[1] != UP_ARROW and tilemap_row(game, 16)[5] != DOWN_ARROW
 
 def oam(game, first, count=1):
     raw = game.read("wShadowOAM", 40 * 4)
@@ -795,8 +803,8 @@ def test_stats_page_has_no_trait(town_state):
         open_summary(game)
         game.press("right", 2, 60)
         assert page(game) == BLUE
-        # row 17 is the inset card's bottom border (no Unown trait tiles)
-        assert tilemap_row(game, 17)[1:19] == bytes((0xBE,)) + bytes((0xBB,)) * 16 + bytes((0xBF,))
+        # row 17 is the split cards' bottom border (no Unown trait tiles)
+        assert tilemap_row(game, 17) == bytes((0x70,)) + bytes((0x71,)) * 8 + bytes((0x73,)) + bytes((0x71,)) * 9 + bytes((0x70,))
 
 
 def a_evs_sprites(game):

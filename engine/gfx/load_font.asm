@@ -192,6 +192,10 @@ SummaryScreen_LoadFont::
 	ld hl, vTiles0 tile SUMMARY_TILE_TYPE_START
 	lb bc, BANK(MoveTypeIconGFX), NUM_TYPE_ICONS * 4
 	call Get1bpp
+	ld de, SummaryScreenCardBorderGFX
+	ld hl, vTiles2 tile SUMMARY_TILE_CARD_START
+	lb bc, BANK(SummaryScreenCardBorderGFX), SUMMARY_CARD_TILES
+	call Get2bpp
 	xor a
 	ldh [rVBK], a
 	ret
@@ -236,6 +240,28 @@ SummaryScreen_LoadFont::
 	assert SUMMARY_TILE_PP_3 == SUMMARY_TILE_PP_2 + 1
 	jmp Get1bpp
 	PURGE SUMMARY_PP_DRAW
+
+SummaryScreenCardBorderGFX:
+; 5 rounded split-card border tiles (VRAM bank 1, SUMMARY_PAL_SIDE_WINDOW:
+; color 0 = pale card fill, color 1 = cyan panel bg, color 3 = black border).
+; $70: top-left corner (X_FLIP/Y_FLIP for other corners)
+	db $ff, $00, $ff, $00, $ff, $00, $ff, $00
+	db $ff, $03, $fc, $04, $fc, $04, $fc, $04
+; $71: top edge (Y_FLIP for bottom)
+	db $ff, $00, $ff, $00, $ff, $00, $ff, $00
+	db $ff, $ff, $00, $00, $00, $00, $00, $00
+; $72: left edge (X_FLIP for right)
+	rept 8
+	db $fc, $04
+	endr
+; $73: middle split top corners (Y_FLIP for bottom)
+	db $ff, $00, $ff, $00, $ff, $00, $ff, $00
+	db $ff, $81, $7e, $42, $7e, $42, $7e, $42
+; $74: middle split vertical edges
+	rept 8
+	db $7e, $42
+	endr
+	assert @ - SummaryScreenCardBorderGFX == SUMMARY_CARD_TILES tiles
 
 LoadStatsScreenPageTilesGFX:
 	ld de, StatsScreenPageTilesGFX
