@@ -1,0 +1,27 @@
+SECTION "Teacher Parties", ROMX
+
+TeacherGroup:
+	; RAVEN1
+	db "Raven@", TRAINERTYPE_ITEM_MOVES
+	trmon 1, STEELIX,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; RAVEN2
+	db "Raven@", TRAINERTYPE_ITEM_MOVES
+	trmon 2, STEELIX,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; RAVEN3
+	db "Raven@", TRAINERTYPE_ITEM_MOVES
+	trmon 3, STEELIX,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; RAVEN4
+	db "Raven@", TRAINERTYPE_ITEM_MOVES
+	trmon 4, STEELIX,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; RAVEN5
+	db "Raven@", TRAINERTYPE_ITEM_MOVES
+	trmon 5, STEELIX,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end

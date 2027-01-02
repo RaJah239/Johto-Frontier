@@ -1,0 +1,27 @@
+SECTION "Sailor Parties", ROMX
+
+SailorGroup:
+	; STEELE1
+	db "Steele@", TRAINERTYPE_ITEM_MOVES
+	trmon 1, WOOPER,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; STEELE2
+	db "Steele@", TRAINERTYPE_ITEM_MOVES
+	trmon 2, WOOPER,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; STEELE3
+	db "Steele@", TRAINERTYPE_ITEM_MOVES
+	trmon 3, WOOPER,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; STEELE4
+	db "Steele@", TRAINERTYPE_ITEM_MOVES
+	trmon 4, WOOPER,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
+
+	; STEELE5
+	db "Steele@", TRAINERTYPE_ITEM_MOVES
+	trmon 5, WOOPER,	BERRY,	TACKLE, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
