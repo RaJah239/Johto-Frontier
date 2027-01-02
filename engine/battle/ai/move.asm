@@ -1,15 +1,4 @@
 AIChooseMove:
-; ChooseAIMove, with the ability flags worked out once for it (engine/battle/ai/ability_flags.asm):
-; AI_Think's, or its own when called alone.
-	ld a, [wAbilityCacheOn]
-	and a
-	jr nz, ChooseAIMove
-	farcall AbilityCacheOn
-	call ChooseAIMove
-	xor a
-	ld [wAbilityCacheOn], a
-	ret
-
 ChooseAIMove:
 ; Score each move of wEnemyMonMoves in wEnemyAIMoveScores. Lower is better.
 ; Pick the move with the lowest score.

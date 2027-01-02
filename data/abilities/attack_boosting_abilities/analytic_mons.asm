@@ -2,5 +2,4 @@
 ; (engine/abilities/boosting_abilities.asm)
 
 AnalyticPokemon:
-    dw AFLAG_Analytic ; (the AI's cache: engine/battle/ai/ability_flags.asm)
     dw -1 ; end

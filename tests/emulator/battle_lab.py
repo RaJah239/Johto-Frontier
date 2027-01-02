@@ -7,10 +7,39 @@ routine and returns its emulated CPU cycles.
 """
 
 import functools
+import re
+import sys
 
 from battle_setup import start_wild_battle
-from harness import MOVES, ROOT, SPECIES, Game
+from harness import MOVES, NUM_POKEMON, ROOT, SPECIES, Game
 from opening import reach_town
+
+sys.path.insert(0, str(ROOT / "tools"))
+import ability_table as _ability_table  # noqa: E402
+
+
+@functools.cache
+def _ability_id_map():
+    text = (ROOT / _ability_table.CONST_OUT).read_text(encoding="utf-8")
+    id_by_name = {m.group(1).lower(): int(m.group(2))
+                  for m in re.finditer(r"^\s*const\s+ABILITY_(\w+)\s*;\s*(\d+)", text, re.M)}
+    name_by_id = {v: k for k, v in id_by_name.items()}
+    return id_by_name, name_by_id
+
+
+def _label_to_ability(label):
+    """Map an ability list label (e.g. SolarPowerPokemon, Core_GutsPokemon) to its ability_table name, or None."""
+    id_by_name, _ = _ability_id_map()
+    s = label
+    if s.startswith("Core_"):
+        s = s[5:]
+    for suffix in ("_AI", "HPLossPokemon", "Pokemon"):
+        if s.endswith(suffix):
+            s = s[: -len(suffix)]
+    snake = re.sub(r"(?<!^)(?=[A-Z])", "_", s).lower()
+    if snake in id_by_name:
+        return snake
+    return None
 
 STATS = ("Attack", "Defense", "Speed", "SpclAtk", "SpclDef")
 BASE_STAT_ORDER = ("HP",) + STATS
@@ -178,6 +207,7 @@ class Lab:
         if self.lists:
             self.game.gb.hook_deregister(*self.game.symbol("IsInSpeciesList"))
             self.lists.clear()
+        self.game.write_raw("wPlayerAbilityCache", b"\0" * 10)
 
     def silence(self):
         """No text, animations, sounds or waits, so whole moves run with interrupts off. Every move
@@ -196,15 +226,54 @@ class Lab:
 
     def ability(self, label, *species):
         """Make species (names) the only ones in an ability list, wherever it's read.
-        A copy goes in the ROM header (always mapped); the list lookup is hooked to use it."""
+        Updates both SpeciesAbilities (for table/cache lookups) and the ROM-header
+        IsInSpeciesList hook (for any remaining list lookups)."""
         mem = self.game.gb.memory
+        ab_name = _label_to_ability(label)
+        if ab_name is not None:
+            id_by_name, name_by_id = _ability_id_map()
+            ab_id = id_by_name[ab_name]
+            bank, base = self.game.symbol("SpeciesAbilities")
+            targets = {SPECIES[s] for s in species}
+            for idx in range(1, NUM_POKEMON + 1):
+                off = base + idx * 4
+                ab1, ab2 = mem[bank, off], mem[bank, off + 1]
+                cur = [x for x in (ab1, ab2) if x]
+                had = ab_id in cur
+                want = idx in targets
+                if had == want:
+                    continue
+                if had:
+                    cur = [x for x in cur if x != ab_id]
+                if want:
+                    if len(cur) >= 2:
+                        cur = [cur[0], ab_id]
+                    else:
+                        cur.append(ab_id)
+                cur.sort()
+                new_ab1 = cur[0] if len(cur) >= 1 else 0
+                new_ab2 = cur[1] if len(cur) >= 2 else 0
+                lo = hi = 0
+                for x in cur:
+                    n_lo, n_hi = _ability_table.category_masks(name_by_id[x])
+                    lo |= n_lo
+                    hi |= n_hi
+                new_bytes = bytes([new_ab1, new_ab2, lo, hi])
+                self.patched.setdefault((bank, off), []).append(bytes(mem[bank, off:off + 4]))
+                mem[bank, off:off + 4] = list(new_bytes)
+            self.game.write_raw("wPlayerAbilityCache", b"\0" * 10)
+
+        try:
+            sym = self.game.symbol(label)
+        except ValueError:
+            return
         at = 0x104 + sum(len(words) for words, _ in set(self.lists.values()))
         words = b"".join(SPECIES[s].to_bytes(2, "little") for s in species) + b"\xff\xff"
         assert at + len(words) <= 0x134, "too many lists"
         mem[0, at:at + len(words)] = list(words)
         if not self.lists:
             self.game.gb.hook_register(*self.game.symbol("IsInSpeciesList"), self._list_lookup, None)
-        self.lists[self.game.symbol(label)] = words, at
+        self.lists[sym] = words, at
         copy = self.game.gb.symbol_lookup
         try:
             self.lists[copy(label + "_AI")] = words, at  # the AI's own copy of the list

@@ -12,10 +12,15 @@ SheerForceApplies::
 	push hl
 	push de
 	push bc
-	call GetCurrentMon
-	ld hl, SheerForcePokemon
-	call IsInAbilityList
-	jr nc, .done
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_SHEER_FORCE_F, [hl]
+	jr z, .no
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	jr c, .no
 	ld hl, wPlayerMoveStruct
 	ldh a, [hBattleTurn]
 	and a

@@ -1,25 +1,54 @@
 DefensiveAbilities:
-	call HandleFlameWard
-	call HandleGrounded
-	call HandleImmunity
-	call HandleLevitate
+	call GetDefenderAbilityCache
+	push hl
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_TYPE_IMMUNE_F, [hl]
+	pop hl
+	ret z
+
+	call GetDefensiveMoveType
+	ld b, a
+	ld e, ABILITY_FLAME_WARD
+	cp FIRE
+	jr z, .check
+	ld e, ABILITY_GROUNDED
+	cp ELECTRIC
+	jr z, .check
+	ld e, ABILITY_IMMUNITY
+	cp POISON
+	jr z, .check
+	ld e, ABILITY_LEVITATE
+	cp GROUND
+	jr z, .check
+	ld e, ABILITY_WATERPROOF
+	cp WATER
+	ret nz
+.check
+	ld a, [hli]
+	cp e
+	jr z, .matched
+	ld a, [hl]
+	cp e
+	ret nz
+.matched
+	ld a, e
+	cp ABILITY_FLAME_WARD
+	jr z, HandleFlameWard
+	cp ABILITY_GROUNDED
+	jr z, HandleGrounded
+	cp ABILITY_IMMUNITY
+	jr z, HandleImmunity
+	cp ABILITY_LEVITATE
+	jmp z, HandleLevitate
 	; fallthrough
 
 ; ===========================
 ; === Ability: Waterproof === 
 ; ===========================
 HandleWaterproof:
-	call GetDefensiveMoveType
-	cp WATER
-	ret nz
-
-	call GetDefensiveSpecies
-	ld hl, WaterproofPokemon
-	call IsInSpeciesList
-	ret nc
 	farcall MoldBreakerBypass
 	ret c
-
 	showdefensiveability AbilityPopup_WaterproofText
 	ld hl, WaterAbsorbText
 	call StdBattleTextbox
@@ -36,17 +65,8 @@ INCLUDE "data/abilities/defensive_abilities/waterproof_mons.asm"
 ; === Ability: Flame Guard === 
 ; ============================
 HandleFlameWard:
-	call GetDefensiveMoveType
-	cp FIRE
-	ret nz
-
-	call GetDefensiveSpecies
-	ld hl, FlameWardPokemon
-	call IsInSpeciesList
-	ret nc
 	farcall MoldBreakerBypass
 	ret c
-
 	showdefensiveability AbilityPopup_FlameWardText
 	ld hl, FlameWardText
 	call StdBattleTextbox
@@ -63,21 +83,12 @@ INCLUDE "data/abilities/defensive_abilities/flame_ward_mons.asm"
 ; === Ability: Grounded === 
 ; =========================
 HandleGrounded:
-	call GetDefensiveMoveType
-	cp ELECTRIC
-	ret nz
-
-	call GetDefensiveSpecies
-	ld hl, GroundedPokemon
-	call IsInSpeciesList
-	ret nc
 	farcall MoldBreakerBypass
 	ret c
-
 	showdefensiveability AbilityPopup_GroundedText
 	ld hl, GroundedText
 	call StdBattleTextbox
-	jmp AttackedMissed
+	jr AttackedMissed
 
 AbilityPopup_GroundedText:
 	db "Grounded@"
@@ -90,17 +101,8 @@ INCLUDE "data/abilities/defensive_abilities/grounded_mons.asm"
 ; === Ability: Immunity === 
 ; =========================
 HandleImmunity:
-	call GetDefensiveMoveType
-	cp POISON
-	ret nz
-
-	call GetDefensiveSpecies
-	ld hl, ImmunityPokemon
-	call IsInSpeciesList
-	ret nc
 	farcall MoldBreakerBypass
 	ret c
-
 	showdefensiveability AbilityPopup_ImmunityText
 	ld hl, ImmunityText
 	call StdBattleTextbox
@@ -114,12 +116,23 @@ UserHasImmunity::
 ; and Toxic Orb can't poison it (silently). Neutralizing Gas: no.
 ; Use with farcall; preserves bc, de and hl.
 	push hl
-	push de
-	push bc
-	call GetCurrentMon
-	ld hl, ImmunityPokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	call GetAttackerAbilityCache
+	ld a, [hli]
+	cp ABILITY_IMMUNITY
+	jr z, .has
+	ld a, [hl]
+	cp ABILITY_IMMUNITY
+	jr nz, .no
+.has
+	pop hl
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	ccf
+	ret
+.no
+	pop hl
+	and a
+	ret
 
 ImmunityPokemon:
 INCLUDE "data/abilities/defensive_abilities/immunity_mons.asm"
@@ -129,17 +142,8 @@ INCLUDE "data/abilities/defensive_abilities/immunity_mons.asm"
 ; === Ability: Levitate === 
 ; =========================
 HandleLevitate:
-	call GetDefensiveMoveType
-	cp GROUND
-	ret nz
-
-	call GetDefensiveSpecies
-	ld hl, LevitatePokemon
-	call IsInSpeciesList
-	ret nc
 	farcall MoldBreakerBypass
 	ret c
-
 	showdefensiveability AbilityPopup_LevitateText
 	ld hl, LevitateText
 	call StdBattleTextbox
@@ -162,18 +166,6 @@ GetDefensiveMoveType:
 
 .got_type
 	and TYPE_MASK
-	ret
-
-; ===========================================================================
-; Get the species being attacked.
-; Returns: a = defending Pokémon species
-; ===========================================================================
-GetDefensiveSpecies:
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wEnemyMonSpecies]
-	ret z
-	ld a, [wBattleMonSpecies]
 	ret
 
 AttackedMissed:

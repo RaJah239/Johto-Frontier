@@ -155,6 +155,10 @@ ifeq (,$(filter clean tidy tools,$(MAKECMDGOALS)))
 
 $(info $(shell $(MAKE) -C tools))
 
+ABILITY_DATA_FILES := $(wildcard data/abilities/*/*_mons.asm)
+constants/ability_constants.asm data/abilities/species_abilities.asm: tools/ability_table.py constants/pokemon_constants.asm $(ABILITY_DATA_FILES)
+	$(TEST_PYTHON) tools/ability_table.py
+
 # The dep rules have to be explicit or else missing files won't be reported.
 # As a side effect, they're evaluated immediately instead of when the rule is invoked.
 # It doesn't look like $(shell) can be deferred so there might not be a better way.

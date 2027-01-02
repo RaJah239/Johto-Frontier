@@ -1,14 +1,32 @@
 EffectiveDefensiveAbilities:
-	call HandleTintedLens
-	call HandleSolidRock
-	jr HandleFurCoat
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_EFF_DEF_ATK_F, [hl]
+	call nz, HandleTintedLens
+
+	call GetDefenderAbilityCache
+	push hl
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_EFF_DEF_DEF_F, [hl]
+	pop hl
+	ret z
+
+	ld a, [hli]
+	ld b, [hl]
+	push bc
+	call .dispatch_def
+	pop bc
+	ld a, b
+.dispatch_def
+	cp ABILITY_SOLID_ROCK
+	jr z, HandleSolidRock
+	cp ABILITY_FUR_COAT
+	jr z, HandleFurCoat
+	ret
 
 HandleTintedLens:
-	call GetCurrentMon
-	ld hl, TintedLensPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
 	cp NOT_VERY_EFFECTIVE + 1 ; (a double resist too)
@@ -21,11 +39,10 @@ HandleTintedLens:
 INCLUDE "data/abilities/attack_boosting_abilities/tinted_lens_mons.asm"
 
 HandleSolidRock:
-	call GetOpposingMon
-	ld hl, SolidRockPokemon
-	call IsInAbilityList
-	ret nc
-
+	ldh a, [hBattleTurn]
+	xor 1
+	call IsSideSuppressed
+	ret c
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
 	cp EXTREMELY_EFFECTIVE
@@ -40,11 +57,10 @@ HandleSolidRock:
 INCLUDE "data/abilities/defense_boosting_abilities/solid_rock_mons.asm"
 
 HandleFurCoat:
-	call GetOpposingMon
-	ld hl, FurCoatPokemon
-	call IsInAbilityList
-	ret nc
-
+	ldh a, [hBattleTurn]
+	xor 1
+	call IsSideSuppressed
+	ret c
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp SPECIAL

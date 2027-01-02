@@ -10,10 +10,10 @@ from harness import SPECIES, Game, NUM_POKEMON
 
 ROOT = Path(__file__).resolve().parents[2]
 EGG = 0xFFFE  # its reserved index
-FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "data/abilities").rglob("*.asm"))
+FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "data/abilities").rglob("*_mons.asm")
+               if p.name != "ultimate_mons.asm")
 FILES.append("data/residual_damage/spike_immune_mons.asm")
 BYTE_SEARCHES = ("IsInByteArray", "IsInArray", "IsInFarByteList")
-AFLAG_MARKER, AFLAG_PAGES = 0xF8, 5  # constants/battle_constants.asm
 
 
 def list_labels():
@@ -42,36 +42,14 @@ def list_labels():
     return {label: f for label, f in labels.items() if not label.endswith(("Text", "Moves"))}
 
 
-def ability_flags():
-    """{flag name: its marker word}, in the order constants/battle_constants.asm makes them."""
-    text = (ROOT / "constants/battle_constants.asm").read_text(encoding="utf-8")
-    names = re.findall(r"^\s*ability_flag\s+(\w+)\s*$", text, re.M)
-    return {n: (AFLAG_MARKER + i // 7) << 8 | 1 << (i % 7) for i, n in enumerate(names)}
-
-
-AFLAGS = ability_flags()
-
-
-def source_marker(path, label):
-    """The AFLAG_* name the list `label` starts with, or None."""
-    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-    start = next((i + 1 for i, line in enumerate(lines) if re.match(rf"{label}::?\s*(;|$)", line)), 0)
-    for line in lines[start:]:
-        code = line.split(";")[0].strip()
-        if code and not code.endswith(":"):
-            m = re.match(r"dw\s+AFLAG_(\w+)$", code)
-            return m and m.group(1)
-
-
 def source_list(path, label):
-    """Species names of the list `label` in `path` (the first list if the label is outside),
-    without its AFLAG_* marker."""
+    """Species names of the list `label` in `path` (the first list if the label is outside)."""
     lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
     start = next((i + 1 for i, line in enumerate(lines) if re.match(rf"{label}::?\s*(;|$)", line)), 0)
     names = []
     for line in lines[start:]:
         code = line.split(";")[0].strip()
-        if not code or code.endswith(":") or re.match(r"dw\s+AFLAG_\w+$", code):
+        if not code or code.endswith(":"):
             continue
         m = re.match(r"dw\s+(-1|\w+)$", code)
         assert m, f"{path}: {label}: not a dw species list: {line!r}"
@@ -92,11 +70,9 @@ def game():
 
 
 def rom_words(game, label):
-    """The list's words, without a leading AFLAG_* marker."""
+    """The list's words."""
     mem = game.gb.memory
     bank, addr = game.symbol(label)
-    if AFLAG_MARKER <= mem[bank, addr + 1] < AFLAG_MARKER + AFLAG_PAGES:
-        addr += 2
     words = []
     while (value := mem[bank, addr] | mem[bank, addr + 1] << 8) != 0xFFFF:
         words.append(value)
@@ -106,8 +82,89 @@ def rom_words(game, label):
 
 
 def test_every_list_file_has_a_label():
-    assert set(LABELS.values()) >= {f for f in FILES if re.search(r"^\s*dw\s", (ROOT / f).read_text(encoding="utf-8"), re.M)}
+    # ultimate_mons.asm is consumed via SpeciesAbilities (tools/ability_table.py)
+    excluded = {"data/abilities/ability_interactions/ultimate_mons.asm"}
+    expected = {f for f in FILES if f not in excluded
+                and re.search(r"^\s*dw\s", (ROOT / f).read_text(encoding="utf-8"), re.M)}
+    assert set(LABELS.values()) >= expected
     assert len(LABELS) > 150
+
+
+def test_ability_table_up_to_date():
+    """Generated constants/ability_constants.asm and data/abilities/species_abilities.asm
+    match data/abilities/**/*_mons.asm."""
+    import subprocess, sys
+    res = subprocess.run([sys.executable, str(ROOT / "tools/ability_table.py"), str(ROOT), "--check"],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+
+
+def test_species_abilities_rom_and_lookup(game):
+    """SpeciesAbilities in ROM, SpeciesHasAbility, SpeciesHasActiveAbility, and
+    GetPlayerAbilityCache/GetEnemyAbilityCache agree with data/abilities/**/*_mons.asm."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import ability_table as at
+
+    species_list = at.load_species(str(ROOT))
+    ability_files = at.discover_ability_files(str(ROOT))
+    const_text = (ROOT / at.CONST_OUT).read_text(encoding="utf-8")
+    ab_ids = {m.group(1).lower(): int(m.group(2))
+              for m in re.finditer(r"^\s*const\s+ABILITY_(\w+)\s*;\s*(\d+)", const_text, re.M)}
+    expected = {i: [] for i in range(NUM_POKEMON + 1)}
+    for name, rel in ability_files.items():
+        for sp in at.parse_species_list(str(ROOT), rel):
+            expected[SPECIES[sp]].append(name)
+    for idx in expected:
+        expected[idx].sort(key=lambda n: ab_ids[n])
+
+    mem = game.gb.memory
+    bank, base = game.symbol("SpeciesAbilities")
+    for idx in range(NUM_POKEMON + 1):
+        off = base + idx * 4
+        ab1, ab2, cat_lo, cat_hi = (mem[bank, off + j] for j in range(4))
+        names = expected[idx]
+        exp_ab1 = ab_ids[names[0]] if len(names) >= 1 else 0
+        exp_ab2 = ab_ids[names[1]] if len(names) >= 2 else 0
+        exp_lo = exp_hi = 0
+        for n in names:
+            n_lo, n_hi = at.category_masks(n)
+            exp_lo |= n_lo
+            exp_hi |= n_hi
+        assert (ab1, ab2, cat_lo, cat_hi) == (exp_ab1, exp_ab2, exp_lo, exp_hi), idx
+
+    # Test SpeciesHasAbility / SpeciesHasActiveAbility and active-mon caches
+    probes = [1, SPECIES["TYRANITAR"], SPECIES["METAGROSS"], SPECIES["ESPEON"], NUM_POKEMON, 0, EGG]
+    for sp in probes:
+        id_ = game.mon_id(sp) if sp not in (0, EGG) else (0 if sp == 0 else game.mon_id(EGG))
+        names = expected.get(sp, [])
+        for ab_name in ("sand_stream", "iron_fist", "resilience", "magic_bounce", "ultimate"):
+            ab = ab_ids[ab_name]
+            regs = game.call("SpeciesHasAbility", A=id_, B=0x12, C=0x34, D=0x56, E=ab, HL=0x9ABC)
+            assert regs["carry"] == (ab_name in names), (sp, ab_name)
+            assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
+                (id_, 0x12, 0x34, 0x56, ab, 0x9ABC)
+
+    # Test GetPlayerAbilityCache miss -> hit -> species switch -> InvalidateAbilityCaches
+    tyr_id = game.mon_id(SPECIES["TYRANITAR"])
+    meta_id = game.mon_id(SPECIES["METAGROSS"])
+    cache_bank, cache_addr = game.symbol("wPlayerAbilityCache")
+    regs = game.call("GetPlayerAbilityCache",
+                     raw_writes={"wPlayerAbilityCache": b"\0" * 5, "wBattleMonSpecies": bytes([tyr_id])},
+                     reads=[("wPlayerAbilityCache", 5)])
+    assert regs["HL"] == cache_addr + 1
+    assert regs["wPlayerAbilityCache"][0] == tyr_id
+    assert regs["wPlayerAbilityCache"][1] == ab_ids["sand_stream"]
+    assert regs["wPlayerAbilityCache"][2] == ab_ids["no_guard"]
+
+    # Switching wBattleMonSpecies refreshes automatically
+    regs2 = game.call("GetPlayerAbilityCache",
+                      raw_writes={"wPlayerAbilityCache": regs["wPlayerAbilityCache"],
+                                  "wBattleMonSpecies": bytes([meta_id])},
+                      reads=[("wPlayerAbilityCache", 5)])
+    assert regs2["wPlayerAbilityCache"][0] == meta_id
+    assert regs2["wPlayerAbilityCache"][1] == ab_ids["iron_fist"]
+    assert regs2["wPlayerAbilityCache"][2] == ab_ids["resilience"]
 
 
 def test_no_byte_species_entries_left():
@@ -121,56 +178,6 @@ def test_no_byte_species_entries_left():
 def test_list_in_rom(game, label):
     ids = SPECIES
     assert rom_words(game, label) == [ids[n] for n in source_list(LABELS[label], label)]
-
-
-def test_ability_flag_markers(game):
-    """Each AFLAG_* marks one list, AbilityFlagLists names that list with that flag, and
-    the ROM marker word is the flag's (engine/battle/ai/ability_flags.asm)."""
-    marked = {}
-    for label, path in LABELS.items():
-        if (flag := source_marker(path, label)):
-            marked.setdefault(flag, set()).add(path)
-    assert set(marked) == set(AFLAGS), set(marked) ^ set(AFLAGS)
-    assert all(len(paths) == 1 for paths in marked.values()), marked
-    registry = re.findall(r"^\s*ability_flag_list\s+(\w+),\s*(\w+)\s*$",
-                          (ROOT / "engine/battle/ai/ability_flags.asm").read_text(encoding="utf-8"), re.M)
-    assert sorted(f for _, f in registry) == sorted(AFLAGS)
-    mem = game.gb.memory
-    for label, flag in registry:
-        assert source_marker(LABELS[label], label) == flag, label
-        bank, addr = game.symbol(label)
-        assert mem[bank, addr] | mem[bank, addr + 1] << 8 == AFLAGS[flag], label
-
-
-def test_ability_flag_cache(game):
-    """With the AI's cache on, every marked list answers as a plain search does, both
-    the first time (the species' flags are worked out) and from the cache, and
-    IsInSpeciesList still keeps every register."""
-    ids = SPECIES
-    registry = re.findall(r"^\s*ability_flag_list\s+(\w+),",
-                          (ROOT / "engine/battle/ai/ability_flags.asm").read_text(encoding="utf-8"), re.M)
-    listed = {label: {ids[n] for n in source_list(LABELS[label], label)} for label in registry}
-    probes = sorted(set().union(*listed.values()) | {1, 2, 0x100, NUM_POKEMON, EGG})
-    clear = {"wAbilityFlags": b"\0" * (AFLAG_PAGES * 0x100), "wAbilityCacheOn": b"\1"}
-    for rnd in ("miss", "hit"):
-        for i, species in enumerate(probes):
-            for label in registry:
-                bank, addr = game.symbol(label)
-                writes = clear if (rnd == "miss" and label == registry[0] and i == 0) else {"wAbilityCacheOn": b"\1"}
-                id_ = game.mon_id(species)
-                regs = game.call("IsInSpeciesList", A=id_, B=0x12, C=0x34, D=0x56, E=0x78, HL=addr,
-                                 rom_bank=bank, writes=writes, wram_bank=1 + 5 * (i % 2))
-                assert regs["carry"] == (species in listed[label]), (rnd, label, species)
-                assert (regs["A"], regs["B"], regs["C"], regs["D"], regs["E"], regs["HL"]) == \
-                    (id_, 0x12, 0x34, 0x56, 0x78, addr), (rnd, label)
-        if rnd == "miss":  # every probe's bits, on every page
-            wram, pages = game.symbol("wAbilityFlags")
-            for species in probes:
-                id_ = game.mon_id(species)
-                for n, label in enumerate(registry):
-                    byte = game.gb.memory[wram, pages + (n // 7) * 0x100 + id_]
-                    assert byte & 1, species
-                    assert bool(byte & 2 << (n % 7)) == (species in listed[label]), (label, species)
 
 
 def test_is_in_ability_list(game):

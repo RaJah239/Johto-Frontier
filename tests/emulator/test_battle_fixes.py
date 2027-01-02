@@ -42,9 +42,42 @@ def stub(game, *names, code=(RET,)):
 
 
 def give_ability(game, label, species):
-    """Make species the only one in an ability list."""
-    bank, address = game.symbol(label)
-    game.gb.memory[bank, address:address + 4] = [species & 0xFF, species >> 8, 0xFF, 0xFF]
+    """Make species the only one in an ability list (updating both the list and SpeciesAbilities)."""
+    from battle_lab import _ability_id_map, _ability_table, _label_to_ability
+    from harness import NUM_POKEMON
+
+    ab_name = _label_to_ability(label)
+    if ab_name is not None:
+        id_by_name, name_by_id = _ability_id_map()
+        ab_id = id_by_name[ab_name]
+        mem = game.gb.memory
+        bank, base = game.symbol("SpeciesAbilities")
+        for idx in range(1, NUM_POKEMON + 1):
+            off = base + idx * 4
+            cur = [x for x in (mem[bank, off], mem[bank, off + 1]) if x]
+            had = ab_id in cur
+            want = idx == species
+            if had == want:
+                continue
+            if had:
+                cur = [x for x in cur if x != ab_id]
+            if want:
+                cur = ([cur[0], ab_id] if len(cur) >= 2 else cur + [ab_id])
+            cur.sort()
+            ab1 = cur[0] if len(cur) >= 1 else 0
+            ab2 = cur[1] if len(cur) >= 2 else 0
+            lo = hi = 0
+            for x in cur:
+                n_lo, n_hi = _ability_table.category_masks(name_by_id[x])
+                lo |= n_lo
+                hi |= n_hi
+            mem[bank, off:off + 4] = [ab1, ab2, lo, hi]
+        game.write_raw("wPlayerAbilityCache", b"\0" * 10)
+    try:
+        bank, address = game.symbol(label)
+        game.gb.memory[bank, address:address + 4] = [species & 0xFF, species >> 8, 0xFF, 0xFF]
+    except ValueError:
+        pass
 
 
 def word(game, name):

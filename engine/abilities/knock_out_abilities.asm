@@ -4,48 +4,55 @@
 KOBoost:
 	push bc
 	call GetCurrentMon
-	ld b, a
 	ld a, [hli]
-	and a
-	jr nz, .cont
-	ld a, [hl]
-	and a
-	jr nz, .cont
+	or [hl]
 	pop bc
+	ret z
+
+	call GetAttackerAbilityCache
+	push hl
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_KO_F, [hl]
+	pop hl
+	ret z
+
+	ld a, [hli]
+	ld c, [hl]
+	call .try_ko
+	ret c
+	ld a, c
+	; fallthrough
+
+.try_ko:
+	sub ABILITY_KO_FIRST
+	jr c, .no_ko
+	cp NUM_KO_ABILITIES
+	jr nc, .no_ko
+	ld e, a
+	ld d, 0
+	ld hl, .KOTable
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call _hl_
+	scf
+	ret
+.no_ko
+	and a
 	ret
 
-.cont
-	ld a, b
-	pop bc
-	ld hl, MoxiePokemon
-	call IsInSpeciesList
-	jr c, .moxie
-
-	call GetCurrentMon
-	ld hl, IgnisPokemon
-	call IsInSpeciesList
-	jmp c, .ignis
-
-	call GetCurrentMon
-	ld hl, FlashStepPokemon
-	call IsInSpeciesList
-	jr c, .flash_step
-
-	call GetCurrentMon
-	ld hl, LifeDrainPokemon
-	call IsInSpeciesList
-	jmp c, .life_drain
-
-	call GetCurrentMon
-	ld hl, RenewalPokemon
-	call IsInSpeciesList
-	jmp c, .renewal
-
-	call GetCurrentMon
-	ld hl, BloodlustPokemon
-	call IsInSpeciesList
-	jr c, .bloodlust
-	ret
+.KOTable:
+	dw .moxie
+	dw .ignis
+	dw .flash_step
+	dw .life_drain
+	dw .renewal
+	dw .bloodlust
+	assert (@ - .KOTable) / 2 == NUM_KO_ABILITIES
 
 .flash_step
 	; don't boost if at level 3 or higher
@@ -243,19 +250,19 @@ KOAbilityGain_Far::
 	push de
 	push bc
 	ld b, a
-	ld hl, MoxiePokemon
+	ld e, ABILITY_MOXIE
 	call .listed
 	ld de, wEnemyAtkLevel - wEnemyStatLevels
 	jr c, .stage
-	ld hl, IgnisPokemon
+	ld e, ABILITY_IGNIS
 	call .listed
 	ld de, wEnemySAtkLevel - wEnemyStatLevels
 	jr c, .stage
-	ld hl, FlashStepPokemon
+	ld e, ABILITY_FLASH_STEP
 	call .listed
 	ld de, wEnemySpdLevel - wEnemyStatLevels
 	jr c, .stage
-	ld hl, BloodlustPokemon
+	ld e, ABILITY_BLOODLUST
 	call .listed
 	jr nc, .life_drain
 	ld de, wEnemyAtkLevel - wEnemyStatLevels
@@ -266,7 +273,7 @@ KOAbilityGain_Far::
 	call .low_stage
 	jr .done
 .life_drain
-	ld hl, LifeDrainPokemon
+	ld e, ABILITY_LIFE_DRAIN
 	call .listed
 	jr nc, .renewal
 	ld a, c
@@ -282,7 +289,7 @@ KOAbilityGain_Far::
 	jr nz, .yes
 	jr .no
 .renewal
-	ld hl, RenewalPokemon
+	ld e, ABILITY_RENEWAL
 	call .listed
 	jr nc, .done
 	ld a, c
@@ -303,10 +310,7 @@ KOAbilityGain_Far::
 
 .listed
 	ld a, b
-	push bc
-	call IsInAbilityList
-	pop bc
-	ret
+	jmp SpeciesHasActiveAbility
 
 .low_stage
 ; carry if side c's stat level at offset de is below +3

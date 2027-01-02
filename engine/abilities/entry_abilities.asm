@@ -22,6 +22,7 @@ DEF HAZARDS_MASK EQU 1 << SCREENS_SPIKES | 1 << SCREENS_STEALTH_ROCK | 1 << SCRE
 StartBattleEntryAbilities::
 ; Both sides' first mons are out: run their entry abilities, then their
 ; entry items.
+	call InvalidateAbilityCaches
 	xor a
 	ld [wNeutralizingGas], a
 	ld a, (1 << ENTRY_ABILITIES_PLAYER_F) | (1 << ENTRY_ABILITIES_ENEMY_F) \
@@ -203,31 +204,51 @@ RunEntryItems:
 	farjp UpdatePlayerHUD
 
 RunEntryAbilities:
-; Run every entry ability handler for side a.
-	ld hl, EntryAbilityHandlers
-.loop
-	push af
+; Run every entry ability handler for side a (at most 2 via species cache).
 	ldh [hBattleTurn], a
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	or e
-	jr z, .done
+	push af
+	ld b, a
+	call GetAttackerAbilityCache
 	push hl
-	; clear any stale failure flags so the stat changes always apply
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_ENTRY_F, [hl]
+	pop hl
+	jr z, .done
+	ld a, [hli]
+	ld c, [hl]
+	push bc
+	call .try_entry
+	pop bc
+	ld a, b
+	ldh [hBattleTurn], a
+	ld a, c
+	call .try_entry
+.done
+	pop af
+	ret
+
+.try_entry:
+	sub ABILITY_ENTRY_FIRST
+	ret c
+	cp NUM_ENTRY_ABILITIES
+	ret nc
+	; restore hBattleTurn from saved side (sp+4: ret, bc, af) or just use current?
+	; hBattleTurn may have been preserved, clear stale failure flags:
+	ld e, a
+	ld d, 0
 	xor a
 	ld [wFailedMessage], a
 	ld [wEffectFailed], a
 	ld [wAttackMissed], a
-	call _de_
-	pop hl
-	pop af
-	jr .loop
-
-.done
-	pop af
-	ret
+	ld hl, EntryAbilityHandlers
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	jp hl
 
 EntryAbilityHandlers:
 	dw HandleSpinGuard
@@ -265,7 +286,7 @@ EntryAbilityHandlers:
 	dw HandleProvocateur
 	dw HandleDisarm
 	dw HandleAllure
-	dw 0 ; end
+	assert (@ - EntryAbilityHandlers) / 2 == NUM_ENTRY_ABILITIES
 
 ; ===============
 ; === Helpers ===

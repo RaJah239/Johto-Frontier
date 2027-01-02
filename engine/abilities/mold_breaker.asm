@@ -13,12 +13,19 @@ AttackerHasMoldBreaker::
 ; Carry if the mon whose turn it is (hBattleTurn) has Mold Breaker.
 ; Preserves bc, de, hl.
 	push hl
-	push de
-	push bc
-	call GetCurrentMon
-	ld hl, MoldBreakerPokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_MOLD_BREAKER_F, [hl]
+	pop hl
+	jr z, .no
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	ccf
+	ret
+.no
+	and a
+	ret
 
 MoldBreakerBypass::
 ; Carry if the attacker has Mold Breaker, so the target's ability is

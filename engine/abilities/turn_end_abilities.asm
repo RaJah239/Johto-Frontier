@@ -1,101 +1,195 @@
-MACRO turn_end_ability
-; \1 = species list, \2 = WEATHER_* it needs (or ANY_WEATHER), \3 = activation
-; \4 = SILENT for an ability without a popup: Neutralizing Gas simply turns it
-; off (the others show its popup instead of theirs, in the activation)
-	ld hl, \1
-	IF _NARG > 3
-	lb bc, TRUE | TURN_END_SILENT, \2 ; not the turn its mon was sent out
+MACRO turn_end_entry
+; \1 = WEATHER_* it needs (or ANY_WEATHER), \2 = activation, \3 = SILENT (optional)
+	IF _NARG > 2
+	db TURN_END_SILENT, \1
 	ELSE
-	lb bc, TRUE, \2 ; not the turn its mon was sent out
+	db 0, \1
 	ENDC
-	ld de, \3
-	call TurnEndAbilityBothSides
+	dw \2
 ENDM
 
 DEF TURN_END_SILENT EQU %10
 
 DEF ANY_WEATHER EQU -1
 
+TurnEndAbilityTable:
+	turn_end_entry ANY_WEATHER,       Recovery_Activate
+	turn_end_entry ANY_WEATHER,       SpeedBoost_Activate
+	turn_end_entry WEATHER_RAIN,      Hydration_Activate, SILENT
+	turn_end_entry WEATHER_SNOW,      IceBody_Activate, SILENT
+	turn_end_entry WEATHER_RAIN,      RainDish_Activate, SILENT
+	turn_end_entry WEATHER_SANDSTORM, SandBody_Activate, SILENT
+	turn_end_entry ANY_WEATHER,       Tenacity_Activate
+	turn_end_entry WEATHER_SUN,       Photosynthesis_Activate, SILENT
+	turn_end_entry ANY_WEATHER,       Harvest_Activate
+	assert (@ - TurnEndAbilityTable) / 4 == NUM_TURN_END_ABILITIES
+
 TurnEndAbilities:
-	turn_end_ability RecoveryPokemon,       ANY_WEATHER,       Recovery_Activate
-	turn_end_ability SpeedBoostPokemon,     ANY_WEATHER,       SpeedBoost_Activate
-	turn_end_ability HydrationPokemon,      WEATHER_RAIN,      Hydration_Activate, SILENT
-	turn_end_ability IceBodyPokemon,        WEATHER_SNOW,      IceBody_Activate, SILENT
-	turn_end_ability RainDishPokemon,       WEATHER_RAIN,      RainDish_Activate, SILENT
-	turn_end_ability SandBodyPokemon,       WEATHER_SANDSTORM, SandBody_Activate, SILENT
-	turn_end_ability TenacityPokemon,       ANY_WEATHER,       Tenacity_Activate
-	turn_end_ability PhotosynthesisPokemon, WEATHER_SUN,       Photosynthesis_Activate, SILENT
-	turn_end_ability HarvestPokemon,        ANY_WEATHER,       Harvest_Activate
-	ret
-
-; handle boosted attack in engine/abilities/boosting_abilities.asm
-HandleSolarPowerHPLoss:
-; (activates the turn its mon is sent out too)
-	ld hl, SolarPowerHPLossPokemon
-	lb bc, FALSE, WEATHER_SUN
-	ld de, SolarPowerHPLoss_Activate
-	; fallthrough
-
-TurnEndAbilityBothSides:
-; For each side (hBattleTurn), the player's first unless this is the external
-; clock side of a link battle: if its mon is in species list hl, the weather is
-; c (or c is ANY_WEATHER) and, when b is TRUE, the mon wasn't sent out this
-; turn, jump to de with hBattleTurn set to that side.
+; Run turn-end abilities for both sides in canonical ability-ID order,
+; ties broken by link battle order (first side before second side).
+; SentOutThisTurn is checked at most once per side, only if that side has
+; a turn-end ability.
 	ldh a, [hSerialConnectionStatus]
 	cp USING_EXTERNAL_CLOCK
 	ld a, 0 ; no-optimize a = 0 (flags used): player first
 	jr nz, .got_first
 	inc a ; enemy first
 .got_first
+	push af ; save first side (0 or 1)
+	call .CollectSide ; bc = (ab1, ab2) in turn-end range ($ff if none)
+	pop af
+	push af
+	push bc
+	xor 1
+	call .CollectSide ; bc = second side's (ab1, ab2)
+	ld d, b
+	ld e, c
+	pop bc ; bc = first side's (ab1, ab2), de = second side's (ab1, ab2)
+	pop af ; a = first side
+
+.merge_loop
+	push af
+	ld a, b
+	cp d
+	jr c, .run_first
+	jr z, .check_tie
+	; d < b: run second side's d
+	pop af
+	push af
+	xor 1
+	ldh [hBattleTurn], a
+	ld a, d
+	ld d, e
+	ld e, $ff
+	jr .do_run
+
+.check_tie
+	; b == d: if $ff, both sides are done!
+	inc a
+	jr z, .done
+	dec a
+.run_first
+	pop af
+	push af
+	ldh [hBattleTurn], a
+	ld a, b
+	ld b, c
+	ld c, $ff
+.do_run
+	push bc
+	push de
+	call .RunEntry
+	pop de
+	pop bc
+	pop af
+	jr .merge_loop
+
+.done
+	pop af
+	ret
+
+.CollectSide:
+; In: a = side (0 player, 1 enemy).
+; Out: bc = up to 2 turn-end ability IDs ($ff if unused), sorted ascending.
+	ldh [hBattleTurn], a
+	ld bc, $ffff
+	call GetAttackerAbilityCache
+	push hl
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_TURN_END_F, [hl]
+	pop hl
+	ret z
+	; SentOutThisTurn: checked once per side
+	push hl
+	farcall SentOutThisTurn
+	pop hl
+	ret nz
+	ld a, [hli]
+	call .in_range
+	jr nc, .slot2
+	ld b, a
+.slot2
+	ld a, [hl]
+	call .in_range
+	ret nc
+	ld c, a
+	ld a, b
+	inc a
+	ret nz
+	ld b, c
+	ld c, $ff
+	ret
+
+.in_range:
+	cp ABILITY_TURN_END_FIRST
+	jr c, .no_range
+	cp ABILITY_TURN_END_FIRST + NUM_TURN_END_ABILITIES
+	jr nc, .no_range
+	scf
+	ret
+.no_range
+	and a
+	ret
+
+.RunEntry:
+; In: a = ABILITY_* in turn-end range, hBattleTurn = side.
+	sub ABILITY_TURN_END_FIRST
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl ; * 4
+	ld bc, TurnEndAbilityTable
+	add hl, bc
+	ld a, [hli] ; flags
+	ld b, a
+	ld a, [hli] ; weather
+	cp ANY_WEATHER
+	jr z, .weather_ok
+	ld c, a
+	ld a, [wBattleWeather]
+	cp c
+	ret nz
+.weather_ok
+	bit 1, b ; TURN_END_SILENT
+	jr z, .run_hl
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	ret c
+.run_hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	jp hl
+
+; handle boosted attack in engine/abilities/boosting_abilities.asm
+HandleSolarPowerHPLoss:
+; (activates the turn its mon is sent out too)
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	ret nz
+	ldh a, [hSerialConnectionStatus]
+	cp USING_EXTERNAL_CLOCK
+	ld a, 0 ; no-optimize a = 0 (flags used)
+	jr nz, .got_first
+	inc a
+.got_first
 	push af
 	call .Side
 	pop af
 	xor 1
 .Side:
-	push hl
-	push de
-	push bc
 	ldh [hBattleTurn], a
-	call .Check
-	pop bc
-	pop de
-	pop hl
-	ret
-
-.Check:
-	ld a, c
-	cp ANY_WEATHER
-	jr z, .weather_ok
-	ld a, [wBattleWeather]
-	cp c
+	call GetAttackerAbilityCache
+	ld a, [hli]
+	cp ABILITY_SOLAR_POWER
+	jr z, .activate
+	ld a, [hl]
+	cp ABILITY_SOLAR_POWER
 	ret nz
-.weather_ok
-	push de
-	push hl
-	bit 0, b
-	jr z, .species
-	push bc
-	farcall SentOutThisTurn
-	pop bc
-	jr nz, .no
-.species
-	call GetCurrentMon
-	pop hl
-	bit 1, b ; TURN_END_SILENT
-	jr z, .raw
-	call IsInAbilityList
-	jr .listed
-.raw
-	call IsInSpeciesList
-.listed
-	pop hl ; activation
-	ret nc
-	jp hl
-
-.no
-	pop hl
-	pop de
-	ret
+.activate
+	jmp SolarPowerHPLoss_Activate
 
 Recovery_Activate:
 	call TurnEndAbility_AtMaxHP
@@ -361,22 +455,20 @@ PoisonHeal::
 
 IsPoisonHealSpecies::
 ; Carry if species a has Poison Heal (for the AI). Preserves bc, de, hl.
-	push hl
 	push de
-	push bc
-	ld hl, PoisonHealPokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	ld e, ABILITY_POISON_HEAL
+	call SpeciesHasActiveAbility
+	pop de
+	ret
 
 IsHarvestSpecies::
 ; Carry if species a has Harvest (not suppressed by Neutralizing Gas; for
 ; the AI). Preserves bc, de, hl.
-	push hl
 	push de
-	push bc
-	ld hl, HarvestPokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	ld e, ABILITY_HARVEST
+	call SpeciesHasActiveAbility
+	pop de
+	ret
 
 HarvestHasBerry::
 ; For the AI: carry if side a's mon (0: player, 1: enemy) has Harvest (not
@@ -391,10 +483,8 @@ HarvestHasBerry::
 	jr z, .got_species
 	ld a, [wEnemyMonSpecies]
 .got_species
-	ld hl, HarvestPokemon
-	push bc
-	call IsInAbilityList
-	pop bc
+	ld e, ABILITY_HARVEST
+	call SpeciesHasActiveAbility
 	jr nc, .done
 	ld hl, wHarvestBerries
 	ld a, c
@@ -420,12 +510,11 @@ HarvestHasBerry::
 IsSpeedBoostSpecies::
 ; Carry if species a has Speed Boost (and Neutralizing Gas doesn't suppress
 ; it; for the AI). Preserves bc, de, hl.
-	push hl
 	push de
-	push bc
-	ld hl, SpeedBoostPokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	ld e, ABILITY_SPEED_BOOST
+	call SpeciesHasActiveAbility
+	pop de
+	ret
 
 PoisonHealText: db "Poison Heal@"
 

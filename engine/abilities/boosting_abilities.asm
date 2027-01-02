@@ -1,20 +1,136 @@
 CheckBoostingAbilities:
-	call HandleGuts
-	call HandleRivalry
-	call HandleSandForce
-	call HandleTechnician
-	call HandleSheerForceBoost
-	call HandleAnalytic
-	call HandleMultiscale
-	call HandleThickFat
-	call HandleSolarPowerBoost
-	call HandleIronArm
-	call HandleZenFocus
-	call HandleRainSurge
-	call HandlePillowFort
-	call HandleChrysalisHide
-	call HandleMoveEnchancingAbilities
-	; fallthrough
+; Dispatch only the attacker's boosting abilities and defender's damage-reducing
+; abilities, in exact canonical order (ABILITY_BOOST_FIRST..+NUM_BOOST_ABILITIES).
+	ld bc, $ffff
+	call GetAttackerAbilityCache
+	push hl
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_BOOST_ATK_F, [hl]
+	pop hl
+	jr z, .check_def
+	ld a, [hli]
+	call .is_atk_boost
+	jr nc, .atk_slot2
+	ld b, a
+.atk_slot2
+	ld a, [hl]
+	call .is_atk_boost
+	jr nc, .check_def
+	ld c, a
+	ld a, b
+	inc a
+	jr nz, .check_def
+	ld b, c
+	ld c, $ff
+
+.check_def
+	ld de, $ffff
+	call GetDefenderAbilityCache
+	push hl
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_BOOST_DEF_F, [hl]
+	pop hl
+	jr z, .merge_loop
+	ld a, [hli]
+	call .is_def_boost
+	jr nz, .def_slot2
+	ld d, a
+.def_slot2
+	ld a, [hl]
+	call .is_def_boost
+	jr nz, .merge_loop
+	ld e, a
+	ld a, d
+	inc a
+	jr nz, .merge_loop
+	ld d, e
+	ld e, $ff
+
+.merge_loop
+	ld a, b
+	cp d
+	jr c, .run_atk
+	ld a, d
+	inc a
+	jr z, CheckIfHardModeAndBoost
+	dec a
+	ld d, e
+	ld e, $ff
+	jr .run_id
+
+.run_atk
+	ld b, c
+	ld c, $ff
+.run_id
+	push bc
+	push de
+	call .dispatch
+	pop de
+	pop bc
+	jr .merge_loop
+
+.is_atk_boost:
+; Carry if ability a is an attacker boost ability in ABILITY_BOOST_FIRST..+NUM_BOOST_ABILITIES.
+; Preserves a, bc, de, hl.
+	cp ABILITY_BOOST_FIRST
+	jr c, .no_atk
+	cp ABILITY_BOOST_FIRST + NUM_BOOST_ABILITIES
+	jr nc, .no_atk
+	call .is_def_boost
+	jr z, .no_atk
+	scf
+	ret
+.no_atk
+	and a
+	ret
+
+.is_def_boost:
+; z if ability a is a defender damage-reducing ability in CheckBoostingAbilities.
+; Preserves a, bc, de, hl.
+	cp ABILITY_MULTISCALE
+	ret z
+	cp ABILITY_THICK_FAT
+	ret z
+	cp ABILITY_PILLOW_FORT
+	ret z
+	cp ABILITY_CHRYSALIS_HIDE
+	ret
+
+.dispatch:
+	sub ABILITY_BOOST_FIRST
+	ld hl, BoostAbilityHandlers
+	ld e, a
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	jp hl
+
+BoostAbilityHandlers:
+	dw HandleGuts
+	dw HandleRivalry
+	dw HandleSandForce
+	dw HandleTechnician
+	dw HandleSheerForceBoost
+	dw HandleAnalytic
+	dw HandleMultiscale
+	dw HandleThickFat
+	dw HandleSolarPowerBoost
+	dw HandleIronArm
+	dw HandleZenFocus
+	dw HandleRainSurge
+	dw HandlePillowFort
+	dw HandleChrysalisHide
+	dw HandleSharpness
+	dw HandleBallistics
+	dw HandleIronFist
+	dw HandleStrongJaw
+	assert (@ - BoostAbilityHandlers) / 2 == NUM_BOOST_ABILITIES
+	; fallthrough (not reached: .merge_loop jumps to CheckIfHardModeAndBoost)
 
 ; added last to recalculate after boosting abilities are factored in
 ; =================
@@ -51,11 +167,6 @@ HandleGuts:
 	and 1 << PSN | 1 << BRN | 1 << PAR | 1 << FRZ
 	ret z
 
-	call GetCurrentMon
-	ld hl, GutsPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp SPECIAL
@@ -69,11 +180,6 @@ GutsPokemon:
 INCLUDE "data/abilities/attack_boosting_abilities/guts_mons.asm"
 
 HandleRivalry:
-	call GetCurrentMon
-	ld hl, RivalryPokemon
-	call IsInSpeciesList
-	ret nc
-
 	farcall CheckOppositeGender
 	jr nc, .opposite
 	ret nz ; a genderless mon: neither
@@ -95,38 +201,11 @@ HandleSandForce:
 	cp WEATHER_SANDSTORM
 	ret nz
 
-	; get move type
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	and TYPE_MASK
-	ld d, a
-
-	; select attacker types
-	ld hl, wBattleMonType1
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .check
-	ld hl, wEnemyMonType1
-
-.check
-	ld a, [hl]
-	cp d
-	ret z         ; STAB → exit
-	inc hl
-	ld a, [hl]
-	cp d
-	ret z         ; STAB → exit
-	; no STAB → continue
+	call CheckNotSTAB
+	ret z
 
 	; boost damage of non stab moves that fit
-	call GetCurrentMon
-	ld hl, SandForcePokemon
-	call IsInSpeciesList
-	ret nc
-
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	and TYPE_MASK
+	ld a, d
 	cp ROCK
 	jr z, .SandForceBoost
 	cp GROUND
@@ -148,11 +227,6 @@ HandleTechnician:
 	cp 61            ; power < 61 → boost
 	ret nc           ; power >= 61, no boost
 
-	call GetCurrentMon
-	ld hl, TechnicianPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
@@ -162,11 +236,6 @@ INCLUDE "data/abilities/attack_boosting_abilities/technician_mons.asm"
 
 HandleAnalytic:
 ; attacks do 1.3x when the user moves after the foe this turn
-	call GetCurrentMon
-	ld hl, AnalyticPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ld a, [wEnemyGoesFirst] ; 0 if the player went first
 	ld b, a
 	ldh a, [hBattleTurn] ; 0 on the player's turn
@@ -186,11 +255,6 @@ HandleSheerForceBoost:
 	jmp ThirtyPercentBoost
 
 HandleMultiscale:
-	call GetOpposingMon
-	ld hl, MultiscalePokemon
-	call IsInSpeciesList
-	ret nc
-
 	farcall CheckOpponentFullHP
 	ret nz
 	farcall AttackerHasMoldBreaker ; (no popup)
@@ -213,11 +277,6 @@ HandleThickFat:
 	cp ICE
 	ret nz
 .fire_or_ice
-	call GetOpposingMon
-	ld hl, ThickFatPokemon
-	call IsInSpeciesList
-	ret nc
-
 	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
@@ -235,12 +294,6 @@ HandleSolarPowerBoost:
 	ld a, [wBattleWeather]
 	cp WEATHER_SUN
 	ret nz
-
-	call GetCurrentMon
-	ld hl, SolarPowerPokemon
-	call IsInSpeciesList
-	ret nc
-
 
 	; boost special type attacks by 50 percent
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -262,11 +315,6 @@ HandleIronArm:
 	cp STEEL
 	ret nz
 
-	call GetCurrentMon
-	ld hl, IronArmPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
@@ -281,11 +329,6 @@ HandleZenFocus:
 	cp PSYCHIC_TYPE
 	ret nz
 
-	call GetCurrentMon
-	ld hl, ZenFocusPokemon
-	call IsInSpeciesList
-	ret nc
-
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
@@ -298,12 +341,6 @@ HandleRainSurge:
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
 	ret nz
-
-	call GetCurrentMon
-	ld hl, RainSurgePokemon
-	call IsInSpeciesList
-	ret nc
-
 
 	; boost special type attacks by 50 percent
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -323,11 +360,6 @@ HandlePillowFort:
 	cp SPECIAL
 	ret nc
 
-	call GetOpposingMon
-	ld hl, PillowFortPokemon
-	call IsInSpeciesList
-	ret nc
-
 	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
 	; the target's ability (unless Neutralizing Gas suppresses it)
@@ -345,10 +377,10 @@ HandleChrysalisHide:
 	cp SPECIAL
 	ret c
 
-	call GetOpposingMon
-	ld hl, ChrysalisHidePokemon
-	call IsInAbilityList
-	ret nc
+	ldh a, [hBattleTurn]
+	xor 1
+	call IsSideSuppressed
+	ret c
 
 	farcall AttackerHasMoldBreaker ; (no popup)
 	ret c
@@ -356,42 +388,29 @@ HandleChrysalisHide:
 
 INCLUDE "data/abilities/defense_boosting_abilities/chrysalis_hide_mons.asm"
 
-HandleMoveEnchancingAbilities:
-	; get move type
+CheckNotSTAB:
+; Return z if move type matches either attacker type (STAB), else nz with d = move type.
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	and TYPE_MASK
 	ld d, a
 
-	; select attacker types
 	ld hl, wBattleMonType1
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .check
 	ld hl, wEnemyMonType1
-
 .check
+	ld a, [hli]
+	cp d
+	ret z
 	ld a, [hl]
 	cp d
-	ret z         ; STAB → exit
-	inc hl
-	ld a, [hl]
-	cp d
-	ret z         ; STAB → exit
-	; no STAB → continue
-
-	; boost damage of non stab moves that fit
-	call HandleSharpness
-	call HandleBallistics
-	call HandleIronFist
-	jr HandleStrongJaw
+	ret
 
 HandleSharpness:
-	call GetCurrentMon
-	ld hl, SharpnessPokemon
-	call IsInSpeciesList
-	ret nc
-
+	call CheckNotSTAB
+	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, SharpMoves
@@ -405,11 +424,8 @@ HandleSharpness:
 INCLUDE "data/abilities/attack_boosting_abilities/sharpness_mons.asm"
 
 HandleBallistics:
-	call GetCurrentMon
-	ld hl, BallisticsPokemon
-	call IsInSpeciesList
-	ret nc
-
+	call CheckNotSTAB
+	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, BallisticsMoves
@@ -418,16 +434,13 @@ HandleBallistics:
 	ldh a, [hBattleTurn]
 	call IsSideSuppressed
 	ret c
-	jmp FiftyPercentBoost
+	jr FiftyPercentBoost
 
 INCLUDE "data/abilities/attack_boosting_abilities/ballistics_mons.asm"
 
 HandleIronFist:
-	call GetCurrentMon
-	ld hl, IronFistPokemon
-	call IsInSpeciesList
-	ret nc
-
+	call CheckNotSTAB
+	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, PunchingMoves
@@ -441,11 +454,8 @@ HandleIronFist:
 INCLUDE "data/abilities/attack_boosting_abilities/iron_fist_mons.asm"
 
 HandleStrongJaw:
-	call GetCurrentMon
-	ld hl, StrongJawPokemon
-	call IsInSpeciesList
-	ret nc
-
+	call CheckNotSTAB
+	ret z
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld hl, StrongJawMoves
@@ -469,12 +479,11 @@ INCLUDE "data/abilities/attack_boosting_abilities/strong_jaw_mons.asm"
 
 IsHugePowerSpecies::
 ; Carry if species a has Huge Power. Preserves bc, de, hl.
-	push hl
 	push de
-	push bc
-	ld hl, HugePowerPokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	ld e, ABILITY_HUGE_POWER
+	call SpeciesHasActiveAbility
+	pop de
+	ret
 
 INCLUDE "data/abilities/attack_boosting_abilities/huge_power_mons.asm"
 

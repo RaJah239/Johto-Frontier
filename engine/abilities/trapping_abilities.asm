@@ -1,14 +1,31 @@
 TrapAbilities:
-	call ArenaTrap
-	call MagnetPull
-	; fallthrough
+	call GetEnemyAbilityCache
+	push hl
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_TRAP_F, [hl]
+	pop hl
+	ret z
 
-ShadowTag:
-	ld a, [wEnemyMonSpecies]
-	ld hl, ShadowTagPokemon
-	call IsInAbilityList
-	ret nc
-	jr TrappedByOpponent
+	ld a, 1 ; enemy side
+	call IsSideSuppressed
+	ret c
+
+	ld a, [hli]
+	ld c, [hl]
+	push bc
+	call .dispatch
+	pop bc
+	ld a, c
+.dispatch:
+	cp ABILITY_ARENA_TRAP
+	jr z, ArenaTrap
+	cp ABILITY_MAGNET_PULL
+	jr z, MagnetPull
+	cp ABILITY_SHADOW_TAG
+	jr z, TrappedByOpponent
+	ret
 
 ShadowTagPokemon:
 INCLUDE "data/abilities/trapping_abilities/shadow_tag_mons.asm"
@@ -16,16 +33,18 @@ INCLUDE "data/abilities/trapping_abilities/shadow_tag_mons.asm"
 ArenaTrap:
 	; check if player has a levitating pokemon
 	; can't trap levitating pokemon
-	ld a, [wBattleMonSpecies]
-	ld hl, LevitatePokemon
-	call IsInAbilityList
-	ret c
-
-	; check if enemy has an arena trap pokemon
-	ld a, [wEnemyMonSpecies]
-	ld hl, ArenaTrapPokemon
-	call IsInAbilityList
-	ret nc
+	call GetPlayerAbilityCache
+	ld a, [hli]
+	cp ABILITY_LEVITATE
+	jr z, .check_lev_ng
+	ld a, [hl]
+	cp ABILITY_LEVITATE
+	jr nz, .not_levitating
+.check_lev_ng
+	xor a ; player side
+	call IsSideSuppressed
+	ret nc ; player Levitate active -> can't trap
+.not_levitating
 
 	; check type
 	ld de, wBattleMonType1
@@ -44,11 +63,6 @@ ArenaTrapPokemon:
 INCLUDE "data/abilities/trapping_abilities/arena_trap_mons.asm"
 
 MagnetPull:
-	ld a, [wEnemyMonSpecies]
-	ld hl, MagnetPullPokemon
-	call IsInAbilityList
-	ret nc
-
 	; check type
 	ld de, wBattleMonType1
 

@@ -945,12 +945,19 @@ BattleCommand_Stab:
 ; ==========================
 ; === Ability: Type Sync ===
 ; ==========================
-	push de
-	call GetCurrentMon
-	ld hl, TypeSyncPokemon
-	call IsInAbilityList
-	pop de
-
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_TYPE_SYNC_F, [hl]
+	jr z, .not_type_sync
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	ccf
+	jr .got_type_sync
+.not_type_sync
+	and a ; nc
+.got_type_sync
 	ld hl, wCurDamage + 1
 	ld a, [hld]
 	ld h, [hl]
@@ -1327,7 +1334,19 @@ BattleCommand_DamageVariation:
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
 
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_EFF_DEF_ATK_F, [hl]
+	jr nz, .run_eff_def
+	call GetDefenderAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_EFF_DEF_DEF_F, [hl]
+	jr z, .skip_eff_def
+.run_eff_def
 	farcall EffectiveDefensiveAbilities
+.skip_eff_def
 
 ; Multiply by 85-100%...
 .loop
@@ -2411,36 +2430,65 @@ DEF UNAWARE_REDO_FROSTBITE EQU 2
 IsUnaware:
 ; Carry if species a has Unaware (not suppressed by Neutralizing Gas).
 ; Preserves bc, de, hl.
-	push hl
 	push de
-	push bc
-	ld hl, UnawarePokemon
-	call IsInAbilityList
-	jmp PopBCDEHL
+	ld e, ABILITY_UNAWARE
+	call SpeciesHasActiveAbility
+	pop de
+	ret
 
 IsAttackerUnaware:
 ; Carry if the mon whose turn it is (hBattleTurn) has Unaware.
-	call GetCurrentMon
-	jr IsUnaware
+	push hl
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_UNAWARE_F, [hl]
+	pop hl
+	jr z, .no
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	ccf
+	ret
+.no
+	and a
+	ret
 
 IsTargetUnaware:
 ; Carry if the mon being attacked has Unaware, unless the attacker has
 ; Mold Breaker. Preserves bc, de, hl.
-	call GetOpposingMon
-	call IsUnaware
-	ret nc
-	farcall AttackerHasMoldBreaker
-	ccf
+	push hl
+	call GetDefenderAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_UNAWARE_F, [hl]
+	pop hl
+	jr z, .no
+	ldh a, [hBattleTurn]
+	xor 1
+	call IsSideSuppressed
+	jr c, .no
+	push hl
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_MOLD_BREAKER_F, [hl]
+	pop hl
+	jr z, .yes
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	jr c, .yes
+.no
+	and a
+	ret
+.yes
+	scf
 	ret
 
 UnawareDefenseStat:
 ; hl = the target's stage-applied defensive stat (wEnemyMonDefense etc.).
 ; If the attacker has Unaware, point hl at the target's unboosted stat.
 ; Preserves bc, de.
-	push hl
-	call GetCurrentMon
-	pop hl
-	call IsUnaware
+	call IsAttackerUnaware
 	ret nc
 	push bc
 	ldh a, [hBattleTurn]
@@ -2570,15 +2618,20 @@ PolarFangorLightBallBoost:
 	call SpeciesItemBoost
 
 ; Huge Power doubles the Attack stat (not the Defense used by Body Press)
+	push hl
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_HUGE_POWER_F, [hl]
+	pop hl
+	jr z, .no_huge_power
+	ldh a, [hBattleTurn]
+	call IsSideSuppressed
+	jr c, .no_huge_power
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_BODY_PRESS
 	jr z, .no_huge_power
-	push hl
-	call GetCurrentMon
-	pop hl
-	farcall IsHugePowerSpecies
-	jr nc, .no_huge_power
 	add hl, hl
 .no_huge_power
 	pop de
@@ -2979,10 +3032,37 @@ ConfusionDamageCalc:
  	and a
  	jmp nz, .continue
 
+ 	call GetAttackerAbilityCache
+ 	inc hl
+ 	inc hl ; cat_lo
+ 	bit ABCAT_BOOST_ATK_F, [hl]
+ 	jr nz, .do_boosting_abilities
+ 	call GetDefenderAbilityCache
+ 	inc hl
+ 	inc hl ; cat_lo
+ 	bit ABCAT_BOOST_DEF_F, [hl]
+ 	jr nz, .do_boosting_abilities
+ 	; still run CheckIfHardModeAndBoost when Hard Mode is on in trainer battles
+ 	ld a, [wOptions2]
+ 	bit HARD_MODE, a
+ 	jr z, .skip_boosting_abilities
+ 	ld a, [wLinkMode]
+ 	and a
+ 	jr nz, .skip_boosting_abilities
+ 	ld a, [wBattleMode]
+ 	dec a
+ 	jr z, .skip_boosting_abilities
+.do_boosting_abilities
  	farcall CheckBoostingAbilities
+.skip_boosting_abilities
 
  	; 50 % boost in damage if opponent has an item, not mail
+ 	ld a, BATTLE_VARS_MOVE_EFFECT
+ 	call GetBattleVar
+ 	cp EFFECT_KNOCK_OFF
+ 	jr nz, .skip_knock_off_boost
  	farcall KnockOffBoost
+.skip_knock_off_boost
 
 	call GetUserItem
 
@@ -6590,8 +6670,17 @@ CheckSubstituteOpp:
 InfiltratorIgnoresBarrier:
 ; Called with nz when the target's barrier is up: z instead if the user's
 ; Infiltrator gets past it.
+	push hl
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl
+	inc hl ; cat_hi
+	bit ABCAT_INFILTRATOR_F, [hl]
+	pop hl
+	jr z, .no_infiltrator
 	farcall InfiltratorBypass
 	jr c, .bypass
+.no_infiltrator
 	or 1 ; nz
 	ret
 

@@ -19,9 +19,27 @@ AI_AdjustDamage::
 	and TYPE_MASK
 	ld b, a
 	push bc
+	call GetDefenderAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_TYPE_IMMUNE_F, [hl]
+	jr nz, .check_immune
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .not_immune
+	inc hl ; cat_hi
+	bit ABCAT_ULTIMATE_F, [hl]
+	jr z, .not_immune
+.check_immune
 	farcall AI_IsTargetImmuneByAbility
+	jr c, .immune_pop
+.not_immune
 	pop bc
-	jr c, .immune
+	jr .after_immune
+.immune_pop
+	pop bc
+	jr .immune
+.after_immune
 	ld a, c
 	cp EFFECT_FLAIL
 	jmp z, .restore
@@ -92,6 +110,17 @@ AI_AdjustDamage::
 	jr .restore
 
 .done
+	call GetAttackerAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_EFF_DEF_ATK_F, [hl]
+	jr nz, .do_eff_def
+	call GetDefenderAbilityCache
+	inc hl
+	inc hl ; cat_lo
+	bit ABCAT_EFF_DEF_DEF_F, [hl]
+	jr z, .restore
+.do_eff_def
 	xor a
 	ldh [hMultiplicand + 0], a
 	ld hl, wCurDamage

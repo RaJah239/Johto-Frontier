@@ -196,13 +196,161 @@ IsSpeciesSuppressed::
 IsUltimateSpecies::
 ; Carry if species a has Ultimate (engine/abilities/ultimate.asm). Nothing
 ; suppresses it. Preserves a, bc, de, hl.
+	push de
+	ld e, ABILITY_ULTIMATE
+	call SpeciesHasAbility
+	pop de
+	ret
+
+InvalidateAbilityCaches::
+; Clear both active-mon ability caches (WRAMX BANK[1] must be mapped).
+; Preserves af, bc, de, hl.
+	push af
 	push hl
-	ld hl, UltimatePokemon
-	call IsInSpeciesList
+	push bc
+	ld hl, wPlayerAbilityCache
+	ld bc, 10
+	xor a
+	rst ByteFill
+	pop bc
+	pop hl
+	pop af
+	ret
+
+GetAttackerAbilityCache::
+; Out: hl = active attacker's cache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+	ldh a, [hBattleTurn]
+	and a
+	jr z, GetPlayerAbilityCache
+	jr GetEnemyAbilityCache
+
+GetDefenderAbilityCache::
+; Out: hl = active defender's cache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+	ldh a, [hBattleTurn]
+	and a
+	jr z, GetEnemyAbilityCache
+	; fallthrough
+
+GetPlayerAbilityCache::
+; Out: hl = wPlayerAbilityCache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+	ld hl, wPlayerAbilityCache
+	ld a, [wBattleMonSpecies]
+	cp [hl]
+	jr z, .hit
+	call _RefreshAbilityCache
+.hit
+	inc hl
+	ret
+
+GetEnemyAbilityCache::
+; Out: hl = wEnemyAbilityCache + 1 (ab1, ab2, cat_lo, cat_hi). Preserves bc, de.
+	ld hl, wEnemyAbilityCache
+	ld a, [wEnemyMonSpecies]
+	cp [hl]
+	jr z, GetPlayerAbilityCache.hit
+	call _RefreshAbilityCache
+	inc hl
+	ret
+
+_RefreshAbilityCache:
+; Populate 5-byte cache at hl for species ID a. Preserves bc, de, hl.
+	push hl
+	push bc
+	push de
+	ld d, h
+	ld e, l
+	ld [de], a
+	inc de
+	call GetPokemonIndexFromID
+	ld a, h
+	cp HIGH(NUM_POKEMON + 1)
+	jr c, .in_range
+	jr nz, .zero
+	ld a, l
+	cp LOW(NUM_POKEMON + 1)
+	jr c, .in_range
+.zero
+	ld hl, 0
+.in_range
+	add hl, hl
+	add hl, hl
+	ld bc, SpeciesAbilities
+	add hl, bc
+	ldh a, [hROMBank]
+	push af
+	ld a, BANK(SpeciesAbilities)
+	rst Bankswitch
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+	pop af
+	rst Bankswitch
+	pop de
+	pop bc
 	pop hl
 	ret
 
-INCLUDE "data/abilities/ability_interactions/ultimate_mons.asm"
+SpeciesHasActiveAbility::
+; Carry if species ID a has ability e (ABILITY_*) and isn't suppressed by
+; Neutralizing Gas. Preserves a, bc, de, hl.
+	call IsSpeciesSuppressed
+	jr nc, SpeciesHasAbility
+	and a
+	ret
+
+SpeciesHasAbility::
+; Carry if species ID a has ability e (ABILITY_*). Preserves a, bc, de, hl.
+	push hl
+	push bc
+	push af
+	call GetPokemonIndexFromID
+	ld a, h
+	cp HIGH(NUM_POKEMON + 1)
+	jr c, .in_range
+	jr nz, .no
+	ld a, l
+	cp LOW(NUM_POKEMON + 1)
+	jr c, .in_range
+.no
+	pop af
+	and a
+	pop bc
+	pop hl
+	ret
+.in_range
+	add hl, hl
+	add hl, hl
+	ld bc, SpeciesAbilities
+	add hl, bc
+	ldh a, [hROMBank]
+	ld c, a
+	ld a, BANK(SpeciesAbilities)
+	rst Bankswitch
+	ld a, [hli]
+	cp e
+	jr z, .yes
+	ld a, [hl]
+	cp e
+	jr z, .yes
+	ld a, c
+	rst Bankswitch
+	jr .no
+.yes
+	ld a, c
+	rst Bankswitch
+	pop af
+	scf
+	pop bc
+	pop hl
+	ret
 
 IsInAbilityList::
 ; IsInSpeciesList for an ability's species list: no match for a mon whose

@@ -35,6 +35,7 @@ PokemonTableGarbageCollection:
 	___conversion_bitmap_initialize wPokemonIndexTable, MON_TABLE, .set_bit
 	ld a, 1
 	ldh [rSVBK], a
+	call InvalidateAbilityCaches
 	___conversion_bitmap_check_structs wPartyMons, PARTYMON_STRUCT_LENGTH, PARTY_LENGTH, .set_bit
 	___conversion_bitmap_check_structs wBreedMon1Species, wBreedMon2 - wBreedMon1Species, 2, .set_bit
 	ld a, [wEggMonSpecies]
