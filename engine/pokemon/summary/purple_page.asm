@@ -121,7 +121,7 @@ SummaryScreen_PurplePage:
 	ld a, b
 	add "0"
 	ld [hl], a
-	ld c, SUMMARY_TILE_OAM_A_INFO
+	ld c, SUMMARY_TILE_OAM_A_NEXT
 	ld de, PURPLE_PAGE_BUTTON_COLOR
 	call SummaryScreen_PlaceAButton
 	ld hl, wSummaryScreenOAMSprite21
