@@ -2678,3 +2678,52 @@ def test_contest_ends_after_a_spawn_battle_with_no_balls_left(contest_state, bal
         game.tick(600)
         assert game.read("wMapGroup", 2) == park
         assert game.read("wStatusFlags2")[0] & BUG_CONTEST_F
+
+
+def test_save_continue_keeps_and_respawns_wild_mons(route_state):
+    """Saving and restarting (Continue) restores unsaved wild spawn state
+    (wWildSpawnGround, wWildSpawnResetX) so existing spawns don't reset on the
+    first step at X >= 15 and new spawns continue to appear."""
+    with Game() as game:
+        game.load_state(route_state)
+        warp_to_route(game, x=40, y=6)
+        assert game.read("wXCoord")[0] >= RESET_X_STEPS
+        before_ground = game.read("wWildSpawnGround")[0]
+        assert before_ground & SPAWN_ON_LAND
+        before_spawns = spawns(game)
+        assert before_spawns
+
+        game.hook("SaveBackupChecksum")
+        game.write("wOptions3", bytes((game.read("wOptions3")[0] | 8,)))
+        game.press("start", 60, 100)
+        game.until(lambda: "SaveBackupChecksum" in game.hits, limit=2000, button="a")
+        game.tick(120)
+        ram, rtc = game.export_cartridge()
+
+    with Game(ram=ram, rtc=rtc) as game:
+        for name in ("_TitleScreen", "MainMenuJoypadLoop", "Continue", "PlayerEvents"):
+            game.hook(name)
+        game.until(lambda: "_TitleScreen" in game.hits, limit=4000, button="a")
+        game.until(lambda: "MainMenuJoypadLoop" in game.hits, limit=2000, button="start")
+        game.until(lambda: "Continue" in game.hits, limit=2000, button="a")
+        game.until(lambda: "PlayerEvents" in game.hits, limit=3000, button="a")
+        game.tick(60)
+
+        assert game.read("wWildSpawnGround")[0] == before_ground
+        assert game.read("wWildSpawnResetX")[0] == game.read("wXCoord")[0]
+        assert player_byte(game, RESET_Y) == game.read("wYCoord")[0]
+        assert len(spawns(game)) == len(before_spawns)
+
+        # Taking a step at X >= 15 must not trigger ResetWildSpawns.
+        game.hook("ResetWildSpawns")
+        game.hits.clear()
+        game.press("left", 16, 40)
+        assert "ResetWildSpawns" not in game.hits
+        assert spawns(game)
+
+        # Clearing existing spawns and waiting idle must spawn new wild mons.
+        for index, _ in spawns(game):
+            game.call("RemoveWildSpawn", A=index)
+        assert not spawns(game)
+        game.until(lambda: len(spawns(game)) > 0, limit=1200)
+        assert spawns(game)

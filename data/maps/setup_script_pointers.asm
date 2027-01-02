@@ -63,3 +63,4 @@ MapSetupCommands:
 	add_mapsetup PrepareWeatherForFullScreen ; 3b
 	add_mapsetup FadeInPalettes ; 3c
 	add_mapsetup RegrowMapObjects ; 3d
+	add_mapsetup ContinueWildSpawns ; 3e

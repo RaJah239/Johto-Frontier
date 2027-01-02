@@ -196,6 +196,7 @@ MapSetupScript_Continue:
 	mapsetup LoadBlockData
 	mapsetup LoadConnectionBlockData
 	mapsetup BufferScreen
+	mapsetup ContinueWildSpawns
 	mapsetup LoadMapGraphics
 	mapsetup DecompressMetatiles
 	mapsetup LoadMapTimeOfDay

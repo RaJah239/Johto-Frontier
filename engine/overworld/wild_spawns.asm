@@ -159,34 +159,7 @@ SpawnWildMons::
 ; After a connection, they come in one per step outside the screen instead
 ; (WildSpawnStep), so the map loads sooner. Either way, the player's spot is
 ; the one the next reset is counted from.
-	xor a
-	ld [wWildSpawnStepPending], a ; not the last map's step
-	ld [wWildSpawnGround], a
-	ld a, [wStatusFlags2]
-	bit STATUSFLAGS2_SAFARI_GAME_F, a
-	jr nz, .safari
-	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
-	jr z, .not_contest
-	ld a, 1 << SPAWN_ON_LAND_F ; the Bug-Catching Contest's ContestMons
-	jr .got_ground
-
-.safari
-	farcall SafariSpawnGround ; the area's SafariZoneMons
-.got_ground
-	ld [wWildSpawnGround], a
-	jr .no_water
-
-.not_contest
-	farcall HasLandWildMons
-	jr nc, .no_land
-	ld hl, wWildSpawnGround
-	set SPAWN_ON_LAND_F, [hl]
-.no_land
-	farcall HasWaterWildMons
-	jr nc, .no_water
-	ld hl, wWildSpawnGround
-	set SPAWN_ON_WATER_F, [hl]
-.no_water
+	call InitWildSpawnGround
 	call CullOffGroundSpawns ; (no spawns yet: it only notes the player's ground)
 	call SetWildSpawnResetSpot
 	call CheckWildSpawnsAllowed
@@ -202,6 +175,79 @@ SpawnWildMons::
 	lb de, WILD_SPAWN_TRIES + (SPAWN_SPECIES_TRIES - 1) * SPAWN_ROLL_SPOTS, WILD_SPAWN_MIN_DISTANCE
 	call AddWildSpawn
 	jr nc, .loop
+	ret
+
+ContinueWildSpawns::
+; MapSetupScript_Continue, after LoadBlockData and before LoadMapGraphics:
+; Continue keeps the saved map objects and skips LoadMapObjects/SpawnWildMons,
+; while the unsaved WRAM state (wWildSpawnGround, wWildSpawnResetX,
+; wWildSpawnStepPending) was cleared on reset. Rebuild that state so existing
+; spawns aren't reset on the first step and new spawns can still appear.
+	call InitWildSpawnGround
+	call GetPlayerSpawnGround
+	add a
+	assert 1 << SPAWN_ON_WATER_F << 1 == 1 << SPAWN_PLAYER_ON_WATER_F
+	and 1 << SPAWN_PLAYER_ON_WATER_F
+	ld hl, wWildSpawnGround
+	or [hl]
+	ld [hl], a
+	call SetWildSpawnResetSpot
+	xor a
+	ld [wSpawnBuild], a
+	ldh [hWildSpawnIdle], a
+; resume any saved spawns that were mid-reset or in range without an object struct
+	ld e, FIRST_SPAWN_OBJECT
+.loop
+	ld a, e
+	call GetMapObject
+	call IsWildSpawn
+	jr nz, .next
+	ld hl, MAPOBJECT_SPAWN_MODS
+	add hl, bc
+	bit OW_RESET_F, [hl]
+	jr z, .check_show
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_RESET_F, [hl]
+.check_show
+	call IsSpawnToShow
+	jr nc, .next
+	ld hl, wWildSpawnStepPending
+	set WILD_SPAWN_PENDING_SHOW_F, [hl]
+.next
+	inc e
+	ld a, e
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ret
+
+InitWildSpawnGround:
+	xor a
+	ld [wWildSpawnStepPending], a ; not the last map's step
+	ld [wWildSpawnGround], a
+	ld a, [wStatusFlags2]
+	bit STATUSFLAGS2_SAFARI_GAME_F, a
+	jr nz, .safari
+	bit STATUSFLAGS2_BUG_CONTEST_TIMER_F, a
+	jr z, .not_contest
+	ld a, 1 << SPAWN_ON_LAND_F ; the Bug-Catching Contest's ContestMons
+	jr .got_ground
+
+.safari
+	farcall SafariSpawnGround ; the area's SafariZoneMons
+.got_ground
+	ld [wWildSpawnGround], a
+	ret
+
+.not_contest
+	farcall HasLandWildMons
+	jr nc, .no_land
+	ld hl, wWildSpawnGround
+	set SPAWN_ON_LAND_F, [hl]
+.no_land
+	farcall HasWaterWildMons
+	ret nc
+	ld hl, wWildSpawnGround
+	set SPAWN_ON_WATER_F, [hl]
 	ret
 
 CheckWildSpawnsAllowed:
