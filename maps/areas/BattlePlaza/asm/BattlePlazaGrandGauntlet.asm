@@ -18,6 +18,9 @@ BattlePlazaGrandGauntlet_MapEvents:
 	object_event  2, 13, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, BattlePlazaGrandGauntletRareCandy2, EVENT_GG_PRIZE_RARE_CANDY_2
 	object_event  5, 13, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, BattlePlazaGrandGauntletRareCandy3, EVENT_GG_PRIZE_RARE_CANDY_3
 	object_event  6, 13, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, BattlePlazaGrandGauntletHyperEVUp, EVENT_GG_PRIZE_HYPER_EV_UP
+if DEF(_DEBUG)
+	object_event  5, 11, SPRITE_SCIENTIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, BattlePlazaGrandGauntletDebugWarpScript, -1
+endc
 
 	object_const_def
 	const BATTLEPLAZAGRANDGAUNTLET_QUEST_GIVER
@@ -916,3 +919,150 @@ BattlePlazaGrandGauntletRareCandy3:
 	itemball RARE_CANDY, 99
 BattlePlazaGrandGauntletHyperEVUp:
 	itemball HYPER_EV_UP, 6
+
+if DEF(_DEBUG)
+DEF NUM_GG_ROOMS EQU 50
+assert GROUP_BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_1 == GROUP_BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_50
+assert MAP_BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_50 - MAP_BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_1 == NUM_GG_ROOMS - 1
+
+BattlePlazaGrandGauntletDebugWarpScript:
+	faceplayer
+	opentext
+	writethistext
+		text "Warp to which"
+		line "room?"
+		done
+	callasm GrandGauntletDebugWarpMenu
+	iffalse_endtext
+	closetext
+	callasm SetGrandGauntletRun
+	playsound SFX_WARP_TO
+	special FadeOutPalettes
+	waitsfx
+	callasm GrandGauntletDebugDoWarp
+	end
+
+GrandGauntletDebugWarpMenu:
+	xor a
+	ld [wMenuScrollPosition], a
+	inc a
+	ld [wMenuCursorPosition], a
+	ld hl, .MenuHeader
+	call LoadMenuHeader
+	call InitScrollingMenu
+	call UpdateSprites
+.input_loop
+	call ScrollingMenu
+	ld a, [wMenuCursorY]
+	ld [wMenuCursorPosition], a
+	ld a, [wMenuJoypad]
+	cp D_RIGHT
+	jr z, .page_down
+	cp D_LEFT
+	jr z, .page_up
+	cp B_BUTTON
+	jr z, .cancel
+	cp A_BUTTON
+	jr nz, .input_loop
+	ld a, [wMenuSelection]
+	cp -1
+	jr z, .cancel
+	ld [wScriptVar], a
+	jr .close
+.cancel
+	xor a
+	ld [wScriptVar], a
+.close
+	jmp CloseWindow
+
+.page_down
+	ld a, [wMenuData_ScrollingMenuHeight]
+	ld c, a
+	ld a, [wMenuScrollPosition]
+	add c
+	ld c, a
+	ld a, [wScrollingMenuListSize]
+	inc a
+	ld d, a
+	ld a, [wMenuData_ScrollingMenuHeight]
+	ld e, a
+	ld a, d
+	sub e
+	jr nc, .have_max
+	xor a
+.have_max
+	cp c
+	jr nc, .use_new
+	ld c, a
+.use_new
+	ld a, c
+	ld [wMenuScrollPosition], a
+	jr .input_loop
+
+.page_up
+	ld a, [wMenuData_ScrollingMenuHeight]
+	ld c, a
+	ld a, [wMenuScrollPosition]
+	sub c
+	jr nc, .back_ok
+	xor a
+.back_ok
+	ld [wMenuScrollPosition], a
+	jr .input_loop
+
+.DisplayRoomRow:
+	ld h, d
+	ld l, e
+	push hl
+	ld de, .RoomPrefix
+	rst PlaceString
+	pop hl
+	ld bc, 5 ; length of "Room "
+	add hl, bc
+	ld de, wMenuSelection
+	lb bc, PRINTNUM_LEFTALIGN | 1, 2
+	jmp PrintNum
+
+.RoomPrefix:
+	db "Room @"
+
+.MenuHeader:
+	db MENU_BACKUP_TILES
+	menu_coords 10, 1, 18, 10
+	dw .MenuData
+	db 1
+
+.MenuData:
+	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_LEFT | SCROLLINGMENU_ENABLE_RIGHT
+	db 5, 0 ; rows, columns
+	db SCROLLINGMENU_ITEMS_NORMAL
+	dba .RoomList
+	dba .DisplayRoomRow
+	dba NULL
+	dba NULL
+
+.RoomList:
+	db NUM_GG_ROOMS
+for n, 1, NUM_GG_ROOMS + 1
+	db n
+endr
+	db -1
+	db 0
+
+GrandGauntletDebugDoWarp:
+	ld a, GROUP_BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_1
+	ld [wMapGroup], a
+	ld a, [wScriptVar]
+	add MAP_BATTLE_PLAZA_GRAND_GAUNTLET_BATTLE_ROOM_1 - 1
+	ld [wMapNumber], a
+	ld a, 2
+	ld [wXCoord], a
+	ld a, 5
+	ld [wYCoord], a
+	ld a, SPAWN_N_A
+	ld [wDefaultSpawnpoint], a
+	ld a, MAPSETUP_WARP
+	ldh [hMapEntryMethod], a
+	ld a, MAPSTATUS_ENTER
+	jmp LoadMapStatus
+endc
