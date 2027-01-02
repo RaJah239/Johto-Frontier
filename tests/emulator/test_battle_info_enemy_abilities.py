@@ -102,3 +102,26 @@ def test_battle_info_enemy_abilities_layout_and_cycling(town_state):
         assert _bg_tiles(game, 1, 4, 1) == bytes((CURSOR_TILE,))
         assert _bg_tiles(game, 15, 6, 4) == _ascii_tiles(" 1/2")
         assert _bg_tiles(game, 1, 7, 6) == desc_row7_first
+
+        # Page 3/4 (Player Info, View 1: Ability) with Tyranitar as active player mon.
+        game.write("wBattleMonSpecies", game.read("wEnemyMonSpecies"))
+        game.press("left", MENU_PRESS_FRAMES, 30)
+
+        assert _bg_tiles(game, 1, 1, 7) == _ascii_tiles("Player:")
+        assert _bg_tiles(game, 9, 1, 9) == _ascii_tiles("Tyranitar")
+        party_count = game.read("wPartyCount")[0]
+        assert _bg_tiles(game, 1, 2, 7) == _ascii_tiles(f"Party:{party_count}")
+        assert _bg_tiles(game, 9, 2, 5) == _ascii_tiles("Turn:")
+
+        assert _bg_tiles(game, 1, 4, 1) == bytes((CURSOR_TILE,))
+        assert _bg_tiles(game, 2, 4, 11) == _ascii_tiles("Sand Stream")
+        assert all((a & 0x07) == ABILITY_SEL_PAL for a in _bg_attrs(game, 1, 4, 18))
+        assert _bg_tiles(game, 2, 5, 8) == _ascii_tiles("No Guard")
+        assert _bg_tiles(game, 15, 6, 4) == _ascii_tiles(" 1/2")
+
+        game.press("down", MENU_PRESS_FRAMES, 20)
+        assert _bg_tiles(game, 1, 5, 1) == bytes((CURSOR_TILE,))
+        assert all((a & 0x07) == ABILITY_SEL_PAL for a in _bg_attrs(game, 1, 5, 18))
+        assert _bg_tiles(game, 15, 6, 4) == _ascii_tiles(" 2/2")
+        assert _bg_tiles(game, 1, 7, 6) != desc_row7_first
+

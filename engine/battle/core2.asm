@@ -1054,47 +1054,45 @@ PlayerInfoBox:
 .DrawView:
 	ld a, [wTrainerInfoShowPlayerMoves]
 	dec a
-	jmp z, BattlerDetailsInfoBox
+	jr z, BattlerDetailsInfoBox
 	dec a
 	jmp z, PartyInfoBox
 	; fallthrough
 
 PlayerInfoPageInfoBox:
+	farcall LoadBattleInfoAbilityPal
+
 	hlcoord 0, 0
 	lb bc, 14, 18
 	call Textbox
-	lb bc, 14, 18
 
 	hlcoord 0, 0
 	lb bc, 2, 18
 	call Textbox
 
-	farcall DisplayPlayerNameAndAbility
-
-	ld de, .PlayerCountString
-	hlcoord 1, 1
-	rst PlaceString
-	call CountPlayerMonsRemaining ; A = 0-6
-	add "0"
-	hlcoord 15, 1
-	ld [hl], a
-
 	ld de, .PlayerString
-	hlcoord 1, 2
+	hlcoord 1, 1
 	rst PlaceString
 	ld a, [wBattleMonSpecies]
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
-	hlcoord 9, 2
+	hlcoord 9, 1
 	rst PlaceString
 
-	ld de, .PlayerAbilityString
-	hlcoord 1, 5
-	jmp _PlaceString
+	ld de, .PartyCountString
+	hlcoord 1, 2
+	rst PlaceString
+	call CountPlayerMonsRemaining ; A = 0-6
+	add "0"
+	ldcoord_a 7, 2
 
-.PlayerCountString db "Player Count:@"
+	call PrintBattleInfoTurnCount
+
+	ld a, [wBattleMonSpecies]
+	jmp DrawBattleInfoAbilitiesPanel
+
 .PlayerString db "Player:@"
-.PlayerAbilityString db "Your Ability Info:@"
+.PartyCountString db "Party:@"
 
 FoeInfoBox:
 	call .DrawView
@@ -1461,6 +1459,15 @@ FoeAbilityPageInfoBox:
 	add "0"
 	ldcoord_a 6, 2
 
+	call PrintBattleInfoTurnCount
+
+	ld a, [wEnemyMonSpecies]
+	jr DrawBattleInfoAbilitiesPanel
+
+.FoeString: db "Foe:@"
+.RemainingString: db "Foes:@"
+
+PrintBattleInfoTurnCount:
 	ld de, .TurnCountString
 	hlcoord 9, 2
 	rst PlaceString
@@ -1470,15 +1477,19 @@ FoeAbilityPageInfoBox:
 	ld de, wBattleTurnCount
 	hlcoord 14, 2
 	lb bc, 2, 4
-	call PrintNum
-	jr .turn_count_printed
+	jmp PrintNum
 
 .print_max_turn_count
 	ld de, .MaxTurnCountString
 	hlcoord 14, 2
-	rst PlaceString
-.turn_count_printed
-	ld a, [wEnemyMonSpecies]
+	jmp _PlaceString
+
+.TurnCountString: db "Turn:@"
+.MaxTurnCountString: db "9999<+>@"
+
+DrawBattleInfoAbilitiesPanel:
+; In: a = species ID. Draws 0..4 abilities starting at row 4, divider + counter,
+; 3-line description, and cycle hint when count >= 2.
 	call GetBattleInfoSpeciesAbilities ; a = count (0..4), wStringBuffer2 = abilities
 	ld b, a ; b = count
 	ld hl, wTrainerInfoAbilityIdx
@@ -1619,10 +1630,6 @@ FoeAbilityPageInfoBox:
 	ld e, l
 	ret
 
-.FoeString: db "Foe:@"
-.RemainingString: db "Foes:@"
-.TurnCountString: db "Turn:@"
-.MaxTurnCountString: db "9999<+>@"
 .CycleHintString: db "▲▼:Cycle Ability@"
 
 GetBattleInfoSpeciesAbilities:
@@ -2230,15 +2237,24 @@ JoyWaitAorBorDPADInfoTrainer:
 	jmp .loop
 
 InfoBoxUpDownPress:
-; Cycle foe abilities on Page 4 (Enemy Info), View 1 (Ability).
+; Cycle abilities on Page 3 (Player Info) or Page 4 (Enemy Info), View 1 (Ability).
 	ld c, a ; save D_UP / D_DOWN bitmask
 	ld a, [wTrainerInfoPage]
+	cp 2
+	jr z, .player
 	cp 3
 	ret nz
 	ld a, [wTrainerInfoEnemyView]
 	and a
 	ret nz
 	ld a, [wEnemyMonSpecies]
+	jr .got_species
+.player
+	ld a, [wTrainerInfoShowPlayerMoves]
+	and a
+	ret nz
+	ld a, [wBattleMonSpecies]
+.got_species
 	push bc
 	call GetBattleInfoSpeciesAbilities ; a = count
 	pop bc
@@ -2266,7 +2282,13 @@ InfoBoxUpDownPress:
 	ldh [hBGMapMode], a
 	ld de, SFX_MENU
 	call PlaySFX
+	ld a, [wTrainerInfoPage]
+	cp 2
+	jr z, .redraw_player
 	call FoeInfoBox
+	jr FinishTrainerInfoPage
+.redraw_player
+	call PlayerInfoBox
 	jr FinishTrainerInfoPage
 
 WaitButtonInfoTrainer:
@@ -2289,6 +2311,7 @@ InfoBoxRightPress:
 DrawTrainerInfoPage:
 	xor a
 	ldh [hBGMapMode], a
+	ld [wTrainerInfoAbilityIdx], a
 	ld de, SFX_SWITCH_POCKETS
 	call PlaySFX
 	call UpdatePageText
